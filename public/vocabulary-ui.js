@@ -150,7 +150,8 @@ function openVocabularyTerm(id,preferredScene=vocabularyPreferredScene,scroll=tr
  host.innerHTML=`<article class="panel vocabulary-selected">
   <button type="button" class="secondary" onclick="${linkedEntry?'clearVocabularyFilters()':'closeVocabularyTerm(true)'}">${linkedEntry?T('تصفّح الأطلس','Browse the atlas'):T('العودة إلى النتائج','Back to results')}</button>
   <div class="buttonrow"><h2 lang="en" dir="ltr" tabindex="-1">${H(vocabularyEntryName(entry))}</h2>${wordTypeBadge(entry)}
-   <button class="secondary" onclick="playVocabularyEntry('${entry.id}')">▶ ${T('استمع','Listen')}</button></div>
+   <button class="secondary" onclick="playVocabularyEntry('${entry.id}')">▶ ${T('استمع','Listen')}</button>
+   <button class="secondary" type="button" data-share="service" data-share-id="vocabulary" data-share-action="term" data-share-item="${H(entry.id)}">${T('شارك الكلمة','Share word')}</button></div>
    ${EP.ar(entry.ar)}${vocabularyUsageTags(entry)}${entry.uk?englishUsageButton(EPEnglish.analyze(entry.en,entry)):''}${entry.expansion?`<p lang="en" dir="ltr">${H(entry.expansion)}</p>`:''}
    ${vocabularySceneLinks(uses)}
    <h3>${T('شاهدها في سياق','See it in context')}</h3>

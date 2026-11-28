@@ -145,6 +145,14 @@
  function practiceTitle(kind){
   return kind==='pictures'?T('اربط الجمل بالصور','Match sentences to pictures'):T('رتّب كلمات الجملة','Put the sentence in order');
  }
+ function practicePurposeMarkup(row){
+  const {en,ar}=picturePracticePurpose(row);
+  return `<section class="learning-picture-purpose" aria-label="${T('غرض الجملة','Sentence purpose')}">
+   <b>${T('غرض الجملة','Sentence purpose')}</b>
+   <p lang="en" dir="ltr">${H(englishDisplay(en,{ar}))}</p>
+   <p lang="ar" dir="rtl">${H(ar)}</p>
+  </section>`;
+ }
 
  function actions(handler,{atEnd=false}={}){
   return `<div class="learning-practice-actions">
@@ -164,9 +172,10 @@
 
  const autoAdvanceKey='patterns-picture-auto-advance';
  function autoAdvance(){
+  if(typeof sharedPictureAuto==='boolean')return sharedPictureAuto;
   try{return localStorage.getItem(autoAdvanceKey)!=='off'}catch{return true}
  }
- function mount(host,{kind,targets,pool,seen,onCorrect,exit,exitLabel,limit=5,gallery}){
+ function mount(host,{kind,targets,pool,seen,onCorrect,exit,exitLabel,limit=5,gallery,shareTarget}){
   let round=[],index=0,wordOrder=[],picked=[],choices=[],solved=false,wrong=-1;
   let timer,wordList=[],fixed=new Set(),advanceAutomatically=autoAdvance();
   const isPicture=kind==='pictures';
@@ -212,9 +221,12 @@
   function scheduleAdvance(){
    clearTimeout(timer);
    if(!isPicture||!advanceAutomatically||!solved||!canAdvance())return;
-   timer=setTimeout(()=>{
-    if(host.isConnected&&host.closest('dialog')?.open!==false)move(index+1<round.length?'next':'more');
-   },1450);
+   const advance=()=>{
+    if(!host.isConnected||host.closest('dialog')?.open===false)return;
+    if(document.querySelector('.share-dialog[open]')){timer=setTimeout(advance,220);return}
+    move(index+1<round.length?'next':'more');
+   };
+   timer=setTimeout(advance,1450);
   }
   function paint(focus){
    if(!row()){
@@ -232,7 +244,7 @@
       `<button type="button" ${fixed.has(number)?'class="practice-pattern-tile"':''} data-order-remove="${i}" ${solved?'disabled':''}>${H(wordList[number])}</button>`).join('')}</div>
       <div class="wordbank" lang="en" dir="ltr">${wordOrder.map(number=>
        `<button type="button" ${fixed.has(number)?'class="practice-pattern-tile"':''} data-order-word="${number}" ${picked.includes(number)||solved?'disabled':''}>${H(wordList[number])}</button>`).join('')}</div>`;
-    const hint=gallery&&T(row().practiceHintAr||row().practiceHint||'',row().practiceHint||row().practiceHintAr||'');
+    const hint=gallery&&!row().practicePurpose&&T(row().practiceHintAr||row().practiceHint||'',row().practiceHint||row().practiceHintAr||'');
     const options=isPicture?`<div class="learning-practice-options">
      <label><input type="checkbox" data-practice-auto ${advanceAutomatically?'checked':''}> ${T('الانتقال التلقائي بعد الإجابة الصحيحة','Advance automatically after a correct answer')}</label>
      ${gallery?`<span>${T(`تمت مطابقة ${completed} من ${targets.length}`,`${completed} of ${targets.length} matched`)}</span>`:''}</div>`:'';
@@ -240,9 +252,11 @@
      T('اختر عبارة المكتبة الأدقّ للمشهد. انتبه إلى الفعل أو الشيء أو المكان.','Choose the library sentence that fits best. Look for the action, object or place.'):
      isPicture?T('اختر الجملة التي تصف الموقف.','Choose the sentence that fits the scene.'):
      T('اختر الكلمات بالترتيب، واضغط كلمة في إجابتك لإعادتها.','Choose the words in order. Tap a word in your answer to put it back.')}</p>
-     <bdi>${index+1} / ${round.length}</bdi></div>${options}
+     <div class="learning-practice-meta-tools"><bdi>${index+1} / ${round.length}</bdi>
+      ${shareTarget?`<button class="secondary" type="button" data-share="practice" data-share-id="${shareTarget}"
+       data-share-action="${kind}" data-share-item="${H(shareTarget==='library'?current.id:row().id)}">${T('شارك التمرين','Share exercise')}</button>`:''}</div></div>${options}
      <div class="learning-practice-question${picture?' has-picture':''}">
-      ${picture?`<div class="learning-practice-visual"><div class="learning-practice-picture" role="img" aria-label="${T('صورة الموقف','Scene image')}">${rowPicture(row())}</div>
+      ${picture?`<div class="learning-practice-visual">${isPicture?practicePurposeMarkup(row()):''}<div class="learning-practice-picture" role="img" aria-label="${T('صورة الموقف','Scene image')}">${rowPicture(row())}</div>
        ${hint?`<details class="learning-practice-hint"><summary>${T('تلميح عن الموقف','Scene hint')}</summary><p>${H(hint)}</p></details>`:''}</div>`:''}
       <div class="learning-practice-answer">
        ${!isPicture&&EP.prefs.arabic?EP.ar(row().ar):''}${chapters}
@@ -294,7 +308,8 @@
   host.onchange=event=>{
    if(!event.target.hasAttribute('data-practice-auto'))return;
    advanceAutomatically=event.target.checked;
-   try{localStorage.setItem(autoAdvanceKey,advanceAutomatically?'on':'off')}catch{}
+   if(document.body.dataset.sharedPlan)sharedPictureAuto=advanceAutomatically;
+   else try{localStorage.setItem(autoAdvanceKey,advanceAutomatically?'on':'off')}catch{}
    scheduleAdvance();
   };
   startRound(true);
@@ -302,11 +317,13 @@
  }
 
  function inline(host,rows,seen){
-  mount(host,{kind:'pictures',...config('pictures',rows,[]),seen});
+  mount(host,{kind:'pictures',...config('pictures',rows,[]),seen,shareTarget:'library'});
  }
 
  let active;
- function open(kind,rows,{alternatives=[],seen=new Set(),onCorrect,onStart,onExit,gallery,trigger=document.activeElement,exitLabel=T('العودة إلى الاستماع','Return to listening')}={}){
+ function open(kind,rows,{alternatives=[],seen=new Set(),onCorrect,onStart,onExit,gallery,
+  shareTarget=['coach','references','scene-studio','songs'].includes(page)?page:'',
+  trigger=document.activeElement,exitLabel=T('العودة إلى الاستماع','Return to listening')}={}){
   if(active)return false;
   const {targets,pool}=config(kind,rows,alternatives,gallery);
   if(!targets.length){
@@ -324,7 +341,7 @@
   const parent=document.querySelector('dialog[open]')||document.body;
   parent.append(dialog);
   active=dialog;
-  const cleanup=mount(dialog.querySelector('.learning-practice-content'),{kind,targets,pool,seen,onCorrect,gallery,exit:()=>dialog.close(),exitLabel});
+  const cleanup=mount(dialog.querySelector('.learning-practice-content'),{kind,targets,pool,seen,onCorrect,gallery,shareTarget,exit:()=>dialog.close(),exitLabel});
   dialog.addEventListener('close',()=>{
    cleanup();
    active=null;dialog.remove();
@@ -336,7 +353,7 @@
   return true;
  }
 
- const api={pictureKey,distinctRows,wordOrderMatches,wordBank,pictureChoices,pictureFeatures,galleryChoices,patternIndexes,nextRows,actions,inline,open};
+ const api={pictureKey,distinctRows,wordOrderMatches,wordBank,pictureChoices,pictureFeatures,galleryChoices,patternIndexes,nextRows,actions,inline,open,autoAdvance};
  if(typeof module==='object')module.exports=api;
  else root.EPPractice=api;
 })(globalThis);

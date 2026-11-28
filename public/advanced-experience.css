@@ -90,6 +90,8 @@
 .advanced-feedback { margin: .8rem 0; padding: .7rem; border-radius: .55rem; background: #eef4ec; }
 .share-dialog { width: min(32rem,calc(100vw - 1.6rem)); }
 .share-dialog input { width: 100%; display: block; margin: .35rem 0 .85rem; }
+.share-dialog select { display: block; width: 100%; margin: .35rem 0 .75rem; }
+.share-networks { display: flex; flex-wrap: wrap; gap: .35rem; }
 .share-title { font-size: 1.12rem; font-weight: 700; }
 .ep-share-service { white-space: nowrap; }
 .ep-share-service .share-icon { margin-inline-end: .32em; }

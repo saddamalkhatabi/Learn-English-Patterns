@@ -59,6 +59,30 @@ test('shared plans round-trip typed settings without copying learner progress',(
  assert.equal(share.read(new URLSearchParams('share=page&target=__proto__')),null);
  assert.equal(share.normalize('coach-plan',{plan:{version:1,patternIds:['no']}}),null);
 });
+test('direct service links keep activity, item and safe visit settings',()=>{
+ const photo=share.normalize('service',{target:'scene-studio',action:'pictures',item:'idea-home-01',view:{
+  mode:'photos',pictureAuto:false,filters:{'photo-library':{query:'  إفطار  ',topic:'home',answers:'private'},
+   'studio-picture-practice':{scope:'filtered',difficulty:'challenge',order:'shuffle'},other:{token:'private'}},
+  progress:'private'
+ }});
+ const url=share.link('https://english.example/?session=private',photo);
+ assert.equal(url.hash,'#scene-studio');
+ assert.equal(photo.view.filters['photo-library'].query,'إفطار');
+ assert.equal(photo.view.filters['studio-picture-practice'].difficulty,'challenge');
+ assert.equal(photo.view.pictureAuto,false);
+ assert(!url.href.includes('private'));
+ assert.deepEqual(share.read(url.searchParams),photo);
+ const song=share.normalize('service',{target:'songs',action:'lyrics',item:'EP-REF-SONG-078',view:{
+  mode:'purposes',songEstimates:false,transcript:true,filters:{'song-library':{collection:'reference'}}
+ }});
+ assert.deepEqual(share.read(share.link('https://english.example/',song).searchParams),song);
+ const coach=share.normalize('coach-plan',{action:'pictures',item:'this-01',pictureAuto:false,plan:{version:1,patternIds:[5]}});
+ assert.deepEqual(share.read(share.link('https://english.example/',coach).searchParams),coach);
+ for(const target of Object.keys(share.sections))assert(share.normalize('service',{target,action:'view'}),target);
+ assert.equal(share.normalize('service',{target:'songs',action:'dialogue',item:'x'}),null);
+ assert.equal(share.normalize('service',{target:'scene-studio',action:'photo',item:'javascript:alert(1)'}),null);
+ assert.equal(share.normalize('service',{target:'archive',action:'import'}),null);
+});
 test('a crawler gets a distinct title, description and fetchable image for a shared route',async t=>{
  const server=createServer({publicOrigin:'https://english.example'});
  server.listen(0,'127.0.0.1');

@@ -321,6 +321,7 @@ function referenceCard(s){
    <button class="secondary" onclick="playReference('${s.id}','female')">▷ Bella</button>
    <button class="secondary" type="button" onclick="openReferenceGuided(['${H(s.id)}'])">${T('شرح مع أمثلة إضافية','Explanation with additional examples')}</button>
    <button class="secondary" type="button" onclick="playReferencePurposes('${H(s.id)}')">${T('الغرض ثم الجملة','Purpose then sentence')}</button>
+   <button class="secondary" type="button" data-share="service" data-share-id="references" data-share-action="sentence" data-share-item="${H(s.id)}">${T('شارك الجملة','Share sentence')}</button>
    <button class="textlink" onclick="practiceReference('${s.id}')">${T('تدرّب','Practise')} ←</button>
   </div></article>`;
 }

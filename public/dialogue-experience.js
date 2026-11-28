@@ -59,7 +59,8 @@ const dialogueArchiveReady=epFetchJSON('conversation-scenes.json').then(data=>{
 }).catch(()=>{});
 function saveDialogueResume(){try{localStorage.setItem('nasaq-dialogue-resume-v1',JSON.stringify(dialogueResume))}catch{}}
 function setDialoguePriority(value){
- dialoguePriority=value==='image'?'image':'text';dialogueResume.priority=dialoguePriority;saveDialogueResume();
+ dialoguePriority=value==='image'?'image':'text';
+ if(document.body.dataset.sharedPlan!=='service'){dialogueResume.priority=dialoguePriority;saveDialogueResume()}
  document.querySelectorAll('.dialogue-panel').forEach(panel=>{
   panel.dataset.priority=dialoguePriority;
   panel.querySelector('[data-dialogue-priority]').value=panel.dataset.priority;
@@ -261,12 +262,12 @@ function openDialogue(id,queued=false,hostId='dialogue-player',preview=false,res
   <button class="secondary" onclick="stopDialogueQueue()">${T('أوقف التتابع','Stop continuous play')}</button></div>`:''}`:
   `<p role="status">${T('يمكنك قراءة النص الآن. التسجيل قيد الإنتاج.','Read the transcript now. Audio is in production.')}</p>`)+dialoguePanel(dialogue,'jumpStandaloneDialogue');
  const audio=host.querySelector('audio');
+ host.dataset.dialogue=id;
  if(audio){
-  host.dataset.dialogue=id;
   const offset=compatible?Math.min(Number(saved.offset)||0,Math.max(0,dialogue.audio.duration_ms/1000-.05)):0;
   let coverage=compatible?saved.coverage:undefined,lastSave=0;
   const storePosition=()=>{
-   if(host.querySelector('audio')!==audio||document.body.dataset.linkedLearning)return;
+   if(host.querySelector('audio')!==audio||document.body.dataset.linkedLearning||document.body.dataset.sharedPlan==='service')return;
    const queue=dialogueQueue?.hostId===hostId?dialogueQueue:null;
    coverage=NasaqRoutePlayer.conversationCoverage(audio,coverage);
    dialogueResume[key]={id,sha256:dialogue.audio.sha256,offset:audio.ended?0:audio.currentTime,coverage:audio.ended?undefined:coverage,queue:queue?.ids};

@@ -125,6 +125,7 @@ function studioPicturePracticeControls(){
   `<option value="${value}" ${prefs[name]===value?'selected':''}>${T(ar,en)}</option>`).join('')}</select></label>`;
  return `<div class="studio-picture-practice" id="studio-picture-practice" onchange="saveStudioPicturePractice()">
   <button type="button" class="primary" data-studio-picture-practice onclick="openStudioPicturePractice(this)">${T('تمارين الصور','Photo exercises')}</button>
+  <button type="button" class="secondary" data-share="service" data-share-id="scene-studio" data-share-action="pictures">${T('شارك التمرين','Share exercise')}</button>
   ${field('scope','مجموعة التمرين','Photo set',[
    ['filtered','الصور المطابقة للفلاتر','Photos matching the filters'],['all','كل صور المكتبة','All library photos']])}
   ${field('difficulty','الصعوبة','Difficulty',[
@@ -149,26 +150,28 @@ function studioPracticeRow({item,row,scene,level},dialogues){
  return {...base,id:scene.id,photo:scene.path,en:scene.sentenceEn,ar:scene.sentenceAr,
   practiceTopics:[...base.practiceTopics,...(dialogue?.category?[dialogue.category]:[])],practiceDialogue:location?.id,
   practiceFocus:focus,practiceAlternates:scene.patterns.map(pattern=>pattern.en).filter(Boolean),
+  practicePurpose:dialogue?{en:scene.taskEn,ar:scene.taskAr}:null,
   practiceActions:scene.words.filter(word=>word.kind==='action').map(word=>word.en),
   practiceHint:dialogue?scene.taskEn||title?.[1]:'',practiceHintAr:dialogue?scene.taskAr||title?.[0]:''};
 }
 
-async function openStudioPicturePractice(trigger,startId){
+async function openStudioPicturePractice(trigger,startId,{direct=false}={}){
  await Promise.allSettled([archiveReady,pilotReady,ideaLibraryReady,referenceDataReady,supplementReady,dialogueArchiveReady]);
- if(page!=='scene-studio'||studioMode!=='photos'||startId&&studioActiveId!==startId)return;
- if(!trigger.isConnected)trigger=$(startId?'[data-studio-practice-scene]':'[data-studio-picture-practice]');
+ if(page!=='scene-studio'||studioMode!=='photos'||!direct&&startId&&studioActiveId!==startId)return false;
+ if(!trigger?.isConnected)trigger=$(!direct&&startId?'[data-studio-practice-scene]':'[data-studio-picture-practice]');
  const prefs=EPFilters.read('studio-picture-practice',studioPracticeDefaults);
  const dialogues=new Map((PILOT?.dialogues||[]).map(dialogue=>[dialogue.id,dialogue]));
  const all=studioMatches({all:true}).map(entry=>studioPracticeRow(entry,dialogues));
  const photos=new Map(all.map(row=>[row.id,row]));
  const rows=prefs.scope==='all'?all:studioMatches().map(({row})=>photos.get(row.id)).filter(Boolean);
  if(startId&&!rows.some(row=>row.id===startId)&&photos.has(startId))rows.unshift(photos.get(startId));
- if(!rows.length){toast(T('لا توجد صور مطابقة للفلاتر الحالية.','No photos match the current filters.'));return}
- EPPractice.open('pictures',rows,{
+ if(!rows.length){if(!direct)toast(T('لا توجد صور مطابقة للفلاتر الحالية.','No photos match the current filters.'));return false}
+ const shared=document.body.dataset.sharedPlan==='service';
+ return EPPractice.open('pictures',rows,{
   gallery:{startId,challenge:prefs.difficulty==='challenge',shuffle:prefs.order==='shuffle'},
-  alternatives:all,seen:studioPracticeSeen,trigger,
+  alternatives:all,seen:shared?new Set():studioPracticeSeen,trigger,
   exitLabel:T('العودة إلى مكتبة الصور','Back to the photo library'),onStart:stopSpeech,
-  onCorrect(){try{localStorage.setItem(studioPracticeProgress,JSON.stringify([...studioPracticeSeen]))}catch{}}
+  onCorrect(){if(!shared)try{localStorage.setItem(studioPracticeProgress,JSON.stringify([...studioPracticeSeen]))}catch{}}
  });
 }
 function setStudioLearningLevel(level){

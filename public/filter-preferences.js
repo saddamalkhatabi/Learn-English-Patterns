@@ -6,16 +6,19 @@ function normalizeSearchTerm(value){
 const EPFilters=(()=>{
  const storageKey='patterns-filters-v1', mounted=new WeakSet(), notices=new WeakMap();
  let saved={};
+ let visit={};
  try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch{}
 
  function read(scope,defaults){
+  const values=visit[scope]??saved[scope];
   return Object.fromEntries(Object.entries(defaults).map(([key,value])=>[
-   key,typeof saved[scope]?.[key]===typeof value?saved[scope][key]:value
+   key,typeof values?.[key]===typeof value?values[key]:value
   ]));
  }
  function active(value){return typeof value==='string'?Boolean(value.trim()):Boolean(value)}
  function save(scope,values){
   const next=Object.fromEntries(Object.entries(values).filter(([,value])=>active(value)));
+  if(Object.hasOwn(visit,scope)){visit[scope]=next;return}
   if(JSON.stringify(next)===JSON.stringify(saved[scope]||{}))return;
   if(Object.keys(next).length)saved[scope]=next;
   else delete saved[scope];
@@ -42,9 +45,10 @@ const EPFilters=(()=>{
   const controls=Object.fromEntries(Object.entries(fields).filter(([,element])=>element));
   const store=!document.body.dataset.linkedLearning;
   const values={};
+  const previous=visit[scope]??saved[scope];
   for(const [key,element] of Object.entries(controls)){
    if(store&&!mounted.has(element)){
-    const value=saved[scope]?.[key];
+    const value=previous?.[key];
     if(typeof value==='string'&&(!element.options||[...element.options].some(option=>option.value===value))){
      element.value=value;
     }
@@ -53,9 +57,9 @@ const EPFilters=(()=>{
    values[key]=element.value;
   }
   // Keep stored options until asynchronous lists have loaded.
-  const preserved={...saved[scope],...values};
+  const preserved={...previous,...values};
   for(const [key,element] of Object.entries(controls)){
-   if(element.options?.length<=1&&saved[scope]?.[key])preserved[key]=saved[scope][key];
+   if(element.options?.length<=1&&previous?.[key])preserved[key]=previous[key];
   }
   if(store)save(scope,preserved);
   show(host,values,()=>{
@@ -66,5 +70,6 @@ const EPFilters=(()=>{
   });
   return values;
  }
- return {read,save,show,controls};
+ function useVisit(scopes){visit={...scopes};return ()=>{visit={}}}
+ return {read,save,show,controls,useVisit};
 })();

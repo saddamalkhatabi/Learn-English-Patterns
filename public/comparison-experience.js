@@ -20,7 +20,7 @@ const comparisonLessonStages=[
 ];
 let patternComparisons=[];
 let comparisonGuide=null;
-fetch('comparisons.json').then(r=>r.ok?r.json():[]).then(rows=>{
+const comparisonDataReady=fetch('comparisons.json').then(r=>r.ok?r.json():[]).then(rows=>{
  patternComparisons=rows;
  if(page==='comparisons')render();
 }).catch(()=>{});

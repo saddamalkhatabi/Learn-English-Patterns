@@ -43,6 +43,18 @@ function purposeTrack(row){
  const generic=EPEnglish.sameSpeech(specific.en,guide.purpose_en);
  return makePurposeTrack(id,generic&&['schedule','clarify','hypothetical'].includes(id)?null:specific);
 }
+function picturePracticePurpose(row){
+ const reference=EPReferencePurposeContext[row.id];
+ const course=row.pattern_id&&firstScene(row.pattern_id)?.id===row.id&&EPCoursePurposePrompts[row.pattern_id];
+ const authored=row.practicePurpose||(reference?{ar:reference[0],en:reference[1]}:
+  course?{ar:course[0],en:course[1]}:null);
+ if(authored?.en&&authored.ar&&!EPEnglish.sameSpeech(authored.en,row.en))return authored;
+ if(row.pattern_id&&!row.grammar){
+  const id=sentencePurpose(row),purpose=EPPurposes.get(id);
+  if(purpose)return {en:EPPurposes.spoken(id),ar:purpose.ar};
+ }
+ return referenceStudyAudio.purposePrompt(row,referenceGuide(row));
+}
 function playPurposeTrack({recording,text},rate){
  return recording?.path?playVocabularyClip(recording,{rate}):synthesizeTrainingCue(text,rate);
 }

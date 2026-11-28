@@ -82,14 +82,14 @@ function paintCoachPhotoPractice(sentence){
 function openCoachPhotoPractice(button){
  if(!button.disabled&&button.dataset.photoId)openLinkedLearning('photo',button.dataset.photoId);
 }
-function openCoachReview(kind,trigger){
+function openCoachReview(kind,trigger,{wholeRoute=false,startId}={}){
  const player=route,session=player?.session;
  if(!player?.sentence||!session)return;
  const {cursor,phase}=session,playing=player.running;
  const selected=new Set(session.ids),completed=new Set(session.completed);
  const routeRows=player.data.sentences.filter(row=>selected.has(row.id));
- const covered=routeRows.filter(row=>completed.has(row.id)).reverse();
- if(phase!=='finished')covered.unshift(player.sentence);
+ const covered=wholeRoute?[...routeRows]:routeRows.filter(row=>completed.has(row.id)).reverse();
+ if(!wholeRoute&&phase!=='finished')covered.unshift(player.sentence);
  let rows=covered,alternatives=routeRows;
  if(kind==='pictures'){
   const patterns=[...new Set(covered.map(row=>row.pattern_id))];
@@ -100,13 +100,15 @@ function openCoachReview(kind,trigger){
   rows=patterns.length===1?[...main,...covered]:main;
   alternatives=[...rows,...routeRows.filter(row=>row.pattern_id===player.pattern?.id),...routeRows];
  }
+ const start=rows.findIndex(row=>row?.id===startId);
+ if(start>0)rows=[rows[start],...rows.slice(0,start),...rows.slice(start+1)];
  const seen=new Set(session.practice?.[kind]||[]);
  const save=()=>{
   if(player.session!==session)return;
   session.practice={...session.practice,[kind]:[...seen]};
   player.save();
  };
- EPPractice.open(kind,rows,{alternatives,seen,trigger,onCorrect:save,onStart:()=>player.pause(),onExit(){
+ return EPPractice.open(kind,rows,{alternatives,seen,trigger,onCorrect:save,onStart:()=>player.pause(),onExit(){
   save();
   if(player===route&&player.session===session&&page==='coach'&&playing&&cursor===session.cursor&&phase===session.phase)player.play();
  }});

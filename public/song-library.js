@@ -35,7 +35,7 @@ function toggleReferenceSongs(button){
 }
 const renderSongLibrary=(()=>{
  let tracks, visibleTracks=[], filters, lyrics, timings={}, extras={}, recovery={}, practice={}, study={}, selected, root, audio, language, host;
- let loading=false, loadFailed=false, playbackFailed=false, pendingStart=false;
+ let loading=false, loadRequest, loadFailed=false, playbackFailed=false, pendingStart=false;
  let sequence='off', studyMode='song', prelude=null;
  function playlistKey({collection,level,query}=filters){
   const search=normalizeSearchTerm(query);
@@ -491,6 +491,7 @@ const renderSongLibrary=(()=>{
 
  function readPlaylistCheckpoint(){
   checkpoint=null;
+  if(document.body.dataset.sharedPlan==='service')return;
   try{checkpoint=JSON.parse(localStorage.getItem(playlistKey())||'null')}catch{}
  }
 
@@ -582,8 +583,10 @@ const renderSongLibrary=(()=>{
   if(!audio.hasAttribute('src'))audio.src=playbackSource(selected,prelude);
  }
 
- async function loadTracks(){
-  if(loading)return;
+ function loadTracks(){
+  return loadRequest??=fetchTracks().finally(()=>{loadRequest=null});
+ }
+ async function fetchTracks(){
   loading=true;
   loadFailed=false;
   paintPage();
@@ -622,6 +625,7 @@ const renderSongLibrary=(()=>{
 
  function storeCheckpoint(value){
   checkpoint=value;
+  if(document.body.dataset.sharedPlan==='service')return;
   try{
    if(value)localStorage.setItem(playlistKey(),JSON.stringify(value));
    else localStorage.removeItem(playlistKey());
@@ -768,9 +772,9 @@ const renderSongLibrary=(()=>{
  }
 
  function songPictureRows(){
-  return selected.patterns.map(pattern=>{
+  return selected.patterns.map((pattern,index)=>{
    const id=patternKey(pattern),scene=practicePictures.get(id);
-   return {...pattern,id,image:scene?.image,photo:scene?.photo};
+   return {...pattern,id,image:scene?.image,photo:scene?.photo,practicePurpose:study[selected.id]?.[index]?.purpose};
   });
  }
 
@@ -794,7 +798,7 @@ const renderSongLibrary=(()=>{
 
  function openSongPicturePractice(trigger){
   const track=selected,player=audio,playing=!audio.paused,waiting=endReviewTimer!==null;
-  EPPractice.open('pictures',songPictureRows(),{trigger,
+  return EPPractice.open('pictures',songPictureRows(),{trigger,shareTarget:'songs',
    exitLabel:waiting?T('تابع قائمة الأغاني','Continue playlist'):T('ارجع إلى الأغنية','Return to the song'),
    onStart(){clearSongEndReview();player.pause()},
    onExit(){
@@ -813,7 +817,8 @@ const renderSongLibrary=(()=>{
   if(value===studyMode||!songStudyModes.some(([mode])=>mode===value))return;
   pauseSongPlayer();
   studyMode=value;
-  try{localStorage.setItem('patterns-song-study-mode',studyMode)}catch{}
+  if(document.body.dataset.sharedPlan!=='service')
+   try{localStorage.setItem('patterns-song-study-mode',studyMode)}catch{}
   sequence='off';
   playbackFailed=false;
   readPlaylistCheckpoint();
@@ -871,6 +876,7 @@ const renderSongLibrary=(()=>{
         <div class="song-transport-actions">
          <button type="button" class="secondary" data-song-practice-toggle aria-expanded="false" aria-controls="song-practice"></button>
          <button type="button" class="secondary" data-song-list aria-controls="song-list"></button>
+         <button type="button" class="secondary" data-share="service" data-share-id="songs" data-share-action="song">${T('شارك الأغنية','Share song')}</button>
         </div>
         <p class="song-queue-status" role="status"></p>
         <p class="song-playback-status" role="status"></p>
@@ -1079,5 +1085,30 @@ const renderSongLibrary=(()=>{
  renderPlayer.pause=pauseSongPlayer;
  renderPlayer.close=closePlayer;
  renderPlayer.start=startPlaylist;
+ renderPlayer.shareState=()=>selected&&{id:selected.id,mode:studyMode,transcript:root?.querySelector('#song-full-lyrics')?.hidden===false};
+ renderPlayer.openShared=async(view,action,item)=>{
+  renderPlayer();
+  if(!tracks)await loadTracks();
+  if(!root?.isConnected||page!=='songs'||!tracks?.length)return false;
+  pauseSongPlayer();
+  sequence='off';
+  studyMode=view.mode||'song';
+  applyFilters(EPFilters.read(songFilterKey,defaultSongFilters));
+  readPlaylistCheckpoint();
+  const track=item?tracks.find(track=>track.id===item):visibleTracks[0]||tracks[0];
+  if(!track)return false;
+  cueTrack(track);
+  if(action==='lyrics'){prelude=null;audio.src=track.path}
+  paintPage();
+  if(action==='pictures')return openSongPicturePractice(root.querySelector('[data-song-practice-toggle]'));
+  const transcript=root.querySelector('#song-full-lyrics');
+  transcript.hidden=action!=='lyrics'&&!view.transcript;
+  paintTranscriptButton();
+  if(action==='lyrics'){
+   const toggle=root.querySelector('[data-song-transcript]');
+   toggle.scrollIntoView({block:'center'});toggle.focus({preventScroll:true});
+  }else if(action==='playlist')root.querySelector('[data-songs-play-all]').focus({preventScroll:true});
+  return true;
+ };
  return renderPlayer;
 })();

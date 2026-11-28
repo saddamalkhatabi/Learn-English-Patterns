@@ -39,6 +39,58 @@ const flag=(value,fallback)=>typeof value==='boolean'?value:fallback;
 const speed=value=>list(value,[.65,.75,.85,1,1.15],1);
 const imageMode=value=>list(value,['normal','focus','compact','hidden'],'compact');
 const purposeSteps=['pattern-purpose','pattern-form','example-purpose'];
+const serviceActions={
+ library:['lessons','lesson-pictures'],coach:['route','pictures','words','simulation'],
+ purposes:['practice','purpose-detail'],songs:['playlist','song','lyrics','pictures'],
+ 'scene-studio':['photos','photo','journeys','journey','pictures'],
+ dialogues:['playlist','dialogue'],comparisons:['listen','read'],
+ references:['results','pictures','words','sentence'],vocabulary:['atlas','term'],
+ advanced:['phrases','comparisons','grammar','idioms','review','exam'],
+ progress:['summary'],path:['levels'],curriculum:['filters'],routes:['route-list'],catalog:['scenes'],
+ stories:['story'],review:['cards'],settings:['preferences','offline'],archive:['backups'],quality:['status'],production:['coverage']
+};
+const viewFilters={
+ library:{lessons:['query','level','purpose']},
+ purposes:{'purpose-tree-search':['query']},
+ songs:{'song-library':['query','collection','level']},
+ 'scene-studio':{'photo-library':['query','topic','level','collection','pattern','purpose'],
+  'studio-journeys':['query','level'],'studio-picture-practice':['scope','difficulty','order'],'photo-vocabulary':['type']},
+ dialogues:{conversations:['query','level','purpose','category','visual','status','pattern']},
+ comparisons:{comparisons:['query','level','type','size','purpose']},
+ vocabulary:{vocabulary:['query','type','collection','pattern','level','regional']},
+ advanced:Object.fromEntries(Object.keys(advancedTabs).map(id=>['advanced-'+id,['query','group','level','region']])),
+ curriculum:{curriculum:['query','status','group','level']},
+ catalog:{'scene-catalog':['query','pattern','level','purpose']}
+};
+function serviceView(target,s={}){
+ const filters=Object.fromEntries(Object.entries(viewFilters[target]||{}).flatMap(([scope,fields])=>{
+  const values=s.filters?.[scope];
+  return values&&typeof values==='object'?[[scope,Object.fromEntries(fields.map(field=>[field,
+   typeof values[field]==='string'?values[field].trim().slice(0,field==='query'?140:80):'']))]]:[];
+ }));
+ const view={filters};
+ if(target==='songs'){
+  view.mode=list(s.mode,['song','sentences','purposes'],'song');
+  view.songEstimates=flag(s.songEstimates,true);view.transcript=flag(s.transcript,false);
+ }
+ if(target==='scene-studio')view.mode=list(s.mode,['photos','journeys'],'photos');
+ if(target==='purposes')view.purpose=key(s.purpose);
+ if(target==='advanced')view.section=list(s.section,Object.keys(advancedTabs),'phrases');
+ if(target==='dialogues')view.priority=list(s.priority,['image','text'],'image');
+ if(target==='vocabulary')view.voice=list(s.voice,['male','female'],'male');
+ if(target==='comparisons')view.options={voice:list(s.options?.voice,['male','female','alternate'],'alternate'),
+  delay:list(s.options?.delay,['8','15','25','45'],'15'),transition:list(s.options?.transition,['3','6','10','15'],'6')};
+ if(target==='comparisons')view.imageMode=imageMode(s.imageMode);
+ view.pictureAuto=flag(s.pictureAuto,true);
+ if(target==='settings')view.preferences={
+  language:list(s.preferences?.language,['ar','en'],'ar'),arabic:flag(s.preferences?.arabic,true),
+  englishUsage:list(s.preferences?.englishUsage,['us','uk'],'us'),imageMode:imageMode(s.preferences?.imageMode),
+  songEstimates:flag(s.preferences?.songEstimates,true),instantVocabulary:flag(s.preferences?.instantVocabulary,true),
+  readingSeconds:list(s.preferences?.readingSeconds,[0,5,10,15,25,30,40,45,60],0)
+ };
+ return view;
+}
+const serviceItem=value=>key(value)||(/^EP-REF-SONG-\d{3}$/.test(value||'')?value:'');
 function coachPlan(source){
  return {version:1,
   patternIds:[...new Set((Array.isArray(source.patternIds)?source.patternIds:[]).slice(0,180)
@@ -72,21 +124,39 @@ function normalize(kind,descriptor={}){
   const section=target==='advanced'&&Object.hasOwn(advancedTabs,descriptor.section)?descriptor.section:'';
   return {kind,target,section};
  }
- if(kind==='pattern'&&/^\d{1,5}$/.test(String(target))&&+target>0)return {kind,target:Number(target)};
+ if(kind==='service'&&Object.hasOwn(sections,target)){
+  const action=list(descriptor.action,['view',...(serviceActions[target]||[])],'');
+  if(!action)return null;
+  const item=serviceItem(descriptor.item);
+  if(['song','photo','journey','dialogue','term','sentence','lesson-pictures','purpose-detail'].includes(action)&&!item)return null;
+  return {kind,target,action,item,view:serviceView(target,descriptor.view||{})};
+ }
+ if(kind==='pattern'&&/^\d{1,5}$/.test(String(target))&&+target>0){
+  const stage=/^[1-7]$/.test(String(descriptor.stage))?Number(descriptor.stage):0;
+  return stage?{kind,target:Number(target),stage}:{kind,target:Number(target)};
+ }
  if(kind==='advanced-item'&&Object.hasOwn(advancedTabs,descriptor.section)&&descriptor.section!=='review'&&key(target))
   return {kind,target,section:descriptor.section};
  if((kind==='coach-plan'||kind==='reference-plan')&&descriptor.plan?.version===1){
   const plan=kind==='coach-plan'?coachPlan(descriptor.plan):referencePlan(descriptor.plan);
   if(kind==='coach-plan'&&!plan.patternIds.length)return null;
-  return {kind,target:kind==='coach-plan'?'coach':'references',plan};
+  const action=list(descriptor.action,kind==='coach-plan'?['route','pictures','words','simulation']:['results','pictures','words'],'');
+  const result={kind,target:kind==='coach-plan'?'coach':'references',plan};
+  if(action){
+   result.action=action;result.pictureAuto=flag(descriptor.pictureAuto,true);
+   const item=serviceItem(descriptor.item);
+   if(item)result.item=item;
+  }
+  return result;
  }
  return null;
 }
 function read(params){
- const kind=params.get('share'),encoded=params.get('plan');
- if(encoded?.length>4800)return null;
- let plan;try{if(encoded)plan=JSON.parse(encoded)}catch{return null}
- return normalize(kind,{target:params.get('target'),section:params.get('section'),plan});
+ const kind=params.get('share'),encoded=params.get('plan'),state=params.get('view');
+ if(encoded?.length>4800||state?.length>3200)return null;
+ let plan,view;try{if(encoded)plan=JSON.parse(encoded);if(state)view=JSON.parse(state)}catch{return null}
+ return normalize(kind,{target:params.get('target'),section:params.get('section'),plan,view,
+  item:params.get('item'),action:params.get('action'),stage:params.get('stage'),pictureAuto:params.get('auto')!=='off'});
 }
 function destination(descriptor){
  if(descriptor.kind==='pattern')return 'library';
@@ -100,8 +170,13 @@ function link(base,descriptor){
  if(descriptor.plan)url.searchParams.set('plan',JSON.stringify(descriptor.plan));
  else url.searchParams.set('target',descriptor.target);
  if(descriptor.section)url.searchParams.set('section',descriptor.section);
+ if(descriptor.action)url.searchParams.set('action',descriptor.action);
+ if(descriptor.item)url.searchParams.set('item',descriptor.item);
+ if(descriptor.view)url.searchParams.set('view',JSON.stringify(descriptor.view));
+ if(descriptor.stage)url.searchParams.set('stage',descriptor.stage);
+ if(descriptor.pictureAuto===false)url.searchParams.set('auto','off');
  return url;
 }
-const api={sections,advancedTabs,normalize,read,link,destination};
+const api={sections,advancedTabs,serviceActions,viewFilters,normalize,read,link,destination};
 if(typeof module==='object')module.exports=api;else root.EPShare=api;
 })(globalThis);

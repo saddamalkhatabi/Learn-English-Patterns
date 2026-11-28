@@ -508,6 +508,8 @@ html body .idea-picture-frame>.scene-frame>.scene-photo{width:100%!important;max
 .learning-practice-header h2, .learning-practice-meta p { margin: 0; }
 .learning-practice-meta { margin-block: .65rem; color: var(--muted); }
 .learning-practice-meta bdi { font-variant-numeric: tabular-nums; }
+.learning-practice-meta-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .65rem; }
+.learning-practice-meta-tools button { min-height: 34px; margin: 0; }
 .learning-practice-options {
   display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .2rem 1rem;
   margin-block-end: .8rem; color: var(--muted); font-size: .9rem;
@@ -519,6 +521,14 @@ html body .idea-picture-frame>.scene-frame>.scene-photo{width:100%!important;max
 .learning-practice-visual { min-width: 0; }
 .learning-practice-picture { width: 100%; max-width: 21rem; margin-inline: auto; overflow: hidden; border-radius: .65rem; }
 .learning-practice-picture img { display: block; width: 100%; height: auto; }
+.learning-picture-purpose {
+  margin: 0 0 .65rem; padding: .55rem .75rem;
+  background: #edf4eb; border-inline-start: 3px solid #42775a; border-radius: .45rem;
+}
+.learning-picture-purpose b { font-size: .83rem; color: #345746; }
+.learning-picture-purpose p { margin: .2rem 0 0; overflow-wrap: anywhere; }
+.learning-picture-purpose [lang="en"] { font-weight: 650; }
+.learning-picture-purpose [lang="ar"] { color: #41574b; }
 .learning-practice-hint { max-width: 21rem; margin: .5rem auto 0; color: var(--muted); }
 .learning-practice-hint summary { cursor: pointer; min-height: 32px; }
 .learning-practice-hint p { margin-block: 0 .4rem; }
