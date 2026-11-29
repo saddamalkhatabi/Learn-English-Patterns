@@ -1,5 +1,6 @@
 (function(root){
 'use strict';
+const advancedReference=typeof module!=='undefined'&&module.exports?require('./advanced-reference-core.js'):root.EPAdvancedReference;
 const sections={
  home:['English Patterns','تعلّم الإنجليزية من خلال الأنماط والصور والاستماع والتدريب.','library'],
  library:['دروس الأنماط','تعلّم تركيب الجملة من أمثلة وشرح وتدريبات متدرجة.','library'],
@@ -11,7 +12,7 @@ const sections={
  comparisons:['المقارنات','قارن التراكيب القريبة لتعرف متى يناسبك كل منها.','comparisons'],
  references:['الألف جملة (نمط)','استكشف الجمل والتراكيب والأغراض وتدرّب بمسار الاستماع الذي تختاره.','references'],
  vocabulary:['أطلس المفردات','اعثر على الكلمة في سياق الجملة والصورة والمحادثة.','vocabulary'],
- advanced:['خدمات متقدمة','تصفّح قوائم اللغة وشواهدها من الأنماط، وراجع القواعد والتراكيب والتعابير.','vocabulary'],
+ advanced:[advancedReference.pathTitle[0],'ادرس القواعد من A1 إلى C2، ثم راجع قوائم اللغة وشواهدها في دروس الأنماط.','vocabulary'],
  progress:['التقدّم والمراجعة','راجع ما تعلّمته وخطط لممارستك التالية.','library'],
  path:['خطة التعلّم','اختر مستوى وابدأ بأنماط تناسب خطوتك التالية.','library'],
  curriculum:['فهرس الأنماط','ابحث في الأنماط المصنفة حسب المستوى.','library'],
@@ -32,7 +33,6 @@ const advancedTabs={
  idioms:['التعابير الاصطلاحية','اعرف معنى التعابير في سياقها وقارن الاستعمال الأمريكي والبريطاني.','vocabulary'],
  review:['مراجعة أخطائي','راجع القواعد والأسئلة التي تحتاج إلى محاولة أخرى.','library']
 };
-const advancedReference=typeof module!=='undefined'&&module.exports?require('./advanced-reference-core.js'):root.EPAdvancedReference;
 const advancedReferenceTabs=Object.fromEntries(Object.entries(advancedReference.categories).map(([id,meta])=>
  [id,[meta.title[0],meta.description[0],'vocabulary']]));
 advancedReferenceTabs['all-lists']=[advancedReference.allTitle[0],'ابحث في القوائم بحسب المستوى والشاهد من الأنماط.','vocabulary'];

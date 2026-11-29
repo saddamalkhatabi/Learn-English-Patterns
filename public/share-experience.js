@@ -122,7 +122,7 @@ function shareTitle(descriptor){
  }
  if(kind==='advanced-item'){
   const row=EPAdvanced.get(section,target);
-  return row?T(row.ar,advancedEnglish(row).title):T('خدمات متقدمة','Advanced learning');
+  return row?T(row.ar,advancedEnglish(row).title):T(...EPAdvancedReference.pathTitle);
  }
  if(target==='advanced'&&section){
   return T(...advancedServiceTitle(section));

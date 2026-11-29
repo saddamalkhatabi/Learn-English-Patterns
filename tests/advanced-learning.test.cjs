@@ -29,6 +29,61 @@ test('each grammar level has original, distinct questions and feeds the comprehe
  assert.equal(content.exam('all').length,ids.size);
  assert.deepEqual(content.exam('review',['be','perfect-participle','nonexistent']).map(row=>row.id),['be','perfect-participle']);
 });
+test('the structured course offers all six levels in order beside the pattern lessons',()=>{
+ const saved=[];
+ const context=createContext({
+  EPAdvancedReference:reference,T:ar=>ar,
+  EPFilters:{save:(scope,value)=>saved.push([scope,value.level])},
+  stopSpeech(){},render(){},$(){return null},window:{scrollTo(){}},
+  advancedSection:()=>context.advancedTab,advancedTab:'hub'
+ });
+ runInContext(readFileSync(require.resolve('../public/advanced-reference-ui.js'),'utf8'),context);
+ const page=context.advancedHubHTML();
+ assert(page.includes(reference.pathTitle[0]));
+ assert.match(page,/href="#library"/);
+ assert.deepEqual([...page.matchAll(/data-course-level="([^"]+)"/g)].map(match=>match[1]),content.levels);
+ assert.equal(new Set([...page.matchAll(/data-advanced-service="([^"]+)"/g)].map(match=>match[1])).size,15);
+ context.openAdvancedLevel('B1');
+ assert.equal(context.advancedTab,'grammar');
+ assert.deepEqual(saved,[['advanced-grammar','B1']]);
+});
+test('refreshing a searchable select updates its label without invoking the page onchange',()=>{
+ const animationFrames=[],handlers={},updates=[],events=[];
+ const select={
+  value:'a',options:['a','b','c','d'],isConnected:true,getClientRects:()=>[{}],getAttribute:()=>null,closest:()=>null,
+  get selectedOptions(){return [{value:this.value,textContent:this.value.toUpperCase()}]},
+  dispatchEvent(event){events.push(event.type)}
+ };
+ const widget={
+  dataAdapter:{current:callback=>callback([{id:select.value}])},
+  trigger:(name,{data})=>updates.push([name,data[0].id])
+ };
+ let adapter;
+ const jquery=()=>({
+  select2:options=>{adapter=options.dataAdapter},data:()=>widget,
+  next:()=>({find:()=>({})}),on(){},trigger(){events.push('inline onchange')}
+ });
+ jquery.fn={select2:{amd:{require:name=>name.endsWith('/select')?function(){}:{
+  Extend(child,parent){child.prototype=Object.create(parent.prototype)}
+ }}}};
+ const context=createContext({
+  normalizeSearchTerm:String,T:ar=>ar,Event,window:{jQuery:jquery,addEventListener(){}},
+  document:{body:{},documentElement:{dir:'rtl'},querySelectorAll:selector=>selector.startsWith('select')?[select]:[],
+   addEventListener:(name,handler)=>{handlers[name]=handler}},
+  epOnViewportChange(){},MutationObserver:class{observe(){}},
+  requestAnimationFrame:callback=>animationFrames.push(callback)
+ });
+ runInContext(readFileSync(require.resolve('../public/search-experience.js'),'utf8'),context);
+ animationFrames.shift()();
+ select.value='b';
+ handlers.change();
+ animationFrames.shift()();
+ assert.deepEqual(updates,[['selection:update','a'],['selection:update','b']]);
+ assert.deepEqual(events,[]);
+ adapter.prototype.select.call({$element:[select]},{id:'c'});
+ assert.equal(select.value,'c');
+ assert.deepEqual(events,['input','change']);
+});
 test('comparisons point to taught phrases and regional idioms contain contextual examples',()=>{
  assert(content.phrases.length>=80&&content.idioms.length>=80);
  for(const row of content.phrases)assert(content.groups.phrases[row.group]&&row.example&&row.ruleEn,row.id);
@@ -158,6 +213,7 @@ test('a crawler gets a distinct title, description and fetchable image for a sha
  const base=`http://127.0.0.1:${server.address().port}/index.html`;
  const cases=[
   [share.normalize('pattern',{target:9097}),/scheduled event/],
+  [share.normalize('page',{target:'advanced'}),/المسار المنهجي للإنجليزية/],
   [share.normalize('page',{target:'advanced',section:'grammar'}),/مكتبة القواعد/],
   [share.normalize('page',{target:'advanced',section:'verbs'}),/الأفعال وتصاريفها/],
   [share.normalize('advanced-item',{target:'knock-wood',section:'idioms'}),/knock on wood/],

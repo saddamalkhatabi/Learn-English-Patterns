@@ -65,6 +65,15 @@ const categories={
 };
 
 const levels=['A1','A2','B1','B2','C1','C2'];
+const pathTitle=['المسار المنهجي للإنجليزية','Structured English course'];
+const levelTopics={
+ A1:[['الجملة الأولى','Your first sentences'],['الأسماء والضمائر وفعل الكينونة والمضارع البسيط.','Nouns, pronouns, be and the present simple.']],
+ A2:[['الوقت والخطط والمقارنة','Time, plans and comparison'],['الماضي والمستقبل، والتفضيل والتعبير عن الوجوب.','Past and future forms, comparison and obligation.']],
+ B1:[['ربط الأحداث والأفكار','Connecting events and ideas'],['الأزمنة التامّة، والشرط، والمبني للمجهول، والأسئلة غير المباشرة.','Perfect tenses, conditionals, the passive and indirect questions.']],
+ B2:[['التعبير بدقة','Expressing ideas precisely'],['الشرط المتقدم وصيغ الاحتمال والتراكيب المختصرة.','Advanced conditionals, modal forms and reduced clauses.']],
+ C1:[['الأسلوب والتوكيد','Style and emphasis'],['ترتيب الكلمات للتوكيد وصياغة الطلب والربط في اللغة الرسمية.','Word order for emphasis, formal requests and discourse links.']],
+ C2:[['دقّة المعنى في السياق','Precision in context'],['الإحالة والحذف ورفع اللبس في الجمل المركّبة.','Reference, ellipsis and resolving ambiguity in complex sentences.']]
+};
 const allTitle=['استكشف جميع القوائم','Explore all lists'];
 function matchesEvidence(row,relation){
  const lesson=row.evidence.some(item=>item.kind==='lesson');
@@ -76,7 +85,7 @@ function matchesEvidence(row,relation){
   default:return true;
  }
 }
-const api={categories,levels,allTitle,matchesEvidence};
+const api={categories,levels,pathTitle,levelTopics,allTitle,matchesEvidence};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else root.EPAdvancedReference=api;
 })(globalThis);

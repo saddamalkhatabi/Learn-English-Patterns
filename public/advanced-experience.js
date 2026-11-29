@@ -23,7 +23,7 @@ function advancedFilterText(row){
   ...(EPAdvanced.groups[advancedSection()]?.[row.group]||[])].join(' '));
 }
 function advancedSelect(id,label,items){
- return `<label>${label}<select id="advanced-${id}" onchange="resetAdvancedResults()">
+ return `<label data-no-instant-lookup>${label}<select id="advanced-${id}" data-native-select onchange="resetAdvancedResults()">
   <option value="">${T('الكل','All')}</option>
   ${items.map(([value,name])=>`<option value="${H(value)}">${H(name)}</option>`).join('')}</select></label>`;
 }
@@ -53,7 +53,6 @@ function advancedPageHTML(){
  if(advancedReferenceService(section))return header+'<div id="advanced-reference-host"></div>';
  return `${header}<div id="advanced-panel">
    ${advancedTab==='review'?advancedReviewPage():`
-    ${advancedTab==='grammar'?advancedExamLaunch():''}
     ${advancedTab==='phrases'?`<div class="buttonrow advanced-subtabs" aria-label="${T('عرض التراكيب','Phrase views')}">
      <button class="secondary" data-phrase-view="phrases" aria-pressed="${section==='phrases'}" onclick="setAdvancedPhraseView('phrases')">${T('التراكيب','Phrase patterns')}</button>
      <button class="secondary" data-phrase-view="comparisons" aria-pressed="${section==='comparisons'}" onclick="setAdvancedPhraseView('comparisons')">${T('مقارنات العبارات','Phrase comparisons')}</button></div>`:''}
@@ -62,8 +61,24 @@ function advancedPageHTML(){
      ${EPAdvanced.groups[section]?advancedSelect('group',T('التصنيف','Category'),Object.entries(EPAdvanced.groups[section]).map(([id,labels])=>[id,T(...labels)])):''}
      ${['grammar','phrases'].includes(section)?advancedSelect('level',T('المستوى','Level'),EPAdvanced.levels.map(level=>[level,level])):''}
      ${section==='idioms'?advancedSelect('region',T('الاستعمال الإقليمي','Regional usage'),Object.entries(advancedRegionLabels).map(([id,labels])=>[id,T(...labels)])):''}
-    </div>${advancedResultsHTML()}`}
+    </div>${advancedResultsHTML()}
+    ${section==='grammar'?'<div id="advanced-grammar-next" hidden></div>'+advancedExamLaunch():''}`}
   </div>`;
+}
+function paintAdvancedGrammarNext(level){
+ const host=$('#advanced-grammar-next');
+ if(!host)return;
+ const position=EPAdvancedReference.levels.indexOf(level);
+ const next=position<0?null:EPAdvancedReference.levels[position+1];
+ host.hidden=position<0;
+ host.innerHTML=position<0?'':`<section class="panel advanced-grammar-next">
+  <h2>${T(`بعد دراسة قواعد ${level}`,`After studying ${level} grammar`)}</h2>
+  <div class="buttonrow" data-no-instant-lookup>
+   <button class="primary" type="button" onclick="openAdvancedExam('${level}')">${T(`اختبر نفسك في ${level}`,`Take the ${level} test`)}</button>
+   ${next?`<button class="secondary" type="button" data-course-next="${next}" onclick="openAdvancedLevel('${next}')">${T(`تابع إلى ${next}`,`Continue to ${next}`)}</button>`:
+    `<button class="secondary" type="button" onclick="selectAdvancedService('review')">${T('راجع أخطاءك','Review your mistakes')}</button>`}
+  </div>
+ </section>`;
 }
 function advancedResultsHTML(){
  return `<p id="advanced-count" role="status" tabindex="-1"></p><div id="advanced-results" class="advanced-grid"></div>
@@ -99,7 +114,9 @@ function paintAdvancedResults(){
  const fields=reference?['query','group','level','relation']:['query','group','level','region'];
  EPFilters.controls('advanced-'+section,$('.advanced-filters'),Object.fromEntries(fields.map(id=>[id,$('#advanced-'+id)])),resetAdvancedResults);
  const rows=reference?advancedReferenceRows(section):advancedRows();
- const size=18,max=Math.max(1,Math.ceil(rows.length/size));
+ const level=$('#advanced-level')?.value;
+ const size=section==='grammar'&&level?EPAdvanced.exam(level).length||18:18;
+ const max=Math.max(1,Math.ceil(rows.length/size));
  advancedPage=Math.min(Math.max(advancedPage,0),max-1);
  $('#advanced-count').textContent=T(`${rows.length} نتيجة`,`${rows.length} results`);
  host.innerHTML=rows.length?rows.slice(advancedPage*size,(advancedPage+1)*size).map(row=>
@@ -110,13 +127,14 @@ function paintAdvancedResults(){
  paging.children[0].disabled=advancedPage===0;
  paging.children[1].textContent=`${advancedPage+1} / ${max}`;
  paging.children[2].disabled=advancedPage===max-1;
+ if(section==='grammar')paintAdvancedGrammarNext(level);
  EP.apply();
 }
 function advancedCard(section,row){
  const name=section==='idioms'?T(...advancedRegionLabels[advancedRegion(row)]):
   row.level||T('مقارنة','Comparison');
  const title=advancedTitle(section,row),english=title===englishDisplay(advancedEnglish(row).title,row);
- return `<details class="advanced-card panel" data-advanced-id="${row.id}"><summary>
+ return `<details class="advanced-card panel" data-advanced-id="${row.id}"><summary data-no-instant-lookup>
   <span class="advanced-card-title"><b ${english?'lang="en" dir="ltr"':''}>${H(title)}</b>
   <small>${H(english?row.ar:row.en)}</small></span><span class="chip">${H(name)}</span>
  </summary><div class="advanced-card-body">${advancedDetails(section,row)}</div></details>`;

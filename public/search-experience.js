@@ -232,7 +232,9 @@ const EPSearch=(()=>{
    const stamp=[current?.value,current?.textContent,select.disabled].join('|');
    if(selections.get(select)!==stamp){
     selections.set(select,stamp);
-    control.trigger('change.select2');
+    // A jQuery change event also calls inline onchange handlers, which may rebuild the whole view.
+    const widget=control.data('select2');
+    widget.dataAdapter.current(data=>widget.trigger('selection:update',{data}));
    }
   }
  }

@@ -11,9 +11,40 @@
 .advanced-library-hero p, .advanced-service-heading p { font-size: 1rem; line-height: 1.7; margin: .65rem 0 1.05rem; }
 .advanced-library-hero p { color: #dcece3; }
 .advanced-library-hero .primary { background: #e7f4e5; color: #174338; border-color: #e7f4e5; }
+.advanced-library-hero a.secondary { color: #fff; background: transparent; border-color: #8daea5; }
+.advanced-library-hero a.secondary:hover { background: #29544a; }
 .advanced-library-hero img { width: 100%; height: 100%; max-height: 20rem; min-height: 14rem; object-fit: cover; }
 .advanced-service-section { margin-block: 1.6rem 2rem; }
-.advanced-service-section h2 { margin: 0 0 .8rem; }
+.advanced-service-section h2, .advanced-service-section h3 { margin: 0 0 .8rem; }
+.advanced-course-levels {
+ display: grid;
+ grid-template-columns: repeat(3,minmax(0,1fr));
+ list-style: none;
+ padding: 0;
+ margin: 0;
+ gap: .65rem;
+}
+.advanced-course-levels button {
+ display: grid;
+ grid-template-columns: max-content minmax(0,1fr);
+ align-content: start;
+ align-items: center;
+ gap: .25rem .6rem;
+ width: 100%;
+ height: 100%;
+ padding: .85rem;
+ border: 1px solid #cbdacd;
+ border-radius: .8rem;
+ background: #fff;
+ color: #173c36;
+ text-align: start;
+}
+.advanced-course-levels button:hover { background: #eff7ec; border-color: #639180; }
+.advanced-course-levels bdi { background: #e4f0e4; border-radius: .45rem; padding: .22rem .48rem; font-weight: 700; }
+.advanced-course-levels small { grid-column: 1/-1; color: #3c5c51; font-size: .88rem; line-height: 1.55; }
+.advanced-reference-heading { margin-block-end: 0; }
+.advanced-grammar-next { margin-block-start: 1rem; }
+.advanced-grammar-next h2 { font-size: 1.12rem; margin: 0 0 .65rem; }
 .advanced-service-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,13rem),1fr)); gap: .85rem; }
 .advanced-service-tile {
  display: flex;
@@ -148,6 +179,7 @@
  .advanced-service-tile img { height: 5.5rem; }
  .advanced-service-tile > span { padding: .65rem; }
  .advanced-service-navigation label { flex: 1 1 100%; }
+ .advanced-course-levels { grid-template-columns: minmax(0,1fr); }
  .ep-share-service .share-label { display: none; }
  .ep-share-service .share-icon { margin: 0; }
  .ep-share-service { min-width: 2.35rem; }

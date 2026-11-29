@@ -8,45 +8,60 @@ const advancedOriginalServices={
 const advancedAllLists='all-lists';
 const advancedReferenceCategories=EPAdvancedReference.categories;
 const advancedReferenceService=id=>Object.hasOwn(advancedReferenceCategories,id)||id===advancedAllLists;
+const advancedServiceGroups=[
+ ['word-classes',['الكلمات ووظائفها','Word classes'],['nouns','pronouns','verbs','adjectives','adverbs','prepositions']],
+ ['sentence-building',['بناء الجمل والعبارات','Sentences and phrases'],['structures','auxiliaries','connectors','phrases','comparisons']],
+ ['usage-and-review',['الاستعمال والمراجعة','Usage and review'],['regions','idioms','grammar','review']]
+];
 let advancedReferenceData=null,advancedReferenceRequest=null,advancedReferenceFailed=false;
 
 function advancedServiceTitle(id){
  if(id===advancedAllLists)return EPAdvancedReference.allTitle;
- return (advancedReferenceCategories[id]||advancedOriginalServices[id])?.title||
-  ['خدمات متقدمة','Advanced learning'];
+ return (advancedReferenceCategories[id]||advancedOriginalServices[id])?.title||EPAdvancedReference.pathTitle;
 }
 function advancedServiceTile(id,{title,description,image,photo}){
  const cover=image||`assets/scenes/conversations/${photo}.webp`;
- return `<button class="advanced-service-tile" type="button" data-advanced-service="${id}" onclick="selectAdvancedService('${id}')">
+ return `<button class="advanced-service-tile" type="button" data-advanced-service="${id}" data-no-instant-lookup onclick="selectAdvancedService('${id}')">
   <img src="${cover}" width="360" height="180" alt="" loading="lazy" decoding="async">
   <span><strong>${T(...title)}</strong><small>${T(...description)}</small></span>
  </button>`;
 }
 function advancedHubHTML(){
  return `<section class="advanced-library-hero">
-  <div><h1 tabindex="-1" data-advanced-heading>${T('الخدمات المتقدمة','Advanced learning')}</h1>
-   <p>${T('ارجع إلى القوائم والأمثلة من A1 إلى C2، وافتح دروس الأنماط التي وردت فيها.','Browse lists and examples from A1 to C2, then open the pattern lessons that use them.')}</p>
-   <button class="primary" type="button" onclick="selectAdvancedService('${advancedAllLists}')">${T('ابحث في جميع القوائم','Search all lists')}</button>
+  <div><h1 tabindex="-1" data-advanced-heading>${T(...EPAdvancedReference.pathTitle)}</h1>
+   <p>${T('ادرس القواعد والأزمنة وتراكيب الجمل بترتيب متدرّج من A1 إلى C2. اقرأ الشرح والأمثلة، ثم اختبر فهمك وطبّق ما تعلّمته في دروس الأنماط.','Study grammar, tenses and sentence structure in order from A1 to C2. Read the rules and examples, test your understanding, then apply it in the pattern lessons.')}</p>
+   <div class="buttonrow" data-no-instant-lookup>
+    <button class="primary" type="button" onclick="openAdvancedLevel('A1')">${T('ابدأ من A1','Start at A1')}</button>
+    <a class="secondary" href="#library">${T('تعلّم من خلال الأنماط','Learn through patterns')}</a>
+   </div>
   </div>
   <img src="assets/home/vocabulary.webp" width="480" height="260" alt="" decoding="async">
  </section>
- <section class="advanced-service-section" aria-labelledby="advanced-reference-title">
-  <h2 id="advanced-reference-title">${T('القوائم والمراجع','Lists and references')}</h2>
-  <div class="advanced-service-grid">${Object.entries(advancedReferenceCategories).map(([id,meta])=>advancedServiceTile(id,meta)).join('')}</div>
+ <section class="advanced-service-section" aria-labelledby="advanced-course-title">
+  <h2 id="advanced-course-title">${T('ادرس القواعد حسب المستوى','Study grammar by level')}</h2>
+  <ol class="advanced-course-levels">${EPAdvancedReference.levels.map(level=>{
+   const [title,description]=EPAdvancedReference.levelTopics[level];
+   return `<li><button type="button" data-course-level="${level}" data-no-instant-lookup onclick="openAdvancedLevel('${level}')">
+    <bdi>${level}</bdi><strong>${T(...title)}</strong><small>${T(...description)}</small></button></li>`;
+  }).join('')}</ol>
  </section>
- <section class="advanced-service-section" aria-labelledby="advanced-practice-title">
-  <h2 id="advanced-practice-title">${T('الشرح والتدريب','Lessons and practice')}</h2>
-  <div class="advanced-service-grid">${Object.entries(advancedOriginalServices).map(([id,meta])=>advancedServiceTile(id,meta)).join('')}</div>
- </section>`;
+ <div class="sectionhead advanced-reference-heading"><h2>${T('المراجع حسب الموضوع','References by topic')}</h2>
+  <button class="secondary" type="button" data-no-instant-lookup onclick="selectAdvancedService('${advancedAllLists}')">${T('ابحث في جميع القوائم','Search all lists')}</button>
+ </div>
+ ${advancedServiceGroups.map(([key,title,ids])=>`<section class="advanced-service-section" aria-labelledby="advanced-group-${key}">
+  <h3 id="advanced-group-${key}">${T(...title)}</h3>
+  <div class="advanced-service-grid">${ids.map(id=>advancedServiceTile(id,advancedReferenceCategories[id]||advancedOriginalServices[id])).join('')}</div>
+ </section>`).join('')}`;
 }
 function advancedServiceHeader(section){
  const meta=advancedReferenceCategories[section]||advancedOriginalServices[section];
- const services=[advancedAllLists,...Object.keys(advancedReferenceCategories),...Object.keys(advancedOriginalServices)];
- return `<div class="advanced-service-navigation">
-  <button class="secondary" type="button" onclick="selectAdvancedService('hub',true,true)">${T('كل الخدمات المتقدمة','All advanced services')}</button>
-  <label>${T('انتقل إلى خدمة','Go to a service')}
-   <select id="advanced-service-picker" onchange="selectAdvancedService(this.value)">
-    ${services.map(id=>`<option value="${id}" ${id===section?'selected':''}>${T(...advancedServiceTitle(id))}</option>`).join('')}
+ const option=id=>`<option value="${id}" ${id===section?'selected':''}>${T(...advancedServiceTitle(id))}</option>`;
+ return `<div class="advanced-service-navigation" data-no-instant-lookup>
+  <button class="secondary" type="button" onclick="selectAdvancedService('hub')">${T('العودة إلى خريطة المسار','Back to the course map')}</button>
+  <label>${T('انتقل إلى قسم','Go to a section')}
+   <select id="advanced-service-picker" data-native-select onchange="selectAdvancedService(this.value)">
+    ${option(advancedAllLists)}
+    ${advancedServiceGroups.map(([,title,ids])=>`<optgroup label="${H(T(...title))}">${ids.map(option).join('')}</optgroup>`).join('')}
    </select>
   </label>
  </div>
@@ -55,22 +70,28 @@ function advancedServiceHeader(section){
   <p>${meta?T(...meta.description):T('ابحث بكلمة أو مستوى أو نوع الشاهد عبر كل القوائم.','Search every list by word, level or evidence source.')}</p>
  </div>`;
 }
-function selectAdvancedService(id,focus=true,restoreTile=false){
- if(id!=='hub'&&!advancedReferenceService(id)&&!Object.hasOwn(advancedOriginalServices,id))return;
+function selectAdvancedService(id){
+ if(id===advancedSection()||id!=='hub'&&!advancedReferenceService(id)&&!Object.hasOwn(advancedOriginalServices,id))return;
  stopSpeech();
- const previous=advancedSection();
  if(id==='phrases'||id==='comparisons'){
   advancedTab='phrases';advancedPhraseView=id;
  }else advancedTab=id;
  advancedPage=0;
  render();
- if(focus){
-  const tile=restoreTile&&$(`.advanced-service-tile[data-advanced-service="${previous}"]`);
-  const target=tile||$('[data-advanced-heading]');
-  target?.focus({preventScroll:true});
-  if(tile)tile.scrollIntoView({block:'nearest'});
-  else window.scrollTo(0,0);
+ $('[data-advanced-heading]')?.focus({preventScroll:true});
+ window.scrollTo(0,0);
+}
+function openAdvancedLevel(level){
+ if(!EPAdvancedReference.levels.includes(level))return;
+ EPFilters.save('advanced-grammar',{level});
+ if(advancedSection()!=='grammar'){
+  selectAdvancedService('grammar');
+  return;
  }
+ for(const id of ['query','group','level'])$('#advanced-'+id).value=id==='level'?level:'';
+ resetAdvancedResults();
+ $('[data-advanced-heading]')?.focus({preventScroll:true});
+ window.scrollTo(0,0);
 }
 function loadAdvancedReference(){
  if(advancedReferenceRequest)return;
@@ -205,7 +226,7 @@ function advancedReferenceCard(section,row){
   row.evidence.length?T('شاهد من الأرشيف','Archive example'):T('أمثلة جديدة','New examples');
  const newExamples=row.category==='regions'?[]:row.examples.flatMap((example,i)=>row.evidence.some(item=>item.en===example)?
   []:[advancedReferenceModel(example,row.translations[i])]);
- return `<details class="advanced-card advanced-reference-card panel" data-reference-id="${row.category}/${row.id}"><summary>
+ return `<details class="advanced-card advanced-reference-card panel" data-reference-id="${row.category}/${row.id}"><summary data-no-instant-lookup>
   <span class="advanced-card-title"><b lang="en" dir="ltr">${H(row.en)}</b><small>${H(row.ar)}</small><span class="advanced-card-origin">${priorTitle}</span></span>
   <bdi class="chip">${row.level}</bdi>
  </summary><div class="advanced-card-body">
