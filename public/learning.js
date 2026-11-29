@@ -26,25 +26,26 @@ function lessonStageTarget(){return ({2:'.lesson-question',3:'.answerbank',4:'#p
 function patternLessonCardLabel(id){
  return (state.done[id]?T('راجع النمط','Review pattern'):T('تعلّم النمط','Study pattern'))+' ←';
 }
-function openPatternLesson(id,opener=document.activeElement,initialStage=0){
+function openPatternLesson(id,opener=document.activeElement,initialStage=0,exampleId=''){
  const show=()=>{
   if(!patterns.some(pattern=>pattern.id===id)){
    toast(T('تعذّر تحميل الدرس.','Could not load the lesson.'));
    return;
   }
-  openLesson(id,initialStage,opener);
+  openLesson(id,initialStage,opener,exampleId);
  };
  if(PILOT&&learningMeta(id))return show();
  return Promise.all([pilotReady,learningReady]).then(show);
 }
-function openLesson(id,s=0,opener=document.activeElement){
+function openLesson(id,s=0,opener=document.activeElement,exampleId=''){
  const dialog=$('#lesson');
  if(!dialog.open)lessonOpener=opener;
  stopSpeech({keepReferencePlayer:page==='references'});
  current=patterns.find(p=>p.id===id)||patterns[0];
  stage=lessonStageOrder.includes(Number(s))?Number(s):0;
  lessonPictureSeen=new Set();
- example=0;built=[];passed=false;auto=false;examCursor=0;
+ example=exampleId?Math.max(0,sentenceRows(id).findIndex(row=>row.id===exampleId)):0;
+ built=[];passed=false;auto=false;examCursor=0;
  if(!state.seen.includes(current.id))state.seen.push(current.id);
  state.last=current.id;state.stage=stage;persist();
  renderLesson();

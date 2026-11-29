@@ -1,5 +1,7 @@
 const assert=require('node:assert/strict');
 const test=require('node:test');
+const {readFileSync}=require('node:fs');
+const {createContext,runInContext}=require('node:vm');
 const {make,makeJourney}=require('../public/scene-guide.js');
 const scenes=require('../public/idea-scenes.json').scenes;
 const levels=require('../public/learning-levels.json');
@@ -10,6 +12,34 @@ const dialogues=new Map([...require('../public/dialogues.json').dialogues,...req
 const forms=new Map(['pilot','expansion-media'].flatMap(name=>require('../public/'+name+'.json').patterns)
  .map(pattern=>[pattern.id,pattern.form]));
 const patternForm=id=>forms.get(id);
+
+test('the screen-sharing coach keeps its native controls and open models when a word changes',()=>{
+ const scene={...byId.get('idea-home-01'),learningLevel:'A1'};
+ const choice=scene.words.findIndex(word=>word.en==='teapot');
+ const model={open:true};
+ let focused=false;
+ const host={innerHTML:'',querySelector:selector=>selector==='[data-scene-guide-models]'?model:null};
+ const controls={'#scene-assistant-step':host,'#scene-assistant-focus':{focus(){focused=true}}};
+ const context=createContext({
+  T:ar=>ar,H:value=>value,EP:{ar:value=>value},EPSceneGuide:{make,makeJourney},
+  EPTeaching:{indices:()=>[]},PILOT:{patterns:[...forms].map(([id,form])=>({id,form}))},
+  currentIdeaScene:()=>scene,$:selector=>controls[selector],stopSpeech(){},
+  englishIndexedMarkup:(text,row,markup)=>markup(text),englishTextMarkup:text=>text,
+  englishDisplay:text=>text,comparisonModel:text=>text,vocabularyEntryFor:()=>null,hasIdeaPoint:()=>false
+ });
+ runInContext(readFileSync(require.resolve('../public/scene-assistant.js'),'utf8'),context);
+ assert.match(context.sceneAssistantPanel(scene),/<summary data-no-instant-lookup>كيف أتدرّب/);
+ context.setSceneAssistantFocus(String(choice));
+ assert.match(host.innerHTML,/<select id="scene-assistant-focus" data-native-select/);
+ assert.match(host.innerHTML,new RegExp(`<option value="${choice}" selected>teapot`));
+ assert.match(host.innerHTML,/<details[^>]*data-scene-guide-models open><summary data-no-instant-lookup>الترجمة والنماذج/);
+ assert.match(host.innerHTML,/<p class="scene-assistant-question"[^>]*>[^<]*teapot/);
+ assert.equal(focused,true);
+ model.open=false;
+ context.setSceneAssistantFocus('');
+ assert.doesNotMatch(host.innerHTML,/<details[^>]*data-scene-guide-models open>/);
+ assert.doesNotMatch(host.innerHTML,new RegExp(`<option value="${choice}" selected>`));
+});
 
 test('photo guides have distinct bilingual rounds with playable lines and real anchors',()=>{
  const all=scenes.map(scene=>{

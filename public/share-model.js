@@ -11,7 +11,7 @@ const sections={
  comparisons:['المقارنات','قارن التراكيب القريبة لتعرف متى يناسبك كل منها.','comparisons'],
  references:['الألف جملة (نمط)','استكشف الجمل والتراكيب والأغراض وتدرّب بمسار الاستماع الذي تختاره.','references'],
  vocabulary:['أطلس المفردات','اعثر على الكلمة في سياق الجملة والصورة والمحادثة.','vocabulary'],
- advanced:['خدمات متقدمة','قارن تراكيب العبارات، وراجع القواعد، وتعلّم التعابير الاصطلاحية.','comparisons'],
+ advanced:['خدمات متقدمة','تصفّح قوائم اللغة وشواهدها من الأنماط، وراجع القواعد والتراكيب والتعابير.','vocabulary'],
  progress:['التقدّم والمراجعة','راجع ما تعلّمته وخطط لممارستك التالية.','library'],
  path:['خطة التعلّم','اختر مستوى وابدأ بأنماط تناسب خطوتك التالية.','library'],
  curriculum:['فهرس الأنماط','ابحث في الأنماط المصنفة حسب المستوى.','library'],
@@ -32,6 +32,11 @@ const advancedTabs={
  idioms:['التعابير الاصطلاحية','اعرف معنى التعابير في سياقها وقارن الاستعمال الأمريكي والبريطاني.','vocabulary'],
  review:['مراجعة أخطائي','راجع القواعد والأسئلة التي تحتاج إلى محاولة أخرى.','library']
 };
+const advancedReference=typeof module!=='undefined'&&module.exports?require('./advanced-reference-core.js'):root.EPAdvancedReference;
+const advancedReferenceTabs=Object.fromEntries(Object.entries(advancedReference.categories).map(([id,meta])=>
+ [id,[meta.title[0],meta.description[0],'vocabulary']]));
+advancedReferenceTabs['all-lists']=[advancedReference.allTitle[0],'ابحث في القوائم بحسب المستوى والشاهد من الأنماط.','vocabulary'];
+const advancedSections={...advancedTabs,...advancedReferenceTabs,hub:sections.advanced};
 const list=(value,options,fallback)=>options.includes(value)?value:fallback;
 const key=value=>typeof value==='string'&&/^[a-z0-9-]{1,80}$/.test(value)?value:'';
 const level=(value,allowApproximate=false)=>list(value,allowApproximate?['','A1–A2','A2–B1','B1–B2']:['','A1','A2','B1','B2','C1','C2'],'');
@@ -45,7 +50,7 @@ const serviceActions={
  'scene-studio':['photos','photo','journeys','journey','pictures'],
  dialogues:['playlist','dialogue'],comparisons:['listen','read'],
  references:['results','pictures','words','sentence'],vocabulary:['atlas','term'],
- advanced:['phrases','comparisons','grammar','idioms','review','exam'],
+ advanced:['phrases','comparisons','grammar','idioms','review','exam',...Object.keys(advancedReferenceTabs)],
  progress:['summary'],path:['levels'],curriculum:['filters'],routes:['route-list'],catalog:['scenes'],
  stories:['story'],review:['cards'],settings:['preferences','offline'],archive:['backups'],quality:['status'],production:['coverage']
 };
@@ -58,7 +63,8 @@ const viewFilters={
  dialogues:{conversations:['query','level','purpose','category','visual','status','pattern']},
  comparisons:{comparisons:['query','level','type','size','purpose']},
  vocabulary:{vocabulary:['query','type','collection','pattern','level','regional']},
- advanced:Object.fromEntries(Object.keys(advancedTabs).map(id=>['advanced-'+id,['query','group','level','region']])),
+ advanced:Object.fromEntries(Object.keys({...advancedTabs,...advancedReferenceTabs}).map(id=>
+  ['advanced-'+id,['query','group','level',Object.hasOwn(advancedReferenceTabs,id)?'relation':'region']])),
  curriculum:{curriculum:['query','status','group','level']},
  catalog:{'scene-catalog':['query','pattern','level','purpose']}
 };
@@ -75,7 +81,7 @@ function serviceView(target,s={}){
  }
  if(target==='scene-studio')view.mode=list(s.mode,['photos','journeys'],'photos');
  if(target==='purposes')view.purpose=key(s.purpose);
- if(target==='advanced')view.section=list(s.section,Object.keys(advancedTabs),'phrases');
+ if(target==='advanced')view.section=list(s.section,Object.keys(advancedSections),'hub');
  if(target==='dialogues')view.priority=list(s.priority,['image','text'],'image');
  if(target==='vocabulary')view.voice=list(s.voice,['male','female'],'male');
  if(target==='comparisons')view.options={voice:list(s.options?.voice,['male','female','alternate'],'alternate'),
@@ -121,7 +127,7 @@ function referencePlan(source){
 function normalize(kind,descriptor={}){
  const target=descriptor.target;
  if(kind==='page'&&Object.hasOwn(sections,target)){
-  const section=target==='advanced'&&Object.hasOwn(advancedTabs,descriptor.section)?descriptor.section:'';
+  const section=target==='advanced'&&Object.hasOwn(advancedSections,descriptor.section)?descriptor.section:'';
   return {kind,target,section};
  }
  if(kind==='service'&&Object.hasOwn(sections,target)){
@@ -177,6 +183,6 @@ function link(base,descriptor){
  if(descriptor.pictureAuto===false)url.searchParams.set('auto','off');
  return url;
 }
-const api={sections,advancedTabs,serviceActions,viewFilters,normalize,read,link,destination};
+const api={sections,advancedTabs:advancedSections,serviceActions,viewFilters,normalize,read,link,destination};
 if(typeof module==='object')module.exports=api;else root.EPShare=api;
 })(globalThis);

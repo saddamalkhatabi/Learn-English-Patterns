@@ -1,8 +1,12 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {once}=require('node:events');
+const {readFileSync}=require('node:fs');
+const {createContext,runInContext}=require('node:vm');
 const content=require('../public/advanced-curriculum.js');
 const share=require('../public/share-model.js');
+const reference=require('../public/advanced-reference-core.js');
+const referenceData=require('../public/advanced-reference.json');
 const {createServer}=require('../server.js');
 
 test('each grammar level has original, distinct questions and feeds the comprehensive review',()=>{
@@ -38,6 +42,70 @@ test('comparisons point to taught phrases and regional idioms contain contextual
   if(row.uk)assert(row.ukExample&&row.en!==row.uk,row.id);
  }
  assert.equal(content.get('idioms','knock-wood').uk,'touch wood');
+});
+test('reference lists reproduce the original examples and point to published lessons or archive entries',()=>{
+ const {build}=require('../scripts/build-advanced-reference.cjs');
+ assert.deepEqual(referenceData,build());
+ const lessons=['pilot','expansion-media'].flatMap(name=>require(`../public/${name}.json`).sentences);
+ const sources={
+  lesson:new Map(lessons.map(row=>[row.id,row])),
+  archive:new Map(require('../public/source-corpus.json').sentences.map(row=>[row.id,row]))
+ };
+ for(const [category,rows] of Object.entries(referenceData.entries)){
+  const meta=reference.categories[category];
+  assert(rows.length&&meta);
+  for(const row of rows){
+   assert(meta.groups[row.group]&&reference.levels.includes(row.level)&&row.examples.length);
+   assert.equal(row.translations.length,category==='regions'?1:row.examples.length);
+   if(category==='verbs')assert.equal(row.forms.length,5);
+   if(row.practiceId)assert(content.get('grammar',row.practiceId));
+   for(const item of row.evidence){
+    const original=sources[item.kind].get(item.id);
+    assert(original,item.id);
+    assert.equal(original.en,item.en,item.id);
+    assert.equal(original.ar,item.ar,item.id);
+    if(item.kind==='lesson')assert.equal(item.patternId,original.pattern_id,item.id);
+   }
+  }
+ }
+ const go=referenceData.entries.verbs.find(row=>row.id==='go');
+ assert.deepEqual(go.forms,['go','goes','went','gone','going']);
+ assert(go.evidence.some(item=>item.en==='I went home after lunch.'&&item.kind==='lesson'));
+});
+test('the gap filter includes archive-only examples and can be shared with a level',()=>{
+ const rows=Object.values(referenceData.entries).flat();
+ const archiveOnly=rows.find(row=>reference.matchesEvidence(row,'no-lesson')&&reference.matchesEvidence(row,'archive'));
+ const fresh=rows.find(row=>reference.matchesEvidence(row,'fresh'));
+ assert(archiveOnly&&fresh);
+ assert(!reference.matchesEvidence(archiveOnly,'fresh'));
+ assert(reference.matchesEvidence(fresh,'no-lesson'));
+ assert(!reference.matchesEvidence(fresh,'lesson'));
+ const descriptor=share.normalize('service',{target:'advanced',action:'all-lists',view:{section:'all-lists',filters:{
+  'advanced-all-lists':{group:'prepositions',level:'A2',relation:'no-lesson'}
+ }}});
+ const url=share.link('https://english.example/',descriptor);
+ assert.equal(url.hash,'#advanced');
+ assert.equal(descriptor.view.filters['advanced-all-lists'].relation,'no-lesson');
+ assert.deepEqual(share.read(url.searchParams),descriptor);
+});
+test('opening a reference example starts the existing lesson at that sentence',async()=>{
+ const {patternId,id}=referenceData.entries.verbs.find(row=>row.id==='go').evidence[0];
+ const pilot=require('../public/expansion-media.json');
+ assert.notEqual(pilot.sentences.find(row=>row.pattern_id===patternId).id,id);
+ const dialog={open:false,showModal(){this.open=true}};
+ const pending=new Promise(()=>{});
+ const context=createContext({
+  window:{addEventListener(){}},document:{activeElement:{}},PILOT:pilot,page:'advanced',
+  patterns:pilot.patterns,epFetchJSON:()=>pending,pilotReady:pending,
+  $:()=>dialog,stopSpeech(){},persist(){},playLessonStageCue(){},state:{seen:[]},rendered:null
+ });
+ runInContext(readFileSync(require.resolve('../public/learning.js'),'utf8'),context);
+ runInContext(`CURRICULUM={patterns}; renderLesson=()=>{rendered=lessonScene().id}; revealLessonTarget=()=>{};`,context);
+ await context.openPatternLesson(patternId,context.document.activeElement,0,id);
+ assert.equal(context.rendered,id);
+ assert.equal(dialog.open,true);
+ context.openLesson(patternId);
+ assert.equal(context.rendered,pilot.sentences.find(row=>row.pattern_id===patternId).id);
 });
 test('shared plans round-trip typed settings without copying learner progress',()=>{
  const coach=share.normalize('coach-plan',{plan:{version:1,patternIds:[9097,12,9097,-4],purposeId:'schedule',
@@ -91,6 +159,7 @@ test('a crawler gets a distinct title, description and fetchable image for a sha
  const cases=[
   [share.normalize('pattern',{target:9097}),/scheduled event/],
   [share.normalize('page',{target:'advanced',section:'grammar'}),/مكتبة القواعد/],
+  [share.normalize('page',{target:'advanced',section:'verbs'}),/الأفعال وتصاريفها/],
   [share.normalize('advanced-item',{target:'knock-wood',section:'idioms'}),/knock on wood/],
   [share.normalize('coach-plan',{plan:{version:1,patternIds:[9097],expandVocabulary:true}}),/توسيع المفردات/],
   [share.normalize('reference-plan',{plan:{version:1,patternStrategy:'purpose',section:'patterns',query:'"><script>PRIVATE<\/script>'}}),/الغرض ثم الجملة/]

@@ -24,7 +24,7 @@ function sceneAssistantPanel(scene){
  const open=sceneAssistantIsOpen(scene),level=sceneAssistantLevel(scene);
  return `<aside id="scene-assistant" class="scene-ai scene-assistant" aria-labelledby="scene-assistant-title" ${open?'':'hidden'}>
   <h3 id="scene-assistant-title">${T('مساعد مشاركة الشاشة','Screen-sharing coach')} · ${level}</h3>
-  <details class="idea-disclosure"><summary>${T('كيف أتدرّب مع مساعدي؟','How do I practise with my assistant?')}</summary>
+  <details class="idea-disclosure"><summary data-no-instant-lookup>${T('كيف أتدرّب مع مساعدي؟','How do I practise with my assistant?')}</summary>
    <p>${T('ابدأ محادثة صوتية في تطبيق المساعد وشارك تبويب التمرين. الصق تعليمات الجلسة، ثم انطق الطلب الحالي. يمكنك سماع النماذج الصوتية هنا أيضًا.','Start a voice conversation in your assistant and share this tab. Paste the session instructions, then say the current cue aloud. You can also hear the model lines here.')}</p>
    ${scene.journey?`<p>${T('قل «Next photo» عند الانتقال إلى اللقطة التالية، أو «Swap roles» لتبادل الدورين مع المساعد.','Say “Next photo” when you move to the next frame, or “Swap roles” to switch roles with the assistant.')}</p>`:''}</details>
   <div id="scene-assistant-step">${open?sceneAssistantStep(scene):''}</div>
@@ -93,7 +93,7 @@ function sceneAssistantTerms(scene,question){
  return `<ul class="scene-assistant-terms">${items.join('')}</ul>`;
 }
 
-function sceneAssistantStep(scene){
+function sceneAssistantStep(scene,modelsOpen=false){
  const guide=sceneAssistantGuide(scene),{questions}=guide;
  const index=sceneAssistantIndex(scene,questions.length),question=questions[index],mode=sceneAssistantMode(scene);
  const model=question.model;
@@ -106,15 +106,15 @@ function sceneAssistantStep(scene){
    <strong>${T(...question.label)} <small><bdi>${index+1}/${questions.length}</bdi></small></strong>
    <button type="button" data-scene-guide-step="1" class="secondary" onclick="stepSceneAssistant(1)" ${index===questions.length-1?'disabled':''}>${T('التالي','Next')}</button>
   </div>
-  ${scene.words?.length?`<label class="scene-assistant-focus">${T('اختر كلمة لهذه الجولة','Choose a word for this round')}
-   <select id="scene-assistant-focus" onchange="setSceneAssistantFocus(this.value)">
+  ${scene.words?.length?`<label class="scene-assistant-focus" for="scene-assistant-focus" data-no-instant-lookup>${T('اختر كلمة لهذه الجولة','Choose a word for this round')}
+   <select id="scene-assistant-focus" data-native-select onchange="setSceneAssistantFocus(this.value)">
     <option value="">${T('من تفاصيل المشهد','From the scene')}</option>
     ${scene.words.map((word,index)=>`<option value="${index}" ${index===sceneAssistantFocusWords.get(sceneAssistantKey(scene))?'selected':''}>${H(englishDisplay(word.en,word))}</option>`).join('')}
    </select></label>`:''}
   ${sceneAssistantFrames(guide,question,index)}
   ${question.goal?`<p class="lesson-hint">${H(T(question.goal[1],question.goal[0]))}</p>`:''}
   ${model?`<div class="buttonrow"><b class="pattern-form" lang="en" dir="ltr">${H(model.form)}</b>
-   ${model.id?`<button type="button" class="textlink" onclick="openLinkedLearning('lesson',${model.id})">${T('درس النمط','Pattern lesson')} ↗</button>`:''}</div>`:''}
+   ${model.id?`<button type="button" class="textlink" data-no-instant-lookup onclick="openLinkedLearning('lesson',${model.id})">${T('درس النمط','Pattern lesson')} ↗</button>`:''}</div>`:''}
   <p class="scene-assistant-cue-label">${T('قل للمساعد','Say to your assistant')}</p>
   <p class="scene-assistant-question" lang="en" dir="ltr">${englishIndexedMarkup(question.en,question,
    text=>sceneAssistantQuestionMarkup(question,text))}</p>
@@ -128,7 +128,7 @@ function sceneAssistantStep(scene){
    ${sceneAssistantAtlasButton(question)}
   </div>
   <p class="scene-assistant-audio" data-scene-guide-audio role="status"></p>
-  <details class="idea-disclosure"><summary>${T('الترجمة والنماذج','Translation and model lines')}</summary>
+  <details class="idea-disclosure" data-scene-guide-models ${modelsOpen?'open':''}><summary data-no-instant-lookup>${T('الترجمة والنماذج','Translation and model lines')}</summary>
    ${EP.ar(question.ar)}
    <p lang="en" dir="ltr">${englishTextMarkup(question.answer[0],{ar:question.answer[1]})}</p>${EP.ar(question.answer[1])}
    ${question.turn&&question.turn[0]!==question.answer[0]?`<p class="lesson-hint">${T('ردّ يمكنك تجربته','A reply you can try')}</p>
@@ -141,7 +141,8 @@ function sceneAssistantStep(scene){
 function refreshSceneAssistant(scene,withAtlas=false){
  const host=$('#scene-assistant-step');
  if(!host||!scene)return;
- host.innerHTML=sceneAssistantStep(scene);
+ const modelsOpen=host.querySelector('[data-scene-guide-models]')?.open;
+ host.innerHTML=sceneAssistantStep(scene,modelsOpen);
  if(withAtlas&&!vocabularyData)loadVocabulary().then(data=>{
   if(!data||!host.isConnected||currentIdeaScene()?.id!==scene.id)return;
   const {questions}=sceneAssistantGuide(scene),question=questions[sceneAssistantIndex(scene,questions.length)];
@@ -172,10 +173,12 @@ function setSceneAssistantMode(mode){
 function setSceneAssistantFocus(value){
  const scene=currentIdeaScene();
  if(!scene?.words?.length)return;
+ const index=value===''?null:Number(value);
+ if(index!==null&&(!Number.isInteger(index)||!scene.words[index]))return;
  stopSceneAssistantAudio();
  const key=sceneAssistantKey(scene);
- if(value==='')sceneAssistantFocusWords.delete(key);
- else sceneAssistantFocusWords.set(key,Number(value));
+ if(index===null)sceneAssistantFocusWords.delete(key);
+ else sceneAssistantFocusWords.set(key,index);
  refreshSceneAssistant(scene);
  $('#scene-assistant-focus')?.focus({preventScroll:true});
 }

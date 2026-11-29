@@ -86,6 +86,7 @@ const serviceLabels={
  coverage:['تغطية المحتوى','Content coverage']
 };
 function shareServiceLabel(action){
+ if(advancedReferenceService(action))return T(...advancedServiceTitle(action));
  return T(...(serviceLabels[action]||serviceLabels.view));
 }
 function pageShareServices(target){
@@ -124,8 +125,7 @@ function shareTitle(descriptor){
   return row?T(row.ar,advancedEnglish(row).title):T('خدمات متقدمة','Advanced learning');
  }
  if(target==='advanced'&&section){
-  if(section==='comparisons')return T('مقارنات العبارات','Phrase comparisons');
-  return T(...advancedTabs[section]);
+  return T(...advancedServiceTitle(section));
  }
  return T(...epLabel(target));
 }
@@ -251,7 +251,7 @@ function restoreSharedPlan(){
 }
 function setSharedAdvancedSection(section){
  if(section==='phrases'||section==='comparisons'){advancedTab='phrases';advancedPhraseView=section}
- else if(advancedTabs[section])advancedTab=section;
+ else if(section==='hub'||advancedReferenceService(section)||Object.hasOwn(advancedOriginalServices,section))advancedTab=section;
  advancedPage=0;
 }
 function applySharedLocals(target,view){

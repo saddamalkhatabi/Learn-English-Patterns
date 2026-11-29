@@ -1,10 +1,4 @@
-const advancedTabs={
- phrases:['تراكيب العبارات','Phrase patterns'],
- grammar:['مكتبة القواعد','Grammar library'],
- idioms:['التعابير الاصطلاحية','Idioms'],
- review:['مراجعة أخطائي','Review mistakes']
-};
-let advancedTab='phrases',advancedPhraseView='phrases',advancedPage=0,advancedExam=null;
+let advancedTab='hub',advancedPhraseView='phrases',advancedPage=0,advancedExam=null;
 const advancedProgress={correct:{},missed:{}};
 try{
  const saved=JSON.parse(localStorage.getItem('patterns-advanced-progress')||'{}');
@@ -54,18 +48,10 @@ function advancedReviewPage(){
 }
 function advancedPageHTML(){
  const section=advancedSection();
- const descriptions={
-  phrases:['ابحث عن التركيب، أو قارن عبارتين متقاربتين لترى متى تستخدم كل واحدة.','Find a phrase pattern or compare similar expressions to see when each fits.'],
-  grammar:['ادرس القاعدة من مثال واضح، ثم جرّب سؤالًا أو اختبر مستوى كاملًا.','Study a rule through an example, then try a question or take a full level test.'],
-  idioms:['استكشف المعنى المقصود، والسياق الذي يناسبه، وصيغ الاستعمال الأمريكي والبريطاني.','Explore what each idiom means, when to use it and how American and British forms differ.'],
-  review:['ارجع إلى الأسئلة التي أخطأت فيها واقرأ القاعدة المرتبطة بها.','Return to missed questions and review the rules behind them.']
- };
- return `${head(T('خدمات متقدمة','Advanced learning'),T(...descriptions[advancedTab]))}
-  <div class="advanced-tabs" role="tablist" aria-label="${T('خدمات متقدمة','Advanced learning')}">
-   ${Object.entries(advancedTabs).map(([id,name])=>`<button role="tab" aria-selected="${id===advancedTab}"
-    aria-controls="advanced-panel" id="advanced-tab-${id}" tabindex="${id===advancedTab?0:-1}" data-advanced-tab="${id}"
-    onclick="selectAdvancedTab('${id}')">${T(...name)}</button>`).join('')}</div>
-  <div id="advanced-panel" role="tabpanel" aria-labelledby="advanced-tab-${advancedTab}">
+ if(section==='hub')return advancedHubHTML();
+ const header=advancedServiceHeader(section);
+ if(advancedReferenceService(section))return header+'<div id="advanced-reference-host"></div>';
+ return `${header}<div id="advanced-panel">
    ${advancedTab==='review'?advancedReviewPage():`
     ${advancedTab==='grammar'?advancedExamLaunch():''}
     ${advancedTab==='phrases'?`<div class="buttonrow advanced-subtabs" aria-label="${T('عرض التراكيب','Phrase views')}">
@@ -76,16 +62,13 @@ function advancedPageHTML(){
      ${EPAdvanced.groups[section]?advancedSelect('group',T('التصنيف','Category'),Object.entries(EPAdvanced.groups[section]).map(([id,labels])=>[id,T(...labels)])):''}
      ${['grammar','phrases'].includes(section)?advancedSelect('level',T('المستوى','Level'),EPAdvanced.levels.map(level=>[level,level])):''}
      ${section==='idioms'?advancedSelect('region',T('الاستعمال الإقليمي','Regional usage'),Object.entries(advancedRegionLabels).map(([id,labels])=>[id,T(...labels)])):''}
-    </div><p id="advanced-count" role="status"></p><div id="advanced-results" class="advanced-grid"></div>
-    <div id="advanced-pages" class="pagination" hidden><button class="secondary" onclick="stepAdvancedPage(-1)">${T('السابق','Previous')}</button>
-     <span></span><button class="secondary" onclick="stepAdvancedPage(1)">${T('التالي','Next')}</button></div>`}
+    </div>${advancedResultsHTML()}`}
   </div>`;
 }
-function selectAdvancedTab(id,focus=true){
- if(!advancedTabs[id])return;
- advancedTab=id;advancedPage=0;
- render();
- if(focus)$('#advanced-tab-'+id)?.focus();
+function advancedResultsHTML(){
+ return `<p id="advanced-count" role="status" tabindex="-1"></p><div id="advanced-results" class="advanced-grid"></div>
+  <div id="advanced-pages" class="pagination" hidden><button class="secondary" onclick="stepAdvancedPage(-1)">${T('السابق','Previous')}</button>
+   <span></span><button class="secondary" onclick="stepAdvancedPage(1)">${T('التالي','Next')}</button></div>`;
 }
 function setAdvancedPhraseView(view){
  advancedPhraseView=view;advancedPage=0;render();
@@ -94,7 +77,9 @@ function setAdvancedPhraseView(view){
 function resetAdvancedResults(){advancedPage=0;paintAdvancedResults()}
 function stepAdvancedPage(delta){
  advancedPage+=delta;paintAdvancedResults();
- $('#advanced-count')?.scrollIntoView({block:'start'});
+ const count=$('#advanced-count');
+ count?.focus({preventScroll:true});
+ count?.scrollIntoView({block:'start'});
 }
 function advancedRows(search){
  const section=advancedSection();
@@ -110,12 +95,15 @@ function advancedRows(search){
 function paintAdvancedResults(){
  const host=$('#advanced-results');
  if(!host)return;
- const section=advancedSection();
- EPFilters.controls('advanced-'+section,$('.advanced-filters'),Object.fromEntries(['query','group','level','region'].map(id=>[id,$('#advanced-'+id)])),resetAdvancedResults);
- const rows=advancedRows(),size=18,max=Math.max(1,Math.ceil(rows.length/size));
+ const section=advancedSection(),reference=advancedReferenceService(section);
+ const fields=reference?['query','group','level','relation']:['query','group','level','region'];
+ EPFilters.controls('advanced-'+section,$('.advanced-filters'),Object.fromEntries(fields.map(id=>[id,$('#advanced-'+id)])),resetAdvancedResults);
+ const rows=reference?advancedReferenceRows(section):advancedRows();
+ const size=18,max=Math.max(1,Math.ceil(rows.length/size));
  advancedPage=Math.min(Math.max(advancedPage,0),max-1);
  $('#advanced-count').textContent=T(`${rows.length} نتيجة`,`${rows.length} results`);
- host.innerHTML=rows.length?rows.slice(advancedPage*size,(advancedPage+1)*size).map(row=>advancedCard(section,row)).join(''):
+ host.innerHTML=rows.length?rows.slice(advancedPage*size,(advancedPage+1)*size).map(row=>
+  reference?advancedReferenceCard(section,row):advancedCard(section,row)).join(''):
   `<p class="empty">${T('لا توجد نتائج لهذا البحث.','No results for this search.')}</p>`;
  const paging=$('#advanced-pages');
  paging.hidden=max===1;
@@ -257,20 +245,15 @@ document.addEventListener('click',event=>{
  const listen=event.target.closest?.('[data-advanced-speak]');
  if(listen)speak(listen.dataset.advancedSpeak);
 });
-document.addEventListener('keydown',event=>{
- const tab=event.target.closest?.('[data-advanced-tab]');
- if(!tab||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
- event.preventDefault();
- const keys=Object.keys(advancedTabs),index=keys.indexOf(tab.dataset.advancedTab);
- const direction=(event.key==='ArrowRight'?1:-1)*(EP.prefs.language==='ar'?-1:1);
- selectAdvancedTab(keys[event.key==='Home'?0:event.key==='End'?keys.length-1:(index+direction+keys.length)%keys.length]);
-});
 document.addEventListener('DOMContentLoaded',()=>{
  const before=render;
  render=function(){
   if(page!=='advanced'){before();return}
   releaseDialoguePlayer();releaseComparisonGuide();
-  nav();$('#app').innerHTML=advancedPageHTML();paintAdvancedResults();EP.decorate();
+  nav();$('#app').innerHTML=advancedPageHTML();
+  if(advancedReferenceService(advancedSection()))paintAdvancedReference();
+  else paintAdvancedResults();
+  EP.decorate();
  };
  if(location.hash==='#advanced'){page='advanced';render()}
 },{once:true});

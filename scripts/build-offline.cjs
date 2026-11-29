@@ -1,5 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');const root=path.resolve(__dirname,'../public'),sha=p=>crypto.createHash('sha256').update(fs.readFileSync(path.join(root,p))).digest('hex');
 require('./build-browser-app.cjs').write();
+require('./build-advanced-reference.cjs').write();
 require('./build-reference-song-extras.cjs');
 require('./build-song-study.cjs');
 const cues=require('../public/training-audio.json');
