@@ -46,6 +46,10 @@ for(const entry of Object.values(require('../public/conversation-scenes.json').s
 }
 for(const set of [sets.course,sets.library])for(const p of set)sets.all.add(p);
 for(const song of require('../public/song-library.json'))sets.all.add(song.path);
+for(const song of require('../public/speaking-songs.json')){
+ sets.all.add(song.path);
+ if(song.cover)sets.all.add(song.cover);
+}
 for(const track of Object.values(require('../public/song-lyrics.json'))){
  for(const scene of track.scenes||[])sets.all.add(scene.photo||scene.image.atlas);
 }

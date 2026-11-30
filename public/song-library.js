@@ -8,8 +8,9 @@ const songStudyModes=[
 ];
 const songCatalogReady=epFetchJSON('song-library.json').catch(()=>null);
 const referenceSongCatalogReady=epFetchJSON('reference-song-library.json').catch(()=>null);
-Promise.all([songCatalogReady,referenceSongCatalogReady]).then(([foundation,references])=>{
- songSearchRows=[...(foundation||[]),...(references||[])];
+const speakingSongCatalogReady=epFetchJSON('speaking-songs.json').catch(()=>null);
+Promise.all([songCatalogReady,referenceSongCatalogReady,speakingSongCatalogReady]).then(([foundation,references,speaking])=>{
+ songSearchRows=[...(foundation||[]),...(references||[]),...(speaking||[])];
 });
 function filterSongsByTitle(title,collection='foundation'){
  if(page==='songs')renderSongLibrary.filter({collection,level:'',query:title});
@@ -41,7 +42,7 @@ const renderSongLibrary=(()=>{
   const search=normalizeSearchTerm(query);
   const key=level||search?'patterns-song-playlist-filter:'+JSON.stringify([collection,level,search]):
    collection==='foundation'?'patterns-song-playlist':
-   collection==='reference'?'patterns-song-playlist-reference':'patterns-song-playlist-combined';
+   collection?'patterns-song-playlist-'+collection:'patterns-song-playlist-combined';
   return studyMode==='song'?key:key+':'+studyMode;
  }
  let checkpoint,attempt,bufferTimer;
@@ -62,7 +63,8 @@ const renderSongLibrary=(()=>{
  };
 
  function timeLabel(seconds){
-  return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+  const rounded=Math.round(seconds);
+  return Math.floor(rounded/60)+':'+String(rounded%60).padStart(2,'0');
  }
 
  function paintPlaybackStatus(){
@@ -162,6 +164,9 @@ const renderSongLibrary=(()=>{
  function paintPracticeList(){
   const button=root.querySelector('[data-song-practice-list]');
   const list=root.querySelector('#song-practice-examples');
+  button.hidden=Boolean(selected.speakingTask);
+  root.querySelector('[data-song-match]').hidden=button.hidden;
+  if(button.hidden){list.hidden=true;return}
   const expanded=practiceListChoice??(shownPractice?.kind==='review');
   list.hidden=!expanded;
   button.setAttribute('aria-expanded',String(expanded));
@@ -194,7 +199,11 @@ const renderSongLibrary=(()=>{
   const targets=step.targets?.map(id=>selected.patterns.find(pattern=>patternKey(pattern)===id)).filter(Boolean)||[];
   const heading=panel.querySelector('#song-practice-title');
   const prompt=panel.querySelector('.song-practice-prompt');
-  if(step.kind==='repeat'){
+  if(selected.speakingTask){
+   heading.textContent=T('جرّب الردّ بطريقتك','Respond in your own words');
+   const {ar,en}=selected.speakingTask;
+   prompt.innerHTML=`<p class="song-practice-direction">${H(T(ar,en))}</p>`;
+  }else if(step.kind==='repeat'){
    heading.textContent=targets.length>1?T('دورك · ردّد الجمل','Your turn · Repeat the sentences'):T('دورك · ردّد الجملة','Your turn · Repeat the sentence');
    prompt.innerHTML=targets.map(pattern=>practiceExample(pattern)).join('');
   }else if(step.kind==='transfer'){
@@ -222,7 +231,7 @@ const renderSongLibrary=(()=>{
   const {text,highlights,scenes=[],translations={}}=content;
   const lines=text.split('\n');
   timeline=EPSongFollow.followLyrics(lines,content.lines||track?.lines||[],duration,
-   {measuredOnly:reference||content.recordedOrder||!estimatesEnabled});
+   {measuredOnly:reference||Boolean(selected.speakingTask)||content.recordedOrder||!estimatesEnabled});
   songTranslations=translations;
   const byLine=new Map(timeline.map(cue=>[cue.line,cue]));
   focusLines=lines.map((line,index)=>lyricLine(line,highlights[index],byLine.get(index)?.words));
@@ -280,7 +289,7 @@ const renderSongLibrary=(()=>{
   }else if(scene){
    visual.innerHTML=pilotScene({...scene.pattern,...scene.spoken,context:scene.context,image:scene.image},'song-scene-frame');
   }else{
-   visual.innerHTML='<img class="song-cover" src="assets/home/songs.webp" alt="">';
+   visual.innerHTML=`<img class="song-cover" src="${H(selected.cover||'assets/home/songs.webp')}" alt="">`;
   }
   if(scene)visual.dataset.sentenceId=scene.sentenceId;
   else delete visual.dataset.sentenceId;
@@ -433,7 +442,7 @@ const renderSongLibrary=(()=>{
   prepareSongStage();
   const measuredExamples=new Map();
   for(const scene of sceneCues)if(scene.referenceId&&!scene.approximate&&!measuredExamples.has(scene.referenceId))measuredExamples.set(scene.referenceId,scene.start);
-  root.querySelector('.song-patterns').innerHTML=`
+  root.querySelector('.song-patterns').innerHTML=selected.speakingTask?speakingSongExamples():`
    <h3>${T('أنماط وأمثلة للترديد','Patterns and examples to repeat')}</h3>
    <ul>${selected.patterns.map((pattern,index)=>{
     const {id,referenceId,form,en,ar}=pattern;
@@ -455,6 +464,18 @@ const renderSongLibrary=(()=>{
   }
   paintSongStudy();
   paintPlaybackStatus();
+ }
+
+ function speakingSongExamples(){
+  const {ar,en,lines}=selected.speakingTask;
+  const {text,translations}=lyrics[selected.id];
+  const lyricsLines=text.split('\n');
+  const examples=lines.map(index=>timeline.find(cue=>cue.line===index)).filter(Boolean);
+  return `<h3>${T('عبارات للترديد','Lines to practise')}</h3>
+   <p>${H(T(ar,en))}</p><ul>${examples.map(({line,start_ms})=>`<li>
+    <p class="song-example" lang="en" dir="ltr">${focusLines[line]||H(lyricsLines[line])}</p>${EP.ar(translations[line])}
+    <button type="button" class="textlink" data-song-example-time="${start_ms}">${T('▶ اسمعها في الأغنية','▶ Hear it in the song')}</button>
+   </li>`).join('')}</ul>`;
  }
 
  function hasSongFilters(){
@@ -535,7 +556,8 @@ const renderSongLibrary=(()=>{
   collections.setAttribute('aria-label',T('مجموعة الأغاني','Song collection'));
   collections.innerHTML=[
    ['','كل الأغاني','All songs'],
-   ['foundation','الأنماط الأساسية','Foundation patterns'],['reference','بقية الأنماط','More patterns']
+   ['foundation','الأنماط الأساسية','Foundation patterns'],['reference','بقية الأنماط','More patterns'],
+   ['speaking','الحوار المتقدّم','Advanced conversation']
   ].map(([id,ar,en])=>`<button class="secondary" type="button" data-song-collection="${id}">${T(ar,en)}</button>`).join('');
   const message=root.querySelector('.song-loading');
   message.hidden=Boolean(tracks?.length);
@@ -565,7 +587,7 @@ const renderSongLibrary=(()=>{
   controls.innerHTML=`<input type="search" id="song-search" value="${H(filters.query)}"
    aria-label="${T('ابحث في الأغاني','Search songs')}" placeholder="${T('العنوان أو الموضوع أو الرقم','Title, topic or number')}">
    <div class="song-level-options" role="group" aria-label="${T('المستوى','Level')}">
-   ${['',...Object.keys(learningLevelNames).filter(value=>tracks.some(song=>song.level===value))].map(value=>
+   ${['',...new Set(tracks.map(song=>song.level).sort())].map(value=>
      `<button type="button" data-song-level="${value}">${value||T('كل المستويات','All levels')}</button>`).join('')}</div>`;
   controls.querySelector('#song-search').oninput=event=>applyFilters({query:event.target.value});
   root.querySelector('.song-tracks').innerHTML=tracks.map(song=>`
@@ -591,13 +613,14 @@ const renderSongLibrary=(()=>{
   loadFailed=false;
   paintPage();
   try{
-   const [data,texts,lineTimes,reference,referenceSync,practiceData,referenceExtras,studyData,recoveredVocals]=await Promise.all([
+   const [data,texts,lineTimes,reference,referenceSync,practiceData,referenceExtras,studyData,recoveredVocals,speaking]=await Promise.all([
     songCatalogReady.then(rows=>rows||epFetchJSON('song-library.json')),epFetchJSON('song-lyrics.json'),
     epFetchJSON('song-timing.json').catch(()=>({})),
     referenceSongCatalogReady.then(rows=>rows||epFetchJSON('reference-song-library.json')).catch(()=>null),
     epFetchJSON('reference-song-sync.json').catch(()=>null),epFetchJSON('song-practice.json').catch(()=>null),
     epFetchJSON('reference-song-extras.json').catch(()=>null),epFetchJSON('song-study.json').catch(()=>null),
-    epFetchJSON('song-vocal-recovery.json').catch(()=>null)
+    epFetchJSON('song-vocal-recovery.json').catch(()=>null),
+    speakingSongCatalogReady.then(rows=>rows||epFetchJSON('speaking-songs.json')).catch(()=>null)
    ]);
    if(!Array.isArray(data)||!data.length||!data.every(song=>texts?.[song.id]?.text)){
     throw Error('Song catalog or lyrics are unavailable');
@@ -605,11 +628,15 @@ const renderSongLibrary=(()=>{
    const references=Array.isArray(reference)?reference.filter(song=>referenceSync?.lyrics?.[song.id]?.text):[];
    lyrics={...texts,...referenceSync?.lyrics};
    timings={...lineTimes,...referenceSync?.timings};
+   for(const song of speaking||[]){
+    lyrics[song.id]=song.lyrics;
+    timings[song.id]=song.timing;
+   }
    practice=practiceData?.tracks||{};
    extras=referenceExtras||{};
    recovery=recoveredVocals||{};
    study=studyData||{};
-   tracks=[...data,...references];
+   tracks=[...data,...references,...(speaking||[])];
    songSearchRows=tracks;
    if(root?.isConnected)selectInitialTrack();
   }catch{

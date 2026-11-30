@@ -6,6 +6,7 @@ const path = require('node:path');
 const plan = require('../handoff/music-corpus-20261124/manifest.json');
 const foundation = require('../public/song-library.json');
 const reference = require('../public/reference-song-library.json');
+const speaking = require('../public/speaking-songs.json');
 const { lyrics, timings } = require('../public/reference-song-sync.json');
 const extras = require('../public/reference-song-extras.json');
 const { sentences } = require('../public/source-corpus.json');
@@ -35,12 +36,12 @@ test('published reference songs use the planned order, exact MP3 names and offli
  }
 });
 
-test('published foundation and reference songs share one audio directory and unique recordings', () => {
+test('all published song collections share one audio directory and unique recordings', () => {
  const directory = 'assets/audio/songs';
  const files = new Set();
  const assets = new Set();
  const hashes = new Map(offline.media.map(item => [item.path, item.sha256]));
- for (const song of [...foundation, ...reference]) {
+ for (const song of [...foundation, ...reference, ...speaking]) {
   assert.equal(path.posix.dirname(song.path), directory);
   assert(!files.has(song.path), song.path);
   files.add(song.path);
