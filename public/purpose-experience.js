@@ -22,6 +22,7 @@ function purposeTag(id){
  return `<a class="purpose-chip" href="#purposes" onclick="selectPurpose('${id}')">${H(purposeLabel(id))}</a>`;
 }
 function matchesLearningPurpose(selection,ids,actual){
+ if(selection==='question-practice')return ids.some(id=>questionSkills.some(skill=>skill.patterns.includes(Number(id))));
  if(selection?.startsWith('purpose:')){
   const purpose=selection.slice('purpose:'.length);
   return actual?EPPurposes.matches(purpose,actual):ids.some(id=>EPPurposes.matches(purpose,EPPurposes.forPattern(id)));

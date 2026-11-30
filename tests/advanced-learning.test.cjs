@@ -29,13 +29,49 @@ test('each grammar level has original, distinct questions and feeds the comprehe
  assert.equal(content.exam('all').length,ids.size);
  assert.deepEqual(content.exam('review',['be','perfect-participle','nonexistent']).map(row=>row.id),['be','perfect-participle']);
 });
+test('all grammar units have a bilingual expansion, a second question and resolvable published examples',()=>{
+ const data=require('../public/grammar-study.json');
+ assert.deepEqual(data,require('../scripts/build-grammar-study.cjs').build());
+ assert.equal(Object.keys(data.units).length,content.grammar.length);
+ const lessons=new Map(['pilot','expansion-media'].flatMap(file=>require(`../public/${file}.json`).sentences).map(row=>[row.id,row]));
+ const dialogues=new Map(require('../public/dialogues.json').dialogues.map(row=>[row.id,row.lines]));
+ const archive=new Map(require('../public/source-corpus.json').sentences.map(row=>[row.id,row]));
+ const kinds=new Set();
+ for(const level of content.levels){
+  const questions=content.practice(level,data.units);
+  assert.equal(questions.length,40,level);
+  for(const row of content.exam(level)){
+   const unit=data.units[row.id];
+   assert.match(unit.noteAr,/\p{Script=Arabic}/u,row.id);
+   assert(unit.noteEn&&unit.form&&unit.en&&unit.ar,row.id);
+   const [base,practice]=content.practice('single',data.units,{id:row.id});
+   assert.equal(base.id,row.id);
+   assert.equal(practice.ruleId,row.id);
+   assert.equal(new Set([practice.answer,...practice.distractors]).size,3,row.id);
+   assert.notEqual(base.question,practice.question,row.id);
+   for(const item of unit.evidence){
+    kinds.add(item.kind);
+    const source=item.kind==='lesson'?lessons.get(item.id):item.kind==='dialogue'?dialogues.get(item.id)?.[item.turn]:archive.get(item.id);
+    assert.equal(source?.en,item.en,item.id);
+    assert.equal(source?.ar,item.ar,item.id);
+    if(item.kind==='lesson')assert.equal(item.patternId,source.pattern_id);
+   }
+  }
+ }
+ assert.deepEqual([...kinds].sort(),['archive','dialogue','lesson']);
+ assert.deepEqual(content.practice('review',data.units,{missed:['be','passive/practice']}).map(row=>row.id),['be','passive/practice']);
+ assert.deepEqual(content.practice('single',null,{id:'be'}).map(row=>row.id),['be']);
+ const diagnostic=content.practice('diagnostic',data.units);
+ assert.equal(new Set(diagnostic.map(row=>row.id)).size,24);
+ assert.deepEqual(content.levels.map(level=>diagnostic.filter(row=>row.level===level).length),[4,4,4,4,4,4]);
+});
 test('the structured course offers all six levels in order beside the pattern lessons',()=>{
  const saved=[];
  const context=createContext({
   EPAdvancedReference:reference,T:ar=>ar,
   EPFilters:{save:(scope,value)=>saved.push([scope,value.level])},
   stopSpeech(){},render(){},$(){return null},window:{scrollTo(){}},
-  advancedSection:()=>context.advancedTab,advancedTab:'hub'
+  advancedSection:()=>context.advancedTab,advancedTab:'hub',advancedGrammarProgress:()=>''
  });
  runInContext(readFileSync(require.resolve('../public/advanced-reference-ui.js'),'utf8'),context);
  const page=context.advancedHubHTML();
@@ -46,6 +82,26 @@ test('the structured course offers all six levels in order beside the pattern le
  context.openAdvancedLevel('B1');
  assert.equal(context.advancedTab,'grammar');
  assert.deepEqual(saved,[['advanced-grammar','B1']]);
+});
+test('opening a course card counts once and restores the opened status from browser storage',()=>{
+ const values=new Map(),listeners={};
+ const context=createContext({
+  EPAdvanced:content,T:(ar,en)=>en,$:()=>null,
+  localStorage:{getItem:key=>values.get(key),setItem:(key,value)=>values.set(key,value)},
+  document:{addEventListener:(name,handler)=>{listeners[name]=handler},querySelectorAll:()=>[]},
+  window:{addEventListener(){}}
+ });
+ runInContext(readFileSync(require.resolve('../public/advanced-experience.js'),'utf8'),context);
+ const card={isConnected:true,dataset:{advancedOpenKey:'grammar/be'},open:false};
+ listeners.toggle({target:card});
+ assert.equal(context.advancedGrammarProgress('A1'),'0 of 20 opened');
+ card.open=true;
+ listeners.toggle({target:card});
+ listeners.toggle({target:card});
+ assert.equal(context.advancedGrammarProgress('A1'),'1 of 20 opened');
+ assert.match(context.advancedReadBadge('grammar/be'),/data-advanced-read-state="opened"/);
+ assert.match(context.advancedReadBadge('verbs/be'),/data-advanced-read-state="new"/);
+ assert.deepEqual([...context.readAdvancedOpened()],['grammar/be']);
 });
 test('refreshing a searchable select updates its label without invoking the page onchange',()=>{
  const animationFrames=[],handlers={},updates=[],events=[];

@@ -54,7 +54,7 @@ const grammar=[
  ["mixed","B2","conditions","الشرط المختلط","Mixed conditionals","اختر كل زمن حسب زمن معناه. قد يسبب قرار ماضٍ حالة حاضرة، لذا past perfect للشرط وwould مع فعل أصلي للنتيجة الحالية.","Choose each tense for its time reference. Use past perfect for an unreal past cause and would + base verb for a present result.","If I'd taken that job, I'd live in Bristol now.","لو أخذت تلك الوظيفة لكنت أسكن في بريستول الآن.","If we hadn't missed the flight, we ___ in Rome now.","would be","would have been yesterday","will be yesterday"],
  ["future-cont","B2","tense","المستقبل المستمر","Future continuous","استخدم will be مع ing لفعل سيكون جاريًا عند وقت مستقبل. قد تُستعمل الصيغة كذلك لسؤال أقل ضغطًا عن خطط شخص.","Use will be + -ing for an event in progress at a future point, or for a tactful inquiry about plans.","I'll be travelling at eight tomorrow.","سأكون في الطريق غدًا في الثامنة.","At this time tomorrow we'll ___ across the sea.","be flying","have flew","flying"],
  ["future-perf","B2","tense","المستقبل التام","Future perfect","will have مع التصريف الثالث ينظر إلى إنجاز متوقّع قبل حدّ مستقبلي. يشيع معه by.","Will have + past participle looks back from a future deadline to an expected completion.","By Friday, we'll have finished the report.","بحلول الجمعة سنكون قد أنهينا التقرير.","By next June, he ___ the course.","will have completed","will have completing","will completed"],
- ["deduction","B2","modals","الاستنتاج في الماضي","Past modals of deduction","must have للتفسير القوي، وmight have للاحتمال، وcan't have لاستبعاد حدوث الفعل. بعدها تصريف ثالث.","Use must have for strong inference, might have for possibility and can't have for a deduction against a past event. Follow with a past participle.","You must have left your keys at home.","لا بد أنك تركت مفاتيحك في المنزل.","She was abroad the whole time. She ___ attended the local meeting.","can't have","must have","should"],
+ ["deduction","B2","modals","الاستنتاج في الماضي","Past modals of deduction","must have للتفسير القوي، وmight have للاحتمال، وcan't have لاستبعاد حدوث الفعل. بعدها تصريف ثالث.","Use must have for strong inference, might have for possibility and can't have for a deduction against a past event. Follow with a past participle.","You must have left your keys at home.","لا بد أنك تركت مفاتيحك في المنزل.","She was abroad the whole time. She ___ attended the meeting in person.","can't have","must have","should have"],
  ["regret","B2","modals","الندم والنقد في الماضي","Should have, could have and needn't have","should have لوم أو ندم على عدم الفعل. could have خيار كان متاحًا. needn't have فعل وقع واتضح أنه غير لازم.","Should have expresses criticism or regret; could have marks a past option; needn't have refers to an action taken unnecessarily.","We needn't have booked two rooms.","لم يكن حجز غرفتين ضروريًا، لكننا فعلنا.","I bought a ticket, but entry was free. I ___ bought one.","needn't have","mustn't have","needn't to have"],
  ["causative","B2","voice","التسبّب وترتيب الخدمة","Have or get something done","have أو get ثم الشيء ثم تصريف ثالث تعني ترتيب قيام شخص آخر بالفعل. have someone do وget someone to do يذكران المنفّذ.","Have/get + object + past participle means arranging a service. With an explicit agent, use have someone do or get someone to do.","I had my phone repaired yesterday.","رتّبت إصلاح هاتفي أمس.","We got the windows ___ before winter.","replaced","replace","to replacing"],
  ["wish","B2","conditions","الأمنية والندم","Wish and if only","لواقع حاضر تتمنى تغييره استخدم الماضي. للندم على الماضي استخدم past perfect. للتمنّي بتغيير سلوك مستقبلي شائع wish + would.","Use a past form for an unreal present, past perfect for a past regret, and wish + would for a desired change in behaviour.","I wish I had brought a coat.","ليتني أحضرت معطفًا.","I can't swim. I wish I ___ swim.","could","can","will"],
@@ -62,7 +62,7 @@ const grammar=[
  ["participle","B2","clauses","الجمل ذات اسم الفاعل أو المفعول","Participle clauses","صيغة ing تختصر غالبًا علاقة فاعل، والتصريف الثالث قد يختصر علاقة مفعول أو حالة ناتجة. اجعل فاعل الجزء المختصر واضحًا.","An -ing clause often has an active relation; an -ed participle often has a passive or result relation. Its understood subject must be clear.","Walking home, Leila noticed a light in the library.","لاحظت ليلى ضوءًا في المكتبة وهي تسير إلى البيت.","Choose the sentence with a clear subject for Walking home.","Walking home, Leila saw a fox.","Walking home, the fox was visible to Leila.","Walking home, the street lights went out."],
  ["article-general","B2","nouns","أداة التعريف والتعميم","Articles with generic and specific reference","تأتي أسماء الجمع وغير المعدود دون the في تعميم معتاد. استخدم the لتحديد مجموعة أو مادة يعرفها المخاطب.","Bare plurals and mass nouns often generalise. Use the for a contextually identifiable set or quantity.","Water is essential. The water in this glass is cold.","الماء ضروري. والماء في هذا الكوب بارد.","Choose the ordinary general statement.","Dogs need exercise.","The dogs in our yard need exercise.","This dog needs exercise."],
  ["tags","B2","questions","الأسئلة المذيّلة","Question tags","غالبًا يلحق المؤكّدَ ذيل منفي والمنفيَ ذيل مثبت مع مساعد مناسب وضمير. النبرة توضح أهو تأكد أم طلب معلومة.","A positive clause often takes a negative tag and vice versa. Match the auxiliary and subject and let intonation guide intent.","You haven't paid yet, have you?","لم تدفع بعد، أليس كذلك؟","She's finished the report, ___?","hasn't she","isn't she","does she"],
- ["neither-either","B2","nouns","البديلان والنفي","Either, neither and both","either أحد الاثنين وneither ولا واحد منهما وboth كلاهما. في neither of شائع توافق المفرد رسميًا، وتُسمع صيغ الجمع أيضًا.","Either means one of two; neither excludes both; both includes both. Singular agreement with neither of is common in formal English; plural also occurs.","Neither option fits our budget.","لا يلائم أي الخيارين ميزانيتنا.","We checked the two doors. ___ of them was unlocked.","Neither","Both","Every"],
+ ["neither-either","B2","nouns","البديلان والنفي","Either, neither and both","either أحد الاثنين وneither ولا واحد منهما وboth كلاهما. في neither of شائع توافق المفرد رسميًا، وتُسمع صيغ الجمع أيضًا.","Either means one of two; neither excludes both; both includes both. Singular agreement with neither of is common in formal English; plural also occurs.","Neither option fits our budget.","لا يلائم أي الخيارين ميزانيتنا.","Both doors were locked. ___ door was unlocked.","Neither","Either","Each"],
  ["reported-questions","B2","questions","نقل السؤال والطلب","Reporting questions and requests","انقل سؤال نعم أو لا بـ if أو whether وترتيب خبري. انقل الطلب بـ asked + شخص + to والفعل.","Report a yes/no question with if or whether and statement order. Report a request with asked + person + to-infinitive.","Nora asked me to wait outside.","طلبت مني نورا أن أنتظر في الخارج.","He asked whether ___ free on Friday.","I was","was I","did I be"],
  ["link-result","B2","link","النتيجة والدرجة","So…that and such…that","so قبل صفة أو ظرف، وsuch قبل عبارة اسمية. يأتي بعدهما that مع نتيجة. مع many أو much يمكن استعمال so مباشرة.","Use so before an adjective/adverb and such before a noun phrase to express a result. Use so with many or much.","It was such a quiet room that we could hear the clock.","كانت الغرفة هادئة لدرجة أننا سمعنا الساعة.","The room was ___ quiet that we could hear the clock.","so","such","such a"],
  ["past-habits","B2","tense","العادات الماضية والسرد","Would and used to for past habits","يمكن استعمال would للأفعال المتكررة بعد تثبيت إطار زمني ماضٍ. used to يصلح كذلك للحالات السابقة مثل know وlive.","Would can describe recurring actions in an established past frame. Used to can also describe past states such as knowing or living somewhere.","In winter, we would read by the fire every evening.","كنا نقرأ قرب المدفأة كل مساء شتاءً.","Choose a natural way to describe a former state.","I used to know French well.","I would to know French well.","I did used to know French well."],
@@ -358,6 +358,32 @@ function exam(level,missed=[]){
  if(level==='all')return grammar;
  return grammar.filter(row=>row.level===level);
 }
-const api={...collections,levels,groups,get,exam};
+const diagnosticQuestions=[
+ 'be','articles-basic/practice','basic-questions/practice','subject-object',
+ 'past-simple/practice','some-any','have-to-must/practice','condition-one',
+ 'perf-experience','relative-defining/practice','passive/practice','embedded',
+ 'third-condition/practice','causative','deduction','verb-meaning-change/practice',
+ 'negative-inversion','subjunctive/practice','modal-hedging','reduced-relative/practice',
+ 'scope-negation','comparative-ellipsis/practice','tense-perspective','reference-ambiguity/practice'
+];
+function practice(mode,units,{id,missed=[]}={}){
+ const bases=mode==='single'?[get('grammar',id)].filter(Boolean):exam(['review','diagnostic'].includes(mode)?'all':mode);
+ const questions=bases.flatMap(row=>{
+  const unit=units?.[row.id];
+  if(!unit)return [row];
+  return [row,{...row,id:`${row.id}/practice`,ruleId:row.id,question:unit.question,
+   answer:unit.answer,distractors:unit.distractors,ruleAr:unit.noteAr,ruleEn:unit.noteEn}];
+ });
+ if(mode==='review'){
+  const pending=new Set(missed);
+  return questions.filter(row=>pending.has(row.id));
+ }
+ if(mode==='diagnostic'){
+  const byQuestionId=new Map(questions.map(row=>[row.id,row]));
+  return diagnosticQuestions.map(key=>byQuestionId.get(key)||byQuestionId.get(key.split('/')[0])).filter(Boolean);
+ }
+ return questions;
+}
+const api={...collections,levels,groups,get,exam,practice};
 if(typeof module==='object')module.exports=api;else root.EPAdvanced=api;
 })(globalThis);

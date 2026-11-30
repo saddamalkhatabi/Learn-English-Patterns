@@ -161,9 +161,9 @@ function paintInstantVocabulary(session,indexed){
  const {popup,match,result}=session,related=result?.entry?EPInstantVocabulary.related(indexed,result.entry):[];
  const value=match.lang==='en'?result?.ar:result?.entry?.en||result?.en;
  const type=result?.entry?wordTypeBadge(result.entry):wordTypeBadge({pos:'X'});
- const entry=result?.entry,forms=entry&&['VERB','AUX','CONTR','PHRASE'].includes(entry.pos)?
-  (PILOT?.patterns||[]).filter(pattern=>entry.patternIds.includes(pattern.id)&&
-   [entry.en,entry.lemma].some(term=>term&&EPVocabulary.includesTerm(pattern.form.split('+')[0],term))).slice(0,2):[];
+ const entry=result?.entry,forms=vocabularyExpressionPatterns(entry);
+ const source=match.source||indexed.sourceTexts[match.lang].get(EPInstantVocabulary.key(session.context.text));
+ const saved=EPVocabularyReview.fromLookup(match,result,source);
  popup.querySelector('.instant-vocabulary-body').innerHTML=`
   <div class="instant-vocabulary-heading"><b lang="${match.lang}" dir="auto">${H(match.text)}</b>${type}</div>
   ${value?`<p lang="${match.lang==='en'?'ar':'en'}" dir="auto">${H(value)}</p>`:
@@ -177,12 +177,13 @@ function paintInstantVocabulary(session,indexed){
    `<li><b lang="en" dir="ltr">${H(item.en)}</b><span lang="ar" dir="rtl">${H(item.ar)}</span></li>`).join('')}</ul>`:''}
   <div class="buttonrow">
    <button class="secondary" type="button" data-instant-audio>▶ ${T('انطق','Pronounce')}</button>
+   ${saved.length?'<button class="primary" type="button" data-instant-save></button>':''}
    ${result?.entry&&value?`<button class="textlink" type="button" data-instant-atlas>${T('افتح في الأطلس','Open in atlas')} ↗</button>`:''}
   </div>
   ${result?.dictionary?`<small><a href="dictionaries/README.txt" target="_blank" rel="noopener noreferrer">FreeDict</a></small>`:''}`;
  popup.querySelector('[data-instant-audio]').addEventListener('click',()=>pronounceInstantVocabulary(session));
+ bindVocabularySave(popup.querySelector('[data-instant-save]'),saved);
  popup.querySelector('[data-instant-atlas]')?.addEventListener('click',()=>{
-  const source=result.entry.sourceIds.map(id=>indexed.sources[id]).find(row=>EPInstantVocabulary.key(row[match.lang])===EPInstantVocabulary.key(session.context.text));
   closeInstantVocabulary();openVocabularyFromScene(result.entry.id,source?.id||'');
  });
  positionInstantVocabulary(popup,session.anchor);

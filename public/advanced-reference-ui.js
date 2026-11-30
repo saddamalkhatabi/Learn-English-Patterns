@@ -39,10 +39,12 @@ function advancedHubHTML(){
  </section>
  <section class="advanced-service-section" aria-labelledby="advanced-course-title">
   <h2 id="advanced-course-title">${T('ادرس القواعد حسب المستوى','Study grammar by level')}</h2>
+  <p class="advanced-course-progress" data-advanced-grammar-progress="">${advancedGrammarProgress()}</p>
   <ol class="advanced-course-levels">${EPAdvancedReference.levels.map(level=>{
    const [title,description]=EPAdvancedReference.levelTopics[level];
    return `<li><button type="button" data-course-level="${level}" data-no-instant-lookup onclick="openAdvancedLevel('${level}')">
-    <bdi>${level}</bdi><strong>${T(...title)}</strong><small>${T(...description)}</small></button></li>`;
+    <bdi>${level}</bdi><strong>${T(...title)}</strong><small>${T(...description)}</small>
+    <small class="advanced-course-progress" data-advanced-grammar-progress="${level}">${advancedGrammarProgress(level)}</small></button></li>`;
   }).join('')}</ol>
  </section>
  <div class="sectionhead advanced-reference-heading"><h2>${T('المراجع حسب الموضوع','References by topic')}</h2>
@@ -94,7 +96,8 @@ function openAdvancedLevel(level){
  window.scrollTo(0,0);
 }
 function loadAdvancedReference(){
- if(advancedReferenceRequest)return;
+ if(advancedReferenceData)return Promise.resolve(advancedReferenceData);
+ if(advancedReferenceRequest)return advancedReferenceRequest;
  advancedReferenceFailed=false;
  advancedReferenceRequest=epFetchJSON('advanced-reference.json').then(data=>{
   if(data?.schema!==1||!Object.keys(advancedReferenceCategories).every(id=>Array.isArray(data.entries?.[id])))throw Error('Unsupported reference data');
@@ -102,7 +105,9 @@ function loadAdvancedReference(){
  }).catch(()=>{advancedReferenceFailed=true}).then(()=>{
   advancedReferenceRequest=null;
   if(page==='advanced'&&advancedReferenceService(advancedSection()))paintAdvancedReference();
+  return advancedReferenceData;
  });
+ return advancedReferenceRequest;
 }
 function retryAdvancedReference(){
  loadAdvancedReference();
@@ -125,6 +130,7 @@ function advancedReferenceControls(section){
   ${grouping}
   ${advancedSelect('level',T('مستوى الاستخدام','Usage level'),EPAdvancedReference.levels.map(level=>[level,level]))}
   ${advancedSelect('relation',T('الارتباط بالدروس السابقة','Previous lesson links'),Object.entries(advancedRelationLabels).map(([id,label])=>[id,T(...label)]))}
+  ${advancedReadFilter()}
  </div>
  <div class="advanced-reference-levels" aria-label="${T('اختيار سريع للمستوى','Quick level selection')}">
   ${['',...EPAdvancedReference.levels].map(level=>`<button class="secondary" type="button" aria-pressed="false" data-reference-level="${level}" onclick="selectAdvancedReferenceLevel('${level}')">${level||T('كل المستويات','All levels')}</button>`).join('')}
@@ -211,12 +217,17 @@ function advancedRegionalModels(row){
 }
 function advancedReferenceEvidence(item){
  const isLesson=item.kind==='lesson';
- const action=isLesson?`openPatternLesson(${item.patternId},this,0,'${item.id}')`:`openLinkedLearning('reference','${item.id}')`;
+ const isDialogue=item.kind==='dialogue';
+ const target=JSON.stringify(item.id);
+ const action=isLesson?`openPatternLesson(${item.patternId},this,0,${target})`:isDialogue?
+  `openLinkedLearning('dialogue',${target},{turn:${item.turn}})`:`openLinkedLearning('reference',${target})`;
  return `<article class="advanced-evidence">
-  <small>${isLesson?T('من درس نمط','From a pattern lesson'):T('من الألف جملة','From the 1,000-sentence archive')}</small>
+  <small>${isLesson?T('من درس نمط','From a pattern lesson'):isDialogue?T('من محادثات الموقع','From a site conversation'):
+   T('من الألف جملة','From the 1,000-sentence archive')}</small>
   ${isLesson?`<strong class="advanced-evidence-pattern" lang="en" dir="ltr">${H(item.pattern)}</strong>`:''}
   ${advancedReferenceModel(item.en,item.ar)}
-  <button class="secondary" type="button" onclick="${H(action)}">${isLesson?T('افتح الدرس على هذه الجملة','Open lesson at this example'):T('افتح شرح الجملة في الأرشيف','Open the archive explanation')}</button>
+  <button class="secondary" type="button" onclick="${H(action)}">${isLesson?T('افتح الدرس على هذه الجملة','Open lesson at this example'):
+   isDialogue?T('افتح المحادثة عند هذه الجملة','Open this turn in the conversation'):T('افتح شرح الجملة في الأرشيف','Open the archive explanation')}</button>
  </article>`;
 }
 function advancedReferenceCard(section,row){
@@ -226,8 +237,9 @@ function advancedReferenceCard(section,row){
   row.evidence.length?T('شاهد من الأرشيف','Archive example'):T('أمثلة جديدة','New examples');
  const newExamples=row.category==='regions'?[]:row.examples.flatMap((example,i)=>row.evidence.some(item=>item.en===example)?
   []:[advancedReferenceModel(example,row.translations[i])]);
- return `<details class="advanced-card advanced-reference-card panel" data-reference-id="${row.category}/${row.id}"><summary data-no-instant-lookup>
-  <span class="advanced-card-title"><b lang="en" dir="ltr">${H(row.en)}</b><small>${H(row.ar)}</small><span class="advanced-card-origin">${priorTitle}</span></span>
+ const key=row.category+'/'+row.id;
+ return `<details class="advanced-card advanced-reference-card panel" data-reference-id="${H(key)}" data-advanced-open-key="${H(key)}"><summary data-no-instant-lookup>
+  <span class="advanced-card-title"><b lang="en" dir="ltr">${H(row.en)}</b><small>${H(row.ar)}</small><span class="advanced-card-origin">${priorTitle}</span>${advancedReadBadge(key)}</span>
   <bdi class="chip">${row.level}</bdi>
  </summary><div class="advanced-card-body">
   <small>${section===advancedAllLists?`${T(...category.title)} · ` :''}${T(...category.groups[row.group])}</small>

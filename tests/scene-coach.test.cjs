@@ -27,9 +27,11 @@ test('the screen-sharing coach keeps its native controls and open models when a 
   englishIndexedMarkup:(text,row,markup)=>markup(text),englishTextMarkup:text=>text,
   englishDisplay:text=>text,comparisonModel:text=>text,vocabularyEntryFor:()=>null,hasIdeaPoint:()=>false
  });
+ runInContext(readFileSync(require.resolve('../public/question-workshop.js'),'utf8'),context);
  runInContext(readFileSync(require.resolve('../public/scene-assistant.js'),'utf8'),context);
  assert.match(context.sceneAssistantPanel(scene),/<summary data-no-instant-lookup>كيف أتدرّب/);
  context.setSceneAssistantFocus(String(choice));
+ assert.match(host.innerHTML,/How could I use “teapot” in a question about this photo/);
  assert.match(host.innerHTML,/<select id="scene-assistant-focus" data-native-select/);
  assert.match(host.innerHTML,new RegExp(`<option value="${choice}" selected>teapot`));
  assert.match(host.innerHTML,/<details[^>]*data-scene-guide-models open><summary data-no-instant-lookup>الترجمة والنماذج/);

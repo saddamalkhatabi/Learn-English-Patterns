@@ -56,10 +56,19 @@ function wordTypeBadge(word){
  const type=EPVocabulary.types[EPVocabulary.posFor(word)]||EPVocabulary.types.X;
  return `<span class="word-type word-type-${type.color}" title="${H(T(type.ar,type.en))}"><b lang="en" dir="ltr">${type.code}</b> ${H(T(type.ar,type.en))}</span>`;
 }
+function vocabularyExpressionPatterns(entry){
+ if(!entry||!['VERB','AUX','CONTR','PHRASE'].includes(entry.pos))return [];
+ return (PILOT?.patterns||[]).filter(pattern=>entry.patternIds.includes(pattern.id)&&
+  [entry.en,entry.lemma].some(term=>term&&EPVocabulary.includesTerm(pattern.form.split('+')[0],term))).slice(0,2);
+}
 function vocabularyPage(){
  return head(T('أطلس المفردات والعبارات','Words & phrases atlas'),
   T('ابحث عن كلمة، وتعرّف نوعها من استعمالها، ثم افتح جملها وصورها ومحادثاتها.','Find a word, see how it is used, then open its sentences, scenes and conversations.'))+
-  `<div class="toolbar vocabulary-filters">
+  `<div class="buttonrow vocabulary-review-entry" data-no-instant-lookup>
+   <button class="primary" id="vocabulary-review-open" type="button" onclick="openVocabularyReview(this)">
+    ${T('راجع الكلمات المحفوظة','Review saved words')} <bdi>${savedVocabulary().length}</bdi>
+   </button>
+  </div><div class="toolbar vocabulary-filters">
    <label>${T('الكلمة أو المعنى','Word or meaning')}<input type="search" id="vocabulary-query" data-atlas-filter value="${H(vocabularyQuery)}" oninput="vocabularyQuery=this.value;resetVocabulary()"></label>
    <label>${T('النوع','Type')}<select data-atlas-filter onchange="vocabularyType=this.value;resetVocabulary()"><option value="">${T('الكل','All')}</option>
     ${Object.entries(EPVocabulary.types).map(([id,type])=>`<option value="${id}" ${vocabularyType===id?'selected':''}>${type.code} · ${T(type.ar,type.en)}</option>`).join('')}</select></label>
@@ -151,6 +160,7 @@ function openVocabularyTerm(id,preferredScene=vocabularyPreferredScene,scroll=tr
   <button type="button" class="secondary" onclick="${linkedEntry?'clearVocabularyFilters()':'closeVocabularyTerm(true)'}">${linkedEntry?T('تصفّح الأطلس','Browse the atlas'):T('العودة إلى النتائج','Back to results')}</button>
   <div class="buttonrow"><h2 lang="en" dir="ltr" tabindex="-1">${H(vocabularyEntryName(entry))}</h2>${wordTypeBadge(entry)}
    <button class="secondary" onclick="playVocabularyEntry('${entry.id}')">▶ ${T('استمع','Listen')}</button>
+   <button class="secondary" type="button" data-atlas-save data-no-instant-lookup>${T('احفظ للمراجعة','Save for review')}</button>
    <button class="secondary" type="button" data-share="service" data-share-id="vocabulary" data-share-action="term" data-share-item="${H(entry.id)}">${T('شارك الكلمة','Share word')}</button></div>
    ${EP.ar(entry.ar)}${vocabularyUsageTags(entry)}${entry.uk?englishUsageButton(EPEnglish.analyze(entry.en,entry)):''}${entry.expansion?`<p lang="en" dir="ltr">${H(entry.expansion)}</p>`:''}
    ${vocabularySceneLinks(uses)}
@@ -164,17 +174,21 @@ function openVocabularyTerm(id,preferredScene=vocabularyPreferredScene,scroll=tr
    <details><summary>${T('كل مواضع الاستخدام','All uses')} · ${uses.length}</summary>${uses.map(({source,index})=>
     `<button class="textlink vocabulary-source-link" onclick="openVocabularyUse(${index})">${H(source.uk&&EP.prefs.englishUsage==='uk'?source.uk:englishDisplay(source.en,source))}${source.type==='idea-word'?` <span class="ar-content" lang="ar" dir="rtl">${H(source.ar)}</span>`:''}</button>`
    ).join('')}</details></article>`;
+ bindVocabularySave(host.querySelector('[data-atlas-save]'),[EPVocabularyReview.record({
+  en:vocabularyEntryName(entry),ar:entry.ar,entryId:entry.id,pos:entry.pos
+ })]);
  if(scroll){
   host.querySelector('h2').focus({preventScroll:true});
   host.scrollIntoView({block:'start'});
  }
 }
-function vocabularySceneLinks(examples){
+function vocabularySceneLinks(examples,limit=Infinity){
  const uses=new Map();
  for(const {index,source} of examples){
   for(const id of source.sceneIds)if(!uses.has(id))uses.set(id,{source,index});
  }
- const cards=[...uses].map(([id,use])=>{
+ const cards=[];
+ for(const [id,use] of uses){
   const source=use.source;let photo='';
   if(source.type==='dialogue'){
    const dialogue=PILOT?.dialogues.find(d=>d.id===source.id);
@@ -186,9 +200,12 @@ function vocabularySceneLinks(examples){
   const photoId=source.type==='sentence'&&source.id.startsWith('ref-')?source.id:
    !source.type.startsWith('idea-guide')&&dialogueSceneLocations.has(id)?id:'';
   const open=photoId?`openLinkedLearning('photo','${H(photoId)}')`:`openVocabularyUse(${use.index})`;
-  return photo?`<button class="vocabulary-scene-card" onclick="${open}">${photo}<small>${H(source.title||source.en)}</small></button>`:'';
- }).filter(Boolean);
- return cards.length?`<details class="vocabulary-scenes"><summary>${T('الصور المرتبطة','Linked scenes')} · ${cards.length}</summary><div class="vocabulary-scene-links">${cards.join('')}</div></details>`:'';
+  if(!photo)continue;
+  cards.push(`<button type="button" class="vocabulary-scene-card" data-no-instant-lookup onclick="${open}">${photo}<small>${H(source.title||source.en)}</small></button>`);
+  if(cards.length===limit)break;
+ }
+ const title=Number.isFinite(limit)?T('صور من مواضع الاستخدام','Scenes from the usage examples'):T('الصور المرتبطة','Linked scenes');
+ return cards.length?`<details class="vocabulary-scenes"><summary data-no-instant-lookup>${title} · ${cards.length}</summary><div class="vocabulary-scene-links">${cards.join('')}</div></details>`:'';
 }
 function vocabularyMarked(text,term){
  const wanted=EPVocabulary.tokens(term).map(EPVocabulary.normalize),words=text.split(/(\s+)/);

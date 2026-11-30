@@ -74,7 +74,10 @@
   if(!tokens.length||tokens.length>40)return null;
   const lang=language(tokens[0].text);
   if(tokens.some(token=>language(token.text)!==lang))return null;
-  if(tokens.length===1)return select(indexed,text,start+tokens[0].start);
+  if(tokens.length===1){
+   const word=tokens[0];
+   return singleWord(indexed,{...word,start:start+word.start,end:start+word.end},lang);
+  }
   const normalized=key(selected);
   const entries=[...(indexed.translations[lang].get(normalized)||[])];
   const source=indexed.sourceTexts[lang].get(normalized);
@@ -97,6 +100,10 @@
   }
   if(enclosing.length)return {...enclosing.sort((a,b)=>b.wordCount-a.wordCount||a.start-b.start)[0],lang};
   if(lang==='en'&&articles.has(word.key))return null;
+  return singleWord(indexed,word,lang);
+ }
+ function singleWord(indexed,word,lang){
+  const map=indexed.translations[lang];
   const aliases=lang==='ar'?arabicForms(word.text):[];
   const exact=map.get(word.key)||aliases.map(alias=>map.get(alias)).find(Boolean);
   const candidates=exact||((lang==='en'?englishRoots(word.key):[]).map(root=>map.get(root)).find(Boolean));

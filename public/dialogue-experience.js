@@ -150,27 +150,6 @@ function dialogueSourceNote(line){
 function openDialoguePhotoInLibrary(button,id){
  return openLinkedLearning('photo',id);
 }
-function dialogueStarterPanel(dialogue){
- const clip=learningLevels.starter[dialogue.id];
- if(!clip||!dialogue.audio)return '';
- const lines=dialogue.lines.slice(clip.from,clip.to+1);
- return `<section class="panel dialogue-starter" data-dialogue-starter="${H(dialogue.id)}">
-  <h3>${T('ابدأ بهذا المقطع','Start with this exchange')}</h3>
-  <p>${H(T(clip.ar,clip.en))}</p>
-  <p>${T('اسمع المقطع، ثم أعده وقل العبارات بعد المتحدثين.','Listen once, then replay and say the lines after the speakers.')}</p>
-  <div class="buttonrow">
-   <button type="button" class="primary" onclick="playDialogueStarter(this,.85)">▶ ${T('استمع وكرّر ببطء','Listen and repeat slowly')}</button>
-   <button type="button" class="secondary" onclick="playDialogueStarter(this,1)">▶ ${T('استمع بالسرعة العادية','Listen at normal speed')}</button>
-  </div>
-  <ol start="${clip.from+1}">${lines.map((line,index)=>`<li data-studio-dialogue-turn="${clip.from+index}"><p lang="en" dir="ltr">${dialogueWords(line)}</p>${EP.ar(line.ar)}</li>`).join('')}</ol>
- </section>`;
-}
-function playDialogueStarter(button,rate){
- const host=button.closest('[data-dialogue-starter]');
- const id=host.dataset.dialogueStarter,clip=learningLevels.starter[id];
- const dialogue=PILOT?.dialogues.find(row=>row.id===id);
- if(clip&&dialogue)playStudioDialogueRange(dialogue,clip.from,clip.to,host,true,rate);
-}
 function dialoguePanel(dialogue, jump){
  const patterns=[...new Set(dialogue.lines.flatMap(line=>line.patterns))];
  const referenceTurns=dialogue.lines.filter(line=>line.referenceId);
@@ -253,7 +232,7 @@ function openDialogue(id,queued=false,hostId='dialogue-player',preview=false,res
  const key=dialogueResumeKey(hostId), saved=dialogueResume[key];
  const compatible=resume&&saved?.id===id&&saved.sha256===dialogue.audio?.sha256;
  const index=queued?dialogueQueue.index:0,total=queued?dialogueQueue.ids.length:0;
- host.innerHTML=(hostId==='dialogue-player'&&!queued?dialogueStarterPanel(dialogue):'')+(dialogue.audio?
+ host.innerHTML=(dialogue.audio?
   `<div class="dialogue-play-status" role="status">${queued?`${index+1} / ${total} · ${dialogueQueue.label}`:''}</div>
   <div class="dialogue-transport"><button type="button" class="primary" data-dialogue-toggle onclick="toggleDialogueTransport(this)">▶ ${T('تشغيل','Play')}</button>
   <audio controls preload="metadata" src="${H(dialogue.audio.path)}" aria-label="${T('مشغّل المحادثة','Conversation player')}"></audio></div>${queued?`<div class="buttonrow" data-dialogue-queue-controls>
@@ -303,9 +282,8 @@ function openDialogue(id,queued=false,hostId='dialogue-player',preview=false,res
  if(!preview&&hostId==='dialogue-player')host.scrollIntoView({block:'start'});
 }
 function openDialogueCard(id){
- const starter=Boolean(learningLevels.starter[id]);
- openDialogue(id,false,'dialogue-player',starter);
- if(starter){stopSpeech();$('#dialogue-player').scrollIntoView({block:'start'})}
+ openDialogue(id,false,'dialogue-player',true);
+ $('#dialogue-player')?.scrollIntoView({block:'start'});
 }
 function playDialogueMedia(audio){audio?.play().catch(()=>{toast(T('اضغط تشغيل لإعادة المحاولة.','Press Play to try again.'))})}
 function toggleDialogueTransport(button){
@@ -434,9 +412,6 @@ function dialoguesPage(){
   if(entry.status!=='planned')groups.set(entry.level,(groups.get(entry.level)||0)+1);
  }
  return head(T('المحادثات','Conversations'),T('استمع إلى عنوان كل محادثة ثم إلى شخصين يستخدمان الأنماط في موقف واحد. يتغيّر المشهد مع الأدوار، ويمكنك فتح النص الكامل في أي وقت.','Hear each title, then listen to two people use patterns in context. The scene follows the turns, and the full transcript is always available.'))+
-  `<aside class="panel dialogue-story-entry"><div><b>${T('تدرّب مع قصة قصيرة','Practise with a short story')}</b>
-   <p>${T('استمع إلى «مقهى في مدينة جديدة» ثم أجب عن سؤال الفهم.','Listen to “A café in a new city,” then answer a comprehension question.')}</p></div>
-   <button class="secondary" onclick="openLinkedLearning('story')">${T('افتح القصة','Open story')} ↗</button></aside>`+
   `<div class="buttonrow dialogue-series">${Object.keys(learningLevelNames).map(level=>
    `<button type="button" class="secondary" data-dialogue-level="${level}" aria-pressed="${dialogueLearningLevel===level}" onclick="selectDialogueLevel('${level}')">${learningLevelLabel(level)} · ${groups.get(level)||0}</button>`
   ).join('')}</div>
@@ -447,16 +422,13 @@ function dialoguesPage(){
    <optgroup label="${T('تصنيفات المحادثات','Conversation collections')}">${Object.entries(dialoguePurposes).map(([id,names])=>`<option value="${id}">${T(...names)}</option>`).join('')}</optgroup></select></label>
    ${dialogueSelect('visual',T('المشاهد','Visual journey'),T('كل المحادثات','All conversations'),{journey:[`دورة مصوّرة · ${Object.keys(dialogueLifecycles).length} محادثة`,`Illustrated journey · ${Object.keys(dialogueLifecycles).length} conversations`]})}
    <label>${T('مستوى التعلّم','Learning level')}<select id="dialogue-level" onchange="selectDialogueLevel(this.value)">${learningLevelOptions(dialogueLearningLevel)}</select></label>
-   ${dialogueSelect('status',T('الجاهزية','Availability'),T('المحادثات المتاحة','Available conversations'),{
-    audio:['مسجّلة','Recorded'],text:['نص فقط','Transcript only'],planned:['مواقف في خطة التوسّع','Planned situations']
-   },'resetDialogueCatalog()')}
    <label>${T('النمط','Pattern')}<select id="dialogue-pattern" onchange="resetDialogueFilters()" dir="ltr"></select></label>
   </form>
   <p id="dialogue-level-guide" class="lesson-hint"></p>
   <div class="buttonrow">
    <button class="secondary" data-dialogue-resume="catalog" onclick="resumeCatalogDialogue()" ${dialogueResume.catalog?.offset?'':'hidden'}>▶ ${T('استكمل من آخر موضع','Resume where you left off')}</button>
    <button class="primary" id="dialogue-play-all" onclick="playAllDialogues()">▷ ${T('شغّل كل المحادثات','Play all conversations')}</button>
-   <button class="secondary" id="dialogue-play-filtered" onclick="playAllDialogues(true)">▷ ${T('شغّل النتائج المسجّلة','Play recorded results')}</button>
+   <button class="secondary" id="dialogue-play-filtered" onclick="playAllDialogues(true)">▷ ${T('شغّل نتائج البحث','Play filtered results')}</button>
   </div>
   <div id="dialogue-player" data-dialogue-player></div>
   <p id="dialogue-count" role="status"></p>
@@ -491,13 +463,10 @@ function selectDialogueLevel(level){
  $('#dialogue-level').value=level;
  resetDialogueCatalog();
 }
-function dialogueStatusMatches(entry,status){
- return status?entry.status===status:entry.status!=='planned';
-}
 function paintDialoguePatternOptions(){
- const status=$('#dialogue-status').value;
+
  const select=$('#dialogue-pattern'),previous=select.value,level=$('#dialogue-level').value;
- const patternIds=new Set(dialogueEntries().filter(entry=>dialogueStatusMatches(entry,status)&&(!level||entry.level===level)).flatMap(entry=>entry.patternIds));
+ const patternIds=new Set(dialogueEntries().filter(entry=>entry.status!=='planned'&&(!level||entry.level===level)).flatMap(entry=>entry.patternIds));
  const options=(PILOT?.patterns||[]).filter(pattern=>patternIds.has(pattern.id))
   .sort((left,right)=>left.form.localeCompare(right.form,'en'));
  select.innerHTML=`<option value="">${T('كل الأنماط','All patterns')}</option>`+
@@ -510,7 +479,7 @@ function resetDialogueFilters(){
 }
 function syncDialogueFilters(){
  return EPFilters.controls('conversations',$('.dialogue-filters'),Object.fromEntries(
-  ['query','category','purpose','visual','level','status','pattern'].map(key=>[key,$('#dialogue-'+key)])
+  ['query','category','purpose','visual','level','pattern'].map(key=>[key,$('#dialogue-'+key)])
  ),resetDialogueCatalog);
 }
 function resetDialogueCatalog(){
@@ -531,14 +500,14 @@ function matchesDialoguePurpose(selection,entry){
  return !selection||(selection.startsWith('purpose:')?EPPurposes.matches(selection.slice(8),entry.sharedPurpose):entry.purpose===selection);
 }
 function filteredDialogueEntries(query=$('#dialogue-query').value){
- const status=$('#dialogue-status').value;
+
  const purpose=$('#dialogue-purpose').value;
  const facets=['category','level'].map(key=>[key,$('#dialogue-'+key).value]);
  const patternId=Number($('#dialogue-pattern').value);
  const tokens=normalizeDialogueSearch(query).trim().split(/\s+/).filter(Boolean);
  const patterns=new Map((PILOT?.patterns||[]).map(pattern=>[pattern.id,pattern]));
  return dialogueEntries().filter(entry=>{
-  if(!dialogueStatusMatches(entry,status))return false;
+  if(entry.status==='planned')return false;
   if($('#dialogue-visual')?.value==='journey'&&!dialogueLifecycles[entry.id])return false;
   if(!matchesDialoguePurpose(purpose,entry))return false;
   if(facets.some(([key,value])=>value&&String(entry[key])!==value))return false;
@@ -583,14 +552,14 @@ function paintDialogueCatalog(){
  }
  host.innerHTML=entries.slice(offset,offset+dialoguesPerPage).map(entry=>{
   const {dialogue,category,level,purpose}=entry;
-  const visual=dialogue?dialogueImageButton(dialogue,-1):'';
+  const cover=dialogue&&dialogueVisual(dialogue,-1);
+  const visual=cover?`<button type="button" class="dialogue-image-button" data-no-instant-lookup data-open-dialogue="${H(dialogue.id)}" onclick="openDialogueCard(this.dataset.openDialogue)" aria-label="${H(T('افتح المحادثة','Open conversation')+' · '+T(dialogue.ar,dialogue.en))}">${cover}</button>`:'';
   const meta=[learningLevelLabel(level),T(...(dialogueCategories[category]||dialogueCategories.daily)),dialoguePurposes[purpose]&&T(...dialoguePurposes[purpose])].filter(Boolean).join(' · ');
-  const label=dialogue?.audio?T('مسجّلة','Recorded'):dialogue?T('نص متاح','Transcript available'):T('ضمن الخطة','Planned');
   const action=dialogue?`<button class="secondary" onclick="openDialogueCard('${H(dialogue.id)}')">
-    ${learningLevels.starter[dialogue.id]?T('ابدأ بالمقطع القصير','Start with the short exchange'):dialogue.audio?T('استمع','Listen'):T('اقرأ النص','Read transcript')} ↗</button>`:
+    ${dialogue.audio?T('استمع','Listen'):T('اقرأ النص','Read transcript')} ↗</button>`:
    `<details><summary>${T('الأنماط المستهدفة','Target patterns')}</summary><div class="buttonrow">${dialoguePatterns(entry.patternIds)}</div></details>`;
   return `<article class="panel dialogue-cover">${visual}
-  <div><small>${H(meta)}</small><span class="chip dialogue-status">${label}</span>
+  <div><small>${H(meta)}</small>
    <h3>${EP.prefs.language==='en'?englishTextMarkup(entry.en,entry):H(entry.ar)+' '+englishUsageButton(EPEnglish.analyze(entry.en,entry))}</h3>
    ${entry.taskEn&&T(entry.taskAr,entry.taskEn)!==T(entry.ar,entry.en)?`<p>${H(T(entry.taskAr,englishDisplay(entry.taskEn)))}</p>`:''}
    ${dialoguePurposeMarkup(entry.sharedPurpose)}${action}</div></article>`;

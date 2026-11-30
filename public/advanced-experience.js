@@ -1,4 +1,4 @@
-let advancedTab='hub',advancedPhraseView='phrases',advancedPage=0,advancedExam=null;
+let advancedTab='hub',advancedPhraseView='phrases',advancedPage=0,advancedExam=null,advancedExamOpening=false;
 const advancedProgress={correct:{},missed:{}};
 try{
  const saved=JSON.parse(localStorage.getItem('patterns-advanced-progress')||'{}');
@@ -6,6 +6,50 @@ try{
 }catch{}
 function saveAdvancedProgress(){
  try{localStorage.setItem('patterns-advanced-progress',JSON.stringify(advancedProgress))}catch{}
+}
+const advancedReadKey='patterns-advanced-opened-v1';
+function readAdvancedOpened(){
+ try{
+  const value=JSON.parse(localStorage.getItem(advancedReadKey)||'[]');
+  if(Array.isArray(value))return new Set(value.filter(key=>typeof key==='string'));
+ }catch{}
+ return new Set();
+}
+let advancedOpened=readAdvancedOpened(),advancedVisibleKeys=[];
+function advancedReadBadge(key){
+ const opened=advancedOpened.has(key);
+ return `<span class="advanced-read-state" data-advanced-read-state="${opened?'opened':'new'}">${advancedReadLabel(opened)}</span>`;
+}
+function advancedReadLabel(opened){
+ return opened?T('سبق فتحها','Opened'):T('لم تُفتح','Unopened');
+}
+function advancedGrammarProgress(level){
+ const rows=level?EPAdvanced.exam(level):EPAdvanced.grammar;
+ return advancedReadCount(rows.map(row=>'grammar/'+row.id));
+}
+function advancedReadCount(keys){
+ const count=keys.filter(key=>advancedOpened.has(key)).length;
+ return T(`سبق فتح ${count} من ${keys.length}`,`${count} of ${keys.length} opened`);
+}
+function paintAdvancedReadProgress(){
+ const count=$('#advanced-opened-count');
+ if(count)count.textContent=advancedReadCount(advancedVisibleKeys);
+ document.querySelectorAll('[data-advanced-grammar-progress]').forEach(element=>{
+  element.textContent=advancedGrammarProgress(element.dataset.advancedGrammarProgress);
+ });
+ document.querySelectorAll('details[data-advanced-open-key]').forEach(card=>{
+  const badge=card.querySelector('[data-advanced-read-state]');
+  const opened=advancedOpened.has(card.dataset.advancedOpenKey);
+  badge.dataset.advancedReadState=opened?'opened':'new';
+  badge.textContent=advancedReadLabel(opened);
+ });
+}
+function markAdvancedOpened(key){
+ if(advancedOpened.has(key))return;
+ for(const saved of readAdvancedOpened())advancedOpened.add(saved);
+ advancedOpened.add(key);
+ try{localStorage.setItem(advancedReadKey,JSON.stringify([...advancedOpened]))}catch{}
+ paintAdvancedReadProgress();
 }
 const advancedRegionLabels={both:['مشترك','Shared'],us:['شائع في الأمريكية','Common in US English'],uk:['شائع في البريطانية','Common in UK English'],variants:['صيغتان أمريكية وبريطانية','US and UK forms']};
 const advancedSection=()=>advancedTab==='phrases'?advancedPhraseView:advancedTab;
@@ -27,20 +71,27 @@ function advancedSelect(id,label,items){
   <option value="">${T('الكل','All')}</option>
   ${items.map(([value,name])=>`<option value="${H(value)}">${H(name)}</option>`).join('')}</select></label>`;
 }
+function advancedMissedRules(){
+ const ids=new Set(Object.keys(advancedProgress.missed).map(id=>id.split('/')[0]));
+ return EPAdvanced.grammar.filter(row=>ids.has(row.id));
+}
 function advancedExamLaunch(){
- const missed=EPAdvanced.exam('review',Object.keys(advancedProgress.missed));
- return `<section class="advanced-assessment panel"><div><h2>${T('اختبر فهمك','Test your understanding')}</h2>
-  <p>${T('اختبار لكل مستوى، واختبار شامل من A1 إلى C2. بعد الإجابة يظهر التصحيح وسببه.','Take a level test or a comprehensive A1–C2 test. Each answer comes with feedback and an explanation.')}</p></div>
+ const missed=Object.keys(advancedProgress.missed);
+ return `<section class="advanced-assessment panel" id="advanced-assessment" tabindex="-1"><div><h2>${T('اختبر فهمك','Test your understanding')}</h2>
+  <p>${T('لكل قاعدة سؤالان يشملان اختيار الصيغة أو تصحيح الخطأ أو إعادة الصياغة. يعرض كل جواب تفسيره، وتُحفظ الأسئلة التي أخطأت فيها لإعادتها.','Each rule has two questions covering form choice, error correction or rewriting. Each answer has feedback, and missed questions are saved for another attempt.')}</p></div>
   <div class="advanced-exam-levels">${EPAdvanced.levels.map(level=>{
    const lessons=EPAdvanced.exam(level);
-   const correct=lessons.filter(row=>advancedProgress.correct[row.id]).length;
-   return `<button class="secondary" onclick="openAdvancedExam('${level}')"><b>${level}</b> <small>${correct} / ${lessons.length}</small></button>`;
+   const correct=lessons.reduce((total,row)=>total+Number(Boolean(advancedProgress.correct[row.id]))+
+    Number(Boolean(advancedProgress.correct[`${row.id}/practice`])),0);
+   return `<button class="secondary" onclick="openAdvancedExam('${level}')"><b>${level}</b> <small>${correct} / ${lessons.length*2} ${T('إجابات صحيحة','correct')}</small></button>`;
   }).join('')}</div>
-  <div class="buttonrow"><button class="primary" onclick="openAdvancedExam('all')">${T('الاختبار الشامل','Comprehensive test')} · ${EPAdvanced.grammar.length}</button>
-  <button class="secondary" onclick="openAdvancedExam('review')" ${missed.length?'':'disabled'}>${T('أعد حلّ أخطائك','Retry missed questions')} · ${missed.length}</button></div></section>`;
+  <div class="buttonrow"><button class="primary" onclick="openAdvancedExam('diagnostic')">${T('اختبار تشخيصي قصير','Short diagnostic test')} · ${EPAdvanced.practice('diagnostic').length}</button>
+  <button class="secondary" onclick="openAdvancedExam('all')">${T('الاختبار الشامل','Comprehensive test')} · ${EPAdvanced.grammar.length*2}</button>
+  <button class="secondary" onclick="openAdvancedExam('review')" ${missed.length?'':'disabled'}>${T('أعد حلّ أخطائك','Retry missed questions')} · ${missed.length}</button>
+  <button class="secondary" type="button" data-no-instant-lookup onclick="openGrammarApplications(this)">${T('تطبيقات العمل والكتابة والتحدّث','Work, writing and speaking practice')}</button></div></section>`;
 }
 function advancedReviewPage(){
- const rows=EPAdvanced.exam('review',Object.keys(advancedProgress.missed));
+ const rows=advancedMissedRules();
  return `${advancedExamLaunch()}<section class="panel"><h2>${T('مراجعة أخطائي','Review mistakes')}</h2>
   ${rows.length?`<ul class="advanced-review-list">${rows.map(row=>`<li><button class="textlink" onclick="openAdvancedItem('grammar','${row.id}')">
    ${row.level} · ${H(T(row.ar,row.en))} ↗</button></li>`).join('')}</ul>`:
@@ -61,7 +112,9 @@ function advancedPageHTML(){
      ${EPAdvanced.groups[section]?advancedSelect('group',T('التصنيف','Category'),Object.entries(EPAdvanced.groups[section]).map(([id,labels])=>[id,T(...labels)])):''}
      ${['grammar','phrases'].includes(section)?advancedSelect('level',T('المستوى','Level'),EPAdvanced.levels.map(level=>[level,level])):''}
      ${section==='idioms'?advancedSelect('region',T('الاستعمال الإقليمي','Regional usage'),Object.entries(advancedRegionLabels).map(([id,labels])=>[id,T(...labels)])):''}
-    </div>${advancedResultsHTML()}
+     ${advancedReadFilter()}
+    </div>${section==='grammar'?`<button class="secondary grammar-test-shortcut" type="button" data-no-instant-lookup
+      onclick="document.getElementById('advanced-assessment').focus()">${T('انتقل إلى الاختبارات','Go to tests')}</button>`:''}${advancedResultsHTML()}
     ${section==='grammar'?'<div id="advanced-grammar-next" hidden></div>'+advancedExamLaunch():''}`}
   </div>`;
 }
@@ -80,8 +133,12 @@ function paintAdvancedGrammarNext(level){
   </div>
  </section>`;
 }
+function advancedReadFilter(){
+ return advancedSelect('opened',T('الاطلاع','Reading status'),[['unopened',T('لم تُفتح بعد','Unopened')]]);
+}
 function advancedResultsHTML(){
- return `<p id="advanced-count" role="status" tabindex="-1"></p><div id="advanced-results" class="advanced-grid"></div>
+ return `<div class="advanced-result-counts"><p id="advanced-count" role="status" tabindex="-1"></p>
+  <p id="advanced-opened-count" role="status"></p></div><div id="advanced-results" class="advanced-grid"></div>
   <div id="advanced-pages" class="pagination" hidden><button class="secondary" onclick="stepAdvancedPage(-1)">${T('السابق','Previous')}</button>
    <span></span><button class="secondary" onclick="stepAdvancedPage(1)">${T('التالي','Next')}</button></div>`;
 }
@@ -111,14 +168,18 @@ function paintAdvancedResults(){
  const host=$('#advanced-results');
  if(!host)return;
  const section=advancedSection(),reference=advancedReferenceService(section);
- const fields=reference?['query','group','level','relation']:['query','group','level','region'];
+ const fields=reference?['query','group','level','relation','opened']:['query','group','level','region','opened'];
  EPFilters.controls('advanced-'+section,$('.advanced-filters'),Object.fromEntries(fields.map(id=>[id,$('#advanced-'+id)])),resetAdvancedResults);
- const rows=reference?advancedReferenceRows(section):advancedRows();
+ const matches=reference?advancedReferenceRows(section):advancedRows();
+ const openKey=row=>(reference?row.category:section)+'/'+row.id;
+ advancedVisibleKeys=matches.map(openKey);
+ const rows=$('#advanced-opened')?.value==='unopened'?matches.filter(row=>!advancedOpened.has(openKey(row))):matches;
  const level=$('#advanced-level')?.value;
  const size=section==='grammar'&&level?EPAdvanced.exam(level).length||18:18;
  const max=Math.max(1,Math.ceil(rows.length/size));
  advancedPage=Math.min(Math.max(advancedPage,0),max-1);
  $('#advanced-count').textContent=T(`${rows.length} نتيجة`,`${rows.length} results`);
+ $('#advanced-opened-count').textContent=advancedReadCount(advancedVisibleKeys);
  host.innerHTML=rows.length?rows.slice(advancedPage*size,(advancedPage+1)*size).map(row=>
   reference?advancedReferenceCard(section,row):advancedCard(section,row)).join(''):
   `<p class="empty">${T('لا توجد نتائج لهذا البحث.','No results for this search.')}</p>`;
@@ -134,9 +195,10 @@ function advancedCard(section,row){
  const name=section==='idioms'?T(...advancedRegionLabels[advancedRegion(row)]):
   row.level||T('مقارنة','Comparison');
  const title=advancedTitle(section,row),english=title===englishDisplay(advancedEnglish(row).title,row);
- return `<details class="advanced-card panel" data-advanced-id="${row.id}"><summary data-no-instant-lookup>
+ const key=section+'/'+row.id;
+ return `<details class="advanced-card panel" data-advanced-id="${row.id}" data-advanced-open-key="${H(key)}"><summary data-no-instant-lookup>
   <span class="advanced-card-title"><b ${english?'lang="en" dir="ltr"':''}>${H(title)}</b>
-  <small>${H(english?row.ar:row.en)}</small></span><span class="chip">${H(name)}</span>
+  <small>${H(english?row.ar:row.en)}</small>${advancedReadBadge(key)}</span><span class="chip">${H(name)}</span>
  </summary><div class="advanced-card-body">${advancedDetails(section,row)}</div></details>`;
 }
 function advancedExample(row,region=EP.prefs.englishUsage){
@@ -159,11 +221,11 @@ function advancedDetails(section,row){
   <span class="chip">${row.register==='informal'?T('غير رسمي','Informal'):T('محايد','Neutral')}</span></p>`:'';
  return `${labels?`<small>${T(...labels)}</small>`:''}${usage}
   ${EP.pair(section==='idioms'?row.ar:row.ruleAr,row.ruleEn)}
-  ${advancedExample(row)}
+  ${section==='grammar'?grammarStudyMarkup(row):advancedExample(row)}
   ${row.uk?`<details class="advanced-regional"><summary>${T('قارن الأمريكي والبريطاني','Compare American and British forms')}</summary>
    <div class="advanced-comparison-examples">${[['us',row.en,'US'],['uk',row.uk,'UK']].map(([region,title,label])=>
    `<section><bdi class="chip">${label}</bdi><h3 lang="en" dir="ltr">${H(title)}</h3>${advancedExample(row,region)}</section>`).join('')}</div></details>`:''}
-  <div class="buttonrow">${section==='grammar'?`<button class="primary" onclick="openAdvancedExam('single','${row.id}')">${T('جرّب سؤال القاعدة','Try a question')}</button>`:''}${share}</div>`;
+  <div class="buttonrow">${section==='grammar'?`<button class="primary" onclick="openAdvancedExam('single','${row.id}')">${T('تدرّب على القاعدة','Practise this rule')}</button>`:''}${share}</div>`;
 }
 function openAdvancedItem(section,id){
  const row=EPAdvanced.get(section,id);
@@ -178,17 +240,27 @@ function openAdvancedItem(section,id){
   </div>${advancedDetails(section,row)}`;
  document.body.append(dialog);
  dialog.showModal();
+ markAdvancedOpened(section+'/'+id);
+ if(section==='grammar')prepareGrammarExamples(dialog);
  dialog.addEventListener('close',()=>{stopSpeech();dialog.remove();if(trigger?.isConnected)trigger.focus({preventScroll:true})},{once:true});
 }
-function openAdvancedExam(mode,id){
- const rows=mode==='single'?[EPAdvanced.get('grammar',id)].filter(Boolean):
-  EPAdvanced.exam(mode,Object.keys(advancedProgress.missed));
- if(!rows.length||advancedExam)return;
+async function openAdvancedExam(mode,id){
+ if(advancedExam||advancedExamOpening)return;
+ const trigger=document.activeElement,startPage=page;
+ advancedExamOpening=true;
+ const units=await loadGrammarStudy();
+ advancedExamOpening=false;
+ if(page!==startPage||!trigger?.isConnected)return;
+ const rows=EPAdvanced.practice(mode,units,{id,missed:Object.keys(advancedProgress.missed)});
+ if(!rows.length){
+  if(!units)toast(T('تعذّر تحميل بنك الأسئلة. حاول مرة أخرى.','Could not load the question bank. Try again.'));
+  return;
+ }
  stopSpeech();
- const trigger=document.activeElement,dialog=document.createElement('dialog');
+ const dialog=document.createElement('dialog');
  dialog.className='advanced-dialog advanced-exam';
  dialog.setAttribute('aria-labelledby','advanced-exam-title');
- advancedExam={dialog,mode,rows,index:0,answers:[],offsets:rows.map(()=>Math.floor(Math.random()*3))};
+ advancedExam={dialog,mode,rows,originalRows:rows,index:0,answers:[],offsets:rows.map(()=>Math.floor(Math.random()*3))};
  document.body.append(dialog);
  paintAdvancedExam();
  dialog.showModal();
@@ -206,7 +278,8 @@ function paintAdvancedExam(){
  const {dialog,mode,rows,index,answers,offsets}=advancedExam;
  const row=rows[index],finished=!row,selected=answers[index];
  const name=mode==='all'?T('الاختبار الشامل للقواعد','Comprehensive grammar test'):
-  mode==='review'?T('إعادة حلّ الأخطاء','Retry missed questions'):mode==='single'?T('سؤال القاعدة','Grammar question'):
+  mode==='diagnostic'?T('اختبار تشخيصي للقواعد','Grammar diagnostic'):
+  mode==='review'?T('إعادة حلّ الأخطاء','Retry missed questions'):mode==='single'?T('تدريب القاعدة','Grammar practice'):
   T(`اختبار ${mode}`,`${mode} test`);
  let content;
  if(finished){
@@ -234,7 +307,8 @@ function paintAdvancedExam(){
     return `<button type="button" class="secondary" data-answer="${H(answer)}" data-result="${state}" ${selected===undefined?'':'disabled'} lang="en" dir="ltr">${H(choice)}</button>`;
    }).join('')}</div>
    ${selected===undefined?'':`<section class="advanced-feedback" role="status"><b>${selected===row.answer?T('إجابة صحيحة','Correct'):T('راجع هذا الفرق','Review this distinction')}</b>
-    <p lang="en" dir="ltr">${H(example)}</p>${EP.pair(row.ruleAr,row.ruleEn)}</section>
+    <p lang="en" dir="ltr">${H(example)}</p>${EP.pair(row.ruleAr,row.ruleEn)}
+    <button class="secondary" type="button" onclick="openAdvancedItem('grammar','${row.ruleId||row.id}')">${T('افتح شرح القاعدة','Open the rule explanation')}</button></section>
    <button class="primary" id="advanced-next" onclick="advancedExam.index++;paintAdvancedExam();($('#advanced-question')||$('#advanced-exam-title'))?.focus()">
     ${index+1===rows.length?T('النتيجة','Results'):T('السؤال التالي','Next question')}</button>`}`;
  }
@@ -248,12 +322,13 @@ function answerAdvancedQuestion(answer){
  if(![row.answer,...row.distractors].includes(answer))return;
  answers[index]=answer;
  if(answer===row.answer){advancedProgress.correct[row.id]=true;delete advancedProgress.missed[row.id]}
- else advancedProgress.missed[row.id]=true;
+ else{delete advancedProgress.correct[row.id];advancedProgress.missed[row.id]=true}
  saveAdvancedProgress();paintAdvancedExam();$('#advanced-next')?.focus();
 }
 function repeatAdvancedExam(missed){
  const exam=advancedExam;
- if(missed)exam.rows=exam.rows.filter((row,i)=>row.answer!==exam.answers[i]);
+ exam.rows=missed?exam.rows.filter((row,i)=>row.answer!==exam.answers[i]):exam.originalRows;
+ exam.offsets=exam.rows.map(()=>Math.floor(Math.random()*3));
  exam.index=0;exam.answers=[];exam.offsets=exam.rows.map(()=>Math.floor(Math.random()*3));
  paintAdvancedExam();$('#advanced-question')?.focus();
 }
@@ -262,6 +337,22 @@ document.addEventListener('click',event=>{
  if(answer&&advancedExam)answerAdvancedQuestion(answer.dataset.answer);
  const listen=event.target.closest?.('[data-advanced-speak]');
  if(listen)speak(listen.dataset.advancedSpeak);
+});
+document.addEventListener('toggle',event=>{
+ const card=event.target;
+ const key=card.dataset?.advancedOpenKey;
+ if(!key||!card.isConnected)return;
+ if(card.open)markAdvancedOpened(key);
+ else if(advancedOpened.has(key)&&$('#advanced-opened')?.value==='unopened'){
+  const focused=card.contains(document.activeElement);
+  paintAdvancedResults();
+  if(focused)$('#advanced-count')?.focus({preventScroll:true});
+ }
+},true);
+window.addEventListener('storage',event=>{
+ if(event.key!==advancedReadKey&&event.key!==null)return;
+ advancedOpened=readAdvancedOpened();
+ paintAdvancedReadProgress();
 });
 document.addEventListener('DOMContentLoaded',()=>{
  const before=render;

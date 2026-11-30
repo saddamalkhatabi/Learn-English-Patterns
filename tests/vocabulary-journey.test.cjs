@@ -163,6 +163,46 @@ test('the atlas and instant text selection share the full fed up expression and 
   assert(entry?.ar&&entry.sourceIds.some(id=>vocabulary.sources[id].id.startsWith('ref-')),expression);
  }
 });
+test('saved words preserve the selected spelling, role and context across sessions',()=>{
+ const glossary=require('../public/instant-vocabulary-core.js');
+ const review=require('../public/vocabulary-review-core.js');
+ const indexed=glossary.index(vocabulary);
+ const source=vocabulary.sources.find(row=>row.en==='I went home after lunch.');
+ assert(source);
+ const at=source.en.indexOf('went');
+ const match=glossary.selectRange(indexed,source.en,at,at+4);
+ const result=glossary.best(indexed,match,source.en);
+ const [went]=review.fromLookup(match,result,source);
+ assert.equal(went.en,'went');
+ assert.equal(went.pos,'VERB');
+ assert.deepEqual(went.sample,{en:source.en,ar:source.ar});
+ const books=vocabulary.entries.filter(entry=>entry.en==='book'&&['NOUN','VERB'].includes(entry.pos));
+ const rows=books.map(entry=>review.record({...entry,entryId:entry.id}));
+ const memory=new Map();
+ const storage={getItem:key=>memory.get(key),setItem:(key,value)=>memory.set(key,value)};
+ review.save(storage,[went,...rows,went]);
+ assert.deepEqual(review.read(storage),[went,...rows]);
+ review.remove(storage,rows[0].id);
+ assert.deepEqual(review.read(storage),[went,rows[1]]);
+ const course=require('../public/advanced-reference.json').entries.verbs;
+ assert.deepEqual(review.verbForms(result.entry,course),['go','goes','went','gone','going']);
+ assert(!review.relatedEntries(vocabulary.entries,result.entry).roles.some(entry=>entry.en==='go'&&entry.ar===result.entry.ar));
+ assert.deepEqual(review.verbForms(books.find(entry=>entry.pos==='VERB'),course),['book','books','booked','booked','booking']);
+ assert(review.relatedEntries(vocabulary.entries,books.find(entry=>entry.pos==='NOUN')).roles.some(entry=>entry.pos==='VERB'));
+});
+test('dictionary-only results and translated parts of a selection can be saved',()=>{
+ const review=require('../public/vocabulary-review-core.js');
+ const english={lang:'en',text:'reliable'};
+ const [word]=review.fromLookup(english,{ar:'موثوق'});
+ assert.equal(word.en,'reliable');
+ assert.equal(word.ar,'موثوق');
+ const [arabic]=review.fromLookup({lang:'ar',text:'موثوق'},{en:'reliable, trustworthy',speech:'reliable'});
+ assert.equal(arabic.id,word.id);
+ const parts=review.fromLookup({lang:'en',text:'fed up with your complaining'},{parts:[
+  {text:'fed up with',value:'ضاق ذرعًا بـ'},{text:'complaining',value:'الشكوى'}
+ ]});
+ assert.deepEqual(parts.map(row=>row.en),['fed up with','complaining']);
+});
 test('vocabulary keeps contextual roles, full words with accents, and valid content links',()=>{
  assert(vocabulary.entries.length>3000);
  assert.equal(new Set(vocabulary.entries.map(e=>e.id)).size,vocabulary.entries.length);

@@ -111,6 +111,7 @@ function sceneAssistantStep(scene,modelsOpen=false){
     <option value="">${T('من تفاصيل المشهد','From the scene')}</option>
     ${scene.words.map((word,index)=>`<option value="${index}" ${index===sceneAssistantFocusWords.get(sceneAssistantKey(scene))?'selected':''}>${H(englishDisplay(word.en,word))}</option>`).join('')}
    </select></label>`:''}
+  ${questionWorkshop({patternId:model?.id,context:scene.sentenceEn||model?.en||question.en,words:question.terms.map(term=>term.en),photo:true})}
   ${sceneAssistantFrames(guide,question,index)}
   ${question.goal?`<p class="lesson-hint">${H(T(question.goal[1],question.goal[0]))}</p>`:''}
   ${model?`<div class="buttonrow"><b class="pattern-form" lang="en" dir="ltr">${H(model.form)}</b>
