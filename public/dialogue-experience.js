@@ -282,6 +282,8 @@ function openDialogue(id,queued=false,hostId='dialogue-player',preview=false,res
  if(!preview&&hostId==='dialogue-player')host.scrollIntoView({block:'start'});
 }
 function openDialogueCard(id){
+ const speaking=speakingDialogues.find(row=>row.id===id);
+ if(speaking){showSpeakingDialogue(speaking);return}
  openDialogue(id,false,'dialogue-player',true);
  $('#dialogue-player')?.scrollIntoView({block:'start'});
 }
@@ -412,7 +414,7 @@ function dialoguesPage(){
   if(entry.status!=='planned')groups.set(entry.level,(groups.get(entry.level)||0)+1);
  }
  return head(T('المحادثات','Conversations'),T('استمع إلى عنوان كل محادثة ثم إلى شخصين يستخدمان الأنماط في موقف واحد. يتغيّر المشهد مع الأدوار، ويمكنك فتح النص الكامل في أي وقت.','Hear each title, then listen to two people use patterns in context. The scene follows the turns, and the full transcript is always available.'))+
-  `<div class="buttonrow dialogue-series">${Object.keys(learningLevelNames).map(level=>
+  `<div class="buttonrow dialogue-series">${speakingLevels.map(level=>
    `<button type="button" class="secondary" data-dialogue-level="${level}" aria-pressed="${dialogueLearningLevel===level}" onclick="selectDialogueLevel('${level}')">${learningLevelLabel(level)} · ${groups.get(level)||0}</button>`
   ).join('')}</div>
   <form class="panel dialogue-filters" onsubmit="event.preventDefault()" onreset="requestAnimationFrame(resetDialogueCatalog)">
@@ -420,8 +422,8 @@ function dialoguesPage(){
    ${dialogueSelect('category',T('الموقف','Situation'),T('كل المواقف','All situations'),dialogueCategories)}
    <label>${T('غرض المحادثة','Conversation purpose')}<select id="dialogue-purpose" onchange="resetDialogueFilters()">${purposeOptions('','purpose:')}
    <optgroup label="${T('تصنيفات المحادثات','Conversation collections')}">${Object.entries(dialoguePurposes).map(([id,names])=>`<option value="${id}">${T(...names)}</option>`).join('')}</optgroup></select></label>
-   ${dialogueSelect('visual',T('المشاهد','Visual journey'),T('كل المحادثات','All conversations'),{journey:[`دورة مصوّرة · ${Object.keys(dialogueLifecycles).length} محادثة`,`Illustrated journey · ${Object.keys(dialogueLifecycles).length} conversations`]})}
-   <label>${T('مستوى التعلّم','Learning level')}<select id="dialogue-level" onchange="selectDialogueLevel(this.value)">${learningLevelOptions(dialogueLearningLevel)}</select></label>
+   ${dialogueSelect('visual',T('طريقة الممارسة','Practice format'),T('كل المحادثات','All conversations'),{journey:[`دورة مصوّرة · ${Object.keys(dialogueLifecycles).length} محادثة`,`Illustrated journey · ${Object.keys(dialogueLifecycles).length} conversations`],speaking:['تبادل الأدوار من A1 إلى C2','Role practice from A1 to C2']})}
+   <label>${T('مستوى التعلّم','Learning level')}<select id="dialogue-level" onchange="selectDialogueLevel(this.value)">${learningLevelOptions(dialogueLearningLevel)}${['C1','C2'].map(level=>`<option value="${level}" ${dialogueLearningLevel===level?'selected':''}>${level}</option>`).join('')}</select></label>
    <label>${T('النمط','Pattern')}<select id="dialogue-pattern" onchange="resetDialogueFilters()" dir="ltr"></select></label>
   </form>
   <p id="dialogue-level-guide" class="lesson-hint"></p>
@@ -444,7 +446,7 @@ function dialogueSelect(key,label,all,choices,onchange='resetDialogueFilters()')
  </select></label>`;
 }
 function dialogueEntries(){
- const dialogues=new Map((PILOT?.dialogues||[]).map(dialogue=>[dialogue.id,dialogue]));
+ const dialogues=new Map([...(PILOT?.dialogues||[]),...speakingDialogues].map(dialogue=>[dialogue.id,dialogue]));
  const plan=new Map((dialoguePlan?.entries||[]).map(entry=>[entry.id,entry]));
  for(const dialogue of dialogues.values()){
   if(!plan.has(dialogue.id))plan.set(dialogue.id,dialogue);
@@ -508,6 +510,7 @@ function filteredDialogueEntries(query=$('#dialogue-query').value){
  const patterns=new Map((PILOT?.patterns||[]).map(pattern=>[pattern.id,pattern]));
  return dialogueEntries().filter(entry=>{
   if(entry.status==='planned')return false;
+  if($('#dialogue-visual')?.value==='speaking'&&!entry.id.startsWith('speaking-'))return false;
   if($('#dialogue-visual')?.value==='journey'&&!dialogueLifecycles[entry.id])return false;
   if(!matchesDialoguePurpose(purpose,entry))return false;
   if(facets.some(([key,value])=>value&&String(entry[key])!==value))return false;
@@ -556,7 +559,7 @@ function paintDialogueCatalog(){
   const visual=cover?`<button type="button" class="dialogue-image-button" data-no-instant-lookup data-open-dialogue="${H(dialogue.id)}" onclick="openDialogueCard(this.dataset.openDialogue)" aria-label="${H(T('افتح المحادثة','Open conversation')+' · '+T(dialogue.ar,dialogue.en))}">${cover}</button>`:'';
   const meta=[learningLevelLabel(level),T(...(dialogueCategories[category]||dialogueCategories.daily)),dialoguePurposes[purpose]&&T(...dialoguePurposes[purpose])].filter(Boolean).join(' · ');
   const action=dialogue?`<button class="secondary" onclick="openDialogueCard('${H(dialogue.id)}')">
-    ${dialogue.audio?T('استمع','Listen'):T('اقرأ النص','Read transcript')} ↗</button>`:
+    ${dialogue.audio?T('استمع','Listen'):dialogue.id.startsWith('speaking-')?T('تدرّب على الدورين','Practise the roles'):T('اقرأ النص','Read transcript')} ↗</button>`:
    `<details><summary>${T('الأنماط المستهدفة','Target patterns')}</summary><div class="buttonrow">${dialoguePatterns(entry.patternIds)}</div></details>`;
   return `<article class="panel dialogue-cover">${visual}
   <div><small>${H(meta)}</small>

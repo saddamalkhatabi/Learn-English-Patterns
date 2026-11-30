@@ -66,6 +66,7 @@ function homeAchievement(){
 }
 
 const homeServices=[
+ ['creative','الممارسات الإبداعية','Creative practice','اختر جملة الصورة، ثم جرّب قولها من الذاكرة.','Match a photo to a sentence, then try saying it from memory.','assets/scenes/conversations/life-a-new-routine-1.webp'],
  ['library','تعلّم الأنماط','Pattern lessons','افهم القاعدة وطبّقها خطوة بخطوة.','Understand a structure and practise it step by step.'],
  ['coach','الاستماع والتدريب','Listen & practise','اختر مسارًا واستمع إلى أمثلته وشرح قواعده.','Choose a route and hear its examples and rules.'],
  ['songs','تعلّم الأنماط بالأغاني','Learn patterns with songs','استمع إلى الأغاني وتابع الكلمات المتزامنة، ثم ردّد الأنماط المميّزة.','Follow the synced lyrics as you listen, then sing the highlighted patterns.'],
@@ -92,8 +93,8 @@ home=function(){
   </section>
   <section id="home-achievement" class="home-achievement panel">${homeAchievement()}</section>
   <section id="home-services"><div class="sectionhead"><h2>${T('اختر كيف تتمرّن','Choose how to practise')}</h2><a class="secondary" href="#purposes">${T('أغراض التعبير','Communicative purposes')} ↗</a></div>
-   <div class="home-services">${homeServices.map(([route,ar,en,arDesc,enDesc])=>
-    `<a class="home-service" href="#${route}"><img src="assets/home/${route}.webp" width="780" height="520" loading="lazy" alt="">
+   <div class="home-services">${homeServices.map(([route,ar,en,arDesc,enDesc,photo])=>
+    `<a class="home-service" href="#${route}"><img src="${photo||'assets/home/'+route+'.webp'}" width="780" height="520" loading="lazy" alt="">
      <div><h3>${T(ar,en)}</h3><p>${T(arDesc,enDesc)}</p><span class="textlink">${T('افتح','Open')} ↗</span></div></a>`
    ).join('')}</div>
   </section>`;

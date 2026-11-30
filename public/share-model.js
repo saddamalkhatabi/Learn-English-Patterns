@@ -2,6 +2,7 @@
 'use strict';
 const advancedReference=typeof module!=='undefined'&&module.exports?require('./advanced-reference-core.js'):root.EPAdvancedReference;
 const sections={
+ creative:['الممارسات الإبداعية','اختر جملة الصورة، أو استمع إلى الغرض وقل العبارة بصوتك.','scene-studio'],
  home:['English Patterns','تعلّم الإنجليزية من خلال الأنماط والصور والاستماع والتدريب.','library'],
  library:['دروس الأنماط','تعلّم تركيب الجملة من أمثلة وشرح وتدريبات متدرجة.','library'],
  coach:['الاستماع والتدريب','استمع إلى القاعدة والأمثلة وطبّقها في المحادثة.','coach'],

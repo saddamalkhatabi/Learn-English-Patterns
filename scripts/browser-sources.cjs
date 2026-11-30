@@ -37,6 +37,7 @@ module.exports=[
  "comparison-experience.js",
  "training-narration.js",
  "dialogue-journey.js",
+ "speaking-dialogues.js",
  "dialogue-experience.js",
  "studio-journeys.js",
  "scene-studio.js",
@@ -63,6 +64,7 @@ module.exports=[
  "advanced-reference-ui.js",
  "advanced-experience.js",
  "grammar-study-ui.js",
+ "creative-practice.js",
  "share-experience.js",
  "search-experience.js",
  "offline.js"
