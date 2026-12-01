@@ -3,12 +3,24 @@ const sceneAssistantSteps=new Map();
 const sceneAssistantModes=new Map();
 const sceneAssistantRoles=new Map();
 const sceneAssistantFocusWords=new Map();
+const sceneAssistantSharedWords=new Map();
+const sceneAssistantGoals=new Map();
+const sceneCoachGoals=[
+ ['round','الجولة الحالية','Current round','Follow the current cue. Let me choose when to move to the next question.'],
+ ['pattern','استخدام النمط في جملة جديدة','Use the pattern in a new sentence','Use one model from the lesson. Ask me to change one detail while keeping its structure, then let me say my own sentence.'],
+ ['words','تعلّم كلمة واستخدامها','Learn and use a word','Start with the selected word or one supplied photo word. Give one short example using it. Invite me to use it in my own reply.'],
+ ['questions','صياغة أسئلة ومتابعة الرد','Build questions and follow up','Invite me to ask the first question about the scene. Answer it briefly. Help me form one follow-up based on a detail in your answer.'],
+ ['roles','تبادل الأدوار في محادثة','Role-play a conversation','Use the situation and, when available, the goal of a linked conversation. Take the other role and give me one line to respond to. Change one detail to make our dialogue original.'],
+ ['imagine','تخيّل موقف أو نهاية جديدة','Imagine a situation or ending','Start with one real detail supplied for the photo. Ask me to imagine one change and respond. Say which detail is imagined.'],
+ ['review','ربط الصورة بالأمثلة والمحادثات والأغاني','Connect examples, conversations and songs','Use a lesson sentence and one linked conversation turn or lyric, when available. Connect them to a new sentence about the photo. Introduce one source at a time.'],
+ ['free','حوار حر عن الصورة','Free conversation about the photo','Have a short conversation about one detail in the photo. Let me choose my own words.']
+];
 let sceneAssistantAudio,sceneAssistantAudioEpoch=0;
 const sceneAssistantKey=scene=>scene.id.replace(/^studio:/,'');
-const sceneAssistantLevel=scene=>scene.learningLevel||sceneLearningLevel(scene);
+const sceneAssistantLevel=scene=>(scene.practicePatternId&&learningLevels.patterns[scene.practicePatternId])||scene.learningLevel||sceneLearningLevel(scene);
 
 function sceneAssistantIsOpen(scene){
- return sceneAssistantVisibility.get(sceneAssistantKey(scene))??['A1','A2'].includes(sceneAssistantLevel(scene));
+ return sceneAssistantVisibility.get(sceneAssistantKey(scene))??(Boolean(scene.practicePatternId)||['A1','A2'].includes(sceneAssistantLevel(scene)));
 }
 
 function sceneAssistantMode(scene){
@@ -24,13 +36,23 @@ function sceneAssistantPanel(scene){
  const open=sceneAssistantIsOpen(scene),level=sceneAssistantLevel(scene);
  return `<aside id="scene-assistant" class="scene-ai scene-assistant" aria-labelledby="scene-assistant-title" ${open?'':'hidden'}>
   <h3 id="scene-assistant-title">${T('مساعد مشاركة الشاشة','Screen-sharing coach')} · ${level}</h3>
-  <details class="idea-disclosure"><summary data-no-instant-lookup>${T('كيف أتدرّب مع مساعدي؟','How do I practise with my assistant?')}</summary>
-   <p>${T('ابدأ محادثة صوتية في تطبيق المساعد وشارك تبويب التمرين. الصق تعليمات الجلسة، ثم انطق الطلب الحالي. يمكنك سماع النماذج الصوتية هنا أيضًا.','Start a voice conversation in your assistant and share this tab. Paste the session instructions, then say the current cue aloud. You can also hear the model lines here.')}</p>
-   ${scene.journey?`<p>${T('قل «Next photo» عند الانتقال إلى اللقطة التالية، أو «Swap roles» لتبادل الدورين مع المساعد.','Say “Next photo” when you move to the next frame, or “Swap roles” to switch roles with the assistant.')}</p>`:''}</details>
-  <div id="scene-assistant-step">${open?sceneAssistantStep(scene):''}</div>
-  <div class="buttonrow">
-   <button type="button" class="secondary" data-no-instant-lookup onclick="copySceneAssistantText(this,'session')">${T('انسخ تعليمات الجلسة','Copy session instructions')}</button>
-  </div>
+  <details class="idea-disclosure scene-coach-questions" open><summary data-no-instant-lookup>${T('جولة الأسئلة','Question round')}</summary>
+   <div id="scene-assistant-step">${open?sceneAssistantStep(scene):''}</div></details>
+  <details class="idea-disclosure scene-coach-setup"><summary data-no-instant-lookup>${T('كيف أتدرّب مع مساعدي؟','How do I practise with my assistant?')}</summary>
+   <p>${T('أرسل تعليمات الجلسة إلى المساعد أولًا. تتضمن رابط هذه الجولة وجملتها. شارك الشاشة إن أردت، ثم قل الطلب الظاهر. عند تبديل الصورة قل «Next photo» واقرأ السؤال الجديد أو أرسل رابطه.','Paste the session instructions into your assistant first. They include the round link and its sentence. Share your screen if you like, then say the cue. When you change photos, say “Next photo” and read the new question or send its link.')}</p>
+   ${scene.journey?`<p>${T('قل «Swap roles» لتبادل الدورين.','Say “Swap roles” to switch roles.')}</p>`:''}
+  </details>
+  <div class="scene-coach-share" data-no-instant-lookup>
+   <label class="scene-assistant-focus">${T('ما هدفك في هذه الممارسة؟','What do you want to practise?')}
+    <select data-scene-coach-goal data-native-select onchange="setSceneCoachGoal(this.value)">
+     ${sceneCoachGoals.map(([id,ar,en])=>`<option value="${id}" ${(sceneAssistantGoals.get(sceneAssistantKey(scene))||'round')===id?'selected':''}>${T(ar,en)}</option>`).join('')}
+    </select>
+   </label>
+   <label class="scene-coach-sources"><input type="checkbox" data-scene-coach-sources checked> ${T('أرفق الأمثلة والمحتوى المرتبط','Include related examples and learning material')}</label>
+   <div class="buttonrow">
+   <button type="button" class="secondary" onclick="copySceneAssistantText(this,'session')">${T('انسخ تعليمات الجلسة','Copy session instructions')}</button>
+   <button type="button" class="textlink" onclick="copySceneAssistantText(this,'link')">${T('انسخ رابط هذه الجولة','Copy this round’s link')}</button>
+   </div></div>
   <textarea data-scene-ai-prompt dir="ltr" lang="en" rows="6" readonly hidden aria-label="${T('النص الجاهز للمساعد','Text for the assistant')}"></textarea>
   <p data-scene-ai-status role="status"></p></aside>`;
 }
@@ -41,7 +63,12 @@ function sceneAssistantGuide(scene){
   const role=sceneAssistantRoles.get(sceneAssistantKey(scene))||scene.journey.dialogue.lines[0].voice;
   return EPSceneGuide.makeJourney(scene.journey,studioJourneySelection(scene.journey.dialogue.id),role,form);
  }
- return EPSceneGuide.make(scene,form,sceneAssistantLevel(scene),{focus:scene.words?.[sceneAssistantFocusWords.get(sceneAssistantKey(scene))]});
+ const focus=scene.words?.[sceneAssistantFocusWords.get(sceneAssistantKey(scene))];
+ const preferred=scene.practiceWords?.map(index=>scene.words[index]).filter(Boolean);
+ const patternId=scene.practicePatternId||scene.patterns?.[0]?.id;
+ const matching=focus&&PILOT?.sentences?.find(row=>row.pattern_id===patternId&&EPSceneGuide.includesTerm(row.en,focus));
+ const focusExample=matching?[matching.en,matching.ar]:undefined;
+ return EPSceneGuide.make(scene,form,sceneAssistantLevel(scene),{focus,preferred,focusExample});
 }
 
 function sceneAssistantIndex(scene,count){
@@ -51,7 +78,12 @@ function sceneAssistantIndex(scene,count){
 function sceneAssistantQuestionMarkup(question,text){
  const expression=question.phrase.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  const highlights=new Set(EPTeaching.indices(text,new RegExp('\\b'+expression+'\\b','i')));
- return text.split(/\s+/).map((word,index)=>highlights.has(index)?`<span class="pattern-token">${H(word)}</span>`:H(word)).join(' ');
+ const focus=question.focus&&englishDisplay(question.focus.en,question.focus).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const focusWords=new Set(focus?EPTeaching.indices(text,new RegExp('\\b'+focus+'\\b','i')):[]);
+ return text.split(/\s+/).map((word,index)=>{
+  const style=focusWords.has(index)?'scene-focus-token':highlights.has(index)?'pattern-token':'';
+  return style?`<span class="${style}">${H(word)}</span>`:H(word);
+ }).join(' ');
 }
 
 function sceneAssistantAtlasButton(question){
@@ -93,42 +125,48 @@ function sceneAssistantTerms(scene,question){
  return `<ul class="scene-assistant-terms">${items.join('')}</ul>`;
 }
 
-function sceneAssistantStep(scene,modelsOpen=false){
+function sceneAssistantStep(scene,modelsOpen=false,optionsOpen=false){
  const guide=sceneAssistantGuide(scene),{questions}=guide;
  const index=sceneAssistantIndex(scene,questions.length),question=questions[index],mode=sceneAssistantMode(scene);
  const model=question.model;
- return `<div class="buttonrow scene-assistant-modes" role="group" data-no-instant-lookup aria-label="${T('طريقة الممارسة','Practice mode')}">
-   <button type="button" class="secondary" data-scene-guide-mode="listen" aria-pressed="${mode==='listen'}" onclick="setSceneAssistantMode('listen')">${T('استمع وكرّر','Listen and repeat')}</button>
-   <button type="button" class="secondary" data-scene-guide-mode="exchange" aria-pressed="${mode==='exchange'}" onclick="setSceneAssistantMode('exchange')">${T('استمع ثم ردّ','Listen and respond')}</button>
-  </div>
-  <div class="scene-assistant-nav buttonrow" data-no-instant-lookup>
+ return `<div class="scene-assistant-nav buttonrow" data-no-instant-lookup>
    <button type="button" data-scene-guide-step="-1" class="secondary" onclick="stepSceneAssistant(-1)" ${index===0?'disabled':''}>${T('السابق','Previous')}</button>
    <strong>${T(...question.label)} <small><bdi>${index+1}/${questions.length}</bdi></small></strong>
    <button type="button" data-scene-guide-step="1" class="secondary" onclick="stepSceneAssistant(1)" ${index===questions.length-1?'disabled':''}>${T('التالي','Next')}</button>
   </div>
+  <label class="scene-assistant-focus" data-no-instant-lookup>${T('انتقل إلى سؤال','Jump to a question')}
+   <select data-scene-guide-round data-native-select onchange="selectSceneAssistantStep(Number(this.value),'[data-scene-guide-round]')">
+    ${questions.map((item,i)=>`<option value="${i}" ${i===index?'selected':''}>${i+1} · ${T(...item.label)}</option>`).join('')}
+   </select></label>
   ${scene.words?.length?`<label class="scene-assistant-focus" for="scene-assistant-focus" data-no-instant-lookup>${T('اختر كلمة لهذه الجولة','Choose a word for this round')}
    <select id="scene-assistant-focus" data-native-select onchange="setSceneAssistantFocus(this.value)">
     <option value="">${T('من تفاصيل المشهد','From the scene')}</option>
     ${scene.words.map((word,index)=>`<option value="${index}" ${index===sceneAssistantFocusWords.get(sceneAssistantKey(scene))?'selected':''}>${H(englishDisplay(word.en,word))}</option>`).join('')}
    </select></label>`:''}
-  ${questionWorkshop({patternId:model?.id,context:scene.sentenceEn||model?.en||question.en,words:question.terms.map(term=>term.en),photo:true})}
-  ${sceneAssistantFrames(guide,question,index)}
-  ${question.goal?`<p class="lesson-hint">${H(T(question.goal[1],question.goal[0]))}</p>`:''}
-  ${model?`<div class="buttonrow"><b class="pattern-form" lang="en" dir="ltr">${H(model.form)}</b>
-   ${model.id?`<button type="button" class="textlink" data-no-instant-lookup onclick="openLinkedLearning('lesson',${model.id})">${T('درس النمط','Pattern lesson')} ↗</button>`:''}</div>`:''}
   <p class="scene-assistant-cue-label">${T('قل للمساعد','Say to your assistant')}</p>
   <p class="scene-assistant-question" lang="en" dir="ltr">${englishIndexedMarkup(question.en,question,
    text=>sceneAssistantQuestionMarkup(question,text))}</p>
+  ${question.focus?`<div class="scene-focus-answer"><small>${T('نموذج لهذه الكلمة','Model for this word')}</small>
+   <p lang="en" dir="ltr">${englishTextMarkup(question.answer[0],{ar:question.answer[1]})}</p></div>`:''}
   <div class="buttonrow scene-assistant-guide-actions" data-no-instant-lookup>
    <button type="button" class="secondary" onclick="speakSceneAssistantQuestion('prompt')">▶ ${T('استمع إلى الطلب','Hear the cue')}</button>
    <button type="button" class="primary" onclick="speakSceneAssistantQuestion('answer')">▶ ${mode==='exchange'?T('اسمع دور الشريك ثم أجب','Hear the partner, then reply'):T('استمع إلى الرد','Hear the reply')}</button>
    ${question.turn&&question.turn[0]!==question.answer[0]?`<button type="button" class="secondary" onclick="speakSceneAssistantQuestion('exchange')">▶ ${T('استمع إلى الدورين','Hear both turns')}</button>`:''}
    <button type="button" class="secondary" data-scene-guide-stop onclick="stopSceneAssistantAudio()" hidden>${T('أوقف الصوت','Stop audio')}</button>
    <button type="button" class="textlink" onclick="copySceneAssistantText(this,'question')">${T('انسخ الطلب','Copy the cue')}</button>
-   <button type="button" class="textlink" onclick="copySceneAssistantText(this,'round')">${T('انسخ الجولة الحالية','Copy this round')}</button>
    ${sceneAssistantAtlasButton(question)}
   </div>
   <p class="scene-assistant-audio" data-scene-guide-audio role="status"></p>
+  ${sceneAssistantFrames(guide,question,index)}
+  ${question.goal?`<p class="lesson-hint">${H(T(question.goal[1],question.goal[0]))}</p>`:''}
+  ${model?`<div class="buttonrow"><b class="pattern-form" lang="en" dir="ltr">${H(model.form)}</b>
+   ${model.id?`<button type="button" class="textlink" data-no-instant-lookup onclick="openLinkedLearning('lesson',${model.id})">${T('درس النمط','Pattern lesson')} ↗</button>`:''}</div>`:''}
+  <details class="idea-disclosure" data-scene-guide-options ${optionsOpen?'open':''}><summary data-no-instant-lookup>${T('طريقة الردّ','Reply mode')}</summary>
+<div class="buttonrow scene-assistant-modes" role="group" data-no-instant-lookup aria-label="${T('طريقة الممارسة','Practice mode')}">
+   <button type="button" class="secondary" data-scene-guide-mode="listen" aria-pressed="${mode==='listen'}" onclick="setSceneAssistantMode('listen')">${T('استمع وكرّر','Listen and repeat')}</button>
+   <button type="button" class="secondary" data-scene-guide-mode="exchange" aria-pressed="${mode==='exchange'}" onclick="setSceneAssistantMode('exchange')">${T('استمع ثم ردّ','Listen and respond')}</button>
+  </div>
+</details>
   <details class="idea-disclosure" data-scene-guide-models ${modelsOpen?'open':''}><summary data-no-instant-lookup>${T('الترجمة والنماذج','Translation and model lines')}</summary>
    ${EP.ar(question.ar)}
    <p lang="en" dir="ltr">${englishTextMarkup(question.answer[0],{ar:question.answer[1]})}</p>${EP.ar(question.answer[1])}
@@ -136,14 +174,16 @@ function sceneAssistantStep(scene,modelsOpen=false){
     <p lang="en" dir="ltr">${englishTextMarkup(question.turn[0],{ar:question.turn[1]})}</p>${EP.ar(question.turn[1])}`:''}
    ${model?`<p lang="en" dir="ltr">${comparisonModel(model.en,model)}</p>${EP.ar(model.ar)}`:''}
    ${sceneAssistantTerms(scene,question)}
-  </details>`;
+  </details>
+  ${questionWorkshop({patternId:model?.id,context:scene.sentenceEn||model?.en||question.en,words:question.terms.map(term=>term.en),photo:true,level:sceneAssistantLevel(scene)})}`;
 }
 
 function refreshSceneAssistant(scene,withAtlas=false){
  const host=$('#scene-assistant-step');
  if(!host||!scene)return;
  const modelsOpen=host.querySelector('[data-scene-guide-models]')?.open;
- host.innerHTML=sceneAssistantStep(scene,modelsOpen);
+ const optionsOpen=host.querySelector('[data-scene-guide-options]')?.open;
+ host.innerHTML=sceneAssistantStep(scene,modelsOpen,optionsOpen);
  if(withAtlas&&!vocabularyData)loadVocabulary().then(data=>{
   if(!data||!host.isConnected||currentIdeaScene()?.id!==scene.id)return;
   const {questions}=sceneAssistantGuide(scene),question=questions[sceneAssistantIndex(scene,questions.length)];
@@ -162,11 +202,34 @@ function toggleSceneAssistant(button){
  else stopSceneAssistantAudio();
 }
 
+function showSceneAssistantQuestions(){
+ const panel=$('#scene-assistant');
+ if(!panel)return;
+ if(panel.hidden)toggleSceneAssistant($('.scene-assistant-toggle'));
+ panel.querySelector('.scene-coach-questions').open=true;
+ const select=panel.querySelector('[data-scene-guide-round]');
+ select?.focus({preventScroll:true});
+ select?.scrollIntoView({block:'nearest'});
+}
+function setSceneCoachGoal(goal){
+ const scene=currentIdeaScene();
+ if(!scene||!sceneCoachGoals.some(([id])=>id===goal))return;
+ sceneAssistantGoals.set(sceneAssistantKey(scene),goal);
+ clearSceneCoachExport();
+}
+function clearSceneCoachExport(){
+ const box=$('#scene-assistant [data-scene-ai-prompt]');
+ if(box){box.value='';box.hidden=true}
+ const status=$('#scene-assistant [data-scene-ai-status]');
+ if(status)status.textContent='';
+}
+
 function setSceneAssistantMode(mode){
  const scene=currentIdeaScene();
  if(!scene||mode===sceneAssistantMode(scene))return;
  stopSceneAssistantAudio();
  sceneAssistantModes.set(sceneAssistantKey(scene),mode);
+ clearSceneCoachExport();
  refreshSceneAssistant(scene);
  $(`[data-scene-guide-mode="${mode}"]`)?.focus({preventScroll:true});
 }
@@ -180,6 +243,7 @@ function setSceneAssistantFocus(value){
  const key=sceneAssistantKey(scene);
  if(index===null)sceneAssistantFocusWords.delete(key);
  else sceneAssistantFocusWords.set(key,index);
+ clearSceneCoachExport();
  refreshSceneAssistant(scene);
  $('#scene-assistant-focus')?.focus({preventScroll:true});
 }
@@ -190,6 +254,7 @@ function swapSceneAssistantRole(){
  const role=sceneAssistantGuide(scene).role;
  stopSceneAssistantAudio();
  sceneAssistantRoles.set(sceneAssistantKey(scene),role==='male'?'female':'male');
+ clearSceneCoachExport();
  refreshSceneAssistant(scene);
  $('#scene-assistant-swap')?.focus({preventScroll:true});
 }
@@ -200,6 +265,7 @@ function selectSceneAssistantStep(index,focus){
  const {questions}=sceneAssistantGuide(scene);
  stopSceneAssistantAudio();
  sceneAssistantSteps.set(sceneAssistantKey(scene),Math.max(0,Math.min(questions.length-1,index)));
+ clearSceneCoachExport();
  refreshSceneAssistant(scene);
  ($(focus)||$('#scene-assistant-step [data-scene-guide-step]:not(:disabled)'))?.focus({preventScroll:true});
 }
@@ -264,44 +330,132 @@ async function speakSceneAssistantQuestion(kind){
   T('دورك الآن. قل ردّك، ثم اطلب سؤال متابعة مرتبطًا به.','Your turn. Say your reply, then ask for a follow-up based on it.'):'';
 }
 
+function sceneAssistantLink(scene,index){
+ const action=scene.journey?'journey':'photo';
+ const item=scene.journey?.dialogue.id||sceneAssistantKey(scene);
+ const filters=scene.practicePatternId?{'photo-library':{pattern:String(scene.practicePatternId)}}:{};
+ const key=sceneAssistantKey(scene);
+ const guide={round:index,mode:sceneAssistantMode(scene),focus:sceneAssistantFocusWords.get(key),words:scene.practiceWords,
+  goal:sceneAssistantGoals.get(key)};
+ const descriptor=EPShare.normalize('service',{target:'scene-studio',action,item,view:{mode:scene.journey?'journeys':'photos',filters,guide}});
+ return EPShare.link(new URL('index.html',location.href),descriptor).href;
+}
+function sceneAssistantPace(level,mode,goal){
+ const followsCue=goal==='round';
+ const beginnerOpening=goal==='free'||mode==='exchange'&&followsCue?
+  'Start with one easy yes/no or two-choice question. Wait for my reply.':followsCue?
+  'Answer my question first. Ask one question only when I ask you to.':'Follow the practice goal below. Keep the opening turn easy.';
+ if(level==='A1'||level==='A2'){
+  const short=level==='A1'?6:9;
+  return [
+   'Use familiar English. Speak slowly and use at most '+short+' words per turn. Wait after each turn.',
+   beginnerOpening,
+   'Accept yes, no, one word, or a short phrase. If I get stuck, give me two short possible answers.',
+   (goal==='free'?'Keep the same topic.':'Keep the same topic and target structure.')+
+    ' Offer one short correction only if I ask. Use Arabic only when I request help.'
+  ];
+ }
+ return [
+  followsCue&&mode==='listen'?'Answer the current cue in one or two short sentences, then wait.':'Follow the practice goal below. Build on what I actually say.',
+  level==='B1'?'Ask for one reason or one next step.': 'Ask me to compare options or justify a choice. Introduce a complication only when I ask.',
+  'If I request feedback, give one natural reformulation and give me time to try it.'
+ ];
+}
+function sceneCoachResourceLink(kind,options){
+ const descriptor=EPShare.normalize(kind,options);
+ return EPShare.link(new URL('index.html',location.href),descriptor).href;
+}
+function sceneCoachConversationNotes(scene,patternId){
+ const photoLocation=dialogueSceneLocations.get(sceneAssistantKey(scene));
+ const photoDialogue=PILOT?.dialogues.find(item=>item.id===photoLocation?.id);
+ const seen=PILOT?.dialogues.find(item=>item.id===state.lessonConversations?.[patternId]);
+ const course=patternId?route?.dialoguesForPattern(patternId)||[]:[];
+ const dialogues=[...new Set([seen,scene.journey?.dialogue,photoDialogue,...course].filter(Boolean))];
+ return dialogues.flatMap(dialogue=>{
+  const matching=dialogue.lines.findIndex(line=>line.patterns?.includes(patternId));
+  const turn=matching>=0?matching:dialogue===photoDialogue?photoLocation.turn:dialogue===scene.journey?.dialogue?0:-1;
+  if(!dialogue.lines[turn])return [];
+  const link=sceneCoachResourceLink('service',{target:'dialogues',action:'dialogue',item:dialogue.id,view:{turn}});
+  const start=turn===dialogue.lines.length-1?Math.max(0,turn-1):turn;
+  const lines=dialogue.lines.slice(start,start+2).map(line=>
+   (line.voice===dialogue.lines[0].voice?'Speaker 1: ':'Speaker 2: ')+englishDisplay(line.en,line));
+  return ['Conversation “'+dialogue.en+'”, turn '+(turn+1)+': '+link+'\n'+lines.join('\n')];
+ }).slice(0,2);
+}
+function sceneCoachRelated(scene,guide,question,goal){
+ const patternId=scene.practicePatternId||question.model?.id||guide.pattern?.id;
+ const notes=[];
+ if(patternId){
+  const pattern=PILOT?.patterns.find(row=>row.id===patternId);
+  if(pattern)notes.push('Pattern lesson '+pattern.form+': '+sceneCoachResourceLink('pattern',{target:patternId}));
+  const examples=sentenceRows(patternId).filter(row=>row.en!==scene.sentenceEn);
+  const suited=question.focus&&examples.find(row=>EPSceneGuide.includesTerm(row.en,question.focus));
+  const models=[...new Set([suited,...examples].filter(Boolean))].slice(0,goal==='review'?4:2);
+  if(models.length)notes.push('Other lesson examples: '+models.map(row=>englishDisplay(row.en,row)).join(' / '));
+  const exercise=PILOT?.exercises?.find(row=>row.sentence_id===scene.sentenceId&&row.pattern_id===patternId&&row.prompt);
+  if(exercise)notes.push('Original transfer exercise (Arabic source; adapt for my level): '+exercise.prompt);
+ }
+ notes.push(...sceneCoachConversationNotes(scene,patternId));
+ if(patternId){
+  const song=songSearchRows.find(row=>row.patterns.some(pattern=>pattern.id===patternId));
+  const lyric=song?.patterns.find(pattern=>pattern.id===patternId);
+  if(lyric)notes.push('Song “'+song.title+'”: '+englishDisplay(lyric.en,lyric)+' '+
+   sceneCoachResourceLink('service',{target:'songs',action:'lyrics',item:song.id}));
+  const archive=REFERENCE_CORPUS?.sentences.find(row=>row.en!==scene.sentenceEn&&smartSentencePatterns(row).includes(patternId));
+  if(archive)notes.push('Sentence library example: '+englishDisplay(archive.en,archive)+' '+
+   sceneCoachResourceLink('service',{target:'references',action:'sentence',item:archive.id}));
+ }
+ if(goal==='review'){
+  const ruleId=questionSkills.find(skill=>skill.patterns.includes(patternId))?.rules[0];
+  const rule=ruleId&&EPAdvanced.get('grammar',ruleId);
+  if(rule)notes.push('Related grammar lesson: '+sceneCoachResourceLink('advanced-item',{target:ruleId,section:'grammar'}));
+  notes.push('Creative practice for recall and rebuilding: '+sceneCoachResourceLink('page',{target:'creative'}));
+ }
+ return notes;
+}
+function sceneAssistantPrompt({guide,question,scene,link,level,mode,goal='round',related=[]}){
+ const english=line=>englishDisplay(line[0],{ar:line[1]});
+ const free=goal==='free';
+ const [, , goalLabel,goalInstruction]=sceneCoachGoals.find(([id])=>id===goal)||sceneCoachGoals[0];
+ const model=question.model?.id?question.model:guide.pattern?.id?guide.pattern:null;
+ const terms=[...new Set([...question.terms,...(guide.terms||[])].map(word=>englishDisplay(word.en,word)))].slice(0,3);
+ const first=scene.sentenceEn||guide.context[0];
+ return [
+  'Practice link: '+link,
+  'Help me practise spoken English at '+level+'. I speak Arabic. '+englishSessionInstruction(),
+  ...sceneAssistantPace(level,mode,goal),
+  'My practice goal: '+goalLabel+'. '+goalInstruction,
+  'Follow the photo and English text I point to. When I say “Next photo” or “Next question”, wait for me to read the new cue or send its link. If you cannot see the screen or open the link, use the context below and ask me for the new cue when I move.',
+  'When I say “Say it again”, repeat exactly the same wording slowly. When I say “My turn”, pause until I speak.',
+  guide.frames&&!free?'I play speaker '+(guide.role===guide.firstVoice?'1':'2')+'. You take the other role. If I say “Swap roles”, switch at the current photo.':'',
+  'Situation: '+english(guide.context),
+  'Sentence on the page: '+englishDisplay(first),
+  !free?'Aim of the scene: '+english(question.goal||guide.task):'',
+  model&&!free?'Target pattern: '+englishDisplay(model.form)+'. Model: '+english([model.en,model.ar]):'Use everyday English for the scene.',
+  terms.length?'Useful words: '+terms.join(', '):'',
+  'Page cue for reference: '+(free?'Ask me a question about one visible detail.':englishDisplay(question.en,question)),
+  !free&&goal==='round'&&level!=='A1'?'Sample partner line: '+english(question.answer):'',
+  !free&&question.hypothetical?'The changed detail is imaginary.':'',
+  related.length?'Related English Patterns material. Use what supports my goal, one example at a time. Distinguish the original materials from the new language we create.':'',
+  ...related
+ ].filter(Boolean).join('\n');
+}
 function copySceneAssistantText(button,kind){
  const scene=currentIdeaScene();
  if(!scene)return;
- const guide=sceneAssistantGuide(scene),{questions}=guide;
- const index=sceneAssistantIndex(scene,questions.length),question=questions[index],level=sceneAssistantLevel(scene);
- const mode=sceneAssistantMode(scene);
+ const guide=sceneAssistantGuide(scene),index=sceneAssistantIndex(scene,guide.questions.length),question=guide.questions[index];
  const box=$('#scene-assistant [data-scene-ai-prompt]');
- const english=line=>englishDisplay(line[0],{ar:line[1]});
- const instructions=mode==='listen'?
-  'Start by answering the selected cue. Give one short natural line at a time, then pause. When I ask for repetition, repeat the same wording slowly. Ask me a question only after I say “Ask me” or “My turn”.':
-  'Take the partner role. Say one short natural line and wait for me to speak. Build one follow-up on a real detail in my reply. Change the wording on another attempt and keep the same situation. Give one useful reformulation only after I have replied, then let me try it aloud.';
- const difficulty={
-  A1:'Use everyday words and one short sentence per turn. A one- or two-word answer from me is fine.',
-  A2:'Keep each turn short. Model the target pattern once, then let me change one word or detail.',
-  B1:'Ask for one reason or one next step. Invite me to reuse the target pattern in a different line.',
-  B2:'Ask me to compare options or make a decision. In a change round introduce exactly one complication.'
- };
- const round=item=>[
-  englishDisplay(item.en,item),
-  item.goal?`Communicative goal: ${english(item.goal)}`:'',
-  item.model?`Target pattern: ${englishDisplay(item.model.form)}. Example: ${english([item.model.en,item.model.ar])}`:'',
-  item.terms.length?`Focus details: ${item.terms.map(word=>englishDisplay(word.en,word)).join(', ')}.`:'',
-  `Sample opening or response: ${english(item.answer)}`,
-  item.turn&&item.turn[0]!==item.answer[0]?`Sample learner line, reveal only after I try: ${english(item.turn)}`:'',
-  item.hypothetical?'This is an imagined change, not a detail from the photo.':''
- ].filter(Boolean).join('\n');
- const frames=guide.frames?.map(({stage,index,detail})=>`Photo ${index+1}: ${english([stage.purposeEn||stage.en,stage.purposeAr||stage.ar])} Scene line: ${english([stage.scene.sentenceEn,stage.scene.sentenceAr])}${detail?` Detail: ${englishDisplay(detail.en,detail)}.`:''}`);
- const roles=guide.frames?`I play ${guide.role===guide.firstVoice?'speaker 1':'speaker 2'}, and you take the other role. Follow the numbered photos. When I say “Next photo”, carry one relevant detail forward. When I say “Swap roles”, reverse roles at the current photo. If I ask for a different ending, return to the first photo briefly, then change the final step.`:'';
- box.value=kind==='question'?englishDisplay(question.en,question):[
-  `Run an English voice practice at level ${level}. I speak Arabic. ${englishSessionInstruction()}`,
-  instructions,difficulty[level],roles,
-  `Situation: ${english(guide.context)}. Goal: ${english(guide.task)}`,
-  'Use the shared photo, the supplied details, or the caption. If the screen is unavailable, use this written context. Treat changed details as imaginary. Do not repeat a question unless I ask. Give the Arabic meaning only when I ask.',
-  frames?.join('\n'),
-  `Start at round ${index+1}.`,
-  kind==='round'?round(question):questions.map((item,i)=>`Round ${i+1}\n${round(item)}`).join('\n\n')
- ].filter(Boolean).join('\n');
- return copySceneAiPrompt(button);
+ if(kind==='question'){
+  box.value=englishDisplay(question.en,question);
+  return copySceneAiPrompt(button);
+ }
+ const link=sceneAssistantLink(scene,index);
+ const goal=sceneAssistantGoals.get(sceneAssistantKey(scene))||'round';
+ const include=$('#scene-assistant [data-scene-coach-sources]')?.checked;
+ box.value=kind==='link'?link:
+  sceneAssistantPrompt({guide,question,scene,link,level:sceneAssistantLevel(scene),mode:sceneAssistantMode(scene),goal,
+   related:include?sceneCoachRelated(scene,guide,question,goal):[]});
+ return copySceneAiPrompt(button,kind==='link'?T('نُسخ رابط الجولة.','Round link copied.'):undefined);
 }
 const stopSpeechBeforeSceneAssistant=stopSpeech;
 stopSpeech=function(options){stopSceneAssistantAudio();stopSpeechBeforeSceneAssistant(options)};

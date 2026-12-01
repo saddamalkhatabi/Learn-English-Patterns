@@ -11,18 +11,20 @@ function ideaViewer(scene){
  const multiple=studioMatches().length>1;
  return `<div id="idea-scene-viewer"><div class="idea-viewer-visual">
   <div class="idea-picture-stage" style="--smart-ratio:${scene.width/scene.height}">
-   <div class="idea-picture-frame">${ideaPicture(scene)}<div id="idea-picture-labels"></div>
+   <div class="idea-picture-frame">${ideaPicture(scene)}<div id="idea-picture-labels"></div><div class="idea-context-terms" id="idea-context-terms"></div>
     ${scene.sentenceId?'<span class="studio-scene-cue" lang="en" dir="ltr" aria-hidden="true" hidden></span>':''}</div>
   </div>
   <div id="idea-picture-caption" class="idea-picture-caption" aria-live="polite" aria-atomic="true"></div>
   <div class="idea-viewer-tools">
    <div class="idea-viewer-bar">
     <button class="secondary" data-idea-scene-step ${multiple?'':'disabled'} onclick="stepStudioScene(-1)" aria-label="${T('المشهد السابق','Previous scene')}">‹</button>
-    <button type="button" id="idea-zoom-button" class="secondary" onclick="toggleIdeaZoom()">⛶ ${T('تكبير','Enlarge')}</button>
+    <button type="button" id="idea-zoom-button" class="secondary" data-no-instant-lookup onclick="toggleIdeaZoom()">⛶ ${T('عرض واسع','Wide view')}</button>
+    <button type="button" class="secondary" data-no-instant-lookup onclick="showSceneAssistantQuestions()">${T('الأسئلة','Questions')}</button>
     <button class="secondary" data-idea-scene-step ${multiple?'':'disabled'} onclick="stepStudioScene(1)" aria-label="${T('المشهد التالي','Next scene')}">›</button>
    </div>
    <details class="idea-disclosure idea-picture-options" ${ideaWordFilter?'open':''}><summary>${T('خيارات الكلمات على الصورة','Picture word options')}</summary>
    <div class="idea-viewer-options">
+    ${scene.practiceWords?.length?`<button type="button" class="secondary" data-no-instant-lookup aria-pressed="${scene.showAllPhotoWords}" onclick="toggleAllSceneWords(this)">${T('كل الكلمات على الصورة','All labels on the photo')}</button>`:''}
     <label class="idea-filter">${T('العرض','Display')} <select id="idea-word-mode" onchange="setIdeaWordMode(this.value)">
      ${[['hidden','إخفاء الكلمات','Hide words'],['visible','إظهار الكلمات','Show words'],['flash','ومضات الحفظ','Recall flashes']].map(([id,ar,en])=>
       `<option value="${id}" ${ideaWordMode===id?'selected':''}>${T(ar,en)}</option>`).join('')}</select></label>
@@ -36,7 +38,7 @@ function ideaViewer(scene){
      <option value="male" ${ideaSoloVoice==='male'?'selected':''}>Adam</option><option value="female" ${ideaSoloVoice==='female'?'selected':''}>Bella</option>
     </select></label>
    </div>
-   <p class="idea-picture-hint">${T('انقر الكلمة لتبديل لغتها لحظات، أو النقطة لإبراز موضعها. أثناء النطق تظهر الإنجليزية على الصورة والترجمة أسفلها.','Tap a word to switch its language briefly, or a dot to highlight its location. During audio, English appears on the photo and the translation below.')}</p>
+   <p class="idea-picture-hint">${T('انقر علامة لإبراز موضعها. الكلمات عند أسفل الصورة تساعدك على وصف المشهد أو الحديث عنه.','Tap a pin to highlight its location. The words along the bottom help you describe or talk about the scene.')}</p>
    <div class="idea-zoom-audio">${ideaAudioControls()}</div></details>
    ${sceneAssistantButton(scene)}
   </div></div>${sceneAssistantPanel(scene)}</div>`;
@@ -125,7 +127,7 @@ function restoreIdeaZoom(){
  if(!viewer||!home)return;
  home.append(viewer);
  const button=$('#idea-zoom-button');
- button.textContent=`⛶ ${T('تكبير','Enlarge')}`;
+ button.textContent=`⛶ ${T('عرض واسع','Wide view')}`;
  positionIdeaLabels();
  button.focus({preventScroll:true});
 }
@@ -182,9 +184,44 @@ function revealIdeaPicture(){
   picture.scrollIntoView({block:'start'});
 }
 
+function toggleAllSceneWords(button){
+ const scene=currentIdeaScene();
+ if(!scene)return;
+ scene.showAllPhotoWords=!scene.showAllPhotoWords;
+ button.setAttribute('aria-pressed',String(scene.showAllPhotoWords));
+ paintIdeaLabels(scene);
+}
+function ideaMapWords(scene,featured){
+ const words=visibleIdeaWords(scene);
+ if(scene.showAllPhotoWords||ideaWordFilter)return words;
+ const selected=scene.practiceWords||[];
+ return words.filter(word=>selected.includes(word.index)||word.index===featured?.index);
+}
+
+function paintIdeaContextWords(words,language,selectedLanguage,featured){
+ const tray=$('#idea-context-terms');
+ if(!tray)return;
+ const focused=tray.contains(document.activeElement)?document.activeElement.dataset.contextWord:null;
+ const scroll=tray.scrollLeft;
+ const entries=words.filter(word=>!hasIdeaPoint(word)&&word.ar&&(language||word.index===featured?.index));
+ tray.innerHTML=entries.map(word=>{
+  const selected=word.index===featured?.index;
+  const hint=word.visualKind==='possible'?T('وصف يمكن تجربته','Description to try'):
+   word.visualKind?T('تفصيل في المشهد','Scene detail'):T('من سياق الجملة','From the sentence context');
+  return `<button type="button" class="idea-context-word" data-context-word="${word.index}" title="${H(hint)}"
+   aria-pressed="${selected}" aria-label="${H(word.en+' · '+word.ar+' · '+hint)}"
+   onclick="showIdeaMarker(${word.index},{clickedLanguage:event.target.closest('span[lang]')?.lang||this.querySelector('[lang]')?.lang})">
+   ${ideaLabelText(word,selected?selectedLanguage:language)}</button>`;
+ }).join('');
+ tray.scrollLeft=scroll;
+ if(focused!=null)tray.querySelector(`[data-context-word="${focused}"]`)?.focus({preventScroll:true});
+}
+
 function paintStudyWord(scene,word,language,isolated=false){
- const points=isolated?(hasIdeaPoint(word)?[word]:[]):visibleIdeaWords(scene).filter(hasIdeaPoint);
- paintIdeaPoints(points,ideaWordMode==='visible'?ideaLabelLanguage:null,language,word);
+ const words=isolated?[word]:ideaMapWords(scene,word);
+ const labelLanguage=ideaWordMode==='visible'?ideaLabelLanguage:null;
+ paintIdeaContextWords(words,labelLanguage,language,word);
+ paintIdeaPoints(words.filter(hasIdeaPoint),labelLanguage,language,hasIdeaPoint(word)?word:null);
  updateIdeaCaption(word,language==='ar'?'en':'ar');
 }
 
@@ -213,9 +250,10 @@ function paintIdeaLabels(scene){
  const layer=$('#idea-picture-labels');
  if(!scene||!layer)return;
  updateIdeaCaption(null);
- const words=visibleIdeaWords(scene).filter(hasIdeaPoint);
- if(ideaWordMode==='visible')paintIdeaPoints(words,ideaLabelLanguage==='alternate'?'en':ideaLabelLanguage);
- else if(ideaWordMode==='hidden')paintIdeaPoints(words,null);
+ const words=ideaMapWords(scene);
+ const language=ideaWordMode==='visible'?(ideaLabelLanguage==='alternate'?'en':ideaLabelLanguage):null;
+ paintIdeaContextWords(words,language);
+ if(ideaWordMode!=='flash')paintIdeaPoints(words.filter(hasIdeaPoint),language);
  else layer.innerHTML='';
 }
 
@@ -272,7 +310,10 @@ function startIdeaSequence(flash,sound,fromControl=false){
   ideaSelected=word.index;
   const paint=label=>{
    if(sound){paintStudyWord(scene,word,'en',flash);return}
-   if(flash)paintIdeaPoints(hasIdeaPoint(word)?[word]:[],label,label,word);
+   if(flash){
+    paintIdeaContextWords([word],label,label,word);
+    paintIdeaPoints(hasIdeaPoint(word)?[word]:[],label,label,hasIdeaPoint(word)?word:null);
+   }
    updateIdeaCaption(word,label==='ar'?'both':'ar');
   };
   paint(language);
@@ -281,7 +322,7 @@ function startIdeaSequence(flash,sound,fromControl=false){
   updateIdeaPlayback(progress+' · '+word.en);
   const next=()=>{
    if(sound){ideaSelected=null;paintIdeaLabels(scene);updateIdeaPlayback()}
-   else if(flash)paintIdeaPoints([],language);
+   else if(flash){paintIdeaContextWords([],language);paintIdeaPoints([],language)}
    ideaFlashTimer=setTimeout(()=>play(index+1),350);
   };
   if(sound){
@@ -319,6 +360,8 @@ function positionIdeaLabels(){
  if(!points.length)return;
  const width=layer.clientWidth,height=layer.clientHeight;
  const occupied=[],locations=new Map(),leaders=[];
+ const tray=$('#idea-context-terms');
+ if(tray?.offsetHeight)occupied.push({x:tray.offsetLeft,y:tray.offsetTop,w:tray.offsetWidth,h:tray.offsetHeight});
  const overlap=(a,b)=>a.x<b.x+b.w+3&&a.x+a.w+3>b.x&&a.y<b.y+b.h+3&&a.y+a.h+3>b.y;
  const box=(x,y,w,h)=>({x:Math.min(Math.max(x,2),Math.max(2,width-w-2)),y:Math.min(Math.max(y,2),Math.max(2,height-h-2)),w,h});
  const free=candidates=>candidates.find(candidate=>!occupied.some(other=>overlap(candidate,other)));

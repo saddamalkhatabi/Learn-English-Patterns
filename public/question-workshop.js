@@ -9,10 +9,10 @@ const questionSkills=[
  {title:['اقتراح موقف وتبادل الأدوار','Suggest a role-play'],patterns:[4,9039,9051,9052,9127,9128,9132],rules:['verb-patterns','imperative-tags'],model:'Would you mind playing the other role while I ask the questions?',next:'Could we swap roles and practise a different ending?',hint:['بعد Would you mind استخدم playing، وبعد Would you like استخدم to play.','Use playing after Would you mind and to play after Would you like.']},
  {title:['التخطيط وطلب خطوة تالية','Plan a next step'],patterns:[9091,9094],rules:['will-future','future-arrangement'],model:'What are you going to do next?',next:'What will you do if that plan changes?',hint:['مع going to قدّم be في السؤال. ومع will استخدم أصل الفعل.','Invert be with going to. Use the base verb after will.']}
 ];
-function questionWorkshop({patternId,context,words=[],photo=false}){
+function questionWorkshop({patternId,context,words=[],photo=false,level=''}){
  const preferred=questionSkills.findIndex(skill=>skill.patterns.includes(Number(patternId)));
  const start=preferred<0?(photo?0:4):preferred;
- return `<details class="question-workshop grammar-study-more" data-context="${H(context||'')}" data-photo="${photo}" data-words="${H(words.filter(Boolean).join(', '))}">
+ return `<details class="question-workshop grammar-study-more" data-context="${H(context||'')}" data-photo="${photo}" data-level="${H(level)}" data-words="${H(words.filter(Boolean).join(', '))}">
   <summary data-no-instant-lookup>${T('تدرّب على طرح الأسئلة مع المساعد','Practise asking your assistant questions')}</summary>
   <div class="grammar-study-content"><p lang="en" dir="ltr">${H(context||'')}</p>
   ${words.length?`<p lang="en" dir="ltr">${H(words.join(' · '))}</p>`:''}
@@ -62,9 +62,12 @@ async function copyQuestionRound(button){
  const box=button.closest('.question-workshop'),draft=box.querySelector('[data-question-draft]'),status=box.querySelector('[data-question-status]');
  if(!draft.value.trim()){draft.focus();return}
  const idea=box.querySelector('[data-question-idea]').value.trim();
+ const pace=['A1','A2'].includes(box.dataset.level)
+  ?'Use familiar English and one short sentence. Wait after you answer. Accept a one-word reply. Offer one correction only if I ask.'
+  :'Answer briefly in English. If my question needs correcting, show one natural version. Wait for my next question.';
  const prompt=[box.dataset.photo==='true'?'Use the shared photo if visible. Ask me to describe it if you cannot see it.':'Practise English with me using this lesson.',
   'Context: '+box.dataset.context,box.dataset.words&&'Useful vocabulary: '+box.dataset.words,idea&&'My idea or a detail from your last answer: '+idea,
-  'My question: '+draft.value.trim(),'Answer briefly in English. If my question needs correcting, show one natural version and explain the change. Wait for me to ask the next question.'].filter(Boolean).join('\n');
+  'My question: '+draft.value.trim(),pace].filter(Boolean).join('\n');
  try{await navigator.clipboard.writeText(prompt);status.textContent=T('نُسخ السؤال مع سياقه.','Question and context copied.')}
  catch{const field=document.createElement('textarea');field.value=prompt;field.dir='ltr';field.setAttribute('aria-label',T('النص للنسخ','Text to copy'));status.replaceChildren(field);field.select()}
 }

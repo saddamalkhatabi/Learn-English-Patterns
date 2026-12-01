@@ -1,5 +1,20 @@
 let studioWordScene=null,studioActiveId=null,studioPattern=null,studioPurpose='',studioNextLesson=null,studioOpenEpoch=0;
 let studioVocabulary=null,studioVocabularyLoad=null;
+const studioTermChoices=new Map(),studioTermsKey='patterns-recent-photo-terms';
+function diversifyStudioWords(scene){
+ const key=scene.id+':'+scene.practicePatternId;
+ const shared=sceneAssistantSharedWords.get(sceneAssistantKey(scene));
+ if(shared)return shared.filter(index=>scene.words[index]);
+ if(studioTermChoices.has(key))return studioTermChoices.get(key);
+ let recent=[];
+ try{recent=JSON.parse(sessionStorage.getItem(studioTermsKey)||'[]')}catch{}
+ if(!Array.isArray(recent))recent=[];
+ const chosen=EPSceneGuide.pickTerms(scene.words,recent,key,scene.sentenceEn);
+ studioTermChoices.set(key,chosen);
+ const used=chosen.map(index=>EPSceneGuide.wordKey(scene.words[index]));
+ try{sessionStorage.setItem(studioTermsKey,JSON.stringify([...new Set([...recent.filter(word=>!used.includes(word)),...used])].slice(-42)))}catch{}
+ return chosen;
+}
 function loadStudioVocabulary(){
  if(!studioVocabularyLoad)studioVocabularyLoad=fetch('scene-vocabulary.json').then(response=>response.ok?response.json():null).then(data=>{studioVocabulary=data?.sentences||{};return data}).catch(()=>null);
  return studioVocabularyLoad;
@@ -78,15 +93,26 @@ async function openSmartScene(id,focus=true){
   taskAr:'تخيّل شخصين في هذا المشهد واكتب افتتاحية وردًّا وسؤال متابعة.',
   width:crop?.width||500,height:crop?.height||300,
   patterns:smartSentencePatterns(row).map(id=>({id,en:row.en,ar:row.ar}))};
- studioWordScene.practicePatternId=studioPattern;
- const same=studioPattern?PILOT.sentences.filter(sentence=>sentence.pattern_id===studioPattern):[];
  const location=dialogueSceneLocations.get(id);
  const dialogue=location?PILOT?.dialogues.find(item=>item.id===location.id):null;
  const line=dialogue?.lines[location?.turn];
- host.innerHTML=back+`<button type="button" class="secondary studio-picture-practice-current" data-studio-practice-scene="${H(id)}" onclick="openStudioPicturePractice(this,this.dataset.studioPracticeScene)">${T('تمارين الصور من هذا المشهد','Start photo exercises here')}</button>
-  <button type="button" class="secondary studio-picture-practice-current" data-share="service" data-share-id="scene-studio" data-share-action="photo" data-share-item="${H(id)}">${T('شارك المشهد','Share scene')}</button><article class="panel studio-exercise">
+ const archive=dialogueSceneArchive[location?.id];
+ const photo=archive?.cover?.id===id?archive.cover:archive?.turns?.[location?.turn+1];
+ const description=photo||{en:item?.description,ar:item?.descriptionAr};
+ studioWordScene.words=EPSceneVisualTerms.enrich(studioWordScene.words,{
+  id,
+  en:[description.en,practice?.en].filter(Boolean).join(' · '),
+  ar:[description.ar,practice?.ar].filter(Boolean).join(' · ')
+ });
+ studioWordScene.practicePatternId=studioPattern;
+ studioWordScene.practiceWords=diversifyStudioWords(studioWordScene);
+ studioWordScene.showAllPhotoWords=false;
+ const same=studioPattern?PILOT.sentences.filter(sentence=>sentence.pattern_id===studioPattern):[];
+ host.innerHTML=`<div class="studio-detail-toolbar"><h2 tabindex="-1">${practice?H(T(practice.ar,practice.en)):T('ممارسة بالصورة','Practise with the photo')}</h2>
+  <div class="buttonrow" data-no-instant-lookup>${back}<button type="button" class="secondary studio-picture-practice-current" data-studio-practice-scene="${H(id)}" onclick="openStudioPicturePractice(this,this.dataset.studioPracticeScene)">${T('تمارين الصور','Photo exercises')}</button>
+  <button type="button" class="secondary studio-picture-practice-current" data-share="service" data-share-id="scene-studio" data-share-action="photo" data-share-item="${H(id)}">${T('شارك المشهد','Share scene')}</button></div></div><article class="panel studio-exercise studio-practice-layout">
   <div id="idea-viewer-home">${crop||practice?ideaViewer(studioWordScene):`<p>${T('لم تُضف صورة لهذه الجملة بعد.','This sentence has no scene yet.')}</p>`}</div>
-  <div><section class="studio-original"><h2 tabindex="-1">${practice?H(T(practice.ar,practice.en)):T('الجملة الأساسية للصورة','The photo’s original sentence')}</h2>
+  <div class="studio-study-panels"><details class="idea-disclosure"><summary data-no-instant-lookup>${T('جملة الصورة وقاعدتها','Photo sentence and structure')}</summary><section class="studio-original">
    ${practice?`<p lang="en" dir="ltr">${line?dialogueWords(line):H(practice.sentenceEn)}</p>${EP.ar(line?.ar||practice.sentenceAr)}
    ${dialogue?.audio?`<button class="primary" onclick="playStudioDialogueTurn('${H(id)}')">▶ ${T('استمع إلى دور المحادثة','Hear this conversation turn')}</button>`:''}
    ${!dialogue?`<button class="primary" onclick="hearIdeaExample('model')">▶ ${T('استمع إلى جملة المشهد','Hear the scene sentence')}</button>`:''}
@@ -95,8 +121,9 @@ async function openSmartScene(id,focus=true){
    `<p lang="en" dir="ltr">${EP.words(row,'data-studio-word')}</p>${EP.ar(row.ar)}
    <div class="buttonrow"><button class="primary" onclick="playStudioSentence('${H(id)}','male')">▶ Adam</button><button class="secondary" onclick="playStudioSentence('${H(id)}','female')">▶ Bella</button></div>`}
   ${dialogue?dialoguePurposeMarkup(EPPurposes.forDialogue(dialogue)):row?sentencePurposeMarkup(row):''}
-  <p class="lesson-hint">${learningLevelLabel(sceneLearningLevel(studioWordScene))}</p></section>
-  ${ideaPracticeControls()}<div id="idea-lab-task"></div>${practice?'':EP.rule(row,{compact:true})}
+  <p class="lesson-hint">${learningLevelLabel(sceneLearningLevel(studioWordScene))}</p>${practice?'':EP.rule(row,{compact:true})}</section></details>
+  <details class="idea-disclosure"><summary data-no-instant-lookup>${T('المفردات والتطبيق الحر','Vocabulary and free practice')}</summary>
+   ${ideaPracticeControls()}<div id="idea-lab-task"></div></details>
   ${same.length?`<details class="idea-disclosure"><summary>${T('جمل وصور النمط نفسه','More scenes using this pattern')} · ${same.length}</summary>
    ${same.map(sentence=>`<button class="textlink studio-related-line" onclick="openStudioScene('${sentence.id}')">${EP.words(sentence)}</button>`).join('')}</details>`:''}
   ${studioPattern?`<div class="buttonrow"><button class="secondary" onclick="recordDailyPractice('pattern-scene','${studioPattern}:${id}');this.textContent=T('✓ سُجّلت الممارسة','✓ Practice logged');this.disabled=true">${T('مارست النمط بصوتي','I practised the pattern aloud')}</button>

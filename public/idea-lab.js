@@ -77,7 +77,7 @@ function ideaModel(en,ar,id){
 }
 function ideaVocabulary(scene,open){
  const words=visibleIdeaWords(scene);
- const pictureWords=scene.words.some(hasIdeaPoint);
+ const pictureWords=scene.words.some(word=>hasIdeaPoint(word)||word.visualKind);
  const title=scene.sentenceId?
   pictureWords?T('مفردات الصورة والجملة','Picture and sentence vocabulary'):T('مفردات الجملة','Sentence vocabulary'):
   T('مفردات الصورة','Picture vocabulary');
@@ -95,7 +95,7 @@ function ideaVocabulary(scene,open){
   ${term?`<button type="button" class="textlink" onclick="openVocabularyFromScene('${term.id}','${H(scene.id.replace(/^studio:/,''))}')">${T('الأطلس','Atlas')} ↗</button>`:''}</li>`;
  });
  return `<details class="idea-vocabulary idea-disclosure" ${open?'open':''}><summary>${title} · ${words.length}</summary>
-  ${scene.sentenceId&&pictureWords&&!scene.reviewed?`<p class="lesson-hint">${T('مواضع المفردات مقترحة آليًا.','Vocabulary positions are suggested automatically.')}</p>`:''}
+  ${scene.sentenceId&&scene.words.some(hasIdeaPoint)&&!scene.reviewed?`<p class="lesson-hint">${T('مواضع العلامات مقترحة آليًا.','Pin positions are suggested automatically.')}</p>`:''}
   ${ideaAudioControls()}
   ${entries.length?`<ul class="idea-vocab">${entries.join('')}</ul>`:`<p>${T('لا مفردات ضمن هذا النوع.','No vocabulary of this type.')}</p>`}</details>`;
 }

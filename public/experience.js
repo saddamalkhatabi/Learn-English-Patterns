@@ -119,16 +119,24 @@ const epRenderBefore=render;render=function(){epRenderBefore();EP.apply();EP.dec
 const epRenderLessonBefore=renderLesson;
 renderLesson=function(){
  epRenderLessonBefore();
- const s=lessonScene(),anchor=$('.lesson-body .stage-label');
+ const s=lessonScene(),anchor=$('.lesson-body .lesson-stage-heading');
+ const meta=learningMeta(current.id);
+ const rule=compact=>{
+  const entry=EP.entry(s);
+  return EP.rule(s,{compact,entry:{...entry,form:current.form,
+   rule_ar:meta?.explanation_ar||current.meaning||entry?.rule_ar,
+   rule_en:meta?.explanation_en||entry?.rule_en}});
+ };
  if([0,1].includes(stage)){
-  anchor?.insertAdjacentHTML('afterend',`<button class="secondary lesson-rule-audio" onclick="replayLessonStageCue()">♪ ${stage===0?T('اسمع النمط وتركيبه','Hear the pattern and its structure'):T('اسمع شرح القاعدة','Hear the rule explanation')}</button>`);
+  $('.lesson-body')?.insertAdjacentHTML('beforeend',`<div class="lesson-rule-listen"><button class="secondary lesson-rule-audio" data-no-instant-lookup onclick="replayLessonStageCue()">♪ ${T('اسمع شرح النمط','Hear the pattern explanation')}</button></div>`);
  }
  if(s){
   $('.translation')?.classList.add('ar-content');
-  if(stage===0)anchor?.insertAdjacentHTML('afterend',`<div id="lesson-rule">${EP.rule(s,{compact:true})}</div>`);
+  if(stage===0)anchor?.insertAdjacentHTML('afterend',`<div id="lesson-rule">${rule(true)}
+   ${s.image?`<button type="button" class="textlink" data-no-instant-lookup data-scene-id="${H(s.id)}" onclick="openLinkedLearning('pattern-photos',current.id,{example:this.dataset.sceneId})">${T('مارس هذا المثال بالصورة','Practise this example with its photo')} ↗</button>`:''}</div>`);
   if([2,3].includes(stage)){
-   const quiz=current.comparisonQuiz,meta=learningMeta(current.id);
-   anchor?.insertAdjacentHTML('afterend',`<details class="lesson-rule-reminder"><summary>${T('تذكير بالقاعدة','Rule reminder')} · <b class="pattern-form" dir="ltr">${H(current.form)}</b></summary>${EP.rule(s)}${stage===2?bilingual(quiz?.ar||meta?.comparison_ar||current.compare,meta?.comparison_en||''):''}</details>`);
+   const quiz=current.comparisonQuiz;
+   anchor?.insertAdjacentHTML('afterend',`<details class="lesson-rule-reminder"><summary>${T('تذكير بالقاعدة','Rule reminder')} · <b class="pattern-form" dir="ltr">${H(current.form)}</b></summary>${rule(false)}${stage===2?bilingual(quiz?.ar||meta?.comparison_ar||current.compare,meta?.comparison_en||''):''}</details>`);
   }
   window.EPOffline?.rememberSentences(sentenceRows());
  }

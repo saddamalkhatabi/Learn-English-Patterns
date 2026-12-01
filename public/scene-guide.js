@@ -82,6 +82,41 @@
  const sentence=text=>clean(text)+'.';
  const key=scene=>scene.id?.replace(/^studio:/,'')||scene.sentenceEn||scene.en;
  const pair=(en,ar)=>[en,ar];
+ const wordKey=word=>word.en.normalize('NFKC').toLowerCase().trim();
+ const termFamilies=new Map([
+  ['cell phone','phone'],['mobile phone','phone'],['smartphone','phone'],['handset','phone'],
+  ['shake hands','handshake'],['shaking hands','handshake'],['trainers','sneakers'],['pants','trousers']
+ ]);
+ function genericPerson(word,caption=''){
+  return /^(?:(?:a|the) )?person$/.test(wordKey(word))&&!/\bperson\b/i.test(caption);
+ }
+ function pickTerms(words,recent,sceneKey,caption=''){
+  const family=key=>{
+   const base=key.replace(/^(?:red|blue|green|black|white|brown|yellow|pink|grey|gray|orange|purple) /,'');
+   return termFamilies.get(base)||base;
+  };
+  const recentFamilies=recent.map(family);
+  const candidates=words.flatMap((word,index)=>{
+   if(!word.en||!word.ar||genericPerson(word,caption))return [];
+   const key=family(wordKey(word));
+   const detail=word.visualKind==='reviewed'?5:point(word)||word.visualKind==='detail'?3:word.visualKind==='possible'?2:0;
+   return [{word,index,key,detail,seen:recentFamilies.lastIndexOf(key)}];
+  });
+  candidates.sort((a,b)=>Number(b.seen<0)-Number(a.seen<0)||
+   Number(genericPerson(a.word))-Number(genericPerson(b.word))||
+   (a.seen>=0&&b.seen>=0?a.seen-b.seen:0)||b.detail-a.detail||
+   seed(sceneKey+a.key)-seed(sceneKey+b.key));
+  const keys=new Set();
+  const unique=candidates.filter(({key})=>{
+   if(keys.has(key))return false;
+   keys.add(key);
+   return true;
+  });
+  const chosen=unique.slice(0,3);
+  const adjective=unique.find(({word,detail,seen})=>detail&&seen<0&&(word.kind==='description'||word.pos==='ADJ'));
+  if(adjective&&chosen.length===3&&!chosen.includes(adjective))chosen[2]=adjective;
+  return chosen.map(({index})=>index);
+ }
  function step(kind,en,ar,phrase,details={}){
   return {kind,label:labels[kind],en,ar,phrase,terms:[],...details};
  }
@@ -93,6 +128,52 @@
  }
  function markerText(word){
   return /^the\s/i.test(word.en)?word.en:'the '+word.en;
+ }
+ function includesTerm(text,word){
+  const phrase=wordKey(word).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return new RegExp('(?:^|\\W)'+phrase+'(?:$|\\W)','i').test(text.normalize('NFKC'));
+ }
+ function focusedRound(question,word,example){
+  const quoted='“'+word.en+'”',ar='«'+word.ar+'»';
+  // Use visual details only when the word actually has a point on the photo.
+  const visible=point(word)&&object(word);
+  const use=visible?pair(`I can see ${markerText(word)}.`,`أرى ${word.ar}.`):
+   pair(`Can you say ${quoted}?`,`هل يمكنك قول ${ar}؟`);
+  const sample=example||use;
+  let cue,phrase,answer=sample,turn=sample;
+  switch(question.kind){
+   case 'pattern':
+    cue=pair(`Give me a short example with ${quoted}.`,`أعطني مثالًا قصيرًا فيه ${ar}.`);
+    phrase='give me a short example';break;
+   case 'role':
+    cue=pair(`Take the other role. Ask me about ${quoted}.`,`قم بالدور الآخر واسألني عن ${ar}.`);
+    phrase='take the other role';
+    answer=visible?pair(`Do you need ${markerText(word)}?`,`هل تحتاج إلى ${word.ar}؟`):use;
+    break;
+   case 'followup':
+    cue=pair(`Ask me a follow-up about ${quoted}.`,`اطرح عليّ سؤال متابعة عن ${ar}.`);
+    phrase='ask me a follow-up';
+    answer=pair(`What about ${quoted}?`,`وماذا عن ${ar}؟`);break;
+   case 'change':
+    cue=pair(`Change one detail involving ${quoted}.`,`غيّر تفصيلًا واحدًا مرتبطًا بـ${ar}.`);
+    phrase='change one detail';
+    answer=pair(`Imagine a change involving ${quoted}.`,`تخيّل تغييرًا مرتبطًا بـ${ar}.`);break;
+   case 'compare':
+    cue=pair(`Compare two ways to use ${quoted}.`,`قارن طريقتين لاستخدام ${ar}.`);
+    phrase='compare two ways';break;
+   case 'recall':
+    cue=pair(`Give me a clue for ${quoted} without saying it.`,`أعطني تلميحًا إلى ${ar} دون قولها.`);
+    phrase='give me a clue';answer=question.answer;
+    turn=pair(`Is it ${quoted}?`,`هل هي ${ar}؟`);break;
+   case 'repeat':
+    return {...question,focus:word,terms:[word],answer:pair(sentence(word.en),sentence(word.ar)),turn:sample};
+   default:
+    cue=visible?pair(`Can you see ${markerText(word)}?`,`هل ترى ${word.ar}؟`):
+     pair(`Can you say ${quoted}?`,`هل يمكنك قول ${ar}؟`);
+    phrase=visible?'can you see':'can you say';
+    answer=visible?use:pair(sentence(word.en),sentence(word.ar));
+  }
+  return {...question,en:cue[0],ar:cue[1],phrase,focus:word,terms:[word],answer,turn};
  }
  function relation(first,second){
   const x=first.x-second.x,y=first.y-second.y;
@@ -126,8 +207,9 @@
    {terms:[second],answer:pair(`I can see ${markerText(second)}.`,`أرى ${second.ar}.`),turn:reply}));
   return options[variant%options.length];
  }
- function make(scene,patternForm=()=>null,level='B2',{focus}={}){
-  const words=(scene.words||[]).filter(word=>word.en&&word.ar);
+ function make(scene,patternForm=()=>null,level='B2',{focus,preferred=[],focusExample}={}){
+  const words=[...new Set([focus,...preferred,...(scene.words||[])])].filter(word=>
+   word?.en&&word.ar&&(word===focus||!genericPerson(word,scene.sentenceEn)));
   const annotated=words.filter(word=>point(word)&&object(word));
   const visible=annotated.includes(focus)?[focus,...annotated.filter(word=>word!==focus)]:annotated;
   const variant=seed(key(scene));
@@ -137,8 +219,10 @@
   const models=(scene.patterns||[]).filter(pattern=>pattern.en&&pattern.ar&&patternForm(pattern.id));
   const model=models.find(pattern=>pattern.id===scene.practicePatternId)||models[level==='A1'?0:variant%Math.max(1,models.length)];
   const first=visible[0],second=visible[1];
-  const detail=photoDetail(scene,visible,context,variant);
-  const keyTerm=focus||words.find(word=>point(word)&&word.kind==='action')||second||first||words.find(word=>object(word));
+  const detail=photoDetail(scene,visible,context,level==='A1'?variant%3:variant);
+  const suggested=preferred.filter(word=>words.includes(word));
+  const keyTerm=focus||suggested.find(word=>word.kind==='action'||word.pos==='VERB')||
+   suggested.find(word=>word!==first)||words.find(word=>point(word)&&word.kind==='action')||second||first||words.find(word=>object(word));
   const term=keyTerm?[keyTerm]:[];
   const pattern=model?{...model,form:patternForm(model.id)}:first?
    {form:'I can see + noun',en:detail.turn[0],ar:detail.turn[1]}:
@@ -153,7 +237,8 @@
    step('repeat',`Say it again slowly. Use the scene sentence for “${scene.en||clean(context[0])}”.`,
     `قلها مجددًا ببطء. استخدم جملة المشهد «${scene.ar||clean(context[1])}».`,'say it again',
     {answer:context,turn:context});
-  const apply=step('pattern',variant%2?
+  const apply=level==='A1'?step('pattern','Give me a short example.','أعطني مثالًا قصيرًا.','give me a short example',
+   {terms:term,model:pattern,answer:modelLine,turn:modelLine}):step('pattern',variant%2?
    `Give me a short example like “${clean(pattern.en)}” for “${scene.en||clean(context[0])}”.`:
    `Let me try the pattern from “${clean(pattern.en)}” in a new sentence.`,
    variant%2?`أعطني مثالًا قصيرًا مثل «${clean(pattern.ar)}» في «${scene.ar||clean(context[1])}».`:
@@ -205,13 +290,16 @@
   const questions=level==='A1'?[detail,variant%2?apply:echo,role,variant%2?echo:apply,next]:
    level==='A2'?[detail,variant%2?role:apply,variant%2?apply:role,echo,next,change]:
    [detail,variant%2?apply:compare,role,variant%2?compare:apply,next,change,...(level==='B2'?[recall,echo]:[])];
-  return {kind:'photo',pattern,context,task,terms:[...new Set([first,second,keyTerm].filter(Boolean))],questions};
+  const focusedExample=focusExample||([modelLine,context].find(([en])=>focus&&includesTerm(en,focus)));
+  return {kind:'photo',pattern,context,task,terms:[...new Set([first,second,keyTerm].filter(Boolean))],
+   questions:focus?questions.map(question=>focusedRound(question,focus,focusedExample)):questions};
  }
 
  function makeJourney({dialogue,life,stages,level},selection,role='male',patternForm=()=>null){
   const frames=stages.map((stage,i)=>{
    const picked=stage.scene.words.find((_,wordIndex)=>selection?.has(i+':'+wordIndex));
-   const detail=picked||stage.scene.words.find(word=>point(word)&&object(word))||stage.scene.words[0];
+   const words=stage.scene.words.filter(word=>!genericPerson(word,stage.scene.sentenceEn));
+   const detail=picked||words.find(word=>point(word)&&object(word))||words[0];
    return {detail,stage,index:i};
   });
   const modelFor=(line)=>{
@@ -258,7 +346,7 @@
    terms:frames.map(frame=>frame.detail).filter(Boolean),questions,frames,role,firstVoice:dialogue.lines[0].voice};
  }
 
- const api={make,makeJourney,phrases};
+ const api={make,makeJourney,phrases,pickTerms,wordKey,includesTerm,genericPerson};
  if(typeof module!=='undefined')module.exports=api;
  else root.EPSceneGuide=api;
 })(typeof window==='undefined'?globalThis:window);

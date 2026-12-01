@@ -10,8 +10,32 @@
   background: var(--paper, #fff);
 }
 .linked-learning[open] {
+  display: block;
+}
+.linked-learning-shell {
+  height: 100%;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
+  background: var(--paper, #fff);
+}
+.linked-learning[data-linked-view="pattern-photos"],
+.linked-learning[data-linked-view="dialogue-practice"] {
+  width: calc(100vw - 6px);
+  height: calc(100dvh - 6px);
+  border-radius: 8px;
+}
+.linked-learning[data-expanded] {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  border: 0;
+  border-radius: 0;
+}
+.linked-learning-shell:fullscreen {
+  width: 100%;
+  height: 100%;
 }
 .linked-learning::backdrop { background: #142b25ab; }
 .linked-learning-header {
@@ -23,6 +47,7 @@
   border-bottom: 1px solid var(--line);
 }
 .linked-learning-header h2 { font-size: 1rem; margin: 0; }
+.linked-learning-actions { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
 .linked-learning iframe { width: 100%; height: 100%; border: 0; }
 body[data-linked-learning] #sidebar,
 body[data-linked-learning] main > header,
@@ -35,8 +60,8 @@ body[data-linked-learning="dialogue"] #app > :not(#dialogue-player),
 body[data-linked-learning="atlas"]:not([data-atlas-browsing]) #app > :not(#vocabulary-detail),
 body[data-linked-learning="photo"] #scene-studio-gallery > .ep-section-links,
 body[data-linked-learning="pattern-photos"] #scene-studio-gallery > .ep-section-links,
-body[data-linked-learning="pattern-photos"] #app > .pagehead,
-body[data-linked-learning="pattern-photos"] #app > .studio-tabs,
+body[data-linked-learning="pattern-photos"] .pattern-practice-detail > .pagehead,
+body[data-linked-learning="pattern-photos"] .pattern-practice-detail > .studio-tabs,
 body[data-linked-learning="listen"] #app > .pagehead,
 body[data-linked-learning="listen"] #app > .route-config,
 body[data-linked-learning="listen"] #app > .ep-section-links { display: none; }

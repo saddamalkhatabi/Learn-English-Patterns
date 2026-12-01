@@ -114,8 +114,9 @@ function showSpeakingDialogue(dialogue){
  stopSpeech();releaseDialoguePlayer();
  const host=$('#dialogue-player');
  host.dataset.dialogue=dialogue.id;
- host.innerHTML=`<section class="panel"><h2>${H(T(dialogue.ar,dialogue.en))}</h2>
+ host.innerHTML=dialogueCatalogBackButton()+`<section class="panel"><h2>${H(T(dialogue.ar,dialogue.en))}</h2>
  <p>${H(T(dialogue.taskAr,dialogue.taskEn))}</p>
+ ${dialoguePracticeButton(dialogue.id)}
  <label>${T('الدور الذي تتدرّب عليه','Your speaking role')}<select data-native-select>
  <option value="">${T('اقرأ الدورين','Read both roles')}</option><option value="male">${T('المتحدث الأول','Speaker one')}</option>
  <option value="female">${T('المتحدث الثاني','Speaker two')}</option></select></label>
@@ -134,5 +135,6 @@ function showSpeakingDialogue(dialogue){
   const button=event.target.closest('[data-speak-turn]');if(!button)return;
   const line=dialogue.lines[Number(button.dataset.speakTurn)];speak(line.en,line.voice==='male'?0:1);
  };
- paint();host.scrollIntoView({block:'start'});
+ paint();
+ showDialogueCatalogDetail(host);
 }

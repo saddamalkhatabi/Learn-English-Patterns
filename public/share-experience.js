@@ -306,11 +306,27 @@ async function launchSharedService(target,action,item,view={}){
  if(target==='scene-studio'){
   await Promise.allSettled([pilotReady,archiveReady,ideaLibraryReady,referenceDataReady,dialogueArchiveReady]);
   if(page!==target)return true;
+  if(action==='pattern-set'){
+   if(!PILOT?.patterns.some(pattern=>pattern.id===Number(item)))return false;
+   openLinkedLearning('pattern-photos',item,{
+    photos:view.photoSet.join(','),goal:view.setGoal,audience:view.setAudience,present:view.present?'1':undefined
+   });return true;
+  }
   if(action==='pictures'||action==='photos'||action==='photo')setStudioMode('photos');
   if(action==='journeys'||action==='journey')setStudioMode('journeys');
+  if(view.guide&&(action==='photo'||action==='journey')){
+   const guideKey=action==='journey'?'journey:'+item:item;
+   sceneAssistantVisibility.set(guideKey,true);
+   sceneAssistantSteps.set(guideKey,view.guide.round);
+   sceneAssistantModes.set(guideKey,view.guide.mode);
+   if(view.guide.focus!=null)sceneAssistantFocusWords.set(guideKey,view.guide.focus);
+   if(view.guide.words)sceneAssistantSharedWords.set(guideKey,view.guide.words);
+   if(view.guide.goal)sceneAssistantGoals.set(guideKey,view.guide.goal);
+  }
   if(action==='pictures')return openStudioPicturePractice($('[data-studio-picture-practice]'),item,{direct:true});
   if(action==='photo'){
    if(!dialogueScene(item)&&!ideaLibrary?.scenes.some(row=>row.id===item))return false;
+   if(view.guide)studioPattern=Number(view.filters?.['photo-library']?.pattern)||null;
    await openSmartScene(item);return true;
   }
   if(action==='journey'){
@@ -344,10 +360,20 @@ async function launchSharedService(target,action,item,view={}){
   return false;
  }
  if(target==='dialogues'&&action==='dialogue'){
-  await pilotReady;
-  if(page!==target||!PILOT?.dialogues.some(row=>row.id===item))return false;
+  await Promise.all([pilotReady,learningReady,dialoguePlanReady,dialogueArchiveReady,learningLevelsReady]);
+  const dialogue=dialoguePracticeRecord(item);
+  if(page!==target||!dialogue)return false;
+  if(speakingDialogues.includes(dialogue)){showSpeakingDialogue(dialogue);return true}
   openDialogue(item,false,'dialogue-player',true);
+  if(view.turn!=null)cueDialoguePreview(dialogue,$('#dialogue-player'),view.turn);
   return focusSharedService('#dialogue-player');
+ }
+ if(target==='dialogues'&&action==='practice'){
+  await Promise.all([pilotReady,dialogueArchiveReady]);
+  if(page!==target||!dialoguePracticeRecord(item))return false;
+  openLinkedLearning('dialogue-practice',item,{
+   turn:view.turn,pattern:view.pattern,goal:view.dialogueGoal,audience:view.dialogueAudience,scope:view.dialogueScope
+  });return true;
  }
  if(target==='vocabulary'&&action==='term'){
   await loadVocabulary();

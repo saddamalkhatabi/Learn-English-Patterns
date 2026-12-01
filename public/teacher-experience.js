@@ -235,7 +235,7 @@ renderLesson=function(){
  if(stage===0){
   const body=document.querySelector('.lesson-body');
   const purpose=EPPurposes.forPattern(current.id);
-  body.querySelector('.stage-label').insertAdjacentHTML('afterend',`<div class="lesson-pattern-purpose">
+  body.querySelector('.lesson-stage-heading').insertAdjacentHTML('afterend',`<div class="lesson-pattern-purpose">
    <strong>${T('الغرض العام من النمط','General pattern purpose')}</strong> ${purposeTag(purpose)}</div>`);
   const image=body.querySelector('.lesson-scene');
   const sentence=body.querySelector('.sentence');
@@ -251,6 +251,8 @@ renderLesson=function(){
    text.append(sentence);
    if(translation)text.append(translation);
    for(const controls of [...body.querySelectorAll(':scope > .audio-controls')].slice(0,2))text.append(controls);
+   const playlist=body.querySelector('.lesson-play-all');
+   if(playlist)text.append(playlist);
    const rule=body.querySelector('#lesson-rule');
    if(rule)layout.after(rule);
    sentence.classList.remove('masked-text','hidden');

@@ -48,8 +48,8 @@ const purposeSteps=['pattern-purpose','pattern-form','example-purpose'];
 const serviceActions={
  library:['lessons','lesson-pictures'],coach:['route','pictures','words','simulation'],
  purposes:['practice','purpose-detail'],songs:['playlist','song','lyrics','pictures'],
- 'scene-studio':['photos','photo','journeys','journey','pictures'],
- dialogues:['playlist','dialogue'],comparisons:['listen','read'],
+ 'scene-studio':['photos','photo','journeys','journey','pictures','pattern-set'],
+ dialogues:['playlist','dialogue','practice'],comparisons:['listen','read'],
  references:['results','pictures','words','sentence'],vocabulary:['atlas','term'],
  advanced:['phrases','comparisons','grammar','idioms','review','exam',...Object.keys(advancedReferenceTabs)],
  progress:['summary'],path:['levels'],curriculum:['filters'],routes:['route-list'],catalog:['scenes'],
@@ -80,10 +80,22 @@ function serviceView(target,s={}){
   view.mode=list(s.mode,['song','sentences','purposes'],'song');
   view.songEstimates=flag(s.songEstimates,true);view.transcript=flag(s.transcript,false);
  }
- if(target==='scene-studio')view.mode=list(s.mode,['photos','journeys'],'photos');
+ if(target==='scene-studio'){
+  view.mode=list(s.mode,['photos','journeys'],'photos');
+  if(s.guide&&typeof s.guide==='object')view.guide={
+   round:Number.isInteger(s.guide.round)?Math.max(0,Math.min(99,s.guide.round)):0,
+   mode:list(s.guide.mode,['listen','exchange'],'listen'),
+   focus:Number.isInteger(s.guide.focus)&&s.guide.focus>=0&&s.guide.focus<100?s.guide.focus:null,
+   words:Array.isArray(s.guide.words)?s.guide.words.filter(index=>Number.isInteger(index)&&index>=0&&index<100).slice(0,3):undefined,
+   ...(s.guide.goal?{goal:list(s.guide.goal,['round','pattern','words','questions','roles','imagine','review','free'],'round')}:{})
+  };
+ }
  if(target==='purposes')view.purpose=key(s.purpose);
  if(target==='advanced')view.section=list(s.section,Object.keys(advancedSections),'hub');
- if(target==='dialogues')view.priority=list(s.priority,['image','text'],'image');
+ if(target==='dialogues'){
+  view.priority=list(s.priority,['image','text'],'image');
+  if(Number.isInteger(s.turn)&&s.turn>=0&&s.turn<100)view.turn=s.turn;
+ }
  if(target==='vocabulary')view.voice=list(s.voice,['male','female'],'male');
  if(target==='comparisons')view.options={voice:list(s.options?.voice,['male','female','alternate'],'alternate'),
   delay:list(s.options?.delay,['8','15','25','45'],'15'),transition:list(s.options?.transition,['3','6','10','15'],'6')};
@@ -98,6 +110,8 @@ function serviceView(target,s={}){
  return view;
 }
 const serviceItem=value=>key(value)||(/^EP-REF-SONG-\d{3}$/.test(value||'')?value:'');
+const photoSetGoals=['reuse','compare','story','dialogue'];
+const dialogueGoals=['understand','rephrase','roles','questions','change','scenes','create','explore'];
 function coachPlan(source){
  return {version:1,
   patternIds:[...new Set((Array.isArray(source.patternIds)?source.patternIds:[]).slice(0,180)
@@ -136,7 +150,24 @@ function normalize(kind,descriptor={}){
   if(!action)return null;
   const item=serviceItem(descriptor.item);
   if(['song','photo','journey','dialogue','term','sentence','lesson-pictures','purpose-detail'].includes(action)&&!item)return null;
-  return {kind,target,action,item,view:serviceView(target,descriptor.view||{})};
+  const source=descriptor.view||{},view=serviceView(target,source);
+  if(action==='pattern-set'){
+   if(!/^[1-9]\d{0,4}$/.test(item))return null;
+   const photos=Array.isArray(source.photoSet)?source.photoSet.slice(0,6):[];
+   view.photoSet=[...new Set(photos.map(key).filter(Boolean))];
+   if(view.photoSet.length<2)return null;
+   view.setGoal=list(source.setGoal,photoSetGoals,photoSetGoals[0]);
+   if(source.setAudience)view.setAudience=list(source.setAudience,['ai','group'],'ai');
+   if(typeof source.present==='boolean')view.present=source.present;
+  }
+  if(action==='practice'){
+   if(!item)return null;
+   view.dialogueGoal=list(source.dialogueGoal,dialogueGoals,dialogueGoals[0]);
+   if(source.dialogueAudience)view.dialogueAudience=list(source.dialogueAudience,['ai','group'],'ai');
+   if(source.dialogueScope)view.dialogueScope=list(source.dialogueScope,['conversation','turn'],'conversation');
+   if(Number.isInteger(source.pattern)&&source.pattern>0&&source.pattern<100000)view.pattern=source.pattern;
+  }
+  return {kind,target,action,item,view};
  }
  if(kind==='pattern'&&/^\d{1,5}$/.test(String(target))&&+target>0){
   const stage=/^[1-7]$/.test(String(descriptor.stage))?Number(descriptor.stage):0;

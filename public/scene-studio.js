@@ -208,9 +208,9 @@ function paintSceneStudio(){
 function studioPicture(row,ar,en){
  return pilotScene({...row,en,ar,context:''});
 }
-async function copySceneAiPrompt(button){
+async function copySceneAiPrompt(button,success=T('نُسخ الطلب. الصقه في مساعدك المفضل.','Prompt copied. Paste it into your preferred assistant.')){
  const panel=button.closest('.scene-ai'),box=panel.querySelector('[data-scene-ai-prompt]'),status=panel.querySelector('[data-scene-ai-status]');
- try{await navigator.clipboard.writeText(box.value);status.textContent=T('نُسخ الطلب. الصقه في مساعدك المفضل.','Prompt copied. Paste it into your preferred assistant.')}
+ try{await navigator.clipboard.writeText(box.value);status.textContent=success;box.hidden=true}
  catch{box.hidden=false;box.focus();box.select();status.textContent=T('حُدّد النص. انسخه يدويًا.','Text selected. Copy it manually.')}
 }
 async function surpriseScene(){
