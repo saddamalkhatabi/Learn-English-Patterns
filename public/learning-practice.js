@@ -135,7 +135,7 @@
   }).join(' ');
  }
 
- function nextRows(rows,seen,limit=5){return rows.filter(row=>!seen.has(String(row.id))).slice(0,limit)}
+ function nextRows(rows,seen,limit=rows.length){return rows.filter(row=>!seen.has(String(row.id))).slice(0,limit)}
 
  function rowPicture(row){
   return row.photo?`<img src="${H(row.photo)}" alt="">`:
@@ -170,23 +170,24 @@
   return {targets,pool};
  }
 
- const autoAdvanceKey='patterns-picture-auto-advance';
- function autoAdvance(){
-  if(typeof sharedPictureAuto==='boolean')return sharedPictureAuto;
-  try{return localStorage.getItem(autoAdvanceKey)!=='off'}catch{return true}
+ const autoAdvanceKeys={pictures:'patterns-picture-auto-advance',words:'patterns-word-order-auto-advance'};
+ function autoAdvance(kind='pictures'){
+  if(typeof sharedPracticeAuto!=='undefined'&&typeof sharedPracticeAuto[kind]==='boolean')return sharedPracticeAuto[kind];
+  try{return localStorage.getItem(autoAdvanceKeys[kind])!=='off'}catch{return true}
  }
- function mount(host,{kind,targets,pool,seen,onCorrect,exit,exitLabel,limit=5,gallery,shareTarget}){
-  let round=[],index=0,wordOrder=[],picked=[],choices=[],solved=false,wrong=-1;
-  let timer,wordList=[],fixed=new Set(),advanceAutomatically=autoAdvance();
+ function mount(host,{kind,targets,pool,seen,onCorrect,exit,exitLabel,gallery,shareTarget}){
+  let round=[],index=0,timer,advanceAutomatically=autoAdvance(kind);
   const isPicture=kind==='pictures';
+  const questions=new Map();
   const features=gallery&&new Map(pool.map(item=>[item,pictureFeatures(item)]));
-  const order=gallery&&(gallery.shuffle?shuffled(targets):targets);
-  let completed=gallery?targets.filter(item=>seen.has(String(item.id))).length:0;
+  const galleryOrder=gallery&&(gallery.shuffle?shuffled(targets):targets);
+  let completed=targets.filter(item=>seen.has(String(item.id))).length;
   const row=()=>round[index];
-  const hasMore=()=>gallery?completed<targets.length:nextRows(targets,seen,1).length>0;
-  const canAdvance=()=>index+1<round.length||hasMore();
+  const question=()=>questions.get(row());
+  const firstUnanswered=()=>round.findIndex(item=>!seen.has(String(item.id)));
+  const nextQuestion=()=>index+1<round.length?index+1:completed<targets.length?firstUnanswered():-1;
   const onResult=()=>{
-   solved=true;
+   question().solved=true;
    const id=String(row().id);
    if(!seen.has(id))completed++;
    seen.add(id);
@@ -194,37 +195,42 @@
   };
   function startQuestion(){
    clearTimeout(timer);
-   solved=false;wrong=-1;picked=[];
-   if(row()){
-    if(isPicture)choices=gallery?galleryChoices(row(),features,gallery.challenge):pictureChoices(row(),pool);
+   if(row()&&!questions.has(row())){
+    const state={solved:false,wrong:-1,picked:[]};
+    if(isPicture)state.choices=gallery?galleryChoices(row(),features,gallery.challenge):pictureChoices(row(),pool);
     else{
      const text=englishDisplay(row().en,row());
-     wordList=text.trim().split(/\s+/);
-     fixed=patternIndexes(row(),text);
-     wordOrder=wordBank(wordList);
+     state.wordList=text.trim().split(/\s+/);
+     state.fixed=patternIndexes(row(),text);
+     state.wordOrder=wordBank(state.wordList);
     }
+    questions.set(row(),state);
    }
    paint();
   }
   function startRound(preferStart=false){
-   round=gallery?order:nextRows(targets,seen,limit);
+   round=gallery?galleryOrder:nextRows(targets,seen);
    const startId=preferStart&&gallery?.startId;
    index=gallery?Math.max(0,round.findIndex(item=>startId?String(item.id)===String(startId):!seen.has(String(item.id)))):0;
    startQuestion();
   }
-  function move(action){
-   if(action==='more')startRound();
-   else{index+=action==='previous'?-1:1;startQuestion()}
+  function move(to){
+   if(to<0||to>=round.length||to===index)return;
+   index=to;
+   startQuestion();
    host.querySelector('.learning-practice-meta')?.scrollIntoView({block:'nearest'});
-   host.querySelector('[data-picture-choice]:not(:disabled), [data-order-word]:not(:disabled)')?.focus({preventScroll:true});
+   const focus=host.querySelector('[data-picture-choice]:not(:disabled), [data-order-word]:not(:disabled)')||
+    host.querySelector('[data-practice-action="next"]:not(:disabled), [data-practice-action="previous"]:not(:disabled)');
+   focus?.focus({preventScroll:true});
   }
   function scheduleAdvance(){
    clearTimeout(timer);
-   if(!isPicture||!advanceAutomatically||!solved||!canAdvance())return;
+   const to=nextQuestion();
+   if(!advanceAutomatically||!question()?.solved||to<0)return;
    const advance=()=>{
     if(!host.isConnected||host.closest('dialog')?.open===false)return;
     if(document.querySelector('.share-dialog[open]')){timer=setTimeout(advance,220);return}
-    move(index+1<round.length?'next':'more');
+    move(to);
    };
    timer=setTimeout(advance,1450);
   }
@@ -237,6 +243,7 @@
      ${completed?`<button type="button" class="secondary" data-practice-action="again">${T('أعد التدريب على هذه الجمل','Practise these sentences again')}</button>`:''}
      ${exit?`<button type="button" class="primary" data-practice-action="exit">${H(exitLabel)}</button>`:''}`;
    }else{
+    const {choices,solved,wrong,picked,wordList,wordOrder,fixed}=question();
     const picture=pictureKey(row());
     const chapters=isPicture?`<div class="learning-picture-choices" lang="en" dir="ltr">${choices.map((choice,i)=>
      `<button type="button" class="secondary ${solved&&choice===row()?'correct':wrong===i?'incorrect':''}" data-practice-tone="${i}" data-picture-choice="${i}" ${solved||wrong===i?'disabled':''}>${pictureOption(choice)}</button>`).join('')}</div>`:
@@ -245,9 +252,9 @@
       <div class="wordbank" lang="en" dir="ltr">${wordOrder.map(number=>
        `<button type="button" ${fixed.has(number)?'class="practice-pattern-tile"':''} data-order-word="${number}" ${picked.includes(number)||solved?'disabled':''}>${H(wordList[number])}</button>`).join('')}</div>`;
     const hint=gallery&&!row().practicePurpose&&T(row().practiceHintAr||row().practiceHint||'',row().practiceHint||row().practiceHintAr||'');
-    const options=isPicture?`<div class="learning-practice-options">
+    const options=`<div class="learning-practice-options">
      <label><input type="checkbox" data-practice-auto ${advanceAutomatically?'checked':''}> ${T('الانتقال التلقائي بعد الإجابة الصحيحة','Advance automatically after a correct answer')}</label>
-     ${gallery?`<span>${T(`تمت مطابقة ${completed} من ${targets.length}`,`${completed} of ${targets.length} matched`)}</span>`:''}</div>`:'';
+     ${gallery?`<span>${T(`تمت مطابقة ${completed} من ${targets.length}`,`${completed} of ${targets.length} matched`)}</span>`:''}</div>`;
     host.innerHTML=`<div class="learning-practice-meta"><p>${gallery?.challenge?
      T('اختر عبارة المكتبة الأدقّ للمشهد. انتبه إلى الفعل أو الشيء أو المكان.','Choose the library sentence that fits best. Look for the action, object or place.'):
      isPicture?T('اختر الجملة التي تصف الموقف.','Choose the sentence that fits the scene.'):
@@ -267,13 +274,11 @@
          T('جرّب مرة أخرى.','Try again.'):'')}</p>
        <div class="learning-practice-actions">
         ${!isPicture&&!solved&&picked.length?`<button type="button" class="secondary" data-practice-action="reset">${T('أعد الترتيب','Clear order')}</button>`:''}
-        ${gallery&&round.length>1?`<button type="button" class="secondary" data-practice-action="previous" ${index===0?'disabled':''}>${T('الصورة السابقة','Previous photo')}</button>`:''}
-        ${(gallery||solved)&&index+1<round.length?`<button type="button" class="${solved?'primary':'secondary'}" data-practice-action="next">${gallery?
-         (solved?T('الصورة التالية','Next photo'):T('تخطَّ هذه الصورة','Skip this photo')):T('الجملة التالية','Next sentence')}</button>`:''}
-        ${!gallery&&solved&&index+1===round.length&&hasMore()?`<button type="button" class="secondary" data-practice-action="more">${T('تدرّب على جمل أخرى','Practise more sentences')}</button>`:''}
-        ${gallery&&index+1===round.length&&completed<targets.length?`<button type="button" class="secondary" data-practice-action="more">${T('انتقل إلى أول صورة لم تُحلّ','Go to the first unmatched photo')}</button>`:''}
-        ${solved&&index+1===round.length&&exit?`<button type="button" class="primary" data-practice-action="exit">${H(exitLabel)}</button>`:''}
-        ${solved&&index+1===round.length&&!exit&&!hasMore()?`<p>${T('أكملت الجولة.','Round complete.')}</p>`:''}
+        <button type="button" class="secondary" data-practice-action="previous" ${index===0?'disabled':''}>${T('السابق','Previous')}</button>
+        <button type="button" class="${solved?'primary':'secondary'}" data-practice-action="next" ${index+1===round.length?'disabled':''}>${T('التالي','Next')}</button>
+        ${index+1===round.length&&completed<targets.length&&firstUnanswered()!==index?`<button type="button" class="secondary" data-practice-action="more">${T('انتقل إلى أول سؤال بلا إجابة','Go to the first unanswered question')}</button>`:''}
+        ${solved&&completed===targets.length&&exit?`<button type="button" class="primary" data-practice-action="exit">${H(exitLabel)}</button>`:''}
+        ${solved&&completed===targets.length&&!exit?`<p>${T('أكملت الجولة.','Round complete.')}</p>`:''}
        </div>
       </div>
      </div>`;
@@ -287,20 +292,25 @@
    if(action==='exit'){exit();return}
    if(action==='again'){
     for(const item of targets)seen.delete(String(item.id));
+    completed=0;
+    questions.clear();
     startRound();host.querySelector('button:not(:disabled)')?.focus({preventScroll:true});return;
    }
-   if(['more','next','previous'].includes(action)){move(action);return}
+   if(action==='previous'||action==='next'){move(index+(action==='previous'?-1:1));return}
+   if(action==='more'){move(firstUnanswered());return}
+   const state=question();
+   if(!state)return;
    if(button.hasAttribute('data-picture-choice')){
     const choice=Number(button.dataset.pictureChoice);
-    if(choices[choice]===row())onResult();else wrong=choice;
+    if(state.choices[choice]===row())onResult();else state.wrong=choice;
    }else if(button.hasAttribute('data-order-word')){
-    picked.push(Number(button.dataset.orderWord));
-    if(wordOrderMatches(wordList,picked))onResult();
-   }else if(button.hasAttribute('data-order-remove'))picked.splice(Number(button.dataset.orderRemove),1);
-   else if(action==='reset')picked=[];
+    state.picked.push(Number(button.dataset.orderWord));
+    if(wordOrderMatches(state.wordList,state.picked))onResult();
+   }else if(button.hasAttribute('data-order-remove'))state.picked.splice(Number(button.dataset.orderRemove),1);
+   else if(action==='reset')state.picked=[];
    else return;
    const hintOpen=host.querySelector('.learning-practice-hint')?.open;
-   paint(solved?'[data-practice-action="next"], [data-practice-action="exit"], [data-practice-action="more"]':
+   paint(state.solved?'[data-practice-action="next"]:not(:disabled), [data-practice-action="exit"], [data-practice-action="more"]':
     button.hasAttribute('data-order-word')?'.wordbank button:not(:disabled)':isPicture?'[data-picture-choice]:not(:disabled)':'button:not(:disabled)');
    if(hintOpen)host.querySelector('.learning-practice-hint').open=true;
    scheduleAdvance();
@@ -308,8 +318,8 @@
   host.onchange=event=>{
    if(!event.target.hasAttribute('data-practice-auto'))return;
    advanceAutomatically=event.target.checked;
-   if(document.body.dataset.sharedPlan)sharedPictureAuto=advanceAutomatically;
-   else try{localStorage.setItem(autoAdvanceKey,advanceAutomatically?'on':'off')}catch{}
+   if(document.body.dataset.sharedPlan)sharedPracticeAuto[kind]=advanceAutomatically;
+   else try{localStorage.setItem(autoAdvanceKeys[kind],advanceAutomatically?'on':'off')}catch{}
    scheduleAdvance();
   };
   startRound(true);

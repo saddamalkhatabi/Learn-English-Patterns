@@ -1,14 +1,14 @@
 let activeSharedPlan=null;
 const incomingShare=EPShare.read(new URLSearchParams(location.search));
-let sharedPictureAuto=null;
-function shareView(target){
+let sharedPracticeAuto={};
+function shareView(target,action){
  const filters=Object.fromEntries(Object.entries(EPShare.viewFilters[target]||{}).map(([scope,fields])=>
   [scope,EPFilters.read(scope,Object.fromEntries(fields.map(field=>[field,''])))]));
  if(target==='scene-studio'){
   filters['studio-picture-practice']=EPFilters.read('studio-picture-practice',studioPracticeDefaults);
   filters['photo-vocabulary'].type=ideaWordFilter;
  }
- const view={filters,pictureAuto:EPPractice.autoAdvance()};
+ const view={filters,pictureAuto:EPPractice.autoAdvance(action==='words'?'words':'pictures')};
  if(target==='songs'){
   const song=renderSongLibrary.shareState();
   view.mode=song?.mode;view.transcript=song?.transcript;view.songEstimates=EP.prefs.songEstimates!==false;
@@ -32,7 +32,7 @@ function serviceShare(target,action='view',item=''){
   const descriptor=currentShareDescriptor({dataset:{share:kind,shareAction:action,shareItem:item}});
   if(descriptor)return descriptor;
  }
- return EPShare.normalize('service',{target,action,item,view:shareView(target)});
+ return EPShare.normalize('service',{target,action,item,view:shareView(target,action)});
 }
 function currentShareDescriptor(control){
  const kind=control.dataset.share;
@@ -48,12 +48,12 @@ function currentShareDescriptor(control){
  if(kind==='coach-plan'&&route){
   const form=$('#route-purpose');
   const selected=form?teacherRouteOptions():{...route.session,...route.session.filters};
-  return EPShare.normalize(kind,{action,item,pictureAuto:EPPractice.autoAdvance(),
+  return EPShare.normalize(kind,{action,item,pictureAuto:EPPractice.autoAdvance(action==='words'?'words':'pictures'),
    plan:{...selected,version:1,showEnglish:!hideCoachText,imageMode:patternsImageMode}});
  }
  if(kind==='reference-plan'&&referencePlayer){
   const {voice,rate,auto}=referencePlayer.state;
-  return EPShare.normalize(kind,{action,item,pictureAuto:EPPractice.autoAdvance(),plan:{...epReference,version:1,voice,rate,auto,guideVoice:referenceGuidedVoiceMode,
+  return EPShare.normalize(kind,{action,item,pictureAuto:EPPractice.autoAdvance(action==='words'?'words':'pictures'),plan:{...epReference,version:1,voice,rate,auto,guideVoice:referenceGuidedVoiceMode,
    purposeSteps:referencePurposePrefs,imageMode:patternsImageMode}});
  }
  if(kind==='pattern'&&!PILOT?.patterns.some(row=>row.id===Number(target))&&!patterns.some(row=>row.id===Number(target)))return null;
@@ -241,7 +241,7 @@ function useSharedReferencePlan(plan){
 function restoreSharedPlan(){
  if(!activeSharedPlan)return;
  const afterRender=activeSharedPlan.restore();activeSharedPlan=null;
- sharedPictureAuto=null;
+ sharedPracticeAuto={};
  delete document.body.dataset.sharedPlan;
  const url=new URL(location.href);
  for(const key of ['share','target','section','plan','view','action','item','auto','stage'])url.searchParams.delete(key);
@@ -399,7 +399,7 @@ async function openSharedService(descriptor){
  const {target,action,item,view}=descriptor;
  const previous=shareView(target);
  const restoreFilters=EPFilters.useVisit(view.filters);
- sharedPictureAuto=view.pictureAuto;
+ sharedPracticeAuto={[action==='words'?'words':'pictures']:view.pictureAuto};
  activeSharedPlan={descriptor,restore(){
   restoreFilters();applySharedLocals(target,previous);
   if(target==='songs')return ()=>renderSongLibrary.openShared(previous,'view','');
@@ -436,7 +436,8 @@ async function openIncomingShare(){
   if(page!==target)return;
   const restore=descriptor.kind==='coach-plan'?useSharedCoachPlan(descriptor.plan):useSharedReferencePlan(descriptor.plan);
   if(restore){
-   activeSharedPlan={descriptor,restore};sharedPictureAuto=descriptor.pictureAuto??null;
+   activeSharedPlan={descriptor,restore};
+   sharedPracticeAuto={[descriptor.action==='words'?'words':'pictures']:descriptor.pictureAuto};
    document.body.dataset.sharedPlan=descriptor.kind;coachPaintKey='';render();
    if(descriptor.action&&await launchSharedService(target,descriptor.action,descriptor.item)===false)
     toast(T('الخدمة المشتركة غير متاحة بهذه الإعدادات.','The shared service is unavailable with these settings.'));
