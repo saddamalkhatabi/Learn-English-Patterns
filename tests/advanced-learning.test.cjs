@@ -221,11 +221,13 @@ test('opening a reference example starts the existing lesson at that sentence',a
 test('shared plans round-trip typed settings without copying learner progress',()=>{
  const coach=share.normalize('coach-plan',{plan:{version:1,patternIds:[9097,12,9097,-4],purposeId:'schedule',
   voiceMode:'female',mode:'interactive',stage:2,readingSeconds:10,expandVocabulary:true,showEnglish:false,rate:.85,
-  completed:[9097],answers:['private'],imageMode:'normal'}});
+  completed:[9097],answers:['private'],imageMode:'normal',dialoguesPerPattern:2,dialogueOrder:'random',dialogueHistory:['private']}});
  assert.deepEqual(coach.plan.patternIds,[9097,12]);
  assert.equal(coach.plan.showEnglish,false);
  assert.equal(coach.plan.imageMode,'normal');
- assert(!Object.hasOwn(coach.plan,'answers')&&!Object.hasOwn(coach.plan,'completed'));
+ assert.equal(coach.plan.dialogueOrder,'random');
+ assert.equal(coach.plan.dialoguesPerPattern,2);
+ assert(!Object.hasOwn(coach.plan,'answers')&&!Object.hasOwn(coach.plan,'completed')&&!Object.hasOwn(coach.plan,'dialogueHistory'));
  const url=share.link('https://english.example/index.html?other=secret',coach);
  assert.equal(url.hash,'#coach');assert(!url.searchParams.has('other'));
  assert.deepEqual(share.read(url.searchParams),coach);

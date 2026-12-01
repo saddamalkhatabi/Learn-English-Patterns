@@ -28,7 +28,7 @@ class NasaqRoutePlayer{
  }
  constructor({data,audio,storage,narrate,narratePurpose,narrateVocabulary,matchesPurpose=()=>true,observePageHide=true,
   purposeOf=row=>row.pattern_id,patternPurposeOf=id=>id,
-  readingDefault=()=>25,onchange=()=>{},now=()=>Date.now(),setTimer=setTimeout,clearTimer=clearTimeout}){
+  readingDefault=()=>25,onchange=()=>{},now=()=>Date.now(),random=Math.random,setTimer=setTimeout,clearTimer=clearTimeout}){
   this.data=data;this.audio=audio;this.storage=storage;this.onchange=onchange;this.now=now;this.setTimer=setTimer.bind(root);this.clearTimer=clearTimer.bind(root);this.timer=null;this.running=false;this.error='';this.boundary=null;this.lastSave=0;this.generation=0;
   this.dialoguesByPattern=new Map();
   this.narrate=narrate;
@@ -38,6 +38,7 @@ class NasaqRoutePlayer{
   this.narrateVocabulary=narrateVocabulary;
   this.matchesPurpose=matchesPurpose;
   this.readingDefault=readingDefault;
+  this.random=random;
   this.requireConversation=Boolean(data.requireConversation);
   for(const dialogue of data.dialogues||[]){
    const patterns=new Set([dialogue.after,...(dialogue.lines||[]).flatMap(line=>line.patterns||[])]);
@@ -60,6 +61,9 @@ class NasaqRoutePlayer{
   let previous;try{previous=JSON.parse(storage.getItem('nasaq-route-v2'))}catch{}
   this.session={schema:2,ids:[],cursor:0,phase:'sentence',offset:0,voice:'male',voiceMode:'alternate',rate:1,mode:'listen',completed:[],autoNextPattern:true,includeDialogues:false,readingSeconds:null,
    speakPurpose:true,expandVocabulary:false,...previous};
+  const dialogueIds=new Set((data.dialogues||[]).map(dialogue=>dialogue.id));
+  this.session.dialogueHistory=Array.isArray(this.session.dialogueHistory)?
+   this.session.dialogueHistory.filter(id=>dialogueIds.has(id)):[];
   if(this.session.purposeHeard){
    const spoken=data.sentences.find(row=>row.id===this.session.purposeHeard);
    if(spoken&&this.session.examplePurposePattern==null)this.rememberExamplePurpose(spoken);
@@ -105,11 +109,12 @@ class NasaqRoutePlayer{
   });
  }
  configure({patternIds=this.data.pattern_order,stage=0,cefr='',learningLevel='',mode='listen',voiceMode='alternate',rate=1,autoNextPattern=true,routeId='',sample=0,
-  includeDialogues=false,dialoguesPerPattern=includeDialogues?1:0,readingSeconds=null,
+  includeDialogues=false,dialoguesPerPattern=includeDialogues?1:0,dialogueOrder='ordered',readingSeconds=null,
   purposeId='',speakPurpose=this.session?.speakPurpose??true,expandVocabulary=this.session?.expandVocabulary??false}={}){
   this.pause();const ids=this.queue({patternIds,stage,cefr,learningLevel,sample,purposeId});
   if(this.requireConversation&&!dialoguesPerPattern)dialoguesPerPattern=1;
   this.session={schema:2,ids,cursor:0,phase:'sentence',offset:0,voice:voiceMode==='female'?'female':'male',voiceMode,mode,rate:+rate,completed:[],autoNextPattern,includeDialogues:dialoguesPerPattern!==0,dialoguesPerPattern,readingSeconds,
+   dialogueOrder,dialogueHistory:this.session?.dialogueHistory||[],
    speakPurpose,expandVocabulary,fullCourse:!sample&&!stage&&!cefr&&!learningLevel&&!routeId&&!purposeId&&new Set(patternIds).size===this.data.pattern_order.length,curriculumRevision:this.data.revision,
    filters:{patternIds,stage:+stage,cefr,learningLevel,routeId,sample,purposeId}};
   this.error='';this.save();this.emit();return ids.length;
@@ -139,7 +144,31 @@ class NasaqRoutePlayer{
  }
  get heardPatternConversation(){return this.session.heardConversationPattern===this.pattern?.id}
  get dialogueLimit(){return this.session.dialoguesPerPattern??(this.session.includeDialogues?1:0)}
+ get dialogueOrder(){return this.session.dialogueOrder==='random'&&[1,2].includes(this.dialogueLimit)?'random':'ordered'}
  dialoguesForPattern(id){return this.dialoguesByPattern.get(id)||[]}
+ dialogueQueueForPattern(id){
+  const available=this.dialoguesForPattern(id).filter(dialogue=>dialogue.audio);
+  const limit=this.dialogueLimit;
+  if(this.dialogueOrder==='ordered')return this.requireConversation||limit===-1?available:available.slice(0,limit);
+  // Keep the saved queue stable for resume. At each new stage draw unheard recordings first.
+  const pool=[...new Map(available.map(dialogue=>[dialogue.id,dialogue])).values()];
+  const recent=new Map(this.session.dialogueHistory.map((dialogueId,index)=>[dialogueId,index]));
+  const fresh=pool.filter(dialogue=>!recent.has(dialogue.id));
+  const selected=[];
+  while(fresh.length&&selected.length<limit){
+   const index=Math.floor(this.random()*fresh.length);
+   selected.push(fresh.splice(index,1)[0]);
+  }
+  if(selected.length===limit)return selected;
+  const older=pool.filter(dialogue=>recent.has(dialogue.id)).sort((a,b)=>recent.get(a.id)-recent.get(b.id));
+  return selected.concat(older.slice(0,limit-selected.length));
+ }
+ rememberDialoguePlayback(){
+  const id=this.session.dialogueId,history=this.session.dialogueHistory;
+  if(!id||history.at(-1)===id)return;
+  this.session.dialogueHistory=[...history.filter(previous=>previous!==id),id];
+  this.save();
+ }
  get hasAudio(){return ['sentence','interlude','dialogue'].includes(this.session.phase)}
  get recording(){return this.session.phase==='dialogue'?this.activeDialogue?.audio:this.sentence?.recordings[this.session.voice]}
  get progress(){
@@ -216,7 +245,12 @@ class NasaqRoutePlayer{
   const seek=()=>{if(g!==this.generation)return;try{this.audio.currentTime=Math.max(0,Math.min(offset,(r.duration_ms-10)/1000))}catch{}};
   if(this.audio.getAttribute('src')!==r.path){this.audio.setAttribute('src',r.path);this.audio.load();if(this.audio.readyState>=1)seek();else this.audio.addEventListener('loadedmetadata',seek,{once:true})}else seek();
   this.audio.playbackRate=this.session.rate;
-  try{await this.audio.play();if(g!==this.generation||!this.running)return;this.emit()}catch(e){if(g!==this.generation)return;this.running=false;this.error='اضغط تشغيل للسماح بالصوت في متصفحك. سيبقى موضع الاستكمال محفوظًا.';this.emit()}
+  try{
+   await this.audio.play();
+   if(g!==this.generation||!this.running)return;
+   if(this.session.phase==='dialogue')this.rememberDialoguePlayback();
+   this.emit();
+  }catch(e){if(g!==this.generation)return;this.running=false;this.error='اضغط تشغيل للسماح بالصوت في متصفحك. سيبقى موضع الاستكمال محفوظًا.';this.emit()}
  }
  pause(){if(this.session?.phase==='comparison'&&this.comparisonEndsAt){this.session.comparisonRemainingMs=this.comparisonRemaining;this.comparisonEndsAt=null}this.generation++;this.running=false;this.cue?.stop();this.cue=null;if(this.audio){if(this.hasAudio&&this.audio.getAttribute('src')===this.recording?.path&&Number.isFinite(this.audio.currentTime))this.session.offset=this.audio.currentTime;this.audio.pause();this.rememberDialogueCoverage()}if(this.timer)this.clearTimer(this.timer);this.timer=null;if(this.session){this.save();this.emit()}}
  finishSentence(){const sid=this.sentence.id;if(!this.session.completed.includes(sid))this.session.completed.push(sid);if(this.session.mode==='interactive'){this.audio.pause();this.session.phase='exercise';this.running=false;this.save();this.emit();return}this.advance()}
@@ -263,8 +297,7 @@ class NasaqRoutePlayer{
   this.timer=null;this.comparisonEndsAt=null;this.session.comparisonRemainingMs=null;
   const pid=this.data.sentences.find(s=>s.id===this.session.ids[this.session.cursor])?.pattern_id;
   if(this.session.includeDialogues){
-   const available=this.dialoguesForPattern(pid).filter(dialogue=>dialogue.audio);
-   const selected=this.requireConversation||this.dialogueLimit===-1?available:available.slice(0,this.dialogueLimit);
+   const selected=this.dialogueQueueForPattern(pid);
    if(selected.length){
     this.session.dialogueIds=selected.map(dialogue=>dialogue.id);
     this.session.dialogueCursor=0;

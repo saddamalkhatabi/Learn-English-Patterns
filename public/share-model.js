@@ -113,6 +113,7 @@ const serviceItem=value=>key(value)||(/^EP-REF-SONG-\d{3}$/.test(value||'')?valu
 const photoSetGoals=['reuse','compare','story','dialogue'];
 const dialogueGoals=['understand','rephrase','roles','questions','change','scenes','create','explore'];
 function coachPlan(source){
+ const dialoguesPerPattern=list(source.dialoguesPerPattern,[-1,1,2,3],1);
  return {version:1,
   patternIds:[...new Set((Array.isArray(source.patternIds)?source.patternIds:[]).slice(0,180)
    .filter(id=>Number.isInteger(id)&&id>0&&id<100000))],
@@ -121,7 +122,7 @@ function coachPlan(source){
   voiceMode:list(source.voiceMode,['male','female','alternate'],'alternate'),
   autoNextPattern:flag(source.autoNextPattern,true),speakPurpose:flag(source.speakPurpose,true),
   expandVocabulary:flag(source.expandVocabulary,false),showEnglish:flag(source.showEnglish,true),
-  dialoguesPerPattern:list(source.dialoguesPerPattern,[-1,1,2,3],1),
+  dialoguesPerPattern,dialogueOrder:source.dialogueOrder==='random'&&[1,2].includes(dialoguesPerPattern)?'random':'ordered',
   readingSeconds:list(source.readingSeconds,[null,0,5,10,15,25,30,40,45,60],null),rate:speed(source.rate),imageMode:imageMode(source.imageMode)
  };
 }

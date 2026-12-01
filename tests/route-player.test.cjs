@@ -158,6 +158,59 @@ test('a pattern plays multiple related recordings in order and resumes the curre
  assert.equal(next.p.sentence.id,'enjoy-01');
 });
 
+const routedDialogue=(id,after,patterns=[])=>({id,after,lines:[{patterns}],
+ audio:{path:id+'.mp3',sha256:id,duration_ms:6000,turns:[{start_ms:0,end_ms:6000}]}});
+
+test('one random conversation can draw beyond the first and avoids a repeat across patterns',async()=>{
+ const data={...source,requireConversation:true,dialogues:[
+  routedDialogue('first',3),routedDialogue('shared',3,[111]),routedDialogue('other-context',111),
+  {id:'no-recording',after:3}
+ ]};
+ const {p,audio,storage}=make(data,null,{random:()=>.99});
+ p.configure({patternIds:[3,111],readingSeconds:0,dialoguesPerPattern:1,dialogueOrder:'random'});
+ p.jumpTo('like-12');
+ await p.play();
+ audio.fire('ended');
+ await new Promise(setImmediate);
+ assert.equal(p.activeDialogue.id,'shared');
+ assert.deepEqual(p.session.dialogueIds,['shared']);
+ assert.deepEqual(p.session.dialogueHistory,['shared']);
+ audio.played={length:1,start:()=>0,end:()=>6};
+ audio.fire('ended');
+ assert.equal(p.sentence.id,'enjoy-01');
+ p.jumpTo('enjoy-12');
+ await p.play();
+ audio.fire('ended');
+ await new Promise(setImmediate);
+ assert.equal(p.activeDialogue.id,'other-context');
+ assert.deepEqual(JSON.parse(storage.getItem('nasaq-route-v2')).dialogueHistory,['shared','other-context']);
+});
+
+test('two random conversations are distinct and keep their queue and offset across reloads',async()=>{
+ const data={...source,dialogues:['first','second','third'].map(id=>routedDialogue(id,3))};
+ const {p,audio,storage}=make(data,null,{random:()=>.99});
+ p.configure({patternIds:[3,111],readingSeconds:0,dialoguesPerPattern:2,dialogueOrder:'random'});
+ p.jumpTo('like-12');
+ await p.play();
+ audio.fire('ended');
+ await new Promise(setImmediate);
+ assert.deepEqual(p.session.dialogueIds,['third','second']);
+ p.seek(2);
+ p.pause();
+ const saved=JSON.parse(storage.getItem('nasaq-route-v2'));
+ const restored=make(data,saved,{random:()=>0});
+ await restored.p.play();
+ assert.deepEqual(restored.p.session.dialogueIds,['third','second']);
+ assert.equal(restored.audio.currentTime,2);
+ restored.audio.fire('ended');
+ await new Promise(setImmediate);
+ assert.equal(restored.p.activeDialogue.id,'second');
+ restored.audio.fire('ended');
+ restored.p.configure({patternIds:[3],readingSeconds:0,dialoguesPerPattern:2,dialogueOrder:'random'});
+ assert.deepEqual(restored.p.dialogueQueueForPattern(3).map(row=>row.id),['first','third']);
+ assert.equal(restored.p.dialogueQueueForPattern(111).length,0);
+});
+
 test('finished listening can replay from its first selected example',async()=>{
  const {p,audio}=make();
  p.configure({patternIds:[3],readingSeconds:0});

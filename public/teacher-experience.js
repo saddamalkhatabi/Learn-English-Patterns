@@ -26,16 +26,20 @@ function teacherSummary(){
  return T(`المسار الحالي · ${teacherOrder().length} نمطًا · ${route.session.ids.length} جملة`,`Current route · ${teacherOrder().length} patterns · ${route.session.ids.length} sentences`);
 }
 function teacherDialogueOptions(){
- const options=[
-  [1,'محادثة واحدة (مطلوبة)','One conversation (required)'],
-  [2,'حتى محادثتين','Up to two conversations'],
-  [3,'حتى ثلاث محادثات','Up to three conversations'],
-  [-1,'كل المحادثات المرتبطة','All related conversations']
- ];
+ const choice=route.dialogueOrder==='random'?'random-'+route.dialogueLimit:String(route.dialogueLimit);
+ const options=rows=>rows.map(([value,ar,en])=>
+  `<option value="${value}" ${choice===value?'selected':''}>${T(ar,en)}</option>`).join('');
  return `<label class="field">${T('مرحلة المحادثة · استمع إلى واحدة كاملة على الأقل','Conversation stage · listen to at least one in full')}
-  <select id="route-dialogues">${options.map(([value,ar,en])=>
-   `<option value="${value}" ${route.dialogueLimit===value?'selected':''}>${T(ar,en)}</option>`
-  ).join('')}</select></label>`;
+  <select id="route-dialogues" data-native-select aria-describedby="route-dialogue-selection-help">
+   <optgroup label="${T('اختيار عشوائي متنوع','Varied random selection')}">
+    ${options([['random-1','محادثة واحدة عشوائيًا','One random conversation'],['random-2','محادثتان عشوائيًا حسب المتاح','Two random conversations when available']])}
+   </optgroup>
+   <optgroup label="${T('حسب ترتيب الدرس','In lesson order')}">
+    ${options([['1','محادثة واحدة','One conversation'],['2','حتى محادثتين','Up to two conversations'],
+     ['3','حتى ثلاث محادثات','Up to three conversations'],['-1','كل المحادثات المرتبطة','All related conversations']])}
+   </optgroup>
+  </select><small id="route-dialogue-selection-help">${T('يقدّم الاختيار العشوائي المحادثات التي لم تُشغّلها بعد، ثم يعيد الأقدم تشغيلًا عند الحاجة.',
+   'Random selection starts with conversations you haven’t played yet, then returns to the least recently played when needed.')}</small></label>`;
 }
 function teacherDialoguePanel(){
  const index=(route.session.dialogueCursor??0)+1;
@@ -157,12 +161,16 @@ function chooseTeacherPurpose(id){
 }
 function teacherRouteOptions(field=$){
  const routeId=field('#teacher-route').value;
+ const dialogueChoice=field('#route-dialogues').value;
+ const randomDialogue=dialogueChoice.startsWith('random-');
  const purpose=CURRICULUM?.routes.find(item=>item.id===routeId);
  const patternIds=orderLearningPatterns((routeId==='full-course'?PILOT.pattern_order:purpose?.pattern_ids)||[...document.querySelectorAll('[name="route-pattern"]:checked')].map(input=>+input.value));
  return {patternIds,routeId,stage:+field('#route-stage').value,learningLevel:field('#route-level').value,
   sample:+field('#route-sample').value,mode:field('#route-mode').value,voiceMode:field('#route-voice').value,
   purposeId:field('#route-purpose').value,speakPurpose:field('#route-speak-purpose').checked,expandVocabulary:field('#route-expand-vocabulary').checked,
-  autoNextPattern:field('#route-auto-next').checked,dialoguesPerPattern:Number(field('#route-dialogues').value),readingSeconds:field('#route-reading-seconds').value==='default'?null:Number(field('#route-reading-seconds').value),rate:route.session.rate};
+  autoNextPattern:field('#route-auto-next').checked,dialogueOrder:randomDialogue?'random':'ordered',
+  dialoguesPerPattern:Number(randomDialogue?dialogueChoice.slice(7):dialogueChoice),
+  readingSeconds:field('#route-reading-seconds').value==='default'?null:Number(field('#route-reading-seconds').value),rate:route.session.rate};
 }
 configureRoute=function(start=true){
  const options=teacherRouteOptions();
