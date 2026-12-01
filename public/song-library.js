@@ -165,7 +165,6 @@ const renderSongLibrary=(()=>{
   const button=root.querySelector('[data-song-practice-list]');
   const list=root.querySelector('#song-practice-examples');
   button.hidden=Boolean(selected.speakingTask);
-  root.querySelector('[data-song-match]').hidden=button.hidden;
   if(button.hidden){list.hidden=true;return}
   const expanded=practiceListChoice??(shownPractice?.kind==='review');
   list.hidden=!expanded;
@@ -178,6 +177,7 @@ const renderSongLibrary=(()=>{
   const button=root.querySelector('[data-song-practice-pause]');
   button.hidden=!shownPractice||audio.ended||(audio.paused&&audio.currentTime===0);
   button.textContent=audio.paused?T('تابع الأغنية','Continue song'):T('وقفة للترديد','Pause to practise');
+  root.querySelector('[data-song-creative-end]').hidden=!audio.ended&&shownPractice?.kind!=='review';
   root.querySelector('[data-song-next]').hidden=endReviewTimer===null;
  }
 
@@ -189,11 +189,8 @@ const renderSongLibrary=(()=>{
   if(step===EPSongFollow.reviewPractice)practiceListChoice=undefined;
   shownPractice=step;
   const panel=root.querySelector('#song-practice');
-  const button=root.querySelector('[data-song-practice-toggle]');
-  if(!step&&panel.contains(document.activeElement))button.focus({preventScroll:true});
+  if(!step&&panel.contains(document.activeElement))root.querySelector('[data-song-creative]').focus({preventScroll:true});
   panel.hidden=!step;
-  button.setAttribute('aria-expanded',String(Boolean(step)));
-  button.textContent=step?T('إخفاء الممارسة','Hide practice'):T('تدرّب على الجمل','Practise the sentences');
   if(!step)return;
   panel.dataset.phase=step.kind;
   const targets=step.targets?.map(id=>selected.patterns.find(pattern=>patternKey(pattern)===id)).filter(Boolean)||[];
@@ -397,7 +394,6 @@ const renderSongLibrary=(()=>{
   const panel=root.querySelector('.song-study-panel');
   panel.hidden=!prelude;
   root.querySelector('.song-recording-view').hidden=Boolean(prelude);
-  root.querySelector('[data-song-practice-toggle]').hidden=Boolean(prelude);
   studyWord?.classList.remove('song-word-current');
   studyLine=studyWord=null;
   studyWords=[];
@@ -571,7 +567,6 @@ const renderSongLibrary=(()=>{
   }
   root.querySelector('#song-list-title').textContent=T('قائمة الأغاني','Songs');
   root.querySelector('[data-song-list]').textContent=T('قائمة الأغاني والفلاتر','Songs and filters');
-  root.querySelector('[data-song-match]').textContent=T('اربط الجمل بالصور','Match sentences to pictures');
   root.querySelector('[data-song-next]').textContent=T('الأغنية التالية','Next song');
   root.querySelector('[data-song-clear]').textContent=T('مسح الفلاتر','Clear filters');
   root.querySelector('.song-filter-empty').textContent=T('لا توجد أغانٍ تطابق هذه الفلاتر.','No songs match these filters.');
@@ -798,10 +793,11 @@ const renderSongLibrary=(()=>{
   if(tracks?.length)paintPlaybackStatus();
  }
 
- function songPictureRows(){
+ function songPracticeRows(){
   return selected.patterns.map((pattern,index)=>{
-   const id=patternKey(pattern),scene=practicePictures.get(id);
-   return {...pattern,id,image:scene?.image,photo:scene?.photo,practicePurpose:study[selected.id]?.[index]?.purpose};
+   const id=patternKey(pattern),scene=practicePictures.get(id),model=study[selected.id]?.[index];
+   return {...pattern,id,image:scene?.image,photo:scene?.photo,practiceLevel:selected.level,
+    practicePurpose:model?.purpose,practiceSentenceRecording:model?.sentence?{path:model.sentence}:null};
   });
  }
 
@@ -823,17 +819,39 @@ const renderSongLibrary=(()=>{
   paintPlaybackStatus();
  }
 
- function openSongPicturePractice(trigger){
+ function songPracticePlayback(){
   const track=selected,player=audio,playing=!audio.paused,waiting=endReviewTimer!==null;
-  return EPPractice.open('pictures',songPictureRows(),{trigger,shareTarget:'songs',
-   exitLabel:waiting?T('تابع قائمة الأغاني','Continue playlist'):T('ارجع إلى الأغنية','Return to the song'),
-   onStart(){clearSongEndReview();player.pause()},
+  return {waiting,onStart(){clearSongEndReview();player.pause()},
    onExit(){
     if(player!==audio||track!==selected||!root?.isConnected)return;
     if(waiting||player.ended&&sequence==='playing')advanceSongPlaylist();
     else if(playing)player.play().catch(()=>paintPlaybackStatus());
    }
+  };
+ }
+
+ function openSongPractice(kind,trigger,playback=songPracticePlayback()){
+  return openCreativeActivity(kind,songPracticeRows(),{...playback,trigger,shareTarget:'songs',
+   exitLabel:playback.waiting?T('تابع قائمة الأغاني','Continue playlist'):T('ارجع إلى الأغنية','Return to the song')
   });
+ }
+
+ function openSongCreativeMenu(trigger){
+  if(!selected||!audio)return;
+  const playback=songPracticePlayback();
+  const extra=prelude?[]:[['song-repeat',['ردّد جمل الأغنية','Repeat the song sentences'],
+   ['افتح تعليمات الترديد والأمثلة المرتبطة بالتسجيل.','Open the repetition cues and examples linked to the recording.']]];
+  const opened=openCreativePracticeMenu(trigger,(kind,source)=>{
+   if(kind!=='song-repeat')return openSongPractice(kind,source,playback);
+   manualPractice=true;
+   dismissedPractice=null;
+   paintSongPractice();
+   root.querySelector('#song-practice').scrollIntoView({block:'nearest'});
+   if(playback.waiting){endReviewTimer=setTimeout(advanceSongPlaylist,6500);paintPracticeTransport()}
+   else playback.onExit();
+   return true;
+  },{extra,onCancel:playback.onExit});
+  if(opened)playback.onStart();
  }
 
  function selectInitialTrack(){
@@ -901,7 +919,7 @@ const renderSongLibrary=(()=>{
        <div class="song-transport">
         <audio controls preload="none" dir="ltr" aria-labelledby="song-title"></audio>
         <div class="song-transport-actions">
-         <button type="button" class="secondary" data-song-practice-toggle aria-expanded="false" aria-controls="song-practice"></button>
+         ${EPPractice.actions(null,{attributes:'data-song-creative',scope:T('جمل الأغنية المفتوحة','Sentences from the open song')})}
          <button type="button" class="secondary" data-song-list aria-controls="song-list"></button>
          <button type="button" class="secondary" data-share="service" data-share-id="songs" data-share-action="song">${T('شارك الأغنية','Share song')}</button>
         </div>
@@ -924,7 +942,7 @@ const renderSongLibrary=(()=>{
         <div class="song-practice-actions">
          <button type="button" class="secondary" data-song-practice-pause hidden></button>
          <button type="button" class="secondary" data-song-practice-list aria-expanded="false" aria-controls="song-practice-examples"></button>
-         <button type="button" class="secondary" data-song-match></button>
+         ${EPPractice.actions(null,{attributes:'data-song-creative data-song-creative-end hidden',atEnd:true,scope:T('جمل الأغنية المفتوحة','Sentences from the open song')})}
          <button type="button" class="secondary" data-song-next hidden></button>
         </div>
         <ol id="song-practice-examples" class="song-practice-examples" tabindex="0" hidden></ol>
@@ -1022,7 +1040,7 @@ const renderSongLibrary=(()=>{
    paintPracticeTransport();
    if(sequence!=='playing')return;
    clearTimeout(bufferTimer);
-   if(visibleTracks[visibleTracks.indexOf(selected)+1]&&EPPractice.distinctRows(songPictureRows(),'pictures').length>=2){
+   if(visibleTracks[visibleTracks.indexOf(selected)+1]&&songPracticeRows().some(row=>row.en?.trim())){
     endReviewTimer=setTimeout(advanceSongPlaylist,6500);
     paintPracticeTransport();
    }else advanceSongPlaylist();
@@ -1047,19 +1065,14 @@ const renderSongLibrary=(()=>{
    }else if(button.hasAttribute('data-song-list')){
     root.querySelector('.song-list').scrollIntoView({block:'start'});
     root.querySelector('#song-list-title').focus({preventScroll:true});
-   }else if(button.hasAttribute('data-song-practice-toggle')){
-    manualPractice=!shownPractice;
-    dismissedPractice=manualPractice?null:activeSongPractice();
-    paintSongPractice();
-    if(manualPractice)root.querySelector('#song-practice').scrollIntoView({block:'nearest'});
+   }else if(button.hasAttribute('data-song-creative')){
+    openSongCreativeMenu(button);
    }else if(button.hasAttribute('data-song-practice-list')){
     practiceListChoice=button.getAttribute('aria-expanded')!=='true';
     paintPracticeList();
    }else if(button.hasAttribute('data-song-practice-pause')){
     if(audio.paused)playTrack(selected,{offset:audio.currentTime});
     else audio.pause();
-   }else if(button.hasAttribute('data-song-match')){
-    openSongPicturePractice(button);
    }else if(button.hasAttribute('data-song-next')){
     advanceSongPlaylist();
    }else if(button.hasAttribute('data-song-transcript')){
@@ -1127,7 +1140,7 @@ const renderSongLibrary=(()=>{
   cueTrack(track);
   if(action==='lyrics'){prelude=null;audio.src=track.path}
   paintPage();
-  if(action==='pictures')return openSongPicturePractice(root.querySelector('[data-song-practice-toggle]'));
+  if(action==='pictures'||action==='words')return openSongPractice(action,root.querySelector('[data-song-creative]'));
   const transcript=root.querySelector('#song-full-lyrics');
   transcript.hidden=action!=='lyrics'&&!view.transcript;
   paintTranscriptButton();

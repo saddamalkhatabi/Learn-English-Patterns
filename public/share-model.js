@@ -47,8 +47,8 @@ const imageMode=value=>list(value,['normal','focus','compact','hidden'],'compact
 const purposeSteps=['pattern-purpose','pattern-form','example-purpose'];
 const serviceActions={
  library:['lessons','lesson-pictures'],coach:['route','pictures','words','simulation'],
- purposes:['practice','purpose-detail'],songs:['playlist','song','lyrics','pictures'],
- 'scene-studio':['photos','photo','journeys','journey','pictures','pattern-set'],
+ purposes:['practice','purpose-detail'],songs:['playlist','song','lyrics','pictures','words'],
+ 'scene-studio':['photos','photo','journeys','journey','pictures','words','pattern-set'],
  dialogues:['playlist','dialogue','practice'],comparisons:['listen','read'],
  references:['results','pictures','words','sentence'],vocabulary:['atlas','term'],
  advanced:['phrases','comparisons','grammar','idioms','review','exam',...Object.keys(advancedReferenceTabs)],

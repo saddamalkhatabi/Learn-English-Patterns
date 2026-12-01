@@ -4,17 +4,18 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const source=fs.readFileSync(require.resolve('../public/creative-practice.js'),'utf8');
 
-function trainer(){
+function trainer(rows=[{id:'a'},{id:'b'}].map(row=>({...row,en:row.id,practicePurpose:{en:row.id,path:row.id+'-purpose'},
+ practiceSentenceRecording:{path:row.id+'-sentence'}}))){
  const timers=new Map(),played=[];
  let number=0;
  const env=vm.createContext({labels:{},document:{addEventListener(){}},window:{addEventListener(){}},
-  T:(ar,en)=>en,setTimeout:fn=>{timers.set(++number,fn);return number},clearTimeout:id=>timers.delete(id),
-  played});
+  T:(ar,en)=>en,setTimeout:(fn,delay)=>{timers.set(++number,{fn,delay});return number},clearTimeout:id=>timers.delete(id),
+  trainingAudioReady:Promise.resolve(),state:{rate:1},picturePracticePurpose:row=>row.practicePurpose,englishAmerican:text=>text,
+  playPurposeTrack:track=>{played.push(track.recording.path);return {done:Promise.resolve(true),stop(){}}},rows});
  const run=expression=>vm.runInContext(expression,env);
  run(source);
- run(`paintCreativeStage=()=>{};creativeRows=[{id:'a'},{id:'b'}];
- creativeTrack=(row,purpose)=>{played.push([row.id,purpose]);return {done:Promise.resolve(true),stop(){}}}`);
- async function advance(){const next=timers.entries().next().value;assert(next);timers.delete(next[0]);await next[1]();await new Promise(resolve=>setImmediate(resolve))}
+ run('paintCreativeStage=()=>{};creativeRows=rows');
+ async function advance(){const next=timers.entries().next().value;assert(next);timers.delete(next[0]);await next[1].fn();await new Promise(resolve=>setImmediate(resolve))}
  return {run,advance,played,timers};
 }
 
@@ -29,10 +30,10 @@ test('creative recall reveals only the requested words',()=>{
 test('both autoplay directions play every filtered row once and stop at its end',async()=>{
  for(const mode of ['say','explain']){
   const {run,advance,played,timers}=trainer();
-  await run(`creativeSettings.mode='${mode}';creativePlaying=true;creativeAutoRound(creativeGeneration)`);
+  await run(`creativeSettings.mode='${mode}';creativePlaying=true;creativeTimedRound(creativeGeneration,true)`);
   for(let i=0;i<4;i++)await advance();
-  assert.deepEqual(Array.from(played,p=>Array.from(p)),[
-   ['a',mode==='say'],['a',mode!=='say'],['b',mode==='say'],['b',mode!=='say']]);
+  const order=mode==='say'?['purpose','sentence']:['sentence','purpose'];
+  assert.deepEqual(played,['a','b'].flatMap(id=>order.map(track=>id+'-'+track)));
   assert.equal(run('creativePlaying'),false);
   assert.equal(timers.size,0);
  }
@@ -40,8 +41,23 @@ test('both autoplay directions play every filtered row once and stop at its end'
 
 test('stopping the round cancels pending audio transitions',async()=>{
  const {run,timers,played}=trainer();
- await run('creativePlaying=true;creativeAutoRound(creativeGeneration)');
+ await run('creativePlaying=true;creativeTimedRound(creativeGeneration,true)');
  run('stopCreativePlayback()');
  assert.equal(timers.size,0);
  assert.equal(played.length,1);
+});
+
+test('manual rounds play a song’s recorded cue and reveal its recorded answer after the selected delay',async()=>{
+ const model=Object.values(require('../public/song-study.json'))[0][0];
+ const rows=[{id:'song',en:'We plan to travel.',practicePurpose:model.purpose,practiceSentenceRecording:{path:model.sentence}}];
+ for(const [mode,first,answer] of [['say',model.purpose.path,model.sentence],['explain',model.sentence,model.purpose.path]]){
+  const {run,advance,played,timers}=trainer(rows);
+  await run(`creativeSettings.mode='${mode}';creativeSettings.wait='4';creativeTimedRound(creativeGeneration,false)`);
+  assert.deepEqual(played,[first]);
+  assert.equal(timers.values().next().value.delay,4000);
+  await advance();
+  assert.deepEqual(played,[first,answer]);
+  assert.equal(run('creativeRevealed'),true);
+  assert.equal(timers.size,0);
+ }
 });

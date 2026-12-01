@@ -51,11 +51,11 @@ function epReferenceReset(){
 }
 let referenceIndicatorStudy,referenceIndicatorsLoading=false;
 const referenceStrategyOptions={
- basic:{icon:'▶',title:['استماع متتابع','Continuous listening'],
-  help:['استمع إلى الجمل واحدة تلو الأخرى لتراجع النطق والإيقاع، ويمكنك التبديل بين Adam وBella.',
-   'Listen to sentences in sequence to practise pronunciation and rhythm. Switch between Adam and Bella as you listen.'],
-  patternHelp:['استمع إلى الجملة الأساسية ثم أمثلة النمط لتلاحظ كيف يتكرر البناء في سياقات مختلفة.',
-   'Hear the main sentence and its examples to notice how the same pattern works in different contexts.']},
+ basic:{icon:'▶',title:['جمل الأنماط الأساسية بالتتابع','Core pattern sentences in sequence'],
+  help:['استمع إلى جمل الأنماط الأساسية وأمثلتها بالتتابع. عند تصفية الجمل المرجعية، يشغّل المسار الأنماط المرتبطة بالنتائج.',
+   'Hear the core pattern sentences and their examples in sequence. When you filter reference sentences, the playlist uses the core patterns linked to those results.'],
+  patternHelp:['استمع إلى الجملة الأساسية وأمثلة كل نمط ضمن فلاتر الأنماط، جملة بعد جملة.',
+   'Hear the main sentence and examples for each pattern in your filters, one sentence at a time.']},
  purpose:{icon:'↳',title:['الغرض ثم الجملة','Purpose then sentence'],
   help:['اسمع موقفًا قصيرًا يساعدك على تذكّر الجملة وقولها، ثم استمع إلى المثال. يمكنك إضافة الغرض العام وصيغة النمط من المشغّل.',
    'Hear a short situation to help you recall and say the sentence, then listen to the example. You can add the general purpose and pattern structure in the player.']},
@@ -68,7 +68,7 @@ function referenceStrategy(patternMode){
  const key=epReference[patternMode?'patternStrategy':'sentenceStrategy'];
  return referenceStrategyKeys.includes(key)?key:'basic';
 }
-function referenceStrategyControls(patternMode){
+function referenceStrategyControls(){
  return `<section class="reference-strategies panel" aria-labelledby="reference-strategy-title">
   <h2 id="reference-strategy-title">${T('طريقة الاستماع','Listening strategy')}</h2>
   <div class="reference-strategy-options" role="group" aria-labelledby="reference-strategy-title">
@@ -83,17 +83,41 @@ function referenceStrategyControls(patternMode){
   <p id="reference-strategy-help" role="status"></p>
   <details class="reference-purpose-help"><summary>${T('شرح طرق الاستماع بأمثلة','Explain the listening strategies with examples')}</summary>
    <ul>
-    <li>${T('الاستماع المتتابع يقرأ الجمل وراء بعضها للمراجعة.','Continuous listening plays sentences in sequence for review.')} <bdi lang="en">This is my house. That is my school.</bdi></li>
+    <li>${T('جمل الأنماط الأساسية بالتتابع يشغّل الأمثلة مباشرة للمراجعة.','Core pattern sentences in sequence plays the examples directly for review.')} <bdi lang="en">This is my house. This is my book.</bdi></li>
     <li>${T('الغرض ثم الجملة يقدّم الموقف في سؤال أو توجيه، ثم تسمع المثال.','Purpose then sentence gives you a question or a situation, followed by the example.')} <bdi lang="en">Whose home are you pointing out? This is my house.</bdi></li>
     <li>${T('الشرح مع الأمثلة يوضّح القاعدة ويعرض استخدامات إضافية ومفردات.','Explanation with examples teaches the rule, additional uses and vocabulary.')} <bdi lang="en">Use this for something nearby. This is my house. This is my book.</bdi></li>
    </ul>
   </details>
   <div class="buttonrow">
    <button id="reference-play-results" type="button" class="primary" onclick="startReferenceStrategy()">▷ ${T('شغّل النتائج بهذه الطريقة','Play results with this strategy')}</button>
+   ${EPPractice.actions('openReferenceResultsPractice',{scope:T('نتائج الفلاتر الحالية في الألف جملة','Current filtered results in the sentence library')})}
    <button class="secondary" type="button" data-share="reference-plan">${T('شارك خطة التدريب','Share study plan')}</button>
-   ${patternMode?'':`<button id="reference-resume-results" type="button" class="secondary" onclick="resumeReference()">${T('استكمل الاستماع','Resume listening')}</button>`}
+   <button id="reference-resume-results" type="button" class="secondary" onclick="resumeReferenceStrategy()" hidden></button>
   </div>
  </section>`;
+}
+function referenceBasicPatterns(all,patternMode){
+ if(!PILOT||!COURSE_CATALOG)return [];
+ if(patternMode)return all.filter(pattern=>referenceCourseExamples(pattern).length);
+ const filtered=['query','grammar','domain','purpose','level'].some(key=>epReference[key].trim());
+ const matching=filtered?new Set(all.map(row=>row.id)):null;
+ const catalog=new Map(COURSE_CATALOG.patterns.map(pattern=>[referencePatternId(pattern),pattern]));
+ return PILOT.pattern_order.map(id=>catalog.get(id)).filter(pattern=>
+  pattern&&(!matching||pattern.reference_ids.some(id=>matching.has(id)))&&referenceCourseExamples(pattern).length);
+}
+function refreshReferenceResume(){
+ const resume=$('#reference-resume-results');
+ if(!resume)return;
+ const patterns=epReference.section==='patterns',key=referenceStrategy(patterns);
+ resume.hidden=!referenceListeningCheckpoint(key,patterns);
+ resume.textContent=key==='purpose'?T('استكمل الغرض ثم الجملة','Resume purpose then sentence'):
+  key==='study'?T('استكمل الشرح مع أمثلة إضافية','Resume explanation with additional examples'):
+   T('استكمل جمل الأنماط الأساسية','Resume core pattern sentences');
+}
+function resumeReferenceStrategy(){
+ const patterns=epReference.section==='patterns',strategy=referenceStrategy(patterns);
+ const checkpoint=referenceListeningCheckpoint(strategy,patterns);
+ if(checkpoint)openReferenceGuided(checkpoint.ids,{strategy,checkpoint});
 }
 function paintReferenceStrategy(all,patternMode){
  const key=referenceStrategy(patternMode), option=referenceStrategyOptions[key];
@@ -102,11 +126,12 @@ function paintReferenceStrategy(all,patternMode){
  $('#reference-strategy-help').textContent=T(...(patternMode&&option.patternHelp||option.help));
  const play=$('#reference-play-results');
  play.textContent=key==='purpose'?T('▷ ابدأ بالغرض ثم الجملة','▷ Start with purpose then sentence'):
-  T('▷ شغّل النتائج بهذه الطريقة','▷ Play results with this strategy');
- play.disabled=!all.length||(key==='basic'&&!patternMode&&!all.some(row=>row.lifecycle.available));
- const resume=$('#reference-resume-results');
- if(resume)resume.hidden=key!=='basic';
- referenceResultSummary(all,patternMode);
+  key==='study'?T('▷ ابدأ الشرح مع أمثلة إضافية','▷ Start explanation with additional examples'):
+   T('▷ شغّل جمل الأنماط الأساسية','▷ Play core pattern sentences');
+ const basic=key==='basic'?referenceBasicPatterns(all,patternMode):null;
+ play.disabled=!(basic||all).length;
+ refreshReferenceResume();
+ referenceResultSummary(all,patternMode,basic);
 }
 function selectReferenceStrategy(button){
  const patterns=epReference.section==='patterns';
@@ -117,16 +142,17 @@ function selectReferenceStrategy(button){
 function startReferenceStrategy(){
  const patterns=epReference.section==='patterns', key=referenceStrategy(patterns);
  if(key==='purpose')return playReferencePurposes();
- if(key==='basic'&&!patterns)return playReferenceResults();
- const ids=patterns?referencePatterns().map(referencePatternId):referenceRows().map(row=>row.id);
- if(ids.length)openReferenceGuided(ids,{full:key==='study'});
+ const all=patterns?referencePatterns():referenceRows();
+ const ids=key==='basic'?referenceBasicPatterns(all,patterns).map(referencePatternId):
+  patterns?all.map(referencePatternId):all.map(row=>row.id);
+ if(ids.length)openReferenceGuided(ids,{strategy:key});
 }
 function refreshReferenceSummary(){
  if(page!=='references'||!$('#reference-summary'))return;
  const patterns=epReference.section==='patterns';
- referenceResultSummary(patterns?referencePatterns():referenceRows(),patterns);
+ paintReferenceStrategy(patterns?referencePatterns():referenceRows(),patterns);
 }
-function referenceResultSummary(all,patternMode){
+function referenceResultSummary(all,patternMode,basic){
  const host=$('#reference-summary');
  const strategy=referenceStrategy(patternMode);
  const rows=patternMode?all.flatMap(referenceCourseExamples):all;
@@ -147,10 +173,11 @@ function referenceResultSummary(all,patternMode){
    strategy==='purpose'?T('جملة أساسية','main sentences'):T('جملة في النتائج','sentences in results')]
  ];
  if(strategy==='basic'){
-  const playable=patternMode?rows:rows.filter(row=>row.lifecycle.available);
+  const playable=basic.flatMap(referenceCourseExamples);
   const recordings=playable.reduce((count,row)=>count+Object.values(row.recordings||{}).filter(rec=>rec.path).length,0);
   const scenes=playable.filter(row=>['assistant-reviewed','visually_reviewed','imported-unreviewed'].includes(row.image?.status)).length;
-  counts.push([recordings,T('تسجيلًا للجمل','sentence recordings')],[scenes,T('مشهدًا','scenes')]);
+  counts.push([basic.length,T('نمطًا للاستماع','patterns to listen to')],[playable.length,T('جملة من الأنماط الأساسية','core pattern sentences')],
+   [recordings,T('تسجيلًا للجمل','sentence recordings')],[scenes,T('مشهدًا','scenes')]);
  }else if(strategy==='purpose'){
   const lessons=(patternMode?all.map(referencePatternId):rows.map(row=>row.id)).map(referenceGuidedLesson).filter(Boolean);
   const totals=new Map();
@@ -252,7 +279,7 @@ function renderReferencePage(){
 referencePageHTML=function(){
  const patternMode=epReference.section==='patterns';
  const sortOptions=[['source','ترتيب المصدر','Source order'],['az','أبجدي إنجليزي','English A–Z'],['level','المستوى','Level'],['grammar','البناء','Structure']];
- return `${epSectionLinks(['scene-studio'])}${referenceLibraryTabs()}${referenceStrategyControls(patternMode)}
+ return `${epSectionLinks(['scene-studio'])}${referenceLibraryTabs()}${referenceStrategyControls()}
   <div class="reference-summary" id="reference-summary" aria-label="${T('مؤشرات النتائج المعروضة','Result statistics')}"></div>
   <section class="panel reference-filters"><label>${T('ابحث بالعبارة أو المعنى','Search a phrase or meaning')}
    <input id="reference-search" class="search" value="${H(epReference.query)}" placeholder="${T('جملة، كلمة، معنى عربي أو قاعدة…','A sentence, word, Arabic meaning or structure…')}" oninput="epReferenceSet('query',this.value)"></label>
@@ -350,11 +377,16 @@ function referencePictureAlternatives(row){
  return (REFERENCE_CORPUS?.sentences||[]).filter(candidate=>candidate.id!==row.id&&
   candidate.grammar?.some(tag=>tags.has(tag))&&EPPractice.pictureKey(candidate)).slice(0,4);
 }
+function openReferenceResultsPractice(kind,trigger,startId){
+ const rows=epReference.section==='patterns'?referencePatterns().flatMap(referenceCourseExamples):referenceRows();
+ const index=rows.findIndex(row=>row.id===startId);
+ if(index>0)rows.unshift(...rows.splice(index,1));
+ return openCreativeActivity(kind,rows,{trigger,onStart:()=>stopSpeech()});
+}
 function openReferencePlayerPractice(kind,trigger){
  const player=referencePlayer,session=player?.state;
  if(!player?.sentence||!session)return;
- const rows=[...session.heard].reverse().map(id=>player.rows.get(id));
- if(!session.complete)rows.unshift(player.sentence);
+ const rows=session.ids.map(id=>player.rows.get(id)).filter(Boolean);
  const alternatives=session.ids.slice(Math.max(0,session.cursor-3),session.cursor+4).map(id=>player.rows.get(id));
  if(kind==='pictures'&&EPPractice.distinctRows([...rows,...alternatives],kind).length<2)alternatives.push(...referencePictureAlternatives(player.sentence));
  const playing=!player.audio.paused||player.loading&&player.resumeRequested;
@@ -364,7 +396,7 @@ function openReferencePlayerPractice(kind,trigger){
   session.practice={...session.practice,[kind]:[...seen]};
   player.save();
  };
- EPPractice.open(kind,rows,{alternatives,seen,trigger,onCorrect:save,onStart:()=>player.pause(),onExit(){
+ return openCreativeActivity(kind,rows,{alternatives,seen,trigger,onCorrect:save,onStart:()=>player.pause(),onExit(){
   save();
   if(referencePlayer===player&&player.state===session&&referencePlayerOpen&&playing)player.play();
  }});

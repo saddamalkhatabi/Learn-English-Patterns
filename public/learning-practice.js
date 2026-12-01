@@ -154,12 +154,12 @@
   </section>`;
  }
 
- function actions(handler,{atEnd=false}={}){
-  return `<div class="learning-practice-actions">
-   <button type="button" class="secondary" data-open-practice="pictures" onclick="${handler}('pictures',this)">${atEnd?
-    T('اربط جمل المسار بالصور','Match route sentences to pictures'):practiceTitle('pictures')}</button>
-   <button type="button" class="secondary" data-open-practice="words" onclick="${handler}('words',this)">${atEnd?
-    T('رتّب جمل المسار','Rebuild route sentences'):practiceTitle('words')}</button></div>`;
+ function actions(handler,{scope='',attributes='',atEnd=false}={}){
+  return `<button type="button" class="primary creative-practice-trigger" aria-haspopup="dialog" data-no-instant-lookup
+   data-creative-scope="${H(scope)}" ${attributes}
+   ${handler?`onclick="openCreativePracticeMenu(this,${handler})"`:''}>
+   <span aria-hidden="true">✦</span> ${T('الممارسات الإبداعية','Creative practice')}
+   ${atEnd?`<small>${T('مراجعة الجمل','Review the sentences')}</small>`:''}</button>`;
  }
 
  function config(kind,rows,alternatives,gallery){
@@ -353,7 +353,7 @@
   return true;
  }
 
- const api={pictureKey,distinctRows,wordOrderMatches,wordBank,pictureChoices,pictureFeatures,galleryChoices,patternIndexes,nextRows,actions,inline,open,autoAdvance};
+ const api={pictureKey,rowPicture,distinctRows,wordOrderMatches,wordBank,pictureChoices,pictureFeatures,galleryChoices,patternIndexes,nextRows,actions,inline,open,autoAdvance};
  if(typeof module==='object')module.exports=api;
  else root.EPPractice=api;
 })(globalThis);

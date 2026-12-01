@@ -295,11 +295,7 @@ function setSharedComparisonOptions(values){
  }
 }
 function openSharedReferenceExercise(kind,startId){
- const rows=epReference.section==='patterns'?referencePatterns().flatMap(referenceCourseExamples):referenceRows();
- const index=rows.findIndex(row=>row.id===startId);
- if(index>0)rows.unshift(...rows.splice(index,1));
- const alternatives=kind==='pictures'&&rows.length===1?referencePictureAlternatives(rows[0]):[];
- return EPPractice.open(kind,rows,{alternatives,trigger:$('#reference-play-results'),onStart:()=>stopSpeech()});
+ return openReferenceResultsPractice(kind,$('#reference-play-results'),startId);
 }
 async function launchSharedService(target,action,item,view={}){
  if(target==='songs')return renderSongLibrary.openShared(view,action,item);
@@ -312,7 +308,7 @@ async function launchSharedService(target,action,item,view={}){
     photos:view.photoSet.join(','),goal:view.setGoal,audience:view.setAudience,present:view.present?'1':undefined
    });return true;
   }
-  if(action==='pictures'||action==='photos'||action==='photo')setStudioMode('photos');
+  if(['pictures','words','photos','photo'].includes(action))setStudioMode('photos');
   if(action==='journeys'||action==='journey')setStudioMode('journeys');
   if(view.guide&&(action==='photo'||action==='journey')){
    const guideKey=action==='journey'?'journey:'+item:item;
@@ -324,6 +320,7 @@ async function launchSharedService(target,action,item,view={}){
    if(view.guide.goal)sceneAssistantGoals.set(guideKey,view.guide.goal);
   }
   if(action==='pictures')return openStudioPicturePractice($('[data-studio-picture-practice]'),item,{direct:true});
+  if(action==='words')return openStudioPractice(action,$('[data-studio-picture-practice]'),item,{direct:true});
   if(action==='photo'){
    if(!dialogueScene(item)&&!ideaLibrary?.scenes.some(row=>row.id===item))return false;
    if(view.guide)studioPattern=Number(view.filters?.['photo-library']?.pattern)||null;
@@ -343,7 +340,7 @@ async function launchSharedService(target,action,item,view={}){
  }
  if(target==='coach'){
   if(action==='simulation'){openTeacherSimulation();return true}
-  if(action==='pictures'||action==='words')return openCoachReview(action,$('#coach-review-actions button'),{wholeRoute:true,startId:item});
+  if(action==='pictures'||action==='words')return openCoachReview(action,$('#coach-review-actions button'),{startId:item});
   return focusSharedService('#coach-body');
  }
  if(target==='references'){

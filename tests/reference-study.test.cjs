@@ -1,5 +1,7 @@
 const assert=require('node:assert/strict');
 const test=require('node:test');
+const fs=require('node:fs');
+const vm=require('node:vm');
 const {normalize,includesTerm}=require('../public/vocabulary-core.js');
 const {describeReference}=require('../public/teaching-core.js');
 const {makeReferenceStudy}=require('../scripts/reference-study.cjs');
@@ -7,6 +9,38 @@ const corpus=require('../public/source-corpus.json').sentences;
 const course=[require('../public/pilot.json'),require('../public/expansion-media.json')];
 const study=require('../public/reference-study.json');
 const atlas=require('../public/vocabulary-index.json');
+
+test('guided listening stores separate positions and the core sequence plays only example sentences',()=>{
+ const positions=new Map();
+ const dependencies={
+  EPReferenceStudyAudio:require('../public/reference-study-audio.js'),
+  referenceStudySentenceTrack:(row,voice)=>({text:row.en,recording:row.recordings[voice]}),
+  localStorage:{getItem:key=>positions.get(key),setItem:(key,value)=>positions.set(key,value)},
+  trainingAudioReady:{then(){}},pilotReady:{then(){}},window:{addEventListener(){}},
+  document:{body:{dataset:{}}},stopSpeech(){},PILOT:{},COURSE_CATALOG:{}
+ };
+ const load=()=>vm.createContext({...dependencies});
+ const source=fs.readFileSync(require.resolve('../public/reference-guided.js'),'utf8');
+ const guide=load();
+ vm.runInContext(source,guide);
+ const stories=['ref-0001','ref-0002'];
+ guide.saveReferenceListening({slot:guide.referenceListeningSlot('purpose',false),ids:stories,
+  index:1,stage:4,track:1,resume:{seconds:2.1}});
+ guide.saveReferenceListening({slot:guide.referenceListeningSlot('study',false),ids:stories,
+  index:0,stage:2,track:3,resume:{seconds:1.2}});
+ const reopened=load();
+ vm.runInContext(source,reopened);
+ assert.equal(reopened.referenceListeningCheckpoint('purpose',false).seconds,2.1);
+ assert.equal(reopened.referenceListeningCheckpoint('study',false).track,3);
+ assert.equal(reopened.referenceListeningCheckpoint('study',true),null);
+ const [base,...examples]=course[0].sentences.filter(row=>row.pattern_id===5);
+ const tracks=reopened.referenceGuidedTrackList({lesson:{base,examples},voice:'female',full:false},5);
+ assert.deepEqual(Array.from(tracks,track=>track.row.id),[base,...examples].map(row=>row.id));
+ assert(tracks.every(track=>track.kind==='sentence'&&track.recording.path));
+ reopened.saveReferenceListening({slot:reopened.referenceListeningSlot('study',false),complete:true});
+ assert.equal(reopened.referenceListeningCheckpoint('study',false),null);
+ assert.equal(reopened.referenceListeningCheckpoint('purpose',false).index,1);
+});
 
 test('reference expansions reuse a matching course pattern and separate easily confused constructions',()=>{
  const hasExamples=ids=>ids.every(id=>Object.hasOwn(study.examples,id));

@@ -1,7 +1,10 @@
 const referenceStudyAudio=EPReferenceStudyAudio;
-const referenceGuideStages=[...referenceStudyAudio.stages,['purpose','الغرض والجملة','Purpose and sentence','']];
+const referenceGuideStages=[...referenceStudyAudio.stages,['purpose','الغرض والجملة','Purpose and sentence',''],
+ ['basic','جمل النمط الأساسية','Core pattern sentences','']];
 let referenceGuided=null,referenceCourseSentences,referenceStudyRecordings=null;
 let referenceGuidedVoiceMode='pattern';
+const referenceListeningKey='patterns-reference-listening-v1';
+let referenceListeningPositions={};
 const referencePurposeSteps={
  'pattern-purpose':['الغرض العام من النمط','General pattern purpose'],
  'pattern-form':['صيغة النمط','Pattern structure'],
@@ -16,7 +19,25 @@ try{
  const purpose=JSON.parse(localStorage.getItem('patterns-reference-purpose-v2')||'{}');
  for(const key of referencePurposeOptions)if(typeof purpose.steps?.[key]==='boolean')referencePurposePrefs[key]=purpose.steps[key];
 }catch{}
+try{referenceListeningPositions=JSON.parse(localStorage.getItem(referenceListeningKey)||'{}')||{}}catch{}
 trainingAudioReady.then(cues=>{referenceStudyRecordings=cues;refreshReferenceSummary()});
+
+function referenceListeningSlot(strategy,patterns){
+ return strategy==='basic'?'basic':strategy+(patterns?'-patterns':'-sentences');
+}
+function referenceListeningCheckpoint(strategy,patterns){
+ if(document.body.dataset.sharedPlan||((patterns||strategy==='basic')&&(!PILOT||!COURSE_CATALOG)))return null;
+ const checkpoint=referenceListeningPositions[referenceListeningSlot(strategy,patterns)];
+ return Array.isArray(checkpoint?.ids)&&Number.isInteger(checkpoint.index)&&checkpoint.ids[checkpoint.index]!=null?checkpoint:null;
+}
+function saveReferenceListening(session){
+ if(!session.slot)return;
+ const {ids,index,stage,track,resume,voiceMode,firstVoice}=session;
+ if(session.complete)delete referenceListeningPositions[session.slot];
+ else referenceListeningPositions[session.slot]={ids,index,stage,track,seconds:resume?.seconds||0,
+  voiceMode,firstVoice,step:session.purpose?referencePurposeTracks(session.lesson)[track]?.kind:undefined};
+ try{localStorage.setItem(referenceListeningKey,JSON.stringify(referenceListeningPositions))}catch{}
+}
 
 function referenceStudyRecording(kind,text,voice){
  const cue=referenceStudyRecordings?.[referenceStudyAudio.cueId(kind,text,voice)];
@@ -63,7 +84,7 @@ function referencePatternCard(pattern){
   <div class="reference-card-actions buttonrow">
    <button class="secondary" type="button" onclick="openReferenceGuided([${id}],{strategy:'purpose'})">▷ ${T('الغرض ثم الجملة','Purpose then sentence')}</button>
    <button class="primary" type="button" onclick="openReferenceGuided([${id}])">▷ ${T('شرح مع أمثلة إضافية','Explanation with additional examples')}</button>
-   <button class="secondary" type="button" onclick="openReferenceGuided([${id}],{full:false})">▷ ${T('استمع إلى أمثلة النمط','Listen to pattern examples')}</button>
+   <button class="secondary" type="button" onclick="openReferenceGuided([${id}],{strategy:'basic'})">▷ ${T('استمع إلى جمل النمط','Listen to pattern sentences')}</button>
   </div></article>`;
 }
 pilotReady.then(()=>{
@@ -115,6 +136,7 @@ function referenceGuidedTrackList(session,stage,examples=[],words=[]){
  const [key,,,heading]=referenceGuideStages[stage];
  const sentence=(row,word,role=voice)=>({kind:word?'context':'sentence',row,word,voice:role,...referenceStudySentenceTrack(row,role)});
  if(key==='purpose')return referencePurposeTracks(lesson);
+ if(key==='basic')return [lesson.base,...(lesson.examples||[])].map(row=>sentence(row));
  const tracks=full||key==='base'?[{kind:'heading',text:heading,recording:referenceStudyRecording('stage',heading,voice)}]:[];
  if(key==='base'){
   tracks.unshift({kind:'title',text:lesson.titleSpeech,recording:referenceStudyRecording('title',lesson.titleSpeech,voice)});
@@ -165,6 +187,8 @@ function changeReferencePurposeStep(session,key,enabled){
  const tracks=referencePurposeTracks(session.lesson);
  const next=tracks.findIndex(track=>order.indexOf(track.kind)>=order.indexOf(previous));
  session.track=next<0?tracks.length-1:next;
+ if(tracks[session.track]?.kind!==previous)session.resume=null;
+ saveReferenceListening(session);
  updateReferenceGuidedControls(session);
  refreshReferenceSummary();
  if(playing)runReferenceGuided(session);
@@ -195,24 +219,38 @@ function referencePurposeControls(){
  </fieldset>`;
 }
 
-function openReferenceGuided(ids,{voice,full=true,strategy='study'}={}){
- const lesson=referenceGuidedLesson(ids[0]);
+function openReferenceGuided(ids,{voice,strategy='study',checkpoint}={}){
+ const index=checkpoint?.index??0;
+ const lesson=referenceGuidedLesson(ids[index]);
  if(!lesson)return;
- if(referenceGuided)referenceGuided.dialog.close();
+ if(referenceGuided){
+  pauseReferenceGuided(referenceGuided);
+  referenceGuided.dialog.close();
+ }
  stopSpeech();
  stopExpansionAudio();
  const dialog=document.createElement('dialog');
  dialog.className='reference-guided';
  dialog.setAttribute('aria-labelledby','reference-guided-title');
  const purpose=strategy==='purpose';
- const stages=purpose?[4]:full?[0,1,2,3]:[0,2];
+ const basic=strategy==='basic',full=!purpose&&!basic;
+ const stages=purpose?[4]:basic?[5]:[0,1,2,3];
+ const stage=stages.includes(checkpoint?.stage)?checkpoint.stage:stages[0];
+ let track=stage===checkpoint?.stage?Math.max(0,Number(checkpoint.track)||0):0;
+ let seconds=Math.max(0,Number(checkpoint?.seconds)||0);
+ if(purpose&&checkpoint?.step){
+  const tracks=referencePurposeTracks(lesson);
+  const step=tracks.findIndex(item=>item.kind===checkpoint.step);
+  if(step<0){track=0;seconds=0}
+  else track=step;
+ }
  dialog.innerHTML=`<div class="reference-guided-header">
-  <h2 id="reference-guided-title">${purpose?T('شرح الغرض ثم نطق الجملة','From purpose to spoken example'):full?T('شرح الأنماط مع أمثلة إضافية','Pattern explanations with additional examples'):T('أمثلة الأنماط','Pattern examples')}</h2>
+  <h2 id="reference-guided-title">${purpose?T('الغرض ثم الجملة','Purpose then sentence'):basic?T('جمل الأنماط الأساسية بالتتابع','Core pattern sentences in sequence'):T('شرح مع أمثلة إضافية','Explanation with additional examples')}</h2>
   <div class="reference-guided-window-actions">
    <button class="secondary" type="button" data-guide-mini>${T('تصغير المشغّل','Minimize player')}</button>
    <form method="dialog"><button class="secondary" data-guide-close autofocus>${T('العودة إلى المكتبة','Back to the library')}</button></form>
   </div></div>
-  ${purpose?referencePurposeControls():`<div class="reference-guided-steps buttonrow" role="group" aria-label="${T('مراحل الشرح','Study stages')}">
+  ${purpose?referencePurposeControls():basic?'':`<div class="reference-guided-steps buttonrow" role="group" aria-label="${T('مراحل الشرح','Study stages')}">
   ${stages.map(stage=>`<button class="secondary" type="button" data-guide-stage="${stage}">${stage+1} · ${T(...referenceGuideStages[stage].slice(1,3))}</button>`).join('')}</div>`}
   <div class="reference-guided-now"><b data-guide-mini-form lang="en" dir="ltr"></b><span data-guide-mini-stage></span></div>
   <div class="reference-guided-transport buttonrow">
@@ -230,17 +268,21 @@ function openReferenceGuided(ids,{voice,full=true,strategy='study'}={}){
   </div><div data-guide-practice></div><p class="reference-guided-status" data-guide-status role="status"></p>
   <section class="reference-guided-content" data-guide-content></section>`;
  const trigger=document.activeElement;
- const voiceMode=voice==='male'||voice==='female'?voice:referenceGuidedVoiceMode;
- const session={dialog,ids,index:0,stages,stage:stages[0],track:0,voiceMode,firstVoice:referencePlayer?.state.voice||'male',
-  full,purpose,run:0,sound:null,audio:new Audio(),
+ const voiceMode=voice==='male'||voice==='female'?voice:referenceStudyAudio.voiceModes.includes(checkpoint?.voiceMode)?checkpoint.voiceMode:referenceGuidedVoiceMode;
+ const slot=page==='references'&&!document.body.dataset.sharedPlan?referenceListeningSlot(strategy,typeof ids[0]==='number'):null;
+ const session={dialog,ids,index,stages,stage,track,voiceMode,firstVoice:checkpoint?.firstVoice||referencePlayer?.state.voice||'male',
+  full,purpose,slot,resume:seconds?{index,stage,track,seconds}:null,run:0,sound:null,audio:new Audio(),
   rate:referencePlayer?.state.rate||1,lesson,ready:null,playing:false,complete:false,heard:new Map(),practice:{}};
  referenceGuided=session;
  dialog.querySelectorAll('[data-purpose-step]').forEach(input=>input.onchange=()=>
   changeReferencePurposeStep(session,input.dataset.purposeStep,input.checked));
  dialog.addEventListener('close',()=>{
   if(dialog.open||!dialog.isConnected)return;
-  pauseReferenceGuided(session);
-  if(referenceGuided===session)referenceGuided=null;
+  if(referenceGuided===session){
+   pauseReferenceGuided(session);
+   referenceGuided=null;
+   if(page==='references')refreshReferenceResume();
+  }
   dialog.remove();
   if(trigger?.isConnected&&!referenceGuided)trigger.focus({preventScroll:true});
  });
@@ -292,7 +334,7 @@ function positionReferenceGuided(session,index,stage){
  session.index=index;
  session.stage=stage;
  session.track=0;
- session.activeSentence=session.activeRecording=session.practiceResume=null;
+ session.activeSentence=session.activeRecording=session.resume=null;
  session.complete=false;
  session.lesson=referenceGuidedLesson(session.ids[index]);
  session.dialog.querySelector('[data-guide-content]').scrollTop=0;
@@ -310,34 +352,35 @@ function updateReferenceGuidedControls(session,status=''){
  const practice=dialog.querySelector('[data-guide-practice]');
  if(practice.dataset.finished!==String(complete)){
   practice.dataset.finished=String(complete);
-  practice.innerHTML=EPPractice.actions('openGuidedReferencePractice',{atEnd:complete});
+  practice.innerHTML=EPPractice.actions('openGuidedReferencePractice',{atEnd:complete,scope:T('جمل مسار الاستماع المفتوح','Sentences in the current listening route')});
  }
  dialog.querySelector('[data-guide-move="-1"]').disabled=index===0;
  dialog.querySelector('[data-guide-move="1"]').disabled=index===ids.length-1;
  dialog.querySelectorAll('[data-guide-stage]').forEach(button=>button.setAttribute('aria-pressed',Number(button.dataset.guideStage)===stage));
 }
 function pauseReferenceGuided(session){
+ const {audio,activeRecording,index,stage,track}=session;
+ if(session.sound&&activeRecording?.path&&audio.readyState>=1&&activeRecording.path===audio.getAttribute('src')&&!audio.paused)
+  session.resume={index,stage,track,seconds:audio.currentTime};
  session.run++;
  session.playing=false;
  session.sound?.stop();
  session.sound=null;
+ saveReferenceListening(session);
  updateReferenceGuidedControls(session);
 }
 function openGuidedReferencePractice(kind,trigger){
  const session=referenceGuided;
  if(!session)return;
- const {ids,index,stage,track,lesson,audio,playing}=session;
- const rows=[...session.heard.values()].reverse();
- if(!session.complete)rows.unshift(session.activeSentence||lesson.base);
+ const {ids,index,stage,track,lesson,playing}=session;
+ const rows=[...session.heard.values(),...ids.flatMap(id=>{
+  const picked=referenceGuidedLesson(id);
+  return picked?[picked.base,...(picked.examples||[])]:[];
+ })];
  const alternatives=[lesson.base,...(lesson.examples||[]),...ids.slice(Math.max(0,index-3),index+4).map(id=>
   typeof id==='number'?firstScene(id):referencePlayer?.rows.get(id))];
  if(kind==='pictures'&&EPPractice.distinctRows([...rows,...alternatives],kind).length<2)alternatives.push(...referencePictureAlternatives(lesson.base));
- EPPractice.open(kind,rows,{alternatives,seen:session.practice[kind]??=new Set(),trigger,onStart(){
-  if(playing&&!audio.paused&&audio.readyState>=1&&session.activeRecording?.path===audio.getAttribute('src')){
-   session.practiceResume={index,stage,track,seconds:audio.currentTime};
-  }
-  pauseReferenceGuided(session);
- },onExit(){
+ return openCreativeActivity(kind,rows,{alternatives,seen:session.practice[kind]??=new Set(),trigger,onStart:()=>pauseReferenceGuided(session),onExit(){
   if(referenceGuided===session&&session.dialog.open&&playing&&session.index===index&&session.stage===stage&&session.track===track)runReferenceGuided(session);
  }});
 }
@@ -355,7 +398,7 @@ function paintReferenceGuided(session,track,examples,words){
  content.innerHTML=`
   <div class="reference-guided-photo">${patternsSentenceScene(photo)}
    ${alternate?`<small>${T('صورة توضيحية مرتبطة بالنمط','Related illustrative scene')}</small>`:''}</div>
-  <div class="reference-guided-copy"><h3>${intro?T('بداية نمط جديد','New pattern'):T(ar,en)} ${key==='examples'&&track.row?`· ${examples.indexOf(row)+1} / ${examples.length}`:''}</h3>
+  <div class="reference-guided-copy"><h3>${intro?T('بداية نمط جديد','New pattern'):T(ar,en)} ${key==='basic'?`· ${session.track+1} / ${(lesson.examples?.length||0)+1}`:key==='examples'&&track.row?`· ${examples.indexOf(row)+1} / ${examples.length}`:''}</h3>
    <div class="reference-card-meta">${lesson.foundation?`<span class="reference-foundation">★ ${T('تأسيسي','Foundation')} · ${H(lesson.level)}</span>`:H(lesson.level||'')}</div>
    <strong class="pattern-form" lang="en" dir="ltr">${H(lesson.form)}</strong>
    ${key==='rule'?EP.pair(lesson.ar,lesson.rule):''}
@@ -457,6 +500,7 @@ function waitReferenceGuided(ms){
 async function runReferenceGuided(session){
  const run=++session.run;
  session.playing=true;
+ saveReferenceListening(session);
  updateReferenceGuidedControls(session);
  if(!referenceStudyRecordings)await trainingAudioReady;
  if(!session.purpose&&!session.ready){
@@ -476,9 +520,8 @@ async function runReferenceGuided(session){
   }
   const next=referenceGuidedTrackList(session,stage,examples,words)[track];
   if(next){
-   const resume=session.practiceResume;
+   const resume=session.resume;
    const offset=resume?.index===session.index&&resume.stage===stage&&resume.track===track?resume.seconds:0;
-   session.practiceResume=null;
    session.activeSentence=next.row||null;
    session.activeRecording=next.recording||null;
    session.dialog.querySelector('[data-guide-voice-now]').textContent=(next.voice||session.voice)==='female'?'Bella':'Adam';
@@ -487,6 +530,8 @@ async function runReferenceGuided(session){
    let played=await session.sound.done;
    if(session.run!==run)return;
    if(!played&&next.recording){
+    session.activeRecording=null;
+    session.resume=null;
     session.sound=synthesizeTrainingCue(next.text,session.rate,next.voice||session.voice);
     played=await session.sound.done;
     if(session.run!==run)return;
@@ -499,7 +544,9 @@ async function runReferenceGuided(session){
    }
    if(next.row&&(next.kind==='sentence'||next.kind==='context'))session.heard.set(String(next.row.id),next.row);
    session.activeRecording=null;
+   session.resume=null;
    session.track++;
+   saveReferenceListening(session);
    session.sound=waitReferenceGuided(referenceStudyAudio.guideGap(next.kind));
    await session.sound.done;
    if(session.run!==run)return;
@@ -516,10 +563,13 @@ async function runReferenceGuided(session){
   }else{
    session.playing=false;
    session.complete=true;
+   saveReferenceListening(session);
+   if(page==='references')refreshReferenceResume();
    updateReferenceGuidedControls(session,T('اكتمل الاستماع.','Listening complete.'));
    return;
   }
   session.track=0;
+  saveReferenceListening(session);
   session.dialog.querySelector('[data-guide-content]').scrollTop=0;
   updateReferenceGuidedControls(session);
  }
@@ -530,3 +580,6 @@ stopSpeech=function(options){
  if(referenceGuided?.playing)pauseReferenceGuided(referenceGuided);
  stopSpeechBeforeReferenceGuided(options);
 };
+window.addEventListener('pagehide',()=>{
+ if(referenceGuided?.playing)pauseReferenceGuided(referenceGuided);
+});

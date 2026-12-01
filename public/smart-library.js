@@ -109,7 +109,7 @@ async function openSmartScene(id,focus=true){
  studioWordScene.showAllPhotoWords=false;
  const same=studioPattern?PILOT.sentences.filter(sentence=>sentence.pattern_id===studioPattern):[];
  host.innerHTML=`<div class="studio-detail-toolbar"><h2 tabindex="-1">${practice?H(T(practice.ar,practice.en)):T('ممارسة بالصورة','Practise with the photo')}</h2>
-  <div class="buttonrow" data-no-instant-lookup>${back}<button type="button" class="secondary studio-picture-practice-current" data-studio-practice-scene="${H(id)}" onclick="openStudioPicturePractice(this,this.dataset.studioPracticeScene)">${T('تمارين الصور','Photo exercises')}</button>
+  <div class="buttonrow" data-no-instant-lookup>${back}${EPPractice.actions('openStudioCreativePractice',{attributes:`data-studio-practice-scene="${H(id)}"`,scope:T('ابدأ من المشهد المفتوح ثم تابع صور الاختيار','Start with the open scene, then practise the selected photos')})}
   <button type="button" class="secondary studio-picture-practice-current" data-share="service" data-share-id="scene-studio" data-share-action="photo" data-share-item="${H(id)}">${T('شارك المشهد','Share scene')}</button></div></div><article class="panel studio-exercise studio-practice-layout">
   <div id="idea-viewer-home">${crop||practice?ideaViewer(studioWordScene):`<p>${T('لم تُضف صورة لهذه الجملة بعد.','This sentence has no scene yet.')}</p>`}</div>
   <div class="studio-study-panels"><details class="idea-disclosure"><summary data-no-instant-lookup>${T('جملة الصورة وقاعدتها','Photo sentence and structure')}</summary><section class="studio-original">
