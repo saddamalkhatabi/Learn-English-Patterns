@@ -70,11 +70,12 @@ function openCreativeActivity(kind,rows,options={}){
  dialog.className='learning-practice-dialog creative-speaking-dialog';
  dialog.setAttribute('aria-labelledby','creative-speaking-title');
  dialog.innerHTML=`<div class="learning-practice-header"><h2 id="creative-speaking-title">${T(...creativeModesByKey.get(kind))}</h2>
-  <form method="dialog"><button class="secondary" autofocus>${H(exitLabel)}</button></form></div>
+  <form method="dialog"><button class="secondary">${H(exitLabel)}</button></form></div>
+  ${creativePlaybackBar(true)}
   <div class="learning-practice-content" data-creative-speaking-stage></div>`;
  (trigger?.closest('dialog[open]')||document.body).append(dialog);
  creativeModalStage=dialog.querySelector('[data-creative-speaking-stage]');
- bindCreativeStage(creativeModalStage);
+ bindCreativeStage(dialog);
  creativeRows=eligible;
  creativeIndex=0;creativeHints=0;creativeRevealed=false;creativeSettings.mode=kind;
  dialog.addEventListener('close',()=>{
@@ -89,11 +90,28 @@ function openCreativeActivity(kind,rows,options={}){
  onStart?.();
  paintCreativeStage();
  dialog.showModal();
+ focusCreativePlayback(dialog);
  return true;
 }
 function creativeSelect(key,ar,en,choices){
  return `<label>${T(ar,en)}<select data-native-select data-creative-setting="${key}">
  ${choices.map(([value,a,b])=>`<option value="${H(value)}" ${creativeSettings[key]===value?'selected':''}>${T(a,b)}</option>`).join('')}</select></label>`;
+}
+function creativePlaybackBar(modal=false){
+ const helpId=modal?'creative-speaking-playback-help':'creative-page-playback-help';
+ return `<div class="creative-playback" data-creative-playback data-attention hidden>
+  <div class="creative-playback-controls">
+   <button type="button" class="primary" data-no-instant-lookup data-creative-action="auto" aria-describedby="${helpId}" ${modal?'autofocus':''}>
+    <span data-creative-playback-icon aria-hidden="true"></span><span data-creative-playback-label></span>
+   </button>
+   ${creativeSelect('wait','مهلة الإجابة','Time to respond',[['4','٤ ثوانٍ','4 seconds'],['7','٧ ثوانٍ','7 seconds'],['12','١٢ ثانية','12 seconds']])}
+  </div>
+  <p id="${helpId}">${T('استمع، أجب بصوتك، ثم اسمع النموذج قبل الانتقال إلى المثال التالي.','Listen, answer aloud, then hear the model before moving to the next example.')}</p>
+  <p role="status" class="creative-status"></p>
+ </div>`;
+}
+function focusCreativePlayback(host){
+ host.querySelector('[data-creative-playback]:not([hidden]) [data-creative-action="auto"]')?.focus({preventScroll:true});
 }
 function creativePage(){
  return head(T('الممارسات الإبداعية','Creative practice'),T('اختر صورًا من دروس الأنماط أو مكتبة الألف جملة وتدرّب عليها بصوتك.','Choose photos from the pattern lessons or sentence library and practise aloud.'))+
@@ -102,7 +120,7 @@ function creativePage(){
  ${creativeSelect('source','مصدر الصور','Photo source',[['','كل المصادر','All sources'],['course','الجملة الرئيسية لكل نمط','Main pattern examples'],['reference','مكتبة الألف جملة','Sentence library']])}
  <label>${T('المستوى','Level')}<select data-native-select data-creative-setting="level">${learningLevelOptions(creativeSettings.level)}</select></label>
  <label>${T('غرض التعبير','Communicative purpose')}<select data-native-select data-creative-setting="purpose">${purposeOptions(creativeSettings.purpose)}</select></label>
- </div><div id="creative-stage" aria-busy="true"><p role="status">${T('جارٍ تحميل الصور…','Loading photos…')}</p></div>
+ </div>${creativePlaybackBar()}<div id="creative-stage" aria-busy="true"><p role="status">${T('جارٍ تحميل الصور…','Loading photos…')}</p></div>
  <p><a class="secondary" href="#dialogues">${T('مارس تبادل الأدوار في المحادثات','Practise taking roles in conversations')} ↗</a></p></div>`;
 }
 function creativePoolRows(){
@@ -137,6 +155,21 @@ function paintCreativeStage(message=''){
  const host=creativeModalStage||$('#creative-stage');if(!host)return;
  host.setAttribute('aria-busy','false');
  const row=creativeRows[creativeIndex],mode=creativeSettings.mode;
+ const playback=host.previousElementSibling;
+ playback.hidden=!row||mode==='match'||mode==='words';
+ if(!playback.hidden){
+  const playing=String(creativePlaying);
+  if(playback.dataset.playing!==playing){
+   playback.dataset.playing=playing;
+   playback.querySelector('[data-creative-playback-icon]').textContent=creativePlaying?'■':'▶';
+   playback.querySelector('[data-creative-playback-label]').textContent=creativePlaying?
+    T('أوقف التدريب المتتابع','Stop continuous practice'):T('ابدأ التدريب المتتابع','Start continuous practice');
+  }
+  const wait=playback.querySelector('[data-creative-setting="wait"]');
+  if(wait.value!==creativeSettings.wait)wait.value=creativeSettings.wait;
+  const status=playback.querySelector('.creative-status');
+  if(status.textContent!==message)status.textContent=message;
+ }
  if(!row){host.innerHTML=`<p class="panel" role="status">${T('لا توجد صور لهذه الفلاتر. غيّر المستوى أو الغرض.','No photos match. Change the level or purpose.')}</p>`;return}
  if(mode==='match'||mode==='words'){
   host.innerHTML=`<section class="panel"><p>${creativeRows.length} · ${T('صورة ضمن الفلاتر','photos in this selection')}</p>
@@ -158,12 +191,10 @@ function paintCreativeStage(message=''){
  ${creativeButton('reveal',T('اكشف النموذج واسمعه','Reveal and hear the model'))}</div></div></div>
  <div class="creative-controls">
  ${creativeSelect('mask','مقدار النص الظاهر','Text shown',[['all','أخفِ النص كله','Hide all words'],['some','أخفِ بعض الكلمات','Hide some words'],['none','أظهر الكلمات','Show the words']])}
- ${creativeSelect('wait','مهلة الإجابة','Time to respond',[['4','٤ ثوانٍ','4 seconds'],['7','٧ ثوانٍ','7 seconds'],['12','١٢ ثانية','12 seconds']])}
  </div><div class="buttonrow">
  ${creativeButton('prev',T('السابق','Previous'),!creativeIndex)}
- ${creativeButton('auto',creativePlaying?T('أوقف التتابع','Stop autoplay'):T('شغّل النتائج بالتتابع','Autoplay selection'),false,true)}
  ${creativeButton('next',T('التالي','Next'),creativeIndex+1>=creativeRows.length)}</div>
- <p role="status" class="creative-status">${H(message)}</p></section>`;
+ </section>`;
 }
 function creativePurposeTrack(row){
  const prompt=picturePracticePurpose(row);
@@ -216,9 +247,10 @@ function creativeAction(action,button){
  if(action==='hint'){
   creativeHints++;
   const host=creativeModalStage||$('#creative-stage');
-  paintCreativeStage(host?.querySelector('.creative-status')?.textContent);
+  paintCreativeStage(host?.previousElementSibling?.querySelector('.creative-status')?.textContent);
   return;
  }
+ if(action==='auto')button.closest('[data-creative-playback]').removeAttribute('data-attention');
  const wasPlaying=creativePlaying;stopCreativePlayback();
  if(action==='exercise'){
   const kind=creativeSettings.mode==='match'?'pictures':'words';
@@ -230,7 +262,9 @@ function creativeAction(action,button){
   creativeHints=0;creativeRevealed=false;
  }else if(action==='auto'&&!wasPlaying){
   creativeIndex=0;
-  creativePlaying=true;creativeHints=0;creativeRevealed=false;creativeTimedRound(creativeGeneration,true);return;
+  creativePlaying=true;creativeHints=0;creativeRevealed=false;
+  paintCreativeStage(T('يبدأ التدريب…','Starting practice…'));
+  creativeTimedRound(creativeGeneration,true);return;
  }else if(action==='listen'){creativeTimedRound(creativeGeneration,false);return}
  else if(action==='reveal'){creativeHear(true,creativeGeneration);return}
  paintCreativeStage();
@@ -242,7 +276,10 @@ function bindCreativeStage(host){
   const key=event.target.dataset.creativeSetting;if(!Object.hasOwn(creativeSettings,key))return;
   creativeSettings[key]=event.target.value;
   if(key==='mask'||key==='wait'){stopCreativePlayback();creativeHints=0;creativeRevealed=false;paintCreativeStage()}
-  else if(creativePool)creativeFilter();
+  else if(creativePool){
+   creativeFilter();
+   if(key==='mode')focusCreativePlayback(host);
+  }
  };
 }
 document.addEventListener('DOMContentLoaded',()=>{
@@ -257,6 +294,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   Promise.allSettled([pilotReady,referenceDataReady,learningLevelsReady]).then(()=>{
    if(!host.isConnected)return;
    creativePool=creativePoolRows();creativeFilter();
+   if(document.activeElement===document.body)focusCreativePlayback(host);
   });
  };
  if(location.hash==='#creative'){page='creative';render()}
