@@ -76,7 +76,7 @@ function playLessonStageCue(withPatternPurpose=false){
  const pattern=PILOT?.patterns.find(p=>p.id===current.id)||current;
  const rate=state.rate||1;
  lessonCue?.stop();
- if(!withPatternPurpose||stage!==0||route?.session.speakPurpose===false){
+ if(!withPatternPurpose||stage!==0||(route?.session.ruleIntro??'rule-and-purpose')!=='rule-and-purpose'){
   lessonCue=narrateTrainingCue(kind,pattern,rate);
   return;
  }

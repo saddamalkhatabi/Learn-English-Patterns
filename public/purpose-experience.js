@@ -74,11 +74,11 @@ function hearPurpose(id){
 function lookupPurposeSentence(id){
  return referencePlayer?.rows.get(id)||PILOT?.sentences.find(row=>row.id===id);
 }
-function hearSentencePurpose(id){
+function hearSentencePurpose(id,contextual=false){
  const row=lookupPurposeSentence(id);
  if(!row)return;
  stopSpeech({keepReferencePlayer:true});
- purposeSpeech=narrateSentencePurpose(row,state.rate||1);
+ purposeSpeech=contextual?playPurposeTrack(courseSentencePurposeTrack(row),state.rate||1):narrateSentencePurpose(row,state.rate||1);
 }
 function sentencePurposeMarkup(row){
  if(!row)return '';
@@ -112,7 +112,7 @@ function playPurposeBeforeLessonExample(done){
  const play=()=>speak(current.examples[example][0],state.voice,done);
  const row=lessonScene(),all=lessonSentencePurposes&&row;
  const track=all?courseSentencePurposeTrack(row):example===0&&mainLessonPurpose();
- if(!track||!all&&route?.session.speakPurpose===false){play();return}
+ if(!track||!all&&(route?.session.ruleIntro??'rule-and-purpose')!=='rule-and-purpose'){play();return}
  stopSpeech();
  const sound=purposeSpeech=playPurposeTrack(track,state.rate||1);
  sound.done.then(()=>{

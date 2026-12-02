@@ -2,7 +2,6 @@ var teacherSimulation=null;
 function teacherNarrationOptions(){
  return {
   narrate:narrateTrainingCue,narratePurpose:narrateCoachPurpose,narrateVocabulary:playCoachVocabulary,
-  purposeOf:sentencePurpose,patternPurposeOf:EPPurposes.forPattern,
   matchesPurpose:(selection,id)=>EPPurposes.matches(selection,EPPurposes.forPattern(id))
  };
 }
@@ -43,17 +42,23 @@ function playCoachVocabulary(player){
  })();
  return {done,stop};
 }
-function narrateCoachPurpose(row,rate,phase,showSentencePurposes){
- return phase==='purpose-rule-intro'?playPurposeTrack(makePurposeTrack(EPPurposes.forPattern(row.pattern_id)),rate):
-  showSentencePurposes?playPurposeTrack(courseSentencePurposeTrack(row),rate):narrateSentencePurpose(row,rate);
+function narrateCoachPurpose(row,rate,phase){
+ const track=phase==='purpose-rule-intro'?makePurposeTrack(EPPurposes.forPattern(row.pattern_id)):courseSentencePurposeTrack(row);
+ return playPurposeTrack(track,rate);
 }
 function coachPurposePhase(player){
  const beforeRule=player.session.phase==='purpose-rule-intro';
  const id=beforeRule?EPPurposes.forPattern(player.pattern.id):sentencePurpose(player.sentence);
- const title=beforeRule?T('غرض النمط قبل شرح القاعدة','Pattern purpose before the rule'):T('غرض المثال','Purpose of the example');
- const prompt=!beforeRule&&player.session.showSentencePurposes?courseSentencePurposeTrack(player.sentence).prompt:null;
+ const title=beforeRule?T('غرض النمط قبل شرح القاعدة','Pattern purpose before the rule'):T('غرض الجملة','Sentence purpose');
+ const {prompt}=beforeRule?makePurposeTrack(id):courseSentencePurposeTrack(player.sentence);
  return `<section class="comparison-view"><h2>${title}</h2>
-  ${purposeTag(id)}${prompt?EP.pair(prompt.ar,prompt.en):`<p lang="en" dir="ltr">${H(EPPurposes.spoken(id))}</p>`}</section>`;
+  ${purposeTag(id)}${EP.pair(prompt.ar,prompt.en)}</section>`;
+}
+function coachExamplePurposeMarkup(player,replay=false){
+ if(!player.session.showSentencePurposes||player.session.phase==='interlude')return '';
+ const row=player.sentence,{prompt}=courseSentencePurposeTrack(row);
+ return `<section class="coach-example-purpose"><b>${T('غرض الجملة','Sentence purpose')}</b>${EP.pair(prompt.ar,prompt.en)}
+  ${replay?`<button class="textlink" type="button" onclick="hearSentencePurpose('${H(row.id)}',true)">▷ ${T('اسمع الغرض مجددًا','Hear the purpose again')}</button>`:''}</section>`;
 }
 function coachVocabularyPhase(player,showEnglish=true){
  const entry=player.activeVocabulary;
@@ -69,10 +74,27 @@ function vocabularyLine(row,term){
  return display.map((part,index)=>marked.includes(index)?`<mark class="purpose-vocabulary-mark">${H(part)}</mark>`:H(part)).join(' ');
 }
 function teacherPurposeSettings(){
- return `<label class="field">${T('غرض التعبير','Communicative purpose')}<select id="route-purpose">${purposeOptions(route.session.filters?.purposeId)}</select></label>
-  <label class="setting-toggle"><input id="route-speak-purpose" type="checkbox" ${route.session.speakPurpose?'checked':''}>${T('انطق الغرض قبل القاعدة وأول مثال','Speak the purpose before the rule and first example')}</label>
-  <label class="setting-toggle"><input id="route-show-sentence-purposes" type="checkbox" ${route.session.showSentencePurposes?'checked':''}>${T('عرض ونطق غرض كل جملة','Show and play every sentence purpose')}</label>
+ return `<label class="field">${T('تصفية الأنماط بحسب غرض التعبير','Filter patterns by communicative purpose')}<select id="route-purpose">${purposeOptions(route.session.filters?.purposeId)}</select></label>
+  <label class="setting-toggle"><input id="route-show-sentence-purposes" type="checkbox" aria-describedby="route-sentence-purpose-help" ${route.session.showSentencePurposes?'checked':''}>${T('عرض ونطق غرض كل جملة','Show and play every sentence purpose')}<small id="route-sentence-purpose-help">${T('يُعرض الغرض ويُسمع قبل كل جملة تختارها للمسار.','See and hear the purpose before each selected sentence.')}</small></label>
   <label class="setting-toggle"><input id="route-expand-vocabulary" type="checkbox" ${route.session.expandVocabulary?'checked':''}>${T('وسّع مفردات النمط بعد الأمثلة','Expand pattern vocabulary after the examples')}</label>`;
+}
+function teacherRuleSettings(){
+ const {ruleIntro,readingSeconds}=route.session;
+ const options=[
+  ['rule-and-purpose','غرض النمط العام ثم شرح القاعدة','General pattern purpose, then the rule'],
+  ['rule','شرح القاعدة فقط','Rule explanation only'],
+  ['none','ابدأ بالأمثلة مباشرة','Start with the examples']
+ ];
+ return `<label class="field">${T('شرح قاعدة النمط','Pattern rule explanation')}
+  <select id="route-rule-intro" data-native-select>${options.map(([value,ar,en])=>
+   `<option value="${value}" ${ruleIntro===value?'selected':''}>${T(ar,en)}</option>`).join('')}</select></label>
+  <label class="field">${T('وقت المراجعة بعد الشرح','Review time after the explanation')}
+  <select id="route-reading-seconds" data-native-select ${ruleIntro==='none'?'disabled':''}>
+   <option value="default" ${readingSeconds==null?'selected':''}>${T('استخدم إعداد الشرح العام','Use default rule settings')}</option>
+   ${ruleReviewOptions(readingSeconds??NaN)}</select></label>`;
+}
+function updateTeacherRuleSettings(field=$){
+ field('#route-reading-seconds').disabled=field('#route-rule-intro').value==='none';
 }
 const teacherSettingHelp={
  'teacher-route':['يختار مجموعة أنماط جاهزة. يمكن تضييقها بغرض التعبير أو المستوى.','Selects a preset collection. Narrow it by purpose or level.'],
@@ -82,10 +104,10 @@ const teacherSettingHelp={
  'route-sample':['يحدد عدد الأمثلة للنمط الواحد. العينة السريعة تختار أول ثلاثة والمتنوعة توزّع الاختيار عبر المراحل.','Sets the number of examples per pattern. Quick review takes the first three. Varied review spreads the selection across stages.'],
  'route-stage':['يحصر الأمثلة في مرحلة بناء واحدة، من الفهم في البداية إلى إنتاج عبارات في المرحلة السادسة.','Limits examples to one teaching stage, from initial understanding to producing sentences in stage six.'],
  'route-level':['يستبقي الأنماط والأمثلة المطابقة لمستوى التعلّم الذي تختاره.','Keeps patterns and examples at the learning level you choose.'],
- 'route-reading-seconds':['يضبط وقت المراجعة بعد الشرح الصوتي وقبل أول مثال. اختر صفرًا لتبدأ الأمثلة بعد الشرح مباشرة.','Sets the review time after the recorded rule and before the first example. Select zero to go straight to the examples after the rule.'],
+ 'route-rule-intro':['اختر شرح القاعدة وحده، أو اسمع الغرض العام أولًا، أو ابدأ بالأمثلة مباشرة. يظل خيار غرض الجمل مستقلًا.','Hear the rule on its own, hear the general purpose first, or go straight to the examples. Sentence purposes are a separate setting.'],
+ 'route-reading-seconds':['تُطبّق مهلة المراجعة عند تشغيل شرح القاعدة. اختر صفرًا للمتابعة مباشرة بعد الشرح.','The review break applies when the rule explanation plays. Select zero to continue right after the explanation.'],
  'route-dialogues':['اختر العدد من ترتيب الدرس، أو اختر عشوائيًا مع أولوية لما لم يُشغّل بعد. أكمل محادثة واحدة على الأقل للمتابعة.','Choose a number in lesson order, or choose randomly with priority for unplayed recordings. Finish at least one conversation to continue.'],
  'route-auto-next':['بعد إكمال المحادثة يبدأ النمط التالي، أو يتوقف المسار حتى تضغط متابعة بحسب اختيارك.','After a completed conversation, this starts the next pattern or waits for you to resume.'],
- 'route-speak-purpose':['تسمع غرض النمط قبل شرح القاعدة، ثم غرض أول مثال. في الأمثلة التالية تسمع تمهيدًا إذا ظهر غرض مختلف.','Hear the pattern purpose before the rule and the first example’s purpose before it plays. Later examples introduce a distinct purpose when it first appears.'],
  'route-show-sentence-purposes':['يظهر الغرض بالعربية والإنجليزية ويُسمع تسجيله قبل كل جملة من المسار المختار.','See the purpose in Arabic and English and hear its recording before each sentence in the selected route.'],
  'route-expand-vocabulary':['بعد آخر مثال تستمع إلى ثلاث مفردات مفيدة. تسمع كل مفردة ثم الجملة التي وردت فيها، ويظهر نوعها بجانبها.','After the final example, hear up to three terms, each followed by its sentence, with the word type shown.'],
  'route-preview-pattern':['اترك الاختيار على بداية المسار لتجربة الانتقال بين نمطين، أو اختر نمطًا من النتائج لتسمع تسجيلاته.','Preview the first two matching patterns to try automatic progression, or choose a matching pattern to hear its recordings.'],
@@ -161,6 +183,7 @@ function updateTeacherSimulation(form,presetChanged=false){
   const field=dialog.querySelector(`[data-setting="${selector.slice(1)}"]`);
   return field||original(selector);
  };
+ updateTeacherRuleSettings(overrides);
  let options=teacherRouteOptions(overrides);
  if(presetChanged&&!options.routeId)teacherSimulation.manual=true;
  if(teacherSimulation.manual&&!options.routeId)options={...options,patternIds:PILOT.pattern_order};
@@ -194,7 +217,7 @@ function paintTeacherSimulation(player){
  const wait=phase==='comparison'?Math.ceil(player.comparisonRemaining/1000):0;
  next.disabled=!row||player.isCue||phase==='finished'||wait>0;
  const host=dialog.querySelector('[data-sim-content]');
- const key=[row?.id,phase,wait,english,player.session.dialogueId,player.session.voice,player.activeVocabulary?.index,
+ const key=[row?.id,phase,wait,english,player.session.dialogueId,player.session.voice,player.session.showSentencePurposes,player.activeVocabulary?.index,
   player.activeVocabulary?.step,player.error].join('/');
  if(host.dataset.key===key)return;
  host.dataset.key=key;
@@ -217,8 +240,8 @@ function paintTeacherSimulation(player){
     }).join('')}</select></label>`;break;
   case 'between':host.innerHTML=`<p>${T('انتهى هذا النمط. اضغط متابعة لبدء النمط التالي.','This pattern is complete. Continue to start the next pattern.')}</p>`;break;
   case 'finished':host.innerHTML=`<p>${T('اكتملت المعاينة. غيّر إعدادًا أو جرّبها مجددًا.','Preview complete. Change a setting or replay it.')}</p>`;break;
-  default:host.innerHTML=`<p>${H(purposeLabel(sentencePurpose(row)))} · ${player.session.voice==='female'?'Bella':'Adam'}</p>
-   ${english?`<p lang="en" dir="ltr">${EP.words(row)}</p>`:''}${EP.ar(row.ar)}`;break;
+  default:host.innerHTML=`<p>${player.session.voice==='female'?'Bella':'Adam'}</p>
+   ${english?`<p lang="en" dir="ltr">${EP.words(row)}</p>`:''}${EP.ar(row.ar)}${coachExamplePurposeMarkup(player)}`;break;
  }
  EP.apply();
 }

@@ -220,17 +220,22 @@ test('opening a reference example starts the existing lesson at that sentence',a
 });
 test('shared plans round-trip typed settings without copying learner progress',()=>{
  const coach=share.normalize('coach-plan',{plan:{version:1,patternIds:[9097,12,9097,-4],purposeId:'schedule',
-  voiceMode:'female',mode:'interactive',stage:2,readingSeconds:10,expandVocabulary:true,showEnglish:false,rate:.85,
+  voiceMode:'female',mode:'interactive',stage:2,readingSeconds:10,ruleIntro:'none',showSentencePurposes:true,expandVocabulary:true,showEnglish:false,rate:.85,
   completed:[9097],answers:['private'],imageMode:'normal',dialoguesPerPattern:2,dialogueOrder:'random',dialogueHistory:['private']}});
  assert.deepEqual(coach.plan.patternIds,[9097,12]);
  assert.equal(coach.plan.showEnglish,false);
  assert.equal(coach.plan.imageMode,'normal');
  assert.equal(coach.plan.dialogueOrder,'random');
  assert.equal(coach.plan.dialoguesPerPattern,2);
+ assert.equal(coach.plan.ruleIntro,'none');
+ assert.equal(coach.plan.showSentencePurposes,true);
  assert(!Object.hasOwn(coach.plan,'answers')&&!Object.hasOwn(coach.plan,'completed')&&!Object.hasOwn(coach.plan,'dialogueHistory'));
  const url=share.link('https://english.example/index.html?other=secret',coach);
  assert.equal(url.hash,'#coach');assert(!url.searchParams.has('other'));
  assert.deepEqual(share.read(url.searchParams),coach);
+ const oldPlan=new URLSearchParams({share:'coach-plan',plan:JSON.stringify({version:1,patternIds:[9097],speakPurpose:false})});
+ assert.equal(share.read(oldPlan).plan.ruleIntro,'rule');
+ assert.equal(share.read(oldPlan).plan.showSentencePurposes,false);
  const library=share.normalize('reference-plan',{plan:{version:1,section:'patterns',patternStrategy:'purpose',
   query:'  موعد الحصة  ',patternLevel:'A2',purposeSteps:{'pattern-form':false},purposeMode:'context',size:48,voice:'female',rate:1.15}});
  assert.equal(library.plan.query,'موعد الحصة');
@@ -275,7 +280,8 @@ test('a crawler gets a distinct title, description and fetchable image for a sha
   [share.normalize('page',{target:'advanced',section:'grammar'}),/مكتبة القواعد/],
   [share.normalize('page',{target:'advanced',section:'verbs'}),/الأفعال وتصاريفها/],
   [share.normalize('advanced-item',{target:'knock-wood',section:'idioms'}),/knock on wood/],
-  [share.normalize('coach-plan',{plan:{version:1,patternIds:[9097],expandVocabulary:true}}),/توسيع المفردات/],
+  [share.normalize('coach-plan',{plan:{version:1,patternIds:[9097],ruleIntro:'none',showSentencePurposes:true,expandVocabulary:true}}),
+   /بدء مباشر بالأمثلة · عرض ونطق غرض كل جملة · توسيع المفردات/],
   [share.normalize('reference-plan',{plan:{version:1,patternStrategy:'purpose',section:'patterns',query:'"><script>PRIVATE<\/script>'}}),/الغرض ثم الجملة/]
  ];
  for(const [descriptor,title] of cases){

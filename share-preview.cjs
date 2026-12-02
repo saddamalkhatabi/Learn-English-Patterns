@@ -20,7 +20,9 @@ function details(descriptor){
   const count=plan.patternIds.filter(id=>patterns.has(id)).length;
   if(!count)return null;
   const mode=plan.mode==='interactive'?'تدريب تفاعلي':'استماع متتابع';
-  const note=[plan.learningLevel,plan.speakPurpose?'غرض العبارة':null,plan.expandVocabulary?'توسيع المفردات':null].filter(Boolean);
+  const opening={'rule-and-purpose':'غرض النمط ثم شرح القاعدة',rule:'شرح القاعدة فقط',none:'بدء مباشر بالأمثلة'}[plan.ruleIntro];
+  const note=[plan.learningLevel,opening,plan.showSentencePurposes?'عرض ونطق غرض كل جملة':null,
+   plan.expandVocabulary?'توسيع المفردات':null].filter(Boolean);
   return ['خطة مشتركة · الاستماع والتدريب',
    `${mode} لمجموعة من ${count} نمط. ${note.length?note.join(' · ')+'. ':''}افتح الرابط لاستخدام إعدادات الخطة.`,'coach'];
  }

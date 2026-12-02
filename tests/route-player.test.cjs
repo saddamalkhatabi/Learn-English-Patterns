@@ -29,7 +29,7 @@ test('browser timer methods preserve their required host receiver',()=>{let call
 test('reading stops preserve remaining time while paused and can be extended before automatic transition',async()=>{let clock=1000,scheduled;const {p,audio}=make(source,null,{now:()=>clock,setTimer:(fn,delay)=>{scheduled={fn,delay};return 1},clearTimer:()=>{}});p.configure({patternIds:[1,13]});p.jumpTo('want-12');await p.play();audio.fire('ended');assert.equal(p.session.phase,'comparison');assert.equal(scheduled.delay,25000);clock+=5000;assert.equal(p.comparisonRemaining,20000);p.pause();clock+=10000;assert.equal(p.comparisonRemaining,20000);await p.play();assert.equal(scheduled.delay,20000);p.extendComparison(10000);assert.equal(scheduled.delay,30000);clock+=30000;scheduled.fn();assert.equal(p.sentence.id,'need-01')});
 test('progress never regresses when a sentence completes into comparison',async()=>{const {p,audio}=make();p.jumpTo('want-12');await p.play();p.session.offset=p.recording.duration_ms/1000;const before=p.progress;audio.fire('ended');assert.equal(p.session.phase,'comparison');assert(p.progress>=before)});
 test('purpose routes preserve their declared pattern order',async()=>{const {p,audio}=make();p.configure({patternIds:[4,12,3],routeId:'questions'});assert.equal(p.session.ids[0],'can-01');p.jumpTo('can-12');await p.play();audio.fire('ended');p.continueAfterComparison();assert.equal(p.sentence.id,'know-01');assert.equal(p.session.filters.routeId,'questions')});
-test('the filtered route announces purpose before the rule and the first example, then moves to vocabulary',async()=>{
+test('the filtered route announces the pattern purpose and rule, then reaches vocabulary',async()=>{
  const purposes=require('../public/purpose-tree.js');
  const steps=[];
  const cue=()=>({done:Promise.resolve(true),stop(){}});
@@ -42,7 +42,8 @@ test('the filtered route announces purpose before the rule and the first example
  const {p,audio,storage}=make(source,null,options);
  p.configure({patternIds:[1,13],purposeId:'coordinate',stage:1,expandVocabulary:true,readingSeconds:0});
  assert.deepEqual(p.session.ids,['need-01','need-02']);
- assert.equal(p.session.speakPurpose,true);
+ assert.equal(p.session.ruleIntro,'rule-and-purpose');
+ assert.equal(p.session.showSentencePurposes,false);
  await p.play();
  await new Promise(setImmediate);
  assert.equal(audio.getAttribute('src'),'assets/audio/need-01-male.mp3');
@@ -51,56 +52,53 @@ test('the filtered route announces purpose before the rule and the first example
  assert.equal(audio.getAttribute('src'),'assets/audio/need-02-female.mp3');
  audio.fire('ended');
  await Promise.resolve();
- assert.deepEqual(steps,[['purpose-rule-intro','need-01'],['pattern-intro',13],['purpose-intro','need-01'],['words',13]]);
+ assert.deepEqual(steps,[['purpose-rule-intro','need-01'],['pattern-intro',13],['words',13]]);
  const restored=make(source,JSON.parse(storage.getItem('nasaq-route-v2')),options).p;
  assert.equal(restored.session.filters.purposeId,'coordinate');
  assert.equal(restored.session.expandVocabulary,true);
- restored.configure({patternIds:[1],speakPurpose:false,expandVocabulary:false,readingSeconds:0});
+ restored.configure({patternIds:[1],ruleIntro:'rule',expandVocabulary:false,readingSeconds:0});
  steps.length=0;
  await restored.play();
  assert.deepEqual(steps,[['pattern-intro',1]]);
 });
-test('alternate purposes play once within a pattern, and the saved route remembers them',async()=>{
- const purposes=require('../public/purpose-tree.js');
- const heard=[];
- const options={narratePurpose:row=>{
-  heard.push(row.id);
-  return {done:Promise.resolve(true),stop(){}};
- },purposeOf:purposes.forCourseSentence,patternPurposeOf:purposes.forPattern};
- const {p,audio,storage}=make(source,null,options);
- p.configure({patternIds:[12]});
+test('starting with examples skips rule audio and its review break',async()=>{
+ const steps=[];
+ const cue=phase=>{steps.push(phase);return {done:Promise.resolve(true),stop(){}}};
+ const {p,audio,timer}=make(source,null,{narrate:cue,narratePurpose:(_row,_rate,phase)=>cue(phase)});
+ p.configure({patternIds:[1],ruleIntro:'none',readingSeconds:25,sample:3});
  await p.play();
- assert.deepEqual(heard,['know-01']);
- for(let index=0;index<11;index++){
-  audio.fire('ended');
-  await new Promise(setImmediate);
- }
- assert.deepEqual(heard,['know-01','know-11']);
- const restored=make(source,JSON.parse(storage.getItem('nasaq-route-v2')),options).p;
- restored.jumpTo('know-11');
- await restored.play();
- assert.deepEqual(heard,['know-01','know-11']);
+ assert.equal(timer(),undefined);
+ assert.deepEqual(steps,[]);
+ assert.equal(audio.getAttribute('src'),'assets/audio/want-01-male.mp3');
 });
-test('the opt-in announces the purpose of each example without replaying it on resume',async()=>{
+test('the opt-in announces every example purpose independently of the rule and saves its position',async()=>{
  const heard=[];
- const options={narratePurpose:(row,_rate,phase,show)=>{
-  heard.push([row.id,phase,show]);
+ const options={narrate:phase=>{heard.push([phase]);return {done:Promise.resolve(true),stop(){}}},
+  narratePurpose:(row,_rate,phase)=>{
+  heard.push([row.id,phase]);
   return {done:Promise.resolve(true),stop(){}};
  }};
  const {p,audio,storage}=make(source,null,options);
  assert.equal(p.session.showSentencePurposes,false);
- p.configure({patternIds:[113],speakPurpose:false,showSentencePurposes:true,sample:3});
+ p.configure({patternIds:[113],ruleIntro:'none',showSentencePurposes:true,sample:3});
  await p.play();
  audio.fire('ended');
  await new Promise(setImmediate);
- assert.deepEqual(heard,[['name-01','purpose-intro',true],['name-02','purpose-intro',true]]);
+ assert.deepEqual(heard,[['name-01','purpose-intro'],['name-02','purpose-intro']]);
  p.pause();
  const restored=make(source,JSON.parse(storage.getItem('nasaq-route-v2')),options);
  await restored.p.play();
  assert.equal(heard.length,2);
  restored.audio.fire('ended');
  await new Promise(setImmediate);
- assert.deepEqual(heard.at(-1),['name-03','purpose-intro',true]);
+ assert.deepEqual(heard.at(-1),['name-03','purpose-intro']);
+});
+test('older saved routes map the general purpose setting without resetting position or the sentence option',()=>{
+ const {p}=make(source,{ids:['want-01','want-02'],cursor:1,offset:1.2,speakPurpose:false,showSentencePurposes:true});
+ assert.equal(p.session.ruleIntro,'rule');
+ assert.equal(p.session.showSentencePurposes,true);
+ assert.equal(p.session.offset,1.2);
+ assert.equal(p.sentence.id,'want-02');
 });
 test('manual advance waits for the configured reading break and then requires a click',async()=>{
  const {p,audio,timer}=make();
