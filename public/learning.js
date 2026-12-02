@@ -1,8 +1,9 @@
 /* Rich lessons and common exam formats. Closed questions are checked automatically.
    Personal production is explicitly heuristic/self-assessed, never fake AI grading. */
 let CURRICULUM=null,examCursor=0,examTimer=null,lessonDrafts={},examResults={},lessonOpener;
-const lessonStageOrder=[0,1,7,2,3,4,5,6];
-let lessonPictureSeen=new Set();
+const lessonStageOrder=[0,1,2,3,4,5,6,7];
+let lessonSentencePurposes=false;
+try{lessonSentencePurposes=localStorage.getItem('patterns-lesson-sentence-purposes')==='on'}catch{}
 try{examResults=JSON.parse(localStorage.getItem('nasaq-exams-v1')||'{}');lessonDrafts=JSON.parse(localStorage.getItem('nasaq-drafts-v1')||'{}')}catch{}
 window.addEventListener('storage',event=>{
  if(!event.newValue)return;
@@ -22,9 +23,45 @@ function lessonThumb(s,cls=''){return s?`<div class="lesson-thumb ${cls}">${pilo
 function bilingual(ar,en){return `<div class="bilingual"><p lang="ar" dir="rtl">${esc(ar)}</p><p lang="en" dir="ltr">${esc(en)}</p></div>`}
 function advancedContent(pid){const meta=learningMeta(pid);if(!meta)return '';return `<details class="advanced"><summary>متقدم اختياري · فروق واستعمالات مهمة في الاختبارات</summary><p class="sub">افتح هذا الجزء إذا أردت التوسع. لا يلزم لإكمال التدريب الأساسي.</p>${meta.advanced.map((a,i)=>`<section class="advanced-item"><h3 dir="ltr">${esc(a.title)}</h3>${bilingual(a.ar,a.en)}<div class="prompt">${esc(a.example)}</div><div class="advanced-q" data-advanced="${a.id}"><p class="english">${esc(a.question.prompt)}</p>${englishChoiceOptions(a.question.options,a).map((o,j)=>`<button class="choice" onclick="checkAdvanced(${pid},${i},${j},this)">${esc(o)}</button>`).join('')}<div class="feedback" id="feedback-${a.id}" role="status"></div></div></section>`).join('')}</details>`}
 function checkAdvanced(pid,i,j,el){const a=learningMeta(pid).advanced[i],ok=a.question.options[j]===a.question.answer;el.className='choice '+(ok?'correct':'incorrect');$('#feedback-'+a.id).innerHTML=(ok?'✓ إجابة صحيحة':'راجع الإجابة ثم حاول مجددًا')+bilingual(a.ar,a.en)}
-function lessonStageTarget(){return ({2:'.lesson-question',3:'.answerbank',4:'#production',5:'.exam-prompt',6:'#lesson-conversation',7:'#lesson-picture-practice'})[stage]||'.stage-label'}
+function lessonStageTarget(){return ({2:'.lesson-question',3:'.answerbank',4:'#production',5:'.exam-prompt',6:'#lesson-conversation',7:'#lesson-creative-practice .creative-practice-trigger'})[stage]||'.stage-label'}
 function patternLessonCardLabel(id){
  return (state.done[id]?T('راجع النمط','Review pattern'):T('تعلّم النمط','Study pattern'))+' ←';
+}
+function patternCreativeButton(id){
+ return EPPractice.actions('openPatternCreativePractice',{attributes:`data-creative-pattern="${Number(id)}"`,
+  scope:T('أمثلة متنوعة من هذا النمط','Varied examples from this pattern')});
+}
+function openPatternCreativePractice(kind,trigger){
+ const id=Number(trigger?.dataset.creativePattern)||current?.id;
+ let rows=EPPractice.distinctRows(sentenceRows(id),'words');
+ if(kind==='say'||kind==='explain'){
+  const prompts=new Set();
+  rows=rows.filter(row=>{
+   const prompt=EPVocabulary.normalize(creativePurposeTrack(row).text);
+   if(prompts.has(prompt))return false;
+   prompts.add(prompt);
+   return true;
+  });
+ }
+ return openCreativeActivity(kind,rows,{trigger,shareTarget:'library',shareItem:id,onStart:()=>{auto=false;stopSpeech()},
+  exitLabel:T('العودة إلى النمط','Back to the pattern')});
+}
+function lessonPurposeControls(rows){
+ return `<div class="lesson-sentence-purposes">
+  <label class="setting-toggle"><input id="lesson-sentence-purposes" type="checkbox" ${lessonSentencePurposes?'checked':''}
+   onchange="changeLessonSentencePurposes(this.checked)"> ${T('عرض ونطق غرض كل جملة','Show and play every sentence purpose')}</label>
+  ${lessonSentencePurposes?`<details class="lesson-examples" open><summary>${T('أغراض جمل النمط','Purposes of the pattern sentences')} · ${rows.length}</summary>
+   <ol>${rows.map((row,index)=>{
+    const {prompt}=courseSentencePurposeTrack(row);
+    return `<li><bdi lang="en">${H(englishDisplay(row.en,row))}</bdi>${EP.pair(prompt.ar,prompt.en)}
+     <button class="secondary" type="button" onclick="hearLessonSentencePurpose(${index})">▷ ${T('اسمع الغرض','Hear purpose')}</button></li>`;
+   }).join('')}</ol></details>`:''}</div>`;
+}
+function changeLessonSentencePurposes(checked){
+ lessonSentencePurposes=checked;
+ try{localStorage.setItem('patterns-lesson-sentence-purposes',checked?'on':'off')}catch{}
+ stopSpeech();auto=false;renderLesson();
+ $('#lesson-sentence-purposes')?.focus({preventScroll:true});
 }
 function openPatternLesson(id,opener=document.activeElement,initialStage=0,exampleId=''){
  const show=()=>{
@@ -43,7 +80,6 @@ function openLesson(id,s=0,opener=document.activeElement,exampleId=''){
  stopSpeech({keepReferencePlayer:page==='references'});
  current=patterns.find(p=>p.id===id)||patterns[0];
  stage=lessonStageOrder.includes(Number(s))?Number(s):0;
- lessonPictureSeen=new Set();
  example=exampleId?Math.max(0,sentenceRows(id).findIndex(row=>row.id===exampleId)):0;
  built=[];passed=false;auto=false;examCursor=0;
  if(!state.seen.includes(current.id))state.seen.push(current.id);
@@ -52,7 +88,7 @@ function openLesson(id,s=0,opener=document.activeElement,exampleId=''){
  if(!dialog.open)dialog.showModal();
  revealLessonTarget(lessonStageTarget());
 }
-function renderLesson(){const p=current,rows=sentenceRows(),s=lessonScene(),meta=learningMeta(p.id),names=[T('اكتشف المعنى','Discover the meaning'),T('افهم البناء','Understand the structure'),T('قارن الاستعمال','Compare usage'),T('استرجع الجملة','Recall the sentence'),T('عبّر بفكرة جديدة','Express a new idea'),T('تدرّب للاختبارات','Practise for tests'),T('طبّق بالمحادثة','Use it in conversation'),T('اربط الجمل بالصور','Match sentences to pictures')];state.stage=stage;persist();let content='';
+function renderLesson(){const p=current,rows=sentenceRows(),s=lessonScene(),meta=learningMeta(p.id),names=[T('اكتشف المعنى','Discover the meaning'),T('افهم البناء','Understand the structure'),T('قارن الاستعمال','Compare usage'),T('استرجع الجملة','Recall the sentence'),T('عبّر بفكرة جديدة','Express a new idea'),T('تدرّب للاختبارات','Practise for tests'),T('طبّق بالمحادثة','Use it in conversation'),T('الممارسات الإبداعية','Creative practice')];state.stage=stage;persist();let content='';
  const position=lessonStageOrder.indexOf(stage);
  if(stage===0){content=`<div class="lesson-play-all"><button class="primary" id="auto-btn" onclick="toggleLessonAuto()">${auto?'■ إيقاف التتابع':'▷ تشغيل كل أمثلة النمط من البداية'}</button><p class="lesson-hint">${lessonLevelPractice(p.id)}</p><p id="lesson-listening-feedback" role="status"></p></div>${s?`<div class="lesson-scene">${patternsSentenceScene(s)}<span>${esc(s.context)}</span></div>`:''}<div class="sentence">${spokenText(p.examples[example][0],'sentence')}</div><div class="translation">${esc(p.examples[example][1])}</div><div class="audio-controls"><button onclick="playLessonExample()">▷ استمع</button><button onclick="state.voice=1-state.voice;playLessonExample()">⇄ الصوت الآخر</button><button onclick="$('#sentence').classList.toggle('masked-text')">إخفاء / إظهار النص</button></div><div class="audio-controls"><button onclick="selectLessonExample((example-1+current.examples.length)%current.examples.length)">→ السابق</button><span class="chip">${example+1} / ${p.examples.length}</span><button onclick="selectLessonExample((example+1)%current.examples.length)">التالي ←</button></div><p id="audio-status" class="lesson-hint">Adam وBella · تسجيلان وتوقيتان مستقلان لكل جملة.</p><details class="lesson-examples"><summary data-no-instant-lookup>${T("اختر مثالًا","Choose an example")} · ${rows.length}</summary><div class="lesson-mini-grid">${rows.map((x,i)=>`<button class="${i===example?'active':''}" onclick="selectLessonExample(${i})">${lessonThumb(x)}<span>${i+1}</span><small>${esc(x.context)}</small></button>`).join('')}</div></details>`}
  else if(stage===1){content=`<h2>نمط ثابت. جمل بمعانٍ مختلفة.</h2><div class="prompt pattern-form">${esc(p.form)}</div>${bilingual(meta?.explanation_ar||p.meaning,meta?.explanation_en||'Notice the structure and use it in different contexts.')}<div class="example-list">${rows.map((x,i)=>lessonExampleRow(x,i)).join('')}</div><p class="lesson-hint">الجزء المشترك يساعدك على بناء أفكار جديدة؛ المفردات والسياق يغيران المعنى.</p>`}
@@ -60,12 +96,14 @@ function renderLesson(){const p=current,rows=sentenceRows(),s=lessonScene(),meta
  else if(stage===3){content=lessonWordExercise(p,s)}
  else if(stage===4){const transfer=PILOT?.exercises?.find(e=>e.id===s?.exercise_ids[0]);content=`<h2>استخدم النمط في موقف جديد.</h2><p>اكتب جملة جديدة بالإنجليزية أولًا. يمكنك بعد ذلك تسجيل قراءتك والاستماع إليها. التسجيل اختياري، والجملة المكتوبة مطلوبة للمتابعة.</p><p>${esc(transfer?.prompt||PILOT?.patterns.find(x=>x.id===p.id)?.transfer?.prompt||'كوّن جملة عن حياتك بفعل أو موقف مختلف عن الأمثلة.')}</p><div class="prompt pattern-form">${esc(p.form)}</div><textarea id="production" lang="en" dir="ltr" aria-label="جملتك الجديدة" placeholder="Your own new idea…" oninput="saveLessonDraft(this.value)">${esc(lessonDrafts[p.id]||'')}</textarea><div id="exercise-feedback" class="feedback" role="status"></div><div class="buttonrow"><button class="secondary" id="record-btn" onclick="toggleRecord()">● سجّل صوتك</button><button class="secondary" onclick="const t=$('#production').value.trim();if(t)speak(t);else toast('اكتب جملتك أولًا.')">▷ اسمع جملتك</button></div><div id="record-playback"></div>${bilingual('يُفحص تركيب البداية مبدئيًا أثناء الكتابة. الجمل المفتوحة تحتاج مراجعة معنى؛ لا نمنح درجة طلاقة أو نطق من النص.','The opening structure is checked while you type. Open-ended meaning is self-assessed; no fluency or pronunciation score is inferred from text.')}`}
  else if(stage===5){content=examPanel(p.id)}
- else if(stage===7){content=`<div id="lesson-picture-practice"></div>`}
+ else if(stage===7){content=`<div id="lesson-creative-practice">
+  <p>${T('اختر تمرينًا على أمثلة هذا النمط. يمكنك التدريب بالصورة أو إعادة بناء الجملة أو التدرب بصوتك.','Choose an exercise for this pattern. Match a picture, rebuild the sentence, or practise aloud.')}</p>
+  <div class="buttonrow">${patternCreativeButton(p.id)}${ideaPracticeButton(p.id)}</div></div>`}
  else{content=lessonConversationPanel(p.id)}
+ if(stage===0)content+=lessonPurposeControls(rows);
  if(stage===0||stage===4)content+=questionWorkshop({patternId:p.id,context:s?.en||p.examples[example][0],level:learningLevels.patterns[p.id]||p.level});
- $('#lesson-content').innerHTML=`<div class="lesson-top"><b>${esc(p.ar)} · ${learningLevelLabel(learningLevels.patterns[p.id]||p.level)} · ${p.examples.length} جملة</b><button class="secondary lesson-share" type="button" data-share="pattern" data-share-id="${Number(p.id)}">${T('شارك النمط','Share pattern')}</button><button onclick="closeLesson()" aria-label="إغلاق الدرس">×</button></div><div class="lesson-body" data-lesson-stage="${stage}"><div class="lesson-stage-heading"><div><small>${T("المرحلة","Stage")} <bdi>${position+1} / ${lessonStageOrder.length}</bdi></small><h2 class="stage-label" tabindex="-1">${names[stage]}</h2></div><progress max="${lessonStageOrder.length}" value="${position+1}" aria-label="${T("تقدّم مراحل الدرس","Lesson stage progress")}"></progress></div>${content}</div><p id="lesson-step-feedback" class="lesson-step-feedback" role="status"></p><div class="lesson-bottom"><button class="secondary" onclick="previousStage()">${stage?'→ السابق':'إغلاق'}</button><button class="primary" id="next-stage" onclick="nextStage()">${['انتقل إلى فهم البناء ←',T('اربط الجمل بالصور ←','Match sentences to pictures →'),'انتقل إلى ترتيب الكلمات ←','انتقل إلى تطبيق النمط ←','انتقل إلى الاختبار ←','انتقل إلى المحادثة ←',T('أنهِ الدرس وطبّق في مشهد ←','Finish and practise in a scene →'),T('انتقل إلى المقارنة ←','Continue to usage comparison →')][stage]}</button></div>`;
+ $('#lesson-content').innerHTML=`<div class="lesson-top"><b>${esc(p.ar)} · ${learningLevelLabel(learningLevels.patterns[p.id]||p.level)} · ${p.examples.length} جملة</b><button class="secondary lesson-share" type="button" data-share="pattern" data-share-id="${Number(p.id)}">${T('شارك النمط','Share pattern')}</button><button onclick="closeLesson()" aria-label="إغلاق الدرس">×</button></div><div class="lesson-body" data-lesson-stage="${stage}"><div class="lesson-stage-heading"><div><small>${T("المرحلة","Stage")} <bdi>${position+1} / ${lessonStageOrder.length}</bdi></small><h2 class="stage-label" tabindex="-1">${names[stage]}</h2></div><progress max="${lessonStageOrder.length}" value="${position+1}" aria-label="${T("تقدّم مراحل الدرس","Lesson stage progress")}"></progress></div>${content}</div><p id="lesson-step-feedback" class="lesson-step-feedback" role="status"></p><div class="lesson-bottom"><button class="secondary" onclick="previousStage()">${stage?'→ السابق':'إغلاق'}</button><button class="primary" id="next-stage" onclick="nextStage()">${['انتقل إلى فهم البناء ←',T('انتقل إلى المقارنة ←','Continue to usage comparison →'),'انتقل إلى ترتيب الكلمات ←','انتقل إلى تطبيق النمط ←','انتقل إلى الاختبار ←','انتقل إلى المحادثة ←',T('الممارسات الإبداعية ←','Creative practice →'),T('أنهِ الدرس','Finish the lesson')][stage]}</button></div>`;
  if(stage===0&&s?.teaching_note)$('#lesson .translation').insertAdjacentHTML('afterend',bilingual(s.teaching_note.ar,s.teaching_note.en));if(stage===1)markPatternStructure();if(stage===3)updateWords();if(stage===4&&lessonDrafts[p.id])checkProduction();if(stage===5)showSavedExam();
- if(stage===7)EPPractice.inline($('#lesson-picture-practice'),rows,lessonPictureSeen);
 }
 function selectLessonExample(n){stopSpeech();auto=false;example=n;built=[];passed=false;renderLesson();revealLessonTarget(stage===0?'.lesson-active-example':'.wordbank')}
 function playLessonExample(done){playPurposeBeforeLessonExample(done)}
@@ -159,18 +197,18 @@ function nextStage(){
    return;
   }
  }
- if(stage===6){
-  if(!lessonConversationComplete(current.id)){explainLessonStep(T('استمع إلى محادثة واحدة كاملة لتُنهي الدرس.','Listen to one full conversation to finish the lesson.'),'#lesson-dialogue-play');return}
+ if(stage===6&&!lessonConversationComplete(current.id)){
+  explainLessonStep(T('استمع إلى محادثة واحدة كاملة للمتابعة إلى الممارسات الإبداعية.','Listen to one full conversation to continue to creative practice.'),'#lesson-dialogue-play');return;
+ }
+ if(stage===7){
   state.done[current.id]=state.done[current.id]||{due:Date.now()+864e5,interval:1,reviews:0};
   recordDailyPractice('lesson',current.id);
   const order=PILOT?.pattern_order||patterns.map(p=>p.id),next=order[order.indexOf(current.id)+1];
   state.stage=0;
   state.last=next??current.id;
   persist();
-  const id=current.id;
-  if(document.body.dataset.linkedLearning!=='lesson')closeLesson();
-  openAdvancedIdea(id,next??null);
-  toast(T('أكملت الدرس. جرّب النمط الآن في مشهد.','Lesson complete. Now try the pattern in a scene.'));
+  closeLesson();
+  toast(T('أكملت درس النمط.','Pattern lesson complete.'));
   return;
  }
  stopSpeech();auto=false;stage=lessonStageOrder[lessonStageOrder.indexOf(stage)+1];passed=false;renderLesson();revealLessonTarget(lessonStageTarget());

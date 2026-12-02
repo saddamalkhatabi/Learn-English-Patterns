@@ -2,6 +2,8 @@ const assert=require('node:assert/strict');
 const test=require('node:test');
 const fs=require('node:fs');
 const vm=require('node:vm');
+const crypto=require('node:crypto');
+const path=require('node:path');
 const {normalize,includesTerm}=require('../public/vocabulary-core.js');
 const {describeReference}=require('../public/teaching-core.js');
 const {makeReferenceStudy}=require('../scripts/reference-study.cjs');
@@ -9,6 +11,24 @@ const corpus=require('../public/source-corpus.json').sentences;
 const course=[require('../public/pilot.json'),require('../public/expansion-media.json')];
 const study=require('../public/reference-study.json');
 const atlas=require('../public/vocabulary-index.json');
+
+test('every course sentence can play a recorded purpose and new prompts match their recorded audio',()=>{
+ const prompts=require('../public/course-sentence-purposes.json');
+ const recordings=require('../public/training-audio.json');
+ const {forCourseSentence}=require('../public/purpose-tree.js');
+ const {cueId}=require('../public/reference-study-audio.js');
+ const verify=cue=>assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname,'../public',cue.path))).digest('hex'),cue.sha256);
+ for(const row of course.flatMap(part=>part.sentences)){
+  const recording=prompts[row.id]?.path||recordings[`purpose-category-${forCourseSentence(row)}-female`]?.path;
+  assert(recording&&fs.existsSync(path.join(__dirname,'../public',recording)),row.id);
+ }
+ for(const [id,[ar,en]] of Object.entries(require('../content/course-example-purposes.json'))){
+  const cue=recordings[cueId('purpose',en,'female')];
+  assert.deepEqual(prompts[id],{ar,en,path:cue.path},id);
+  assert.equal(cue.text,en);
+  verify(cue);
+ }
+});
 
 test('guided listening stores separate positions and the core sequence plays only example sentences',()=>{
  const positions=new Map();

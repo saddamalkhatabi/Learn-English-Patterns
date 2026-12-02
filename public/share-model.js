@@ -46,7 +46,7 @@ const speed=value=>list(value,[.65,.75,.85,1,1.15],1);
 const imageMode=value=>list(value,['normal','focus','compact','hidden'],'compact');
 const purposeSteps=['pattern-purpose','pattern-form','example-purpose'];
 const serviceActions={
- library:['lessons','lesson-pictures'],coach:['route','pictures','words','simulation'],
+ library:['lessons','lesson-pictures','lesson-words'],coach:['route','pictures','words','simulation'],
  purposes:['practice','purpose-detail'],songs:['playlist','song','lyrics','pictures','words'],
  'scene-studio':['photos','photo','journeys','journey','pictures','words','pattern-set'],
  dialogues:['playlist','dialogue','practice'],comparisons:['listen','read'],
@@ -121,6 +121,7 @@ function coachPlan(source){
   sample:list(source.sample,[0,3,6],0),mode:list(source.mode,['listen','interactive'],'listen'),
   voiceMode:list(source.voiceMode,['male','female','alternate'],'alternate'),
   autoNextPattern:flag(source.autoNextPattern,true),speakPurpose:flag(source.speakPurpose,true),
+  showSentencePurposes:flag(source.showSentencePurposes,false),
   expandVocabulary:flag(source.expandVocabulary,false),showEnglish:flag(source.showEnglish,true),
   dialoguesPerPattern,dialogueOrder:source.dialogueOrder==='random'&&[1,2].includes(dialoguesPerPattern)?'random':'ordered',
   readingSeconds:list(source.readingSeconds,[null,0,5,10,15,25,30,40,45,60],null),rate:speed(source.rate),imageMode:imageMode(source.imageMode)
@@ -150,7 +151,7 @@ function normalize(kind,descriptor={}){
   const action=list(descriptor.action,['view',...(serviceActions[target]||[])],'');
   if(!action)return null;
   const item=serviceItem(descriptor.item);
-  if(['song','photo','journey','dialogue','term','sentence','lesson-pictures','purpose-detail'].includes(action)&&!item)return null;
+  if(['song','photo','journey','dialogue','term','sentence','lesson-pictures','lesson-words','purpose-detail'].includes(action)&&!item)return null;
   const source=descriptor.view||{},view=serviceView(target,source);
   if(action==='pattern-set'){
    if(!/^[1-9]\d{0,4}$/.test(item))return null;

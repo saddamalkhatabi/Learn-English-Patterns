@@ -50,6 +50,20 @@ test('sentence assembly accepts identical words in either slot without duplicati
  assert(!wordOrderMatches(words,bank));
 });
 
+test('names alone are not treated as different picture or speaking prompts',()=>{
+ const rows=[
+  {id:'a',en:'My name is Ali.',photo:'ali.webp'},
+  {id:'b',en:'My name is Sara.',photo:'sara.webp'},
+  {id:'c',en:"My name is Amal, and I'm your guide.",photo:'guide.webp'},
+  {id:'d',en:'My name is Omar.',photo:'omar.webp'}
+ ];
+ assert.deepEqual(distinctRows(rows,'words').map(row=>row.id),['a','c']);
+ assert.deepEqual(distinctRows(rows,'pictures',{repeatText:true}).map(row=>row.id),['a','c']);
+ assert.deepEqual(new Set(pictureChoices(rows[0],rows).map(row=>row.id)),new Set(['a','c']));
+ const features=new Map(rows.map(row=>[row,pictureFeatures(row)]));
+ assert.deepEqual(new Set(galleryChoices(rows[0],features,true).map(row=>row.id)),new Set(['a','c']));
+});
+
 test('every song practice picture comes from a shipped scene independently of cue estimates',()=>{
  const songs=[...require('../public/song-library.json'),...require('../public/reference-song-library.json')];
  const lyrics={...require('../public/song-lyrics.json'),...require('../public/reference-song-sync.json').lyrics};

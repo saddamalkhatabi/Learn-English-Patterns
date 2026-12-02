@@ -47,7 +47,7 @@ function purposeTrack(row){
 function picturePracticePurpose(row){
  const reference=EPReferencePurposeContext[row.id];
  const course=row.pattern_id&&firstScene(row.pattern_id)?.id===row.id&&EPCoursePurposePrompts[row.pattern_id];
- const authored=row.practicePurpose||(reference?{ar:reference[0],en:reference[1]}:
+ const authored=row.practicePurpose||PILOT?.sentencePurposes?.[row.id]||(reference?{ar:reference[0],en:reference[1]}:
   course?{ar:course[0],en:course[1]}:null);
  if(authored?.en&&authored.ar&&!EPEnglish.sameSpeech(authored.en,row.en))return authored;
  if(row.pattern_id&&!row.grammar){
@@ -55,6 +55,11 @@ function picturePracticePurpose(row){
   if(purpose)return {en:EPPurposes.spoken(id),ar:purpose.ar};
  }
  return referenceStudyAudio.purposePrompt(row,referenceGuide(row));
+}
+function courseSentencePurposeTrack(row){
+ const prompt=PILOT?.sentencePurposes?.[row.id];
+ if(!prompt)return makePurposeTrack(sentencePurpose(row));
+ return {prompt,text:prompt.en,recording:prompt.path?{path:prompt.path}:null};
 }
 function playPurposeTrack({recording,text},rate){
  return recording?.path?playVocabularyClip(recording,{rate}):synthesizeTrainingCue(text,rate);
@@ -97,10 +102,17 @@ function hearMainLessonPurpose(){
  stopSpeech();
  purposeSpeech=playPurposeTrack(track,state.rate||1);
 }
+function hearLessonSentencePurpose(index){
+ const row=sentenceRows()[index];
+ if(!row)return;
+ stopSpeech();
+ purposeSpeech=playPurposeTrack(courseSentencePurposeTrack(row),state.rate||1);
+}
 function playPurposeBeforeLessonExample(done){
  const play=()=>speak(current.examples[example][0],state.voice,done);
- const track=example===0&&mainLessonPurpose();
- if(!track||route?.session.speakPurpose===false){play();return}
+ const row=lessonScene(),all=lessonSentencePurposes&&row;
+ const track=all?courseSentencePurposeTrack(row):example===0&&mainLessonPurpose();
+ if(!track||!all&&route?.session.speakPurpose===false){play();return}
  stopSpeech();
  const sound=purposeSpeech=playPurposeTrack(track,state.rate||1);
  sound.done.then(()=>{

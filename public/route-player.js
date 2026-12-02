@@ -60,7 +60,7 @@ class NasaqRoutePlayer{
   }
   let previous;try{previous=JSON.parse(storage.getItem('nasaq-route-v2'))}catch{}
   this.session={schema:2,ids:[],cursor:0,phase:'sentence',offset:0,voice:'male',voiceMode:'alternate',rate:1,mode:'listen',completed:[],autoNextPattern:true,includeDialogues:false,readingSeconds:null,
-   speakPurpose:true,expandVocabulary:false,...previous};
+   speakPurpose:true,showSentencePurposes:false,expandVocabulary:false,...previous};
   const dialogueIds=new Set((data.dialogues||[]).map(dialogue=>dialogue.id));
   this.session.dialogueHistory=Array.isArray(this.session.dialogueHistory)?
    this.session.dialogueHistory.filter(id=>dialogueIds.has(id)):[];
@@ -110,12 +110,13 @@ class NasaqRoutePlayer{
  }
  configure({patternIds=this.data.pattern_order,stage=0,cefr='',learningLevel='',mode='listen',voiceMode='alternate',rate=1,autoNextPattern=true,routeId='',sample=0,
   includeDialogues=false,dialoguesPerPattern=includeDialogues?1:0,dialogueOrder='ordered',readingSeconds=null,
-  purposeId='',speakPurpose=this.session?.speakPurpose??true,expandVocabulary=this.session?.expandVocabulary??false}={}){
+  purposeId='',speakPurpose=this.session?.speakPurpose??true,showSentencePurposes=this.session?.showSentencePurposes??false,
+  expandVocabulary=this.session?.expandVocabulary??false}={}){
   this.pause();const ids=this.queue({patternIds,stage,cefr,learningLevel,sample,purposeId});
   if(this.requireConversation&&!dialoguesPerPattern)dialoguesPerPattern=1;
   this.session={schema:2,ids,cursor:0,phase:'sentence',offset:0,voice:voiceMode==='female'?'female':'male',voiceMode,mode,rate:+rate,completed:[],autoNextPattern,includeDialogues:dialoguesPerPattern!==0,dialoguesPerPattern,readingSeconds,
    dialogueOrder,dialogueHistory:this.session?.dialogueHistory||[],
-   speakPurpose,expandVocabulary,fullCourse:!sample&&!stage&&!cefr&&!learningLevel&&!routeId&&!purposeId&&new Set(patternIds).size===this.data.pattern_order.length,curriculumRevision:this.data.revision,
+   speakPurpose,showSentencePurposes,expandVocabulary,fullCourse:!sample&&!stage&&!cefr&&!learningLevel&&!routeId&&!purposeId&&new Set(patternIds).size===this.data.pattern_order.length,curriculumRevision:this.data.revision,
    filters:{patternIds,stage:+stage,cefr,learningLevel,routeId,sample,purposeId}};
   this.error='';this.save();this.emit();return ids.length;
  }
@@ -130,14 +131,17 @@ class NasaqRoutePlayer{
  get isPurposeCue(){return ['purpose-rule-intro','purpose-intro'].includes(this.session.phase)}
  get isCue(){return this.isPurposeCue||['pattern-intro','explanation-intro','dialogue-intro','vocabulary'].includes(this.session.phase)}
  get shouldSpeakPurpose(){return Boolean(this.narratePurpose&&this.session.speakPurpose)}
+ get shouldSpeakExamplePurpose(){return Boolean(this.narratePurpose&&(this.session.speakPurpose||this.session.showSentencePurposes))}
  rememberExamplePurpose(row){
   const purposes=this.session.examplePurposePattern===row.pattern_id?this.session.examplePurposes||[]:[];
   this.session.examplePurposePattern=row.pattern_id;
+  this.session.examplePurposeSentence=row.id;
   const purpose=this.purposeOf(row);
   this.session.examplePurposes=purposes.includes(purpose)?purposes:[...purposes,purpose];
  }
  get needsExamplePurpose(){
   const row=this.sentence;
+  if(this.session.showSentencePurposes)return this.session.examplePurposeSentence!==row.id;
   const purpose=this.purposeOf(row);
   return this.session.examplePurposePattern!==row.pattern_id||
    purpose!==this.patternPurposeOf(row.pattern_id)&&!this.session.examplePurposes?.includes(purpose);
@@ -196,16 +200,16 @@ class NasaqRoutePlayer{
    if(openingPurpose)delete this.session.examplePurposePattern;
    this.session.phase=openingPurpose?'purpose-rule-intro':'pattern-intro';this.session.offset=0;this.save();
   }
-  if(this.session.phase==='purpose-intro'&&(!this.shouldSpeakPurpose||!this.needsExamplePurpose)){
+  if(this.session.phase==='purpose-intro'&&(!this.shouldSpeakExamplePurpose||!this.needsExamplePurpose)){
    this.session.phase='sentence';this.save();
   }
-  if(this.session.phase==='sentence'&&this.shouldSpeakPurpose&&!this.session.offset&&this.needsExamplePurpose){
+  if(this.session.phase==='sentence'&&this.shouldSpeakExamplePurpose&&!this.session.offset&&this.needsExamplePurpose){
    this.session.phase='purpose-intro';this.save();
   }
   if(this.isCue){
    const g=++this.generation,phase=this.session.phase;
    this.cue?.stop();
-   this.cue=this.isPurposeCue?this.narratePurpose?.(this.sentence,this.session.rate,phase):
+   this.cue=this.isPurposeCue?this.narratePurpose?.(this.sentence,this.session.rate,phase,this.session.showSentencePurposes):
     phase==='vocabulary'?this.narrateVocabulary?.(this):this.narrate?.(phase,this.pattern,this.session.rate);
    this.emit();
    await this.cue?.done;
@@ -238,7 +242,7 @@ class NasaqRoutePlayer{
   const r=this.recording;
   const measured=this.session.phase==='dialogue'?r?.turns?.length:r?.words?.length&&['structurally_verified','auditory_sample_reviewed'].includes(r.status);
   if(!r?.sha256||!measured){this.running=false;this.error='هذا التسجيل لم يُنتج ويُتحقق منه بعد.';this.emit();return}
-  if(this.session.phase==='sentence'&&this.shouldSpeakPurpose){
+  if(this.session.phase==='sentence'&&this.shouldSpeakExamplePurpose){
    this.rememberExamplePurpose(this.sentence);this.save();
   }
   const g=++this.generation;const offset=this.session.offset;
@@ -380,7 +384,7 @@ class NasaqRoutePlayer{
  jumpInterlude(index){const sequence=this.activeInterlude;if(!sequence?.items[index])return false;this.pause();this.session.phase='interlude';this.session.interludeCursor=index;this.session.offset=0;this.session.voice=sequence.items[index].voice;this.audio.removeAttribute('src');this.audio.load();this.save();this.emit();this.play();return true}
  continueAfterExercise(){this.session.phase='sentence';this.running=true;this.advance()}
  moveCursor(){const keepPlaying=this.running;this.generation++;this.audio.pause();if(this.session.cursor+1>=this.session.ids.length){this.session.phase='finished';this.running=false;this.session.offset=0;this.save();this.emit();return}this.session.cursor++;this.session.phase='sentence';this.session.offset=0;this.session.voice=this.session.voiceMode==='alternate'?(this.session.cursor%2?'female':'male'):this.session.voiceMode;this.audio.removeAttribute('src');this.audio.load();this.save();this.emit();if(keepPlaying)this.play()}
- jumpTo(id){const idx=this.session.ids.indexOf(id);if(idx<0)return false;this.pause();if(this.session.readingBeforeExamples)delete this.session.introducedPattern;delete this.session.readingBeforeExamples;delete this.session.resumeSentenceOffset;this.session.cursor=idx;this.session.phase='sentence';this.session.offset=0;this.session.voice=this.session.voiceMode==='alternate'?(idx%2?'female':'male'):this.session.voiceMode;this.audio.removeAttribute('src');this.audio.load();this.save();this.emit();return true}
+ jumpTo(id){const idx=this.session.ids.indexOf(id);if(idx<0)return false;this.pause();if(this.session.readingBeforeExamples)delete this.session.introducedPattern;delete this.session.readingBeforeExamples;delete this.session.resumeSentenceOffset;delete this.session.examplePurposeSentence;this.session.cursor=idx;this.session.phase='sentence';this.session.offset=0;this.session.voice=this.session.voiceMode==='alternate'?(idx%2?'female':'male'):this.session.voiceMode;this.audio.removeAttribute('src');this.audio.load();this.save();this.emit();return true}
  otherVoice(){if(this.session.phase!=='sentence')return;const was=this.running;this.pause();this.session.voice=this.session.voice==='male'?'female':'male';this.session.offset=0;this.session.phase='sentence';this.audio.removeAttribute('src');this.audio.load();this.save();this.emit();if(was)this.play()}
  setRate(rate){this.session.rate=+rate;this.audio.playbackRate=+rate;this.save();this.emit()}
  seek(seconds){if(!this.hasAudio)return;const max=(this.recording?.duration_ms||0)/1000;this.session.offset=Math.max(0,Math.min(+seconds,max));if(this.audio.getAttribute('src')===this.recording?.path)this.audio.currentTime=this.session.offset;this.save();this.emit()}

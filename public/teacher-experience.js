@@ -156,7 +156,8 @@ function teacherRouteOptions(field=$){
  const patternIds=orderLearningPatterns((routeId==='full-course'?PILOT.pattern_order:purpose?.pattern_ids)||[...document.querySelectorAll('[name="route-pattern"]:checked')].map(input=>+input.value));
  return {patternIds,routeId,stage:+field('#route-stage').value,learningLevel:field('#route-level').value,
   sample:+field('#route-sample').value,mode:field('#route-mode').value,voiceMode:field('#route-voice').value,
-  purposeId:field('#route-purpose').value,speakPurpose:field('#route-speak-purpose').checked,expandVocabulary:field('#route-expand-vocabulary').checked,
+  purposeId:field('#route-purpose').value,speakPurpose:field('#route-speak-purpose').checked,
+  showSentencePurposes:field('#route-show-sentence-purposes').checked,expandVocabulary:field('#route-expand-vocabulary').checked,
   autoNextPattern:field('#route-auto-next').checked,dialogueOrder:randomDialogue?'random':'ordered',
   dialoguesPerPattern:Number(randomDialogue?dialogueChoice.slice(7):dialogueChoice),
   readingSeconds:field('#route-reading-seconds').value==='default'?null:Number(field('#route-reading-seconds').value),rate:route.session.rate};
@@ -201,7 +202,7 @@ updateCoach=function(){if(page!=='coach'||!$('#coach-body')||!route)return;const
  const practice=$('#coach-idea-practice');
  if(practice&&practice.dataset.pattern!==String(s.pattern_id)){
   practice.dataset.pattern=s.pattern_id;
-  practice.innerHTML=ideaPracticeButton(s.pattern_id);
+  practice.innerHTML=patternCreativeButton(s.pattern_id)+ideaPracticeButton(s.pattern_id);
  }
  $('#coach-meta').innerHTML=`<span>${learningLevelLabel(learningLevels.patterns[s.pattern_id]||'')}</span><span>${T('النمط','Pattern')} ${order.indexOf(s.pattern_id)+1} / ${order.length}</span><span>${T('المثال','Example')} ${position>0?position:T('حوار','Dialogue')} / ${original.length}</span><b>${route.progress.toFixed(1)}% ${T('من المسار','of route')}</b>`;$('#coach-progress').style.width=route.progress+'%';document.querySelector('.progress-track[role=progressbar]')?.setAttribute('aria-valuenow',route.progress.toFixed(1));
  if(coachPaintKey!==key){coachPaintKey=key;if(route.session.phase==='comparison')$('#coach-body').innerHTML=`<section class="comparison-view"><span class="eyebrow">${T('١ · شرح القاعدة','1 · RULE EXPLANATION')}</span><h2>${T('راجع القاعدة التي سمعتها','Review the rule you just heard')}</h2>${EP.rule(s)}<div class="reading-meter"><div class="reading-status"><b id="reading-seconds"></b><button onclick="route.extendComparison(10000)">＋ ${T('10 ثوانٍ للقراءة','10 seconds to read')}</button></div><progress id="reading-progress" max="100" value="0" aria-label="${T('تقدم وقت القراءة','Reading time progress')}"></progress><p id="reading-state"></p></div><button class="primary" id="reading-continue" onclick="coachNext()" disabled>${T('تابع إلى الأمثلة','Continue to examples')} →</button></section>`;

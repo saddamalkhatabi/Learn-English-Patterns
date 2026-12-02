@@ -4,6 +4,8 @@ require('./build-advanced-reference.cjs').write();
 require('./build-grammar-study.cjs').write();
 require('./build-reference-song-extras.cjs');
 require('./build-song-study.cjs');
+const courseSentencePurposes=require('./build-course-sentence-purposes.cjs')();
+fs.writeFileSync(path.join(root,'course-sentence-purposes.json'),JSON.stringify(courseSentencePurposes)+'\n');
 const cues=require('../public/training-audio.json');
 const coachCues=Object.fromEntries(Object.entries(cues).filter(([id])=>/^(pattern-intro-|explanation-intro-|purpose-category-|dialogue-intro$|comparison-)/.test(id)));
 const {cueId}=require('../public/reference-study-audio.js');
@@ -37,6 +39,7 @@ for(const [id,spoken] of Object.entries(require('./training-cues.cjs'))){
  if(id.startsWith('purpose-category-'))sets.library.add(audio.path);
 }
 for(const cue of lessonPurposeCues)sets.course.add(cue.path);
+for(const prompt of Object.values(courseSentencePurposes))if(prompt.path)sets.course.add(prompt.path);
 for(const scene of require('../public/idea-scenes.json').scenes)sets.course.add(scene.path);
 for(const image of fs.readdirSync(path.join(root,'assets/home')).filter(name=>name.endsWith('.webp'))){
  sets.course.add('assets/home/'+image);

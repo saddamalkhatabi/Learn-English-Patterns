@@ -81,6 +81,27 @@ test('alternate purposes play once within a pattern, and the saved route remembe
  await restored.play();
  assert.deepEqual(heard,['know-01','know-11']);
 });
+test('the opt-in announces the purpose of each example without replaying it on resume',async()=>{
+ const heard=[];
+ const options={narratePurpose:(row,_rate,phase,show)=>{
+  heard.push([row.id,phase,show]);
+  return {done:Promise.resolve(true),stop(){}};
+ }};
+ const {p,audio,storage}=make(source,null,options);
+ assert.equal(p.session.showSentencePurposes,false);
+ p.configure({patternIds:[113],speakPurpose:false,showSentencePurposes:true,sample:3});
+ await p.play();
+ audio.fire('ended');
+ await new Promise(setImmediate);
+ assert.deepEqual(heard,[['name-01','purpose-intro',true],['name-02','purpose-intro',true]]);
+ p.pause();
+ const restored=make(source,JSON.parse(storage.getItem('nasaq-route-v2')),options);
+ await restored.p.play();
+ assert.equal(heard.length,2);
+ restored.audio.fire('ended');
+ await new Promise(setImmediate);
+ assert.deepEqual(heard.at(-1),['name-03','purpose-intro',true]);
+});
 test('manual advance waits for the configured reading break and then requires a click',async()=>{
  const {p,audio,timer}=make();
  p.configure({patternIds:[1,13],autoNextPattern:false,readingSeconds:5});

@@ -82,8 +82,9 @@ function referencePatternCard(pattern){
   <div class="purpose-line"><span>${T(...referencePurposeSteps['pattern-purpose'])}</span>${purposeTag(EPPurposes.forPattern(id))}</div>
   ${examples[0]?`<p lang="en" dir="ltr">${referenceGuidedSentenceWords(examples[0])}</p>`:''}</div>
   <div class="reference-card-actions buttonrow">
+   ${patternCreativeButton(id)}
    <button class="secondary" type="button" onclick="openReferenceGuided([${id}],{strategy:'purpose'})">▷ ${T('الغرض ثم الجملة','Purpose then sentence')}</button>
-   <button class="primary" type="button" onclick="openReferenceGuided([${id}])">▷ ${T('شرح مع أمثلة إضافية','Explanation with additional examples')}</button>
+   <button class="secondary" type="button" onclick="openReferenceGuided([${id}])">▷ ${T('شرح مع أمثلة إضافية','Explanation with additional examples')}</button>
    <button class="secondary" type="button" onclick="openReferenceGuided([${id}],{strategy:'basic'})">▷ ${T('استمع إلى جمل النمط','Listen to pattern sentences')}</button>
   </div></article>`;
 }

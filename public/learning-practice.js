@@ -16,10 +16,11 @@
  }
 
  function distinctRows(rows,kind,{repeatText=false}={}){
-  const texts=new Set(),pictures=new Set(),ids=new Set();
+  const texts=new Set(),pictures=new Set(),ids=new Set(),nameVariants=new Set();
   return rows.filter(row=>{
    const text=row?.en?.trim().toLowerCase().replace(/[.!?]+$/,'');
-   if(!row?.id||!text||ids.has(row.id)||!repeatText&&texts.has(text))return false;
+   const nameKey=practiceNameKey(row?.en);
+   if(!row?.id||!text||ids.has(row.id)||!repeatText&&texts.has(text)||nameKey&&nameVariants.has(nameKey))return false;
    if(kind==='pictures'){
     const key=pictureKey(row);
     if(!key||pictures.has(key))return false;
@@ -27,6 +28,7 @@
    }else if(text.split(/\s+/).length<2)return false;
    ids.add(row.id);
    texts.add(text);
+   if(nameKey)nameVariants.add(nameKey);
    return true;
   });
  }
@@ -61,17 +63,24 @@
 
  const practiceTextKey=value=>String(value||'').normalize('NFKC').toLowerCase().replaceAll('’',"'")
   .replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[^\p{L}\p{N}'\s]/gu,' ').replace(/\s+/g,' ').trim();
+ function practiceNameKey(value=''){
+  const text=String(value);
+  const namesRemoved=text
+   .replace(/\b([Mm]y|[Yy]our|[Hh]is|[Hh]er|[Tt]heir) name is \p{Lu}[\p{L}-]*/gu,'$1 name is [name]')
+   .replace(/\b(?:Ali|Sara|Sarah|Omar|Noor|Amal|Sami|Huda|Adam|Lina|Yasser|Mariam|Fadi|Tom|Mary|John|Emma|Ahmed|Ahmad|Layla|Leila|Maya|Nora|Nour|Rami|Rana|Reem|Liam|Oliver|Olivia|James|Anna|Sofia|Bella)\b/g,'[name]');
+  return namesRemoved===text?'':practiceTextKey(namesRemoved);
+ }
  const commonWords=new Set('a an the of and to for in on is are was were am be we they he she it i you me my your our their his her this that these those with'.split(' '));
  const generalVerbs=new Set(['have','has','had','do','does','did','get','gets','got']);
  function pictureFeatures(row){
   const text=practiceTextKey(row.en);
-  return {row,text,meaning:practiceTextKey(row.ar),photo:pictureKey(row),topics:row.practiceTopics||[],
+  return {row,text,key:practiceNameKey(row.en)||text,meaning:practiceTextKey(row.ar),photo:pictureKey(row),topics:row.practiceTopics||[],
    patterns:row.practicePatterns||[],words:new Set(text.split(' ').filter(word=>word&&!commonWords.has(word)))};
  }
 
  function galleryChoices(target,features,challenge){
   const current=features.get(target)||pictureFeatures(target);
-  const phrases=new Set([current.text,...(target.practiceAlternates||[]).map(practiceTextKey)]);
+  const phrases=new Set([current.key,...(target.practiceAlternates||[]).map(text=>practiceNameKey(text)||practiceTextKey(text))]);
   const meanings=new Set(current.meaning?[current.meaning]:[]);
   const rank=candidate=>{
    const overlap=[...candidate.words].filter(word=>current.words.has(word)).length;
@@ -85,7 +94,7 @@
   };
   const ranked=[];
   for(const candidate of features.values()){
-   if(candidate.photo===current.photo||phrases.has(candidate.text)||meanings.has(candidate.meaning))continue;
+   if(candidate.photo===current.photo||phrases.has(candidate.key)||meanings.has(candidate.meaning))continue;
    const sharesDetail=[...candidate.words].some(word=>current.words.has(word));
    const addsDetail=[...candidate.words].some(word=>!current.words.has(word)&&!generalVerbs.has(word));
    if(!sharesDetail||addsDetail)ranked.push({candidate,score:rank(candidate)});
@@ -93,9 +102,9 @@
   ranked.sort((a,b)=>b.score-a.score);
   const chosen=[target];
   for(const {candidate} of ranked){
-   if(phrases.has(candidate.text)||meanings.has(candidate.meaning))continue;
+   if(phrases.has(candidate.key)||meanings.has(candidate.meaning))continue;
    chosen.push(candidate.row);
-   phrases.add(candidate.text);
+   phrases.add(candidate.key);
    if(candidate.meaning)meanings.add(candidate.meaning);
    if(chosen.length===(challenge?4:3))break;
   }
@@ -175,7 +184,7 @@
   if(typeof sharedPracticeAuto!=='undefined'&&typeof sharedPracticeAuto[kind]==='boolean')return sharedPracticeAuto[kind];
   try{return localStorage.getItem(autoAdvanceKeys[kind])!=='off'}catch{return true}
  }
- function mount(host,{kind,targets,pool,seen,onCorrect,exit,exitLabel,gallery,shareTarget}){
+ function mount(host,{kind,targets,pool,seen,onCorrect,exit,exitLabel,gallery,shareTarget,shareItem}){
   let round=[],index=0,timer,advanceAutomatically=autoAdvance(kind);
   const isPicture=kind==='pictures';
   const questions=new Map();
@@ -261,7 +270,7 @@
      T('اختر الكلمات بالترتيب، واضغط كلمة في إجابتك لإعادتها.','Choose the words in order. Tap a word in your answer to put it back.')}</p>
      <div class="learning-practice-meta-tools"><bdi>${index+1} / ${round.length}</bdi>
       ${shareTarget?`<button class="secondary" type="button" data-share="practice" data-share-id="${shareTarget}"
-       data-share-action="${kind}" data-share-item="${H(shareTarget==='library'?current.id:row().id)}">${T('شارك التمرين','Share exercise')}</button>`:''}</div></div>${options}
+       data-share-action="${kind}" data-share-item="${H(shareItem??row().id)}">${T('شارك التمرين','Share exercise')}</button>`:''}</div></div>${options}
      <div class="learning-practice-question${picture?' has-picture':''}">
       ${picture?`<div class="learning-practice-visual">${isPicture?practicePurposeMarkup(row()):''}<div class="learning-practice-picture" role="img" aria-label="${T('صورة الموقف','Scene image')}">${rowPicture(row())}</div>
        ${hint?`<details class="learning-practice-hint"><summary>${T('تلميح عن الموقف','Scene hint')}</summary><p>${H(hint)}</p></details>`:''}</div>`:''}
@@ -326,14 +335,10 @@
   return ()=>clearTimeout(timer);
  }
 
- function inline(host,rows,seen){
-  mount(host,{kind:'pictures',...config('pictures',rows,[]),seen,shareTarget:'library'});
- }
-
  let active;
  function open(kind,rows,{alternatives=[],seen=new Set(),onCorrect,onStart,onExit,gallery,
   shareTarget=['coach','references','scene-studio','songs'].includes(page)?page:'',
-  trigger=document.activeElement,exitLabel=T('العودة إلى الاستماع','Return to listening')}={}){
+  shareItem,trigger=document.activeElement,exitLabel=T('العودة إلى الاستماع','Return to listening')}={}){
   if(active)return false;
   const {targets,pool}=config(kind,rows,alternatives,gallery);
   if(!targets.length){
@@ -351,7 +356,7 @@
   const parent=document.querySelector('dialog[open]')||document.body;
   parent.append(dialog);
   active=dialog;
-  const cleanup=mount(dialog.querySelector('.learning-practice-content'),{kind,targets,pool,seen,onCorrect,gallery,shareTarget,exit:()=>dialog.close(),exitLabel});
+  const cleanup=mount(dialog.querySelector('.learning-practice-content'),{kind,targets,pool,seen,onCorrect,gallery,shareTarget,shareItem,exit:()=>dialog.close(),exitLabel});
   dialog.addEventListener('close',()=>{
    cleanup();
    active=null;dialog.remove();
@@ -363,7 +368,7 @@
   return true;
  }
 
- const api={pictureKey,rowPicture,distinctRows,wordOrderMatches,wordBank,pictureChoices,pictureFeatures,galleryChoices,patternIndexes,nextRows,actions,inline,open,autoAdvance};
+ const api={pictureKey,rowPicture,distinctRows,wordOrderMatches,wordBank,pictureChoices,pictureFeatures,galleryChoices,patternIndexes,nextRows,actions,open,autoAdvance};
  if(typeof module==='object')module.exports=api;
  else root.EPPractice=api;
 })(globalThis);

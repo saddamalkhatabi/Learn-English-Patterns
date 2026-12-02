@@ -30,5 +30,6 @@ const expected=Object.fromEntries([
  }),
 ]);
 Object.assign(expected,require('./reference-study-cues.cjs')(expected));
+Object.assign(expected,require('./course-example-cues.cjs'));
 module.exports=expected;
 if(require.main===module)process.stdout.write(JSON.stringify(expected));

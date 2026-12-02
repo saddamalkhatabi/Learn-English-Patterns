@@ -43,16 +43,17 @@ function playCoachVocabulary(player){
  })();
  return {done,stop};
 }
-function narrateCoachPurpose(row,rate,phase){
+function narrateCoachPurpose(row,rate,phase,showSentencePurposes){
  return phase==='purpose-rule-intro'?playPurposeTrack(makePurposeTrack(EPPurposes.forPattern(row.pattern_id)),rate):
-  narrateSentencePurpose(row,rate);
+  showSentencePurposes?playPurposeTrack(courseSentencePurposeTrack(row),rate):narrateSentencePurpose(row,rate);
 }
 function coachPurposePhase(player){
  const beforeRule=player.session.phase==='purpose-rule-intro';
  const id=beforeRule?EPPurposes.forPattern(player.pattern.id):sentencePurpose(player.sentence);
  const title=beforeRule?T('غرض النمط قبل شرح القاعدة','Pattern purpose before the rule'):T('غرض المثال','Purpose of the example');
+ const prompt=!beforeRule&&player.session.showSentencePurposes?courseSentencePurposeTrack(player.sentence).prompt:null;
  return `<section class="comparison-view"><h2>${title}</h2>
-  ${purposeTag(id)}<p lang="en" dir="ltr">${H(EPPurposes.spoken(id))}</p></section>`;
+  ${purposeTag(id)}${prompt?EP.pair(prompt.ar,prompt.en):`<p lang="en" dir="ltr">${H(EPPurposes.spoken(id))}</p>`}</section>`;
 }
 function coachVocabularyPhase(player,showEnglish=true){
  const entry=player.activeVocabulary;
@@ -70,6 +71,7 @@ function vocabularyLine(row,term){
 function teacherPurposeSettings(){
  return `<label class="field">${T('غرض التعبير','Communicative purpose')}<select id="route-purpose">${purposeOptions(route.session.filters?.purposeId)}</select></label>
   <label class="setting-toggle"><input id="route-speak-purpose" type="checkbox" ${route.session.speakPurpose?'checked':''}>${T('انطق الغرض قبل القاعدة وأول مثال','Speak the purpose before the rule and first example')}</label>
+  <label class="setting-toggle"><input id="route-show-sentence-purposes" type="checkbox" ${route.session.showSentencePurposes?'checked':''}>${T('عرض ونطق غرض كل جملة','Show and play every sentence purpose')}</label>
   <label class="setting-toggle"><input id="route-expand-vocabulary" type="checkbox" ${route.session.expandVocabulary?'checked':''}>${T('وسّع مفردات النمط بعد الأمثلة','Expand pattern vocabulary after the examples')}</label>`;
 }
 const teacherSettingHelp={
@@ -84,6 +86,7 @@ const teacherSettingHelp={
  'route-dialogues':['اختر العدد من ترتيب الدرس، أو اختر عشوائيًا مع أولوية لما لم يُشغّل بعد. أكمل محادثة واحدة على الأقل للمتابعة.','Choose a number in lesson order, or choose randomly with priority for unplayed recordings. Finish at least one conversation to continue.'],
  'route-auto-next':['بعد إكمال المحادثة يبدأ النمط التالي، أو يتوقف المسار حتى تضغط متابعة بحسب اختيارك.','After a completed conversation, this starts the next pattern or waits for you to resume.'],
  'route-speak-purpose':['تسمع غرض النمط قبل شرح القاعدة، ثم غرض أول مثال. في الأمثلة التالية تسمع تمهيدًا إذا ظهر غرض مختلف.','Hear the pattern purpose before the rule and the first example’s purpose before it plays. Later examples introduce a distinct purpose when it first appears.'],
+ 'route-show-sentence-purposes':['يظهر الغرض بالعربية والإنجليزية ويُسمع تسجيله قبل كل جملة من المسار المختار.','See the purpose in Arabic and English and hear its recording before each sentence in the selected route.'],
  'route-expand-vocabulary':['بعد آخر مثال تستمع إلى ثلاث مفردات مفيدة. تسمع كل مفردة ثم الجملة التي وردت فيها، ويظهر نوعها بجانبها.','After the final example, hear up to three terms, each followed by its sentence, with the word type shown.'],
  'route-preview-pattern':['اترك الاختيار على بداية المسار لتجربة الانتقال بين نمطين، أو اختر نمطًا من النتائج لتسمع تسجيلاته.','Preview the first two matching patterns to try automatic progression, or choose a matching pattern to hear its recordings.'],
  'route-preview-rate':['غيّر سرعة التشغيل. يفيد الإبطاء عند مراجعة النطق وتقطيع الجمل.','Change playback speed. Slower speeds can help you review pronunciation and phrasing.'],

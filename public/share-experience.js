@@ -8,7 +8,7 @@ function shareView(target,action){
   filters['studio-picture-practice']=EPFilters.read('studio-picture-practice',studioPracticeDefaults);
   filters['photo-vocabulary'].type=ideaWordFilter;
  }
- const view={filters,pictureAuto:EPPractice.autoAdvance(action==='words'?'words':'pictures')};
+ const view={filters,pictureAuto:EPPractice.autoAdvance(['words','lesson-words'].includes(action)?'words':'pictures')};
  if(target==='songs'){
   const song=renderSongLibrary.shareState();
   view.mode=song?.mode;view.transcript=song?.transcript;view.songEstimates=EP.prefs.songEstimates!==false;
@@ -41,7 +41,7 @@ function currentShareDescriptor(control){
  const action=control.dataset.shareAction;
  const item=control.dataset.shareItem;
  if(kind==='practice'){
-  if(target==='library')return serviceShare(target,'lesson-pictures',item);
+  if(target==='library')return serviceShare(target,action==='words'?'lesson-words':'lesson-pictures',item);
   return serviceShare(target,action,target==='songs'?renderSongLibrary.shareState()?.id:item);
  }
  if(kind==='service')return serviceShare(target,action,item||(target==='songs'?renderSongLibrary.shareState()?.id:''));
@@ -62,6 +62,7 @@ function currentShareDescriptor(control){
 const serviceLabels={
  view:['الصفحة بإعداداتها الحالية','Page with current settings'],
  lessons:['نتائج تصفية الدروس','Filtered lessons'], 'lesson-pictures':['مطابقة صور الدرس','Lesson picture matching'],
+ 'lesson-words':['ترتيب كلمات جمل النمط','Pattern sentence assembly'],
  route:['الاستماع إلى المسار المختار','Listen to the selected route'],
  pictures:['تمرين مطابقة الجمل بالصور','Sentence and photo matching'],
  words:['تمرين ترتيب كلمات الجمل','Sentence assembly'],
@@ -97,7 +98,7 @@ function pageShareServices(target){
  if(target==='songs')items.pictures=songId;
  if(target==='scene-studio')items.pictures=studioActiveId;
  const actions=['view',...(EPShare.serviceActions[target]||[])];
- if(target==='library')actions.splice(actions.indexOf('lesson-pictures'),1);
+ if(target==='library')actions.splice(actions.indexOf('lesson-pictures'),2);
  const services=actions.flatMap(action=>{
   if(target==='songs'&&['pictures','lyrics'].includes(action)&&!songId)return [];
   const descriptor=serviceShare(target,action,items[action]);
@@ -333,9 +334,12 @@ async function launchSharedService(target,action,item,view={}){
   return true;
  }
  if(action==='view')return true;
- if(action==='lesson-pictures'){
+ if(action==='lesson-pictures'||action==='lesson-words'){
   await pilotReady;
-  if(page===target&&patterns.some(row=>row.id===Number(item))){openPatternLesson(Number(item),document.activeElement,7);return true}
+  if(page===target&&patterns.some(row=>row.id===Number(item))){
+   await openPatternLesson(Number(item),document.activeElement,7);
+   return openPatternCreativePractice(action==='lesson-words'?'words':'pictures',$('#lesson-creative-practice .creative-practice-trigger'));
+  }
   return false;
  }
  if(target==='coach'){
@@ -399,7 +403,8 @@ async function openSharedService(descriptor){
  const {target,action,item,view}=descriptor;
  const previous=shareView(target);
  const restoreFilters=EPFilters.useVisit(view.filters);
- sharedPracticeAuto={[action==='words'?'words':'pictures']:view.pictureAuto};
+ const practiceKind=['words','lesson-words'].includes(action)?'words':'pictures';
+ sharedPracticeAuto={[practiceKind]:view.pictureAuto};
  activeSharedPlan={descriptor,restore(){
   restoreFilters();applySharedLocals(target,previous);
   if(target==='songs')return ()=>renderSongLibrary.openShared(previous,'view','');
