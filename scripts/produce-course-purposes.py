@@ -26,6 +26,7 @@ def main():
     torch.set_num_threads(2)
     voice = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M", device="cpu")
     with tempfile.TemporaryDirectory() as temp:
+        generate_audio.ROOT = Path(temp)
         for key, text in missing.items():
             clip = Path(temp) / (key + ".mp3")
             generate_audio.write_clip(voice, "af_bella", text, clip)
