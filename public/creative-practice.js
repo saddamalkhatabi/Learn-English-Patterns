@@ -102,12 +102,11 @@ function creativePlaybackBar(modal=false){
  return `<div class="creative-playback" data-creative-playback data-attention hidden>
   <div class="creative-playback-controls">
    <button type="button" class="primary" data-no-instant-lookup data-creative-action="auto" aria-describedby="${helpId}" ${modal?'autofocus':''}>
-    <span data-creative-playback-icon aria-hidden="true"></span><span data-creative-playback-label></span>
+    <span aria-hidden="true">▶</span><span>${T('ابدأ التدريب المتتابع','Start continuous practice')}</span>
    </button>
    ${creativeSelect('wait','مهلة الإجابة','Time to respond',[['4','٤ ثوانٍ','4 seconds'],['7','٧ ثوانٍ','7 seconds'],['12','١٢ ثانية','12 seconds']])}
   </div>
   <p id="${helpId}">${T('استمع، أجب بصوتك، ثم اسمع النموذج قبل الانتقال إلى المثال التالي.','Listen, answer aloud, then hear the model before moving to the next example.')}</p>
-  <p role="status" class="creative-status"></p>
  </div>`;
 }
 function focusCreativePlayback(host){
@@ -148,8 +147,32 @@ function creativeHintText(text,mask,hints){
   return hide&&hiddenSeen++>=hints?'____':word;
  }).join(' ');
 }
-function creativeButton(action,label,disabled=false,primary=false){
- return `<button type="button" data-no-instant-lookup class="${primary?'primary':'secondary'}" data-creative-action="${action}" ${disabled?'disabled':''}>${label}</button>`;
+function creativeButton(action,label,primary=false){
+ return `<button type="button" data-no-instant-lookup class="${primary?'primary':'secondary'}" data-creative-action="${action}">${label}</button>`;
+}
+function creativeRoundMarkup(){
+ return `<section class="panel creative-round">
+  <div class="creative-cue"></div>
+  <div data-creative-layout>
+   <div data-creative-picture role="img" aria-label="${T('صورة الموقف','Scene photo')}" class="learning-practice-picture" hidden></div>
+   <div class="creative-response" tabindex="-1" role="region" aria-label="${T('منطقة الإجابة والمساعدة','Answer and help area')}">
+    <p role="status" class="creative-status"></p>
+    <div data-creative-response-copy></div>
+    <div class="buttonrow">
+     ${creativeButton('listen',T('اسمع المحفّز','Hear the cue'))}
+     ${creativeButton('hint',T('اكشف كلمة','Reveal one word'))}
+     ${creativeButton('reveal',T('اكشف النموذج واسمعه','Reveal and hear the model'))}
+     <span data-creative-stop hidden>${creativeButton('stop',T('أوقف التدريب المتتابع','Stop continuous practice'))}</span>
+    </div>
+   </div>
+  </div>
+  <div class="creative-controls">
+   ${creativeSelect('mask','مقدار النص الظاهر','Text shown',[['all','أخفِ النص كله','Hide all words'],['some','أخفِ بعض الكلمات','Hide some words'],['none','أظهر الكلمات','Show the words']])}
+  </div><div class="buttonrow">
+   ${creativeButton('prev',T('السابق','Previous'))}
+   ${creativeButton('next',T('التالي','Next'))}
+  </div>
+ </section>`;
 }
 function paintCreativeStage(message=''){
  const host=creativeModalStage||$('#creative-stage');if(!host)return;
@@ -158,43 +181,40 @@ function paintCreativeStage(message=''){
  const playback=host.previousElementSibling;
  playback.hidden=!row||mode==='match'||mode==='words';
  if(!playback.hidden){
-  const playing=String(creativePlaying);
-  if(playback.dataset.playing!==playing){
-   playback.dataset.playing=playing;
-   playback.querySelector('[data-creative-playback-icon]').textContent=creativePlaying?'■':'▶';
-   playback.querySelector('[data-creative-playback-label]').textContent=creativePlaying?
-    T('أوقف التدريب المتتابع','Stop continuous practice'):T('ابدأ التدريب المتتابع','Start continuous practice');
-  }
+  playback.querySelector('[data-creative-action="auto"]').hidden=creativePlaying;
   const wait=playback.querySelector('[data-creative-setting="wait"]');
   if(wait.value!==creativeSettings.wait)wait.value=creativeSettings.wait;
-  const status=playback.querySelector('.creative-status');
-  if(status.textContent!==message)status.textContent=message;
  }
  if(!row){host.innerHTML=`<p class="panel" role="status">${T('لا توجد صور لهذه الفلاتر. غيّر المستوى أو الغرض.','No photos match. Change the level or purpose.')}</p>`;return}
  if(mode==='match'||mode==='words'){
   host.innerHTML=`<section class="panel"><p>${creativeRows.length} · ${T('صورة ضمن الفلاتر','photos in this selection')}</p>
-  ${creativeButton('exercise',mode==='match'?T('ابدأ مطابقة الصور','Start photo matching'):T('ابدأ ترتيب الكلمات','Start word building'),false,true)}</section>`;return;
+  ${creativeButton('exercise',mode==='match'?T('ابدأ مطابقة الصور','Start photo matching'):T('ابدأ ترتيب الكلمات','Start word building'),true)}</section>`;return;
  }
  const purpose=creativePurposeTrack(row).prompt,sentence={en:englishDisplay(row.en,row),ar:row.ar};
  const reverse=mode==='explain',picture=EPPractice.pictureKey(row);
  const prompt=reverse?sentence:purpose,answer=reverse?purpose:sentence;
  const hint=creativeHintText(answer.en,creativeSettings.mask,creativeHints);
- host.innerHTML=`<section class="panel creative-round"><div class="creative-cue"><small>${T('الجملة','Sentence')} <bdi>${creativeIndex+1} / ${creativeRows.length}</bdi>${row.practiceLevel?' · '+H(row.practiceLevel):''}</small>
- <h2>${reverse?T('ما الغرض من هذه العبارة؟','What is the speaker trying to do?'):T('غرض العبارة','Purpose of the sentence')}</h2>
- <p lang="en" dir="ltr">${H(prompt.en)}</p>${EP.ar(prompt.ar)}</div>
- <div class="${picture?'creative-columns':'creative-text-only'}">${picture?`<div role="img" aria-label="${T('صورة الموقف','Scene photo')}" class="learning-practice-picture">${EPPractice.rowPicture(row)}</div>`:''}
- <div><p>${reverse?T('اشرح الغرض بكلماتك ثم قارن بالمثال.','Explain the purpose in your own words, then compare with the model.'):T('قل الجملة بصوتك ثم قارنها بالنموذج.','Say the sentence aloud, then compare it with the model.')}</p>
- <p class="creative-answer" lang="en" dir="ltr">${H(creativeRevealed?answer.en:hint)}</p>
- ${creativeRevealed?EP.ar(answer.ar):''}<div class="buttonrow">
- ${creativeButton('listen',T('اسمع المحفّز','Hear the cue'))}
- ${creativeButton('hint',T('اكشف كلمة','Reveal one word'),creativeRevealed||!hint.includes('____'))}
- ${creativeButton('reveal',T('اكشف النموذج واسمعه','Reveal and hear the model'))}</div></div></div>
- <div class="creative-controls">
- ${creativeSelect('mask','مقدار النص الظاهر','Text shown',[['all','أخفِ النص كله','Hide all words'],['some','أخفِ بعض الكلمات','Hide some words'],['none','أظهر الكلمات','Show the words']])}
- </div><div class="buttonrow">
- ${creativeButton('prev',T('السابق','Previous'),!creativeIndex)}
- ${creativeButton('next',T('التالي','Next'),creativeIndex+1>=creativeRows.length)}</div>
- </section>`;
+ if(!host.querySelector('.creative-round'))host.innerHTML=creativeRoundMarkup();
+ host.querySelector('.creative-cue').innerHTML=`<small>${T('الجملة','Sentence')} <bdi>${creativeIndex+1} / ${creativeRows.length}</bdi>${row.practiceLevel?' · '+H(row.practiceLevel):''}</small>
+  <h2>${reverse?T('ما الغرض من هذه العبارة؟','What is the speaker trying to do?'):T('غرض العبارة','Purpose of the sentence')}</h2>
+  <p lang="en" dir="ltr">${H(prompt.en)}</p>${EP.ar(prompt.ar)}`;
+ host.querySelector('[data-creative-layout]').classList.toggle('creative-columns',Boolean(picture));
+ const photo=host.querySelector('[data-creative-picture]');
+ photo.hidden=!picture;
+ if(photo.dataset.picture!==picture){
+  photo.dataset.picture=picture;
+  photo.innerHTML=picture?EPPractice.rowPicture(row):'';
+ }
+ host.querySelector('[data-creative-response-copy]').innerHTML=`<p>${reverse?T('اشرح الغرض بكلماتك ثم قارن بالمثال.','Explain the purpose in your own words, then compare with the model.'):T('قل الجملة بصوتك ثم قارنها بالنموذج.','Say the sentence aloud, then compare with the model.')}</p>
+  <p class="creative-answer" lang="en" dir="ltr">${H(creativeRevealed?answer.en:hint)}</p>${creativeRevealed?EP.ar(answer.ar):''}`;
+ const status=host.querySelector('.creative-status');
+ if(status.textContent!==message)status.textContent=message;
+ host.querySelector('[data-creative-stop]').hidden=!creativePlaying;
+ host.querySelector('[data-creative-action="hint"]').disabled=creativeRevealed||!hint.includes('____');
+ host.querySelector('[data-creative-action="prev"]').disabled=!creativeIndex;
+ host.querySelector('[data-creative-action="next"]').disabled=creativeIndex+1>=creativeRows.length;
+ const mask=host.querySelector('[data-creative-setting="mask"]');
+ if(mask.value!==creativeSettings.mask)mask.value=creativeSettings.mask;
 }
 function creativePurposeTrack(row){
  const prompt=picturePracticePurpose(row);
@@ -244,14 +264,13 @@ async function creativeTimedRound(token,advance){
  },seconds*1000);
 }
 function creativeAction(action,button){
+ const host=creativeModalStage||$('#creative-stage');
  if(action==='hint'){
   creativeHints++;
-  const host=creativeModalStage||$('#creative-stage');
-  paintCreativeStage(host?.previousElementSibling?.querySelector('.creative-status')?.textContent);
+  paintCreativeStage(host?.querySelector('.creative-status')?.textContent);
   return;
  }
- if(action==='auto')button.closest('[data-creative-playback]').removeAttribute('data-attention');
- const wasPlaying=creativePlaying;stopCreativePlayback();
+ stopCreativePlayback();
  if(action==='exercise'){
   const kind=creativeSettings.mode==='match'?'pictures':'words';
   EPPractice.open(kind,creativeRows,{trigger:button,alternatives:creativePool,gallery:kind==='pictures'?{}:undefined,
@@ -260,11 +279,19 @@ function creativeAction(action,button){
  if(action==='prev'||action==='next'){
   creativeIndex=Math.max(0,Math.min(creativeRows.length-1,creativeIndex+(action==='next'?1:-1)));
   creativeHints=0;creativeRevealed=false;
- }else if(action==='auto'&&!wasPlaying){
+ }else if(action==='auto'){
+  button.closest('[data-creative-playback]').removeAttribute('data-attention');
   creativeIndex=0;
   creativePlaying=true;creativeHints=0;creativeRevealed=false;
   paintCreativeStage(T('يبدأ التدريب…','Starting practice…'));
+  const response=host?.querySelector('.creative-response');
+  response?.focus({preventScroll:true});
+  response?.scrollIntoView({block:'center',behavior:'instant'});
   creativeTimedRound(creativeGeneration,true);return;
+ }else if(action==='stop'){
+  paintCreativeStage(T('توقّف التدريب المتتابع.','Continuous practice stopped.'));
+  host?.querySelector('.creative-response')?.focus({preventScroll:true});
+  return;
  }else if(action==='listen'){creativeTimedRound(creativeGeneration,false);return}
  else if(action==='reveal'){creativeHear(true,creativeGeneration);return}
  paintCreativeStage();

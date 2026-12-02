@@ -683,11 +683,6 @@ html body .idea-picture-frame>.scene-frame>.scene-photo{width:100%!important;max
   color: var(--ink);
 }
 .creative-playback[hidden] { display: none; }
-.creative-speaking-dialog .creative-playback {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 2;
-}
 .creative-playback-controls, .creative-playback-controls label {
   display: flex;
   align-items: center;
@@ -702,6 +697,7 @@ html body .idea-picture-frame>.scene-frame>.scene-photo{width:100%!important;max
   min-height: 44px;
   margin: 0;
 }
+.creative-playback-controls button[hidden] { display: none; }
 .creative-playback[data-attention] button {
   box-shadow: 0 0 0 4px #8ac5ac;
 }
@@ -710,8 +706,6 @@ html body .idea-picture-frame>.scene-frame>.scene-photo{width:100%!important;max
   outline-offset: 5px;
 }
 .creative-playback p { margin-block: .5rem 0; }
-.creative-playback .creative-status { font-weight: 650; }
-.creative-playback .creative-status:empty { margin: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .creative-playback[data-attention] button {
     animation: creative-playback-highlight 1.25s ease-out 2;
@@ -727,11 +721,16 @@ html body .idea-picture-frame>.scene-frame>.scene-photo{width:100%!important;max
 .creative-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1rem,3vw,2rem)}
 .creative-columns .scene-frame{max-width:24rem;margin-inline:auto}
 .creative-answer{font-size:clamp(1.2rem,2.4vw,1.65rem);line-height:1.6;overflow-wrap:anywhere}
+.creative-response{min-width:0}
+.creative-response:focus{outline:2px solid #478675;outline-offset:.45rem;border-radius:.35rem}
+.creative-response .creative-status{font-weight:650;margin-block:0 .5rem}
+.creative-response .creative-status:empty{margin:0}
+[data-creative-picture][hidden], [data-creative-stop][hidden]{display:none}
 .creative-controls{display:flex;flex-wrap:wrap;gap:1rem;margin-block:1.3rem .75rem}
 .creative-controls label,.creative-round .buttonrow{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
 .speaking-lines li{padding:.8rem;border-block-end:1px solid #cfdbd6}
 .speaking-lines p{margin-block:.5rem}
-@media(max-width:640px){.creative-columns{grid-template-columns:1fr}.creative-columns .scene-frame{max-width:17rem}}
+@media(max-width:640px){.creative-columns{grid-template-columns:1fr}.creative-columns .creative-response{grid-row:1}.creative-columns .scene-frame{max-width:17rem}}
 
 /* Keep the scene and the current question visible together during practice. */
 .studio-detail-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;margin-block:.6rem}
