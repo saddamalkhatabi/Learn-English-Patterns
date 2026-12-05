@@ -26,7 +26,7 @@ for (const directory of fs.readdirSync(incoming, {withFileTypes:true})) {
   const dialogue = expected.get(id);
   assert(dialogue && /^[a-z0-9-]+$/.test(id) && !staged.has(id), id);
   assert.deepEqual(audio.signature, dialogue.lines.map(line => [line.en, line.voice]), id);
-  assert.equal(audio.title, dialogue.en.trim().replace(/[.!?]+$/, '') + '.', id);
+  assert.equal(audio.title, (dialogue.audioTitle||dialogue.en).trim().replace(/[.!?]+$/, '') + '.', id);
   assert.match(audio.sha256, /^[a-f0-9]{64}$/);
   assert.equal(audio.path, `assets/audio/dialogue-${id}-${audio.sha256.slice(0, 12)}.mp3`);
   const source = path.join(root, audio.path);
@@ -55,6 +55,8 @@ for (const {audio, source} of [...staged.values(),...stagedCues.values()]) fs.co
 const merged = Object.fromEntries(dialogues.map(({id}) => [id, staged.get(id)?.audio ?? existing[id]]));
 fs.writeFileSync(output, JSON.stringify(merged, null, 2) + '\n');
 console.log(`Merged ${staged.size} recordings`);
-const cues=Object.fromEntries(Object.keys(expectedCues).map(id=>[id,stagedCues.get(id)?.audio??existingCues[id]]));
-fs.writeFileSync(cueOutput,JSON.stringify(cues,null,2)+'\n');
+if(stagedCues.size){
+ const cues=Object.fromEntries(Object.keys(expectedCues).map(id=>[id,stagedCues.get(id)?.audio??existingCues[id]]));
+ fs.writeFileSync(cueOutput,JSON.stringify(cues,null,2)+'\n');
+}
 console.log(`Merged ${stagedCues.size} training cues`);

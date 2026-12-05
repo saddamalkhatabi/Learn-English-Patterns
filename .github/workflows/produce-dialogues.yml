@@ -56,7 +56,7 @@ jobs:
           });
           const pending=dialogues.filter(d=>{
             const r=assets[d.id];
-            const title=d.en.trim().replace(/[.!?]+$/,'')+'.';
+            const title=(d.audioTitle||d.en).trim().replace(/[.!?]+$/,'')+'.';
             if(!r||r.title!==title||!r.intro||JSON.stringify(r.signature)!==JSON.stringify(d.lines.map(l=>[l.en,l.voice])))return true;
             return !fs.existsSync('public/'+r.path)||crypto.createHash('sha256').update(fs.readFileSync('public/'+r.path)).digest('hex')!==r.sha256;
           });

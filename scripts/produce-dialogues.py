@@ -71,7 +71,7 @@ def main():
         reusable = (target.is_file() and old_signature == signature[:len(old_signature)]
                     and len(prior.get('turns', [])) == len(old_signature)
                     and prior.get('sha256') == hashlib.sha256(target.read_bytes()).hexdigest())
-        title = dialogue['en'].strip().rstrip('.!?') + '.'
+        title = dialogue.get('audioTitle', dialogue['en']).strip().rstrip('.!?') + '.'
         if reusable and old_signature == signature and prior.get('title') == title and prior.get('intro'):
             if args.output_dir is None:
                 result[key] = prior
