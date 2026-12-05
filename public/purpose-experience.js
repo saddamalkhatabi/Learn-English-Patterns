@@ -59,11 +59,13 @@ function picturePracticePurpose(row){
 }
 function courseSentencePurposeTrack(row){
  const prompt=PILOT?.sentencePurposes?.[row.id];
- if(!prompt)return makePurposeTrack(sentencePurpose(row));
- return {prompt,text:prompt.en,recording:prompt.path?{path:prompt.path}:null};
+ if(!prompt)return {...makePurposeTrack(sentencePurpose(row)),recordedOnly:true};
+ return {prompt,text:prompt.en,recordedOnly:true,recording:prompt.path?prompt:null};
 }
-function playPurposeTrack({recording,text},rate){
- return recording?.path?playVocabularyClip(recording,{rate}):synthesizeTrainingCue(text,rate);
+function playPurposeTrack({recording,text,recordedOnly},rate){
+ if(recording?.path)return playVocabularyClip(recording,{rate});
+ if(recordedOnly)return {done:Promise.resolve(false),stop(){}};
+ return synthesizeTrainingCue(text,rate);
 }
 function narrateSentencePurpose(row,rate){return playPurposeTrack(purposeTrack(row),rate)}
 let purposeSpeech;

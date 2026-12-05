@@ -4,14 +4,37 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: english-patterns-course-purpose-audio
+  group: english-patterns-course-purpose-audio-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  record:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    permissions:
-      contents: write
+    outputs:
+      count: ${{ steps.plan.outputs.count }}
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - id: plan
+        run: |
+          node - <<'NODE'
+          const fs=require('node:fs');
+          const groups=require('./scripts/course-purpose-recording-plan.cjs')({pending:true});
+          const cues=groups.reduce((n,group)=>n+group.cues.length,0);
+          const count=Math.min(groups.length,24,Math.ceil(cues/85));
+          console.log(`${cues} new Bella cues in ${groups.length} patterns`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,`count=${count}\nshards=${JSON.stringify(Array.from({length:count},(_,i)=>i))}\n`);
+          NODE
+  record:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -30,14 +53,43 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
       - run: pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r .media-tools/scripts/audio-requirements.txt
-      - run: python scripts/produce-course-purposes.py
-      - name: Preserve the exact recordings for publication
+      - run: python scripts/produce-course-purposes.py --shard-index "$SHARD_INDEX" --shard-count "$SHARD_COUNT" --output-dir purpose-shard
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ needs.plan.outputs.count }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: purpose-audio-${{ matrix.shard }}
+          path: purpose-shard/
+          if-no-files-found: error
+          retention-days: 3
+  publish:
+    needs: record
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.ref_name }}'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: purpose-audio-*
+          path: purpose-shards/
+      - name: Verify the exact course texts and publish their recorded voice
+        env:
+          SOURCE_REVISION: ${{ github.sha }}
+          TARGET_BRANCH: ${{ github.ref_name }}
+          COURSE_PURPOSE_AUDIO_REQUIRED: '1'
         run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_REVISION"
+          npm ci --no-audit --no-fund
+          node scripts/merge-course-purpose-audio.cjs purpose-shards
+          npm run build
+          npm test
           git config user.name 'English Patterns media'
           git config user.email 'noreply@users.noreply.github.com'
-          git add -- public/training-audio.json public/assets/audio
-          if ! git diff --cached --quiet; then
-            git checkout -b production/course-purposes-${{ github.run_id }}
-            git commit -m "Record contextual course purposes"
-            git push origin HEAD
-          fi
+          git add -- public/course-purpose-audio.json public/course-sentence-purposes.json public/assets/audio/course-purposes public/app-client.js public/app-version.js public/app-version.json public/offline-manifest.json
+          git commit -m 'Record and verify all contextual course purposes in Bella’s voice'
+          git push origin "HEAD:$TARGET_BRANCH"

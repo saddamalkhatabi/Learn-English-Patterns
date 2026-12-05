@@ -34,6 +34,11 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
       - run: npm run build
+      - name: Require a recording for every published contextual purpose
+        if: inputs.mode == 'publish'
+        env:
+          COURSE_PURPOSE_AUDIO_REQUIRED: '1'
+        run: node --test tests/course-purpose-audio.test.cjs
       - run: python3 scripts/deploy-smarterasp.py
         env:
           DEPLOY_MODE: ${{ inputs.mode }}

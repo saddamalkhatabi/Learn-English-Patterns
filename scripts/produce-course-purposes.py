@@ -1,4 +1,5 @@
-"""Record missing contextual lesson purposes with the course's Bella voice."""
+"""Record contextual purposes in Bella's course voice and pack each pattern."""
+import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -10,39 +11,68 @@ from kokoro import KPipeline
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / ".media-tools/scripts/upstream"))
+sys.path.insert(0, str(ROOT / '.media-tools/scripts/upstream'))
 import generate_audio
+
+BYTES_PER_MS = 48  # 24 kHz mono, signed 16-bit PCM
+
+
+def pcm(path):
+    return subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(path),
+                                    '-ar', '24000', '-ac', '1', '-f', 's16le', '-'])
+
+
+def record_group(group, pipeline, scratch, output):
+    parts, entries = [], []
+    gap = bytes(400 * BYTES_PER_MS)
+    offset = 0
+    for cue in group['cues']:
+        clip = scratch / (cue['id'] + '.mp3')
+        generate_audio.write_clip(pipeline, 'af_bella', cue['text'], clip)
+        speech = pcm(clip)
+        if len(speech) < 350 * BYTES_PER_MS:
+            raise ValueError(f"Unexpectedly short speech: {cue['id']}")
+        start, end = round(offset / BYTES_PER_MS), round((offset + len(speech)) / BYTES_PER_MS)
+        entries.append((cue, start, end))
+        parts.extend((speech, gap))
+        offset += len(speech) + len(gap)
+    packed = scratch / f"pattern-{group['pattern']}.mp3"
+    subprocess.run(['ffmpeg', '-v', 'error', '-f', 's16le', '-ar', '24000', '-ac', '1', '-i', '-',
+                    '-c:a', 'libmp3lame', '-q:a', '5', str(packed)], input=b''.join(parts[:-1]), check=True)
+    duration = round(len(pcm(packed)) / BYTES_PER_MS)
+    if abs(duration - entries[-1][2]) > 2:
+        raise ValueError(f"Unexpected duration after packing pattern {group['pattern']}")
+    data = packed.read_bytes()
+    digest = sha256(data).hexdigest()
+    path = f"assets/audio/course-purposes/pattern-{group['pattern']}-{digest[:12]}.mp3"
+    (output / path).write_bytes(data)
+    return {cue['id']: dict(text=cue['text'], voice_id='af_bella', path=path, sha256=digest,
+                            duration_ms=duration, start_ms=start, end_ms=min(duration, end))
+            for cue, start, end in entries}
 
 
 def main():
-    public = ROOT / "public"
-    registry = public / "training-audio.json"
-    recordings = json.loads(registry.read_text(encoding="utf-8"))
-    cues = json.loads(subprocess.check_output(["node", "scripts/course-example-cues.cjs"], cwd=ROOT))
-    missing = {key: text for key, text in cues.items() if recordings.get(key, {}).get("text") != text}
-    if not missing:
-        print("All contextual course cues are already recorded.")
-        return
-    torch.set_num_threads(2)
-    voice = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M", device="cpu")
-    with tempfile.TemporaryDirectory() as temp:
-        generate_audio.ROOT = Path(temp)
-        for key, text in missing.items():
-            clip = Path(temp) / (key + ".mp3")
-            generate_audio.write_clip(voice, "af_bella", text, clip)
-            data = clip.read_bytes()
-            pcm = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(clip),
-                                           "-f", "s16le", "-ac", "1", "-ar", "24000", "-"])
-            duration = round(len(pcm) / 48)
-            if not 650 <= duration <= 14000:
-                raise ValueError(f"Unexpected voice duration for {key}: {duration} ms")
-            digest = sha256(data).hexdigest()
-            path = f"assets/audio/training-{key}-{digest[:12]}.mp3"
-            (public / path).write_bytes(data)
-            recordings[key] = {"path": path, "sha256": digest, "duration_ms": duration, "text": text}
-            print(f"Recorded {key} ({duration} ms)", flush=True)
-    registry.write_text(json.dumps(recordings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--shard-index', type=int, required=True)
+    parser.add_argument('--shard-count', type=int, required=True)
+    parser.add_argument('--output-dir', type=Path, required=True)
+    args = parser.parse_args()
+    if not 0 <= args.shard_index < args.shard_count:
+        parser.error('shard-index must be within shard-count')
+    groups = json.loads(subprocess.check_output(['node', 'scripts/course-purpose-recording-plan.cjs', '--pending'], cwd=ROOT))
+    selected = groups[args.shard_index::args.shard_count]
+    args.output_dir.joinpath('assets/audio/course-purposes').mkdir(parents=True, exist_ok=True)
+    result = {}
+    if selected:
+        torch.set_num_threads(2)
+        pipeline = KPipeline(lang_code='a', repo_id='hexgrad/Kokoro-82M', device='cpu')
+        with tempfile.TemporaryDirectory() as scratch:
+            generate_audio.ROOT = Path(scratch)
+            for group in selected:
+                result.update(record_group(group, pipeline, Path(scratch), args.output_dir))
+                print(f"Recorded {len(group['cues'])} purposes for pattern {group['pattern']}", flush=True)
+    (args.output_dir / 'course-purpose-audio.json').write_text(json.dumps(result, ensure_ascii=False) + '\n', encoding='utf-8')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

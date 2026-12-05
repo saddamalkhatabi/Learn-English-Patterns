@@ -36,6 +36,7 @@ function buildCourseSentencePurposes(){
  const root=path.join(__dirname,'../public');
  const load=name=>JSON.parse(fs.readFileSync(path.join(root,name+'.json'),'utf8'));
  const recordings=load('training-audio');
+ const dedicated=load('course-purpose-audio');
  const course=['pilot','expansion-media'].flatMap(name=>load(name).sentences);
  const songByRecording=new Map(Object.values(load('song-study')).flat().map(entry=>[entry.sentence,entry.purpose]));
  const referenceByText=new Map(load('source-corpus').sentences.filter(row=>references[row.id]).map(row=>[normalize(row.en),references[row.id]]));
@@ -48,15 +49,14 @@ function buildCourseSentencePurposes(){
   const song=Object.values(row.recordings).map(clip=>songByRecording.get(clip.path)).find(Boolean);
   const reference=!song&&referenceByText.get(normalize(row.en));
   const exchange=conversation.get(normalize(row.en));
-  if(authored||song?.en&&song.ar&&song.path||reference||exchange){
-   if(!authored&&song?.en&&song.ar&&song.path){prompts[row.id]={ar:song.ar,en:song.en,path:song.path,source:'song'};continue;}
-   const [ar,en]=authored||reference||exchange;
-   const cue=recordings[cueId('purpose',en,'female')];
-   prompts[row.id]={ar,en,source:authored?'authored':reference?'reference':'conversation',...(cue?.text===en&&cue.sha256?{path:cue.path}:{})};
-  }else{
-   const [ar,en]=situationalPurpose(row);
-   prompts[row.id]={ar,en,source:'situation'};
-  }
+  if(!authored&&song?.en&&song.ar&&song.path){prompts[row.id]={ar:song.ar,en:song.en,path:song.path,source:'song'};continue;}
+  const [ar,en]=authored||reference||exchange||situationalPurpose(row);
+  const id=cueId('purpose',en,'female');
+  const legacy=recordings[id];
+  const clip=dedicated[id];
+  const media=legacy?.text===en&&legacy.sha256?{path:legacy.path}:
+   clip?.text===en&&clip.sha256?{path:clip.path,start_ms:clip.start_ms,end_ms:clip.end_ms}:{};
+  prompts[row.id]={ar,en,source:authored?'authored':reference?'reference':exchange?'conversation':'situation',...media};
  }
  for(const id of Object.keys(overrides))if(!prompts[id])throw new Error('Unknown course sentence for purpose: '+id);
  return prompts;
