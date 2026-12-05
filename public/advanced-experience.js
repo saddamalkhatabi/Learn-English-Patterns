@@ -99,8 +99,8 @@ function advancedReviewPage(){
 }
 function advancedPageHTML(){
  const section=advancedSection();
- if(section==='hub')return advancedHubHTML();
- const header=advancedServiceHeader(section);
+ if(section==='hub')return courseBookNav(false)+advancedHubHTML();
+ const header=courseBookNav(false)+advancedServiceHeader(section);
  if(advancedReferenceService(section))return header+'<div id="advanced-reference-host"></div>';
  return `${header}<div id="advanced-panel">
    ${advancedTab==='review'?advancedReviewPage():`
@@ -359,10 +359,19 @@ document.addEventListener('DOMContentLoaded',()=>{
  render=function(){
   if(page!=='advanced'){before();return}
   releaseDialoguePlayer();releaseComparisonGuide();
-  nav();$('#app').innerHTML=advancedPageHTML();
+  nav();
+  const bookRoute=courseBooksRoute();
+  if(bookRoute){
+   $('#app').innerHTML=courseBookNav(true)+'<div id="course-books-host" class="stack"><p role="status">'+
+    T('جارٍ تحميل الكتب…','Loading books…')+'</p></div>';
+   paintCourseBooks($('#course-books-host'),bookRoute);
+   EP.decorate();
+   return;
+  }
+  $('#app').innerHTML=advancedPageHTML();
   if(advancedReferenceService(advancedSection()))paintAdvancedReference();
   else paintAdvancedResults();
   EP.decorate();
  };
- if(location.hash==='#advanced'){page='advanced';render()}
+ if(location.hash==='#advanced'||courseBooksRoute()){page='advanced';render()}
 },{once:true});

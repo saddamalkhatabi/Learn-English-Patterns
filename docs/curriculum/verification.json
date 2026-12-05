@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-05",
+  "baseline": "9cd176aa",
+  "edition": "2026.12-rc1",
+  "books": [
+    {
+      "id": "pre-a1",
+      "level": "Pre-A1",
+      "referencePages": 71,
+      "renderedPages": 66,
+      "qrDecoded": 72,
+      "internalPdfLinks": 63,
+      "pdf": "course-books/pre-a1-7f950127a477.pdf",
+      "sha256": "7f950127a477fc16b9daf39989dac3df3a874f8f5bbb3e389f11843ef6a83d1c"
+    },
+    {
+      "id": "a1",
+      "level": "A1",
+      "referencePages": 92,
+      "renderedPages": 86,
+      "qrDecoded": 96,
+      "internalPdfLinks": 83,
+      "pdf": "course-books/a1-d5f3a13fe4d4.pdf",
+      "sha256": "d5f3a13fe4d4c0674511751e18b89130a67dca930bf5598f3c02a010abb9d8be"
+    },
+    {
+      "id": "a2",
+      "level": "A2",
+      "referencePages": 92,
+      "renderedPages": 86,
+      "qrDecoded": 96,
+      "internalPdfLinks": 83,
+      "pdf": "course-books/a2-6f6735ca205e.pdf",
+      "sha256": "6f6735ca205e6aeb0185ab81ce51176b4e204dcdda32f9bbacade677a3aab017"
+    },
+    {
+      "id": "b1-1",
+      "level": "B1.1",
+      "referencePages": 92,
+      "renderedPages": 86,
+      "qrDecoded": 96,
+      "internalPdfLinks": 83,
+      "pdf": "course-books/b1-1-b6380314e365.pdf",
+      "sha256": "b6380314e365de3bb13877f534633919c664bfff3735f8cf21a6eaf3cf19c99c"
+    },
+    {
+      "id": "b1-2",
+      "level": "B1.2",
+      "referencePages": 92,
+      "renderedPages": 86,
+      "qrDecoded": 96,
+      "internalPdfLinks": 83,
+      "pdf": "course-books/b1-2-19dd770f9f6a.pdf",
+      "sha256": "19dd770f9f6ad7c6e681ed5798fbdb1df802c5ea3e40b848259c494984a8d99a"
+    },
+    {
+      "id": "b2-1",
+      "level": "B2.1",
+      "referencePages": 92,
+      "renderedPages": 86,
+      "qrDecoded": 96,
+      "internalPdfLinks": 83,
+      "pdf": "course-books/b2-1-dd01412170de.pdf",
+      "sha256": "dd01412170dede008530c5fedfafe0549b5828a896747991038f0aeb089e4c61"
+    },
+    {
+      "id": "b2-2",
+      "level": "B2.2",
+      "referencePages": 92,
+      "renderedPages": 86,
+      "qrDecoded": 96,
+      "internalPdfLinks": 83,
+      "pdf": "course-books/b2-2-0247fab86db3.pdf",
+      "sha256": "0247fab86db335e3b54474d4b3de9a4a9496c64886704ebe2d160515d18de2e1"
+    },
+    {
+      "id": "c1-1",
+      "level": "C1.1",
+      "referencePages": 97,
+      "renderedPages": 94,
+      "qrDecoded": 96,
+      "internalPdfLinks": 83,
+      "pdf": "course-books/c1-1-6c6e07e29649.pdf",
+      "sha256": "6c6e07e296499f45a6fe00c71e1ebe3e6577d3b224c4cc4db03b601bfbb881fa"
+    },
+    {
+      "id": "c1-2",
+      "level": "C1.2",
+      "referencePages": 97,
+      "renderedPages": 94,
+      "qrDecoded": 96,
+      "internalPdfLinks": 83,
+      "pdf": "course-books/c1-2-753233a1ce3c.pdf",
+      "sha256": "753233a1ce3c27cca1d4bdfb46344cbfee5067bb28de43df1b8ffa4aa4c3c7c3"
+    },
+    {
+      "id": "c2-1",
+      "level": "C2.1",
+      "referencePages": 97,
+      "renderedPages": 94,
+      "qrDecoded": 96,
+      "internalPdfLinks": 83,
+      "pdf": "course-books/c2-1-5394c1399b56.pdf",
+      "sha256": "5394c1399b56af3d7d32a2ac6ae31e1e9f0017d37257f40912003b55d5fcb156"
+    },
+    {
+      "id": "c2-2",
+      "level": "C2.2",
+      "referencePages": 100,
+      "renderedPages": 94,
+      "qrDecoded": 96,
+      "internalPdfLinks": 83,
+      "pdf": "course-books/c2-2-ad8b48d916be.pdf",
+      "sha256": "ad8b48d916be03212b22174197a77e6c66a20937e4b232c54ff9da2b1e93d427"
+    }
+  ],
+  "checks": {
+    "projectBuild": "passed",
+    "projectTests": {
+      "passed": 159,
+      "failed": 0
+    },
+    "media": "passed",
+    "isolatedSqliteSyncAndSummary": "passed",
+    "browser": "Chromium desktop 1440 px and mobile 390 px",
+    "verifiedBrowser": [
+      "All 11 book tables of contents",
+      "All 11 PDF HTTP ranges",
+      "Arabic and English",
+      "Grammar and lesson round-trip",
+      "Existing pattern progress",
+      "Self-reported lesson completion",
+      "PDF preview",
+      "Offline book file and cold reload",
+      "Removal of current cached edition"
+    ],
+    "itemKeyStructure": {
+      "passed": 2320
+    },
+    "editorialAndHumanAuditoryReview": "awaiting review",
+    "productionDeployment": "not started"
+  }
+}

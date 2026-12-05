@@ -1,0 +1,577 @@
+{
+  "edition": "2026.12-rc1",
+  "editionDate": "2026-12-05",
+  "origin": "https://learn-english.yem1.com/",
+  "status": "awaiting_human_review",
+  "scheduleDays": [
+    1,
+    3,
+    7,
+    14
+  ],
+  "order": [
+    "pre-a1",
+    "a1",
+    "a2",
+    "b1-1",
+    "b1-2",
+    "b2-1",
+    "b2-2",
+    "c1-1",
+    "c1-2",
+    "c2-1",
+    "c2-2"
+  ],
+  "scales": {
+    "reading": "Overall reading comprehension",
+    "listening": "Overall oral comprehension",
+    "writing": "Overall written production",
+    "speaking": "Overall oral production",
+    "interaction": "Overall oral interaction",
+    "mediation": "Relaying specific information / Processing text"
+  },
+  "dialogueBridges": {
+    "FND-08": [
+      "new-neighbor",
+      "Pick out the two names, then greet a new neighbor.",
+      "التقط الاسمين ثم حيِّ جارًا جديدًا."
+    ],
+    "A1-12": [
+      "find-the-platform",
+      "Ask for a different platform and repeat the directions.",
+      "اسأل عن رصيف آخر وأعد التعليمات."
+    ],
+    "A2-03": [
+      "missed-bus",
+      "Say why they missed the bus and which alternative they choose.",
+      "اذكر سبب فوات الحافلة والبديل الذي اختاروه."
+    ],
+    "A2-08": [
+      "rainy-picnic",
+      "Find both backup plans. Say when each one applies.",
+      "حدّد الخطتين البديلتين والشرط المناسب لكل منهما."
+    ],
+    "A2-20": [
+      "delay-announcement",
+      "Pass on the new platform and ticket instructions to a late passenger.",
+      "انقل تعليمات الرصيف والتذكرة إلى مسافر متأخر."
+    ],
+    "A2-31": [
+      "workshop-choices",
+      "Say what each person agrees to after the objection.",
+      "وضّح ما وافق عليه كل شخص بعد الاعتراض."
+    ],
+    "B11-11": [
+      "a-new-routine",
+      "Retell the change in routine and propose another small change.",
+      "أعد سرد تغيّر الروتين واقترح تغييرًا صغيرًا آخر."
+    ],
+    "B11-31": [
+      "delay-announcement",
+      "Brief a passenger who missed the announcement. Include both the change and the next action.",
+      "أبلغ مسافرًا لم يسمع الإعلان بالتغيير والخطوة التالية."
+    ],
+    "B12-04": [
+      "if-we-had-called",
+      "Explain two actions the speakers could have taken and their likely consequences.",
+      "اشرح إجراءين كان يمكن اتخاذهما ونتيجتيهما المحتملتين."
+    ],
+    "B12-17": [
+      "team-options",
+      "Identify the eventual compromise, then propose an option for a venue without internet.",
+      "حدّد الحل التوافقي ثم اقترح بديلًا لمكان بلا إنترنت."
+    ],
+    "B21-04": [
+      "interview-feedback",
+      "Distinguish the original mistake, the unrealized alternative and the new routine.",
+      "ميّز الخطأ والبديل الذي لم يحدث والعادة الجديدة."
+    ],
+    "B21-08": [
+      "testing-assumptions",
+      "Say what observation rules out the first explanation. Suggest a follow-up test.",
+      "اذكر الملاحظة التي تستبعد التفسير الأول واقترح اختبارًا لاحقًا."
+    ],
+    "B22-01": [
+      "competing-priorities",
+      "Identify the concession and the action the speakers agree to take first.",
+      "حدّد التنازل والإجراء الذي اتفق المتحدثون على اتخاذه أولًا."
+    ],
+    "B22-22": [
+      "supporting-a-claim",
+      "Distinguish the example from evidence that could test the claim.",
+      "ميّز المثال من الدليل الذي يمكنه اختبار الادعاء."
+    ],
+    "C11-18": [
+      "testing-assumptions",
+      "Recast the exchange as an incident note. State what the test rules out and what the team has only inferred.",
+      "حوّل الحوار إلى مذكرة واقعة تبيّن ما يستبعده الاختبار وما استنتجه الفريق فقط."
+    ],
+    "C12-21": [
+      "team-options",
+      "Summarize the disagreement for a new team member and explain what problem the compromise still leaves open.",
+      "لخّص الخلاف لعضو جديد وبيّن المشكلة التي ما زال الحل التوافقي يتركها مفتوحة."
+    ],
+    "C21-19": [
+      "if-we-had-called",
+      "List the assumptions behind the counterfactual. Write a competing account in which calling would still not have saved the meeting.",
+      "اذكر افتراضات الشرط المخالف للواقع. اكتب رواية أخرى لن يمنع فيها الاتصال فوات الاجتماع."
+    ],
+    "C22-17": [
+      "supporting-a-claim",
+      "Transfer the checklist proposal to a different field. Preserve the comparison and identify an assumption that might fail in the new field.",
+      "انقل اقتراح قائمة التحقق إلى مجال آخر مع الحفاظ على المقارنة وبيان افتراض قد لا يصح هناك."
+    ]
+  },
+  "grammar": {
+    "FND-04": [
+      "imperatives"
+    ],
+    "FND-13": [
+      "demonstratives",
+      "possessive"
+    ],
+    "FND-16": [
+      "there",
+      "prepositions-basic-relation"
+    ],
+    "FND-18": [
+      "time-place"
+    ],
+    "FND-20": [
+      "can"
+    ],
+    "FND-23": [
+      "can"
+    ],
+    "A1-01": [
+      "be"
+    ],
+    "A1-02": [
+      "be",
+      "short-answers"
+    ],
+    "A1-03": [
+      "basic-questions"
+    ],
+    "A1-04": [
+      "imperatives"
+    ],
+    "A1-05": [
+      "possessive"
+    ],
+    "A1-06": [
+      "possessive",
+      "demonstratives"
+    ],
+    "A1-07": [
+      "plural"
+    ],
+    "A1-08": [
+      "adjective-order-basic"
+    ],
+    "A1-09": [
+      "there"
+    ],
+    "A1-10": [
+      "prepositions-basic-relation"
+    ],
+    "A1-13": [
+      "simple-present"
+    ],
+    "A1-14": [
+      "basic-questions"
+    ],
+    "A1-15": [
+      "frequency"
+    ],
+    "A1-16": [
+      "time-place"
+    ],
+    "A1-18": [
+      "some-any"
+    ],
+    "A1-19": [
+      "quantifiers-a2"
+    ],
+    "A1-21": [
+      "can"
+    ],
+    "A1-22": [
+      "verb-patterns"
+    ],
+    "A1-23": [
+      "verb-patterns"
+    ],
+    "A1-25": [
+      "present-now"
+    ],
+    "A1-26": [
+      "present-now",
+      "simple-present"
+    ],
+    "A2-01": [
+      "past-simple"
+    ],
+    "A2-02": [
+      "past-simple"
+    ],
+    "A2-03": [
+      "past-simple"
+    ],
+    "A2-05": [
+      "future-arrangement"
+    ],
+    "A2-06": [
+      "will-future"
+    ],
+    "A2-07": [
+      "future-arrangement"
+    ],
+    "A2-08": [
+      "condition-one"
+    ],
+    "A2-09": [
+      "comparison-basic"
+    ],
+    "A2-10": [
+      "comparison-basic"
+    ],
+    "A2-14": [
+      "should"
+    ],
+    "A2-15": [
+      "have-to-must"
+    ],
+    "A2-17": [
+      "embedded"
+    ],
+    "A2-21": [
+      "have-to-must"
+    ],
+    "A2-25": [
+      "perf-experience"
+    ],
+    "A2-26": [
+      "past-simple",
+      "perf-experience"
+    ],
+    "A2-28": [
+      "perf-experience"
+    ],
+    "B11-02": [
+      "past-continuous"
+    ],
+    "B11-03": [
+      "past-perfect"
+    ],
+    "B11-05": [
+      "perf-experience"
+    ],
+    "B11-06": [
+      "perf-cont"
+    ],
+    "B11-08": [
+      "perf-cont"
+    ],
+    "B11-11": [
+      "used-to"
+    ],
+    "B11-15": [
+      "verb-meaning-change"
+    ],
+    "B11-17": [
+      "embedded"
+    ],
+    "B11-21": [
+      "relative-defining"
+    ],
+    "B11-23": [
+      "relative-defining"
+    ],
+    "B11-27": [
+      "despite"
+    ],
+    "B12-01": [
+      "condition-one"
+    ],
+    "B12-02": [
+      "condition-second"
+    ],
+    "B12-04": [
+      "third-condition"
+    ],
+    "B12-05": [
+      "reported"
+    ],
+    "B12-06": [
+      "reported-questions"
+    ],
+    "B12-09": [
+      "passive"
+    ],
+    "B12-10": [
+      "passive"
+    ],
+    "B12-13": [
+      "modals-possibility"
+    ],
+    "B12-14": [
+      "deduction"
+    ],
+    "B12-15": [
+      "deduction"
+    ],
+    "B12-23": [
+      "purpose-link"
+    ],
+    "B21-01": [
+      "mixed"
+    ],
+    "B21-03": [
+      "inverted-conditions"
+    ],
+    "B21-04": [
+      "regret"
+    ],
+    "B21-05": [
+      "deduction"
+    ],
+    "B21-07": [
+      "evidential-passive"
+    ],
+    "B21-10": [
+      "causative"
+    ],
+    "B21-12": [
+      "reduced-relative"
+    ],
+    "B21-13": [
+      "future-perf"
+    ],
+    "B21-14": [
+      "future-perf-cont"
+    ],
+    "B21-16": [
+      "past-habits"
+    ],
+    "B21-19": [
+      "cleft"
+    ],
+    "B22-01": [
+      "concession-advanced"
+    ],
+    "B22-13": [
+      "fronting"
+    ],
+    "B22-14": [
+      "participle"
+    ],
+    "B22-16": [
+      "nominalisation"
+    ],
+    "B22-23": [
+      "modal-hedging"
+    ],
+    "C11-01": [
+      "modal-hedging"
+    ],
+    "C11-04": [
+      "mixed"
+    ],
+    "C11-05": [
+      "negative-inversion"
+    ],
+    "C11-06": [
+      "cleft"
+    ],
+    "C11-08": [
+      "ellipsis"
+    ],
+    "C12-04": [
+      "cleft"
+    ],
+    "C12-06": [
+      "nominalisation"
+    ],
+    "C21-05": [
+      "pseudo-cleft"
+    ],
+    "C21-06": [
+      "inversion-advanced"
+    ],
+    "C21-07": [
+      "coordination-ambiguity"
+    ],
+    "C21-15": [
+      "parallel"
+    ],
+    "C21-19": [
+      "mixed"
+    ],
+    "C22-06": [
+      "parallel"
+    ]
+  },
+  "sourceCorrections": {
+    "6": "In this example, was links the subject to a description of a past situation. The sentence does not describe a completed action.",
+    "9": "Want here expresses a present desire. The simple present does not make this a habitual action.",
+    "16": "I came states a past event. To thank you is an infinitival clause explaining the purpose of coming.",
+    "22": "It is anticipatory in find it difficult to express myself. It points forward to the activity evaluated as difficult.",
+    "301": "The comparison here is about the same age as, followed by the comparison standard you. It is not the bare adjective frame as old as.",
+    "712": "In this example, What if followed by a present-tense clause asks about a possible consequence. Past forms can also occur when the speaker treats a possibility as remote.",
+    "825": "Look at is an imperative here. On the wall can attach to picture and identify which picture to look at; the phrase does not describe where to stand.",
+    "1028": "Remember is imperative. What I told you can be analyzed here as a fused relative (the things I told you), functioning as the complement of remember.",
+    "1034": "For us to think about modifies things. About has a gap interpreted as things. The clause identifies the things under consideration, rather than the purpose of their existence."
+  },
+  "patternBridges": {
+    "FND-06": [
+      113,
+      114,
+      103
+    ],
+    "FND-07": [
+      103,
+      null,
+      103
+    ],
+    "FND-08": [
+      null,
+      103
+    ],
+    "FND-09": [
+      null,
+      105
+    ],
+    "FND-10": [
+      null,
+      104
+    ],
+    "FND-11": [
+      104,
+      104
+    ],
+    "FND-12": [
+      104,
+      5
+    ],
+    "FND-13": [
+      5,
+      102,
+      104
+    ],
+    "FND-14": [
+      5
+    ],
+    "FND-15": [
+      103,
+      null,
+      104
+    ],
+    "FND-16": [
+      null,
+      104,
+      117
+    ],
+    "FND-17": [
+      null,
+      9022
+    ],
+    "FND-18": [
+      9019
+    ],
+    "FND-19": [
+      111,
+      112
+    ],
+    "FND-21": [
+      105,
+      105
+    ],
+    "FND-22": [
+      107,
+      109
+    ],
+    "FND-23": [
+      4
+    ],
+    "FND-24": [
+      103,
+      109
+    ],
+    "A1-01": [
+      103,
+      103,
+      114
+    ],
+    "A1-05": [
+      105
+    ],
+    "A1-09": [
+      117,
+      118
+    ],
+    "A1-15": [
+      9023
+    ],
+    "A1-17": [
+      null,
+      null,
+      109
+    ],
+    "A1-20": [
+      null,
+      4,
+      4
+    ],
+    "A1-22": [
+      111
+    ],
+    "A1-23": [
+      107,
+      1,
+      3
+    ],
+    "A1-24": [
+      6
+    ],
+    "A1-26": [
+      9023
+    ],
+    "A1-28": [
+      104
+    ],
+    "A1-29": [
+      109
+    ],
+    "A1-30": [
+      105,
+      4
+    ],
+    "A1-31": [
+      null,
+      13
+    ],
+    "A2-17": [
+      12,
+      null,
+      10
+    ],
+    "A2-18": [
+      3
+    ],
+    "A2-21": [
+      2,
+      13
+    ],
+    "B11-04": [
+      9
+    ],
+    "B11-07": [
+      8
+    ],
+    "B11-31": [
+      null,
+      13
+    ]
+  }
+}

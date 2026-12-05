@@ -9,6 +9,7 @@ module.exports=[
  "course-purpose-prompts.js",
  "reference-purpose-context.js",
  "purpose-experience.js",
+ "course-books-ui.js",
  "app.js",
  "structure-rules.js",
  "learning-practice.js",

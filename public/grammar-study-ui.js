@@ -11,6 +11,7 @@ function loadGrammarStudy(){
 
 function grammarStudyMarkup(row){
  return `<div data-grammar-main="${H(row.id)}">${advancedExample(row)}</div>
+  <div data-course-rule-links></div>
   <details class="grammar-study-more" data-grammar-more="${H(row.id)}">
    <summary data-no-instant-lookup>${T('الصيغ والاستثناءات وأمثلة إضافية','Forms, exceptions and more examples')}</summary>
    <div class="grammar-study-content"></div>
@@ -20,6 +21,8 @@ function grammarStudyMarkup(row){
 async function prepareGrammarExamples(card){
  const host=card.querySelector('[data-grammar-main]');
  if(!host||host.dataset.ready)return;
+ const links=card.querySelector('[data-course-rule-links]');
+ if(links)addCourseBookRuleLinks(links,host.dataset.grammarMain);
  const units=await loadGrammarStudy();
  if(!units||!host.isConnected)return;
  const example=units[host.dataset.grammarMain].evidence[0];

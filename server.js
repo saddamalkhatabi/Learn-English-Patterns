@@ -3,7 +3,7 @@ const {previewHTML}=require('./share-preview.cjs');
 const {createGzip}=require('node:zlib');
 const {pipeline}=require('node:stream');
 const ROOT=path.resolve(__dirname,'public');
-const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg','.zip':'application/zip'};
+const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg','.zip':'application/zip','.pdf':'application/pdf'};
 const jpegCache=new Map(),jpegPending=new Map();
 async function jpegVersion(file,stat){
  const key=file+'|'+stat.mtimeMs;

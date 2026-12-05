@@ -27,6 +27,7 @@ function ideaPracticeButton(id){
 }
 function pageFromHash(){
  if(location.hash==='#lab')history.replaceState(history.state,'','#scene-studio');
+ if(courseBooksRoute())return 'advanced';
  const key=location.hash.slice(1);
  return labels[key]?key:'home';
 }

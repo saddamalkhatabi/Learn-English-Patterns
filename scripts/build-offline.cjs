@@ -68,6 +68,13 @@ for(const entries of Object.values(require('../public/song-study.json'))){
 }
 const plan=require('../production/plans/expansion-all-153.json');for(const file of plan.manifest_paths)add(JSON.parse(fs.readFileSync(file)).sentences,sets.all);
 const media=[...sets.all].sort().map(p=>({path:p,sha256:sha(p),bytes:fs.statSync(path.join(root,p)).size,groups:['course','library','all'].filter(g=>sets[g].has(p))}));
+for(const book of require('../public/course-books.json').books){
+ for(const p of [book.pdf,book.data,book.cover]){
+  const entry={path:p,sha256:sha(p),bytes:fs.statSync(path.join(root,p)).size,groups:[],book:book.id};
+  if(p===book.pdf&&(entry.sha256!==book.sha256||entry.bytes!==book.bytes))throw Error('Course book differs from manifest: '+p);
+  media.push(entry);
+ }
+}
 for(const p of ['icon-192.png','icon-512.png'])if(fs.existsSync(path.join(root,p)))shell.push(p);
 const version=crypto.createHash('sha256').update(JSON.stringify({shell:shell.sort().map(p=>[p,sha(p)]),media,worker:sha('sw.js')})).digest('hex').slice(0,16),build={version,label:'2026.11 · Learn, notice, create'};
 fs.writeFileSync(path.join(root,'app-version.js'),'self.EP_BUILD='+JSON.stringify(build)+';\n');fs.writeFileSync(path.join(root,'app-version.json'),JSON.stringify(build,null,2)+'\n');
