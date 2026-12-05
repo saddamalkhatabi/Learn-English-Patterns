@@ -67,7 +67,7 @@ function homeAchievement(){
 
 const homeServices=[
  ['creative','الممارسات الإبداعية','Creative practice','اختر جملة الصورة، ثم جرّب قولها من الذاكرة.','Match a photo to a sentence, then try saying it from memory.','assets/scenes/conversations/life-a-new-routine-1.webp'],
- ['library','تعلّم الأنماط','Pattern lessons','افهم القاعدة وطبّقها خطوة بخطوة.','Understand a structure and practise it step by step.'],
+ ['library','تعلّم الأنماط','Pattern lessons','افهم القاعدة وطبّقها خطوة بخطوة.','Understand a structure and practise it step by step.','assets/scenes/idea-lab/study-01.webp'],
  ['coach','الاستماع والتدريب','Listen & practise','اختر مسارًا واستمع إلى أمثلته وشرح قواعده.','Choose a route and hear its examples and rules.'],
  ['songs','تعلّم الأنماط بالأغاني','Learn patterns with songs','استمع إلى الأغاني وتابع الكلمات المتزامنة، ثم ردّد الأنماط المميّزة.','Follow the synced lyrics as you listen, then sing the highlighted patterns.'],
  ['scene-studio','مكتبة الصور الذكية','Smart photo library','استمع إلى مفردات الصورة، وصف ما تراه، أو تدرّب على حوار من المشهد.','Hear the words in a photo, describe what you see, or practise a scene dialogue.'],
@@ -75,39 +75,37 @@ const homeServices=[
  ['dialogues','المحادثات','Conversations','استمع إلى حوارات بصوتين وتابع النص والمشهد.','Listen to two voices and follow the transcript and scene.'],
  ['comparisons','المقارنات','Comparisons','ميّز الصيغ المتشابهة بالأمثلة والشرح.','Tell similar structures apart with examples and explanations.'],
  ['vocabulary','أطلس المفردات والعبارات','Words & phrases atlas','ابحث بالكلمة ونوعها، وتتبّع ظهورها في الصور والجمل والمحادثات.','Find a word by type and explore its scenes, sentences and conversations.'],
+ ['purposes','أغراض التعبير','Communicative purposes','اختر ما تريد التعبير عنه، وتدرّب بالجمل والأنماط المناسبة.','Choose what you want to express and practise useful sentences and patterns.','assets/scenes/conversations/life-book-recommendation-1.webp'],
 ];
 
 home=function(){
  const lesson=homeNextLesson();
  courseBooksManifest().then(({books})=>{
   const covers=$('[data-home-curriculum-covers]');
-  if(covers && books.length>=3) covers.innerHTML=[books[0],books[Math.floor(books.length/2)],books[books.length-1]]
-   .map(book=>`<img src="${H(book.cover)}" width="600" height="850" loading="lazy" decoding="async" alt="">`).join('');
+  if(covers) covers.innerHTML=books.map(book=>`<img src="${H(book.cover)}" width="600" height="850" decoding="async" alt="">`).join('');
  }).catch(()=>{});
- return head(T('تعلّم الإنجليزية من خلال الأنماط','Learn English through patterns'),
-  T('افهم تركيب الجملة، واسمعه في موقف حقيقي، ثم استخدمه لتعبّر عن فكرتك.','Understand how a sentence is built, hear it in context, then use it to express your own idea.'))+
-  `<section class="ep-home-hero">
-   <div class="ep-home-copy"><span class="eyebrow">ENGLISH PATTERNS</span>
-    <h2>${T('افهم النمط.<br><em>واصنع عبارتك.</em>','Notice the pattern.<br><em>Make it yours.</em>')}</h2>
-    <p>${T('لاحظ الجزء الأحمر. غيّر ما حوله لتقول شيئًا جديدًا.','Notice the words in red. Change what comes around them to say something new.')}</p>
-    <div class="buttonrow">${lesson?`<button class="primary" onclick="openLesson(${lesson.id},${lesson.stage||0})">${lesson.resume?T('أكمل درسك','Continue your lesson'):T('ابدأ بنمط واحد','Start with one pattern')} ←</button>`:''}
-    <button class="secondary" onclick="$('#home-services').scrollIntoView({block:'start'})">${T('استكشف الخدمات','Explore learning tools')} ↓</button>
-    <a class="secondary" href="#advanced">${T('الدورات والكتب','Courses and books')}</a></div>
-   </div><div class="ep-home-image home-hero-photo"><img src="assets/scenes/idea-lab/study-01.webp" width="500" height="300" alt="">
-    <div class="ep-image-caption" lang="en" dir="ltr"><b class="pattern-form">I want to</b> learn something new.</div></div>
-  </section>
-  <a class="home-curriculum" href="#advanced">
-   <div><h2>${T(...EPAdvancedReference.pathTitle)}</h2>
-    <p>${T('11 دورة مع كتبها وتمارينها ومحادثاتها، من Pre-A1 إلى C2.2.','11 courses with books, exercises and conversations, from Pre-A1 to C2.2.')}</p>
-    <span class="home-curriculum-action">${T('استعرض الدورات والكتب','Explore courses and books')} ↗</span></div>
-   <div class="home-curriculum-covers" data-home-curriculum-covers aria-hidden="true"></div>
-  </a>
-  <section id="home-achievement" class="home-achievement panel">${homeAchievement()}</section>
-  <section id="home-services"><div class="sectionhead"><h2>${T('اختر كيف تتمرّن','Choose how to practise')}</h2><a class="secondary" href="#purposes">${T('أغراض التعبير','Communicative purposes')} ↗</a></div>
-   <div class="home-services">${homeServices.map(([route,ar,en,arDesc,enDesc,photo])=>
+ return `<div class="home-directory-heading"><h1>${T('تعلّم الإنجليزية من خلال الأنماط','Learn English through patterns')}</h1>
+  ${lesson?`<button type="button" class="primary" onclick="openLesson(${lesson.id},${lesson.stage||0})">${lesson.resume?T('أكمل درسك','Continue your lesson'):T('ابدأ بنمط واحد','Start with one pattern')} ↗</button>`:''}
+ </div>
+ <section id="home-services" aria-label="${T('خدمات التعلّم','Learning services')}">
+  <div class="home-featured-services">
+   <a class="home-service home-featured home-curriculum" href="${courseBooksRoot}">
+    <div class="home-feature-art home-curriculum-covers" data-home-curriculum-covers aria-hidden="true"></div>
+    <div class="home-feature-copy"><h2>${T('المنهج والكتب','Curriculum and books')}</h2>
+     <p>${T('11 دورة مع كتبها ودروسها، من','11 courses with books and lessons, from')} <bdi>Pre-A1</bdi> ${T('إلى','to')} <bdi>C2.2</bdi>.</p></div>
+   </a>
+   <a class="home-service home-featured home-grammar" href="${courseGrammarRoot}">
+    <div class="home-feature-art home-grammar-art" aria-hidden="true"><img src="assets/home/library.webp" width="780" height="520" alt="">
+     <span class="home-grammar-levels" dir="ltr">${EPAdvancedReference.levels.map(level=>`<bdi>${H(level)}</bdi>`).join('')}</span></div>
+    <div class="home-feature-copy"><h2>${T('مستويات القواعد','Grammar levels')}</h2>
+     <p>${T('شرح وتمارين واختبارات من','Rules, practice and tests from')} <bdi>A1</bdi> ${T('إلى','to')} <bdi>C2</bdi>.</p></div>
+   </a>
+  </div>
+  <div class="home-services">${homeServices.map(([route,ar,en,arDesc,enDesc,photo])=>
     `<a class="home-service" href="#${route}"><img src="${photo||'assets/home/'+route+'.webp'}" width="780" height="520" loading="lazy" alt="">
-     <div><h3>${T(ar,en)}</h3><p>${T(arDesc,enDesc)}</p><span class="textlink">${T('افتح','Open')} ↗</span></div></a>`
+     <div><h2>${T(ar,en)}</h2><p>${T(arDesc,enDesc)}</p></div></a>`
    ).join('')}</div>
-  </section>`;
+ </section>
+ <section id="home-achievement" class="home-achievement panel">${homeAchievement()}</section>`;
 };
 if(page==='home')render();

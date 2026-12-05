@@ -22,8 +22,8 @@ shell.push(...fs.readdirSync(path.join(root,'vendor')).filter(name=>/\.css$/.tes
 const pdfViewerDir=fs.readdirSync(path.join(root,'vendor')).find(name=>/^pdfjs-\d+\.\d+\.\d+$/.test(name));
 if(!pdfViewerDir)throw Error('Missing PDF.js viewer');
 const pdfViewer='vendor/'+pdfViewerDir;
-const pdfViewerAssets=['build/pdf.mjs','build/pdf.worker.mjs','build/pdf.renderer.mjs',
- 'web/viewer.html','web/viewer.mjs','web/viewer.css','web/locale/locale.json','web/locale/ar/viewer.ftl','web/locale/en-US/viewer.ftl'];
+const pdfViewerAssets=['build/pdf.js','build/pdf.worker.js','build/pdf.renderer.js',
+ 'web/viewer.html','web/viewer.js','web/viewer.css','web/locale/locale.json','web/locale/ar/viewer.ftl','web/locale/en-US/viewer.ftl'];
 for(const dir of ['web/images','web/standard_fonts','web/iccs','web/wasm']){
  for(const item of fs.readdirSync(path.join(root,pdfViewer,dir),{withFileTypes:true})){
   if(item.isFile() && !/^LICENSE|^quickjs-/.test(item.name))pdfViewerAssets.push(`${dir}/${item.name}`);

@@ -75,7 +75,7 @@ test('the structured course offers all six levels in order beside the pattern le
  });
  runInContext(readFileSync(require.resolve('../public/advanced-reference-ui.js'),'utf8'),context);
  const page=context.advancedHubHTML();
- assert(page.includes(reference.pathTitle[0]));
+ assert.match(page,/مستويات القواعد/);
  assert.match(page,/href="#library"/);
  assert.deepEqual([...page.matchAll(/data-course-level="([^"]+)"/g)].map(match=>match[1]),content.levels);
  assert.equal(new Set([...page.matchAll(/data-advanced-service="([^"]+)"/g)].map(match=>match[1])).size,15);

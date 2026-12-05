@@ -99,7 +99,7 @@ function advancedReviewPage(){
 }
 function advancedPageHTML(){
  const section=advancedSection();
- if(section==='hub')return courseBookNav(false)+advancedHubHTML();
+ if(section==='hub')return coursePathHero()+advancedHubHTML();
  const header=courseBookNav(false)+advancedServiceHeader(section);
  if(advancedReferenceService(section))return header+'<div id="advanced-reference-host"></div>';
  return `${header}<div id="advanced-panel">
@@ -367,8 +367,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   const bookRoute=courseBooksRoute();
   const overview=advancedSection()==='hub' && ['#advanced',courseBooksRoot].includes(location.hash);
   if(overview || bookRoute?.id || bookRoute?.invalid){
-   $('#app').innerHTML=courseBookNav(true)+'<div id="course-books-host" class="stack" tabindex="-1"><p role="status">'+
-    T('جارٍ تحميل الكتب…','Loading books…')+'</p></div>'+(overview?`<div id="course-grammar-overview">${advancedHubHTML(true)}</div>`:'');
+   $('#app').innerHTML=(overview?coursePathHero():courseBookNav(true))+'<div id="course-books-host" class="stack" tabindex="-1"><p role="status">'+
+    T('جارٍ تحميل الكتب…','Loading books…')+'</p></div>'+(overview?`<div id="course-grammar-overview">${advancedHubHTML()}</div>`:'');
    paintCourseBooks($('#course-books-host'),bookRoute || {});
    EP.decorate();
    return;

@@ -1,1 +1,1 @@
-self.EP_BUILD={"version":"636e0f27ad3c5345","label":"2026.11 · Learn, notice, create"};
+self.EP_BUILD={"version":"99492e293f4224cd","label":"2026.11 · Learn, notice, create"};

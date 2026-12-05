@@ -61,6 +61,19 @@ function courseBookNav(books) {
  </nav>`;
 }
 
+function coursePathHero() {
+ return `<section class="advanced-library-hero course-path-hero" aria-labelledby="course-path-heading">
+  <div><h1 id="course-path-heading">${T(...EPAdvancedReference.pathTitle)}</h1>
+   <p>${T('تابع الدروس والكتب عبر 11 دورة، أو اختر مستواك في القواعد وانتقل إلى الشرح والتمارين والاختبارات.','Follow the lessons and books across 11 courses, or choose a grammar level to study rules, practise and take tests.')}</p>
+   <div class="buttonrow" data-no-instant-lookup>
+    <a class="primary" href="${courseBooksRoot}" data-course-library>${T('المنهج والكتب','Curriculum and books')}</a>
+    <a class="secondary" href="${courseGrammarRoot}" data-course-grammar>${T('مستويات القواعد','Grammar levels')}</a>
+   </div>
+  </div>
+  <img src="assets/home/vocabulary.webp" width="480" height="260" alt="" decoding="async">
+ </section>`;
+}
+
 function courseBookLink(id, label, fromShare = false) {
  const base = fromShare ? './' : '';
  return `<a href="${base}${courseBooksRoot}/${H(id)}">${H(label)}</a>`;
@@ -94,8 +107,7 @@ function courseBooksLibrary(books, review) {
  });
  return `<section aria-labelledby="course-books-heading">
   <div class="course-books-intro">
-   <h1 tabindex="-1" id="course-books-heading">${T('الكتب والمنهج الدراسي','Books and curriculum')}</h1>
-   <p>${T(`${books.length} دورة من البداية إلى المستوى المتقدّم. اختر كتابك وانتقل من صفحاته إلى الدروس والمحادثات والتمارين.`,`${books.length} courses from beginner to advanced. Choose a book and move from its pages to the lessons, conversations and exercises.`)}</p>
+   <h2 tabindex="-1" id="course-books-heading">${T('الكتب والمنهج الدراسي','Books and curriculum')}</h2>
    <small>${courseBookEditionNotice(review)}</small>
   </div>
   ${current ? `<p>${T('استئناف آخر درس','Resume last lesson')} · ${courseBookLink(current.id,T(current.titleAr,current.title))}</p>` : ''}
@@ -107,7 +119,7 @@ function courseBooksLibrary(books, review) {
    return `<article class="panel course-book-card">
     <img src="${H(book.cover)}" width="600" height="850" loading="lazy" alt="">
     <div><bdi class="course-book-level">${H(book.level)}</bdi>
-    <h2>${courseBookLink(book.id,T(book.titleAr,book.title))}</h2>
+    <h3>${courseBookLink(book.id,T(book.titleAr,book.title))}</h3>
     <small>${T(`${members.length} درسًا · ${book.pages} صفحة`,`${members.length} lessons · ${book.pages} pages`)}</small>
     ${practiced ? `<small>${T(`أكملت ${practiced} من ${members.length} بالتقييم الذاتي`,`Self-reported completion ${practiced} of ${members.length}`)}</small>` : ''}
     </div>
@@ -300,12 +312,13 @@ async function manageCourseBookOffline(button) {
 
 document.addEventListener('click',event=>{
  if (event.target.closest?.('[data-course-rule-links] a')) event.target.closest('dialog')?.close();
- const grammar = event.target.closest?.('[data-course-grammar]');
- const grammarHeading = grammar && $('#course-books-heading') && $('#course-grammar-overview [data-advanced-heading]');
- if (grammar && grammarHeading && unmodifiedLinkClick(event)) {
+ const shortcut = event.target.closest?.('[data-course-library], [data-course-grammar]');
+ const heading = shortcut?.hasAttribute('data-course-library') ? $('#course-books-heading') :
+  shortcut && (location.hash===courseGrammarRoot || $('#course-books-heading')) && $('#advanced-course-title');
+ if (heading && unmodifiedLinkClick(event)) {
   event.preventDefault();
-  grammarHeading.focus({preventScroll:true});
-  grammarHeading.closest('section').scrollIntoView({block:'start'});
+  heading.focus({preventScroll:true});
+  heading.scrollIntoView({block:'start'});
  }
  const button = event.target.closest?.('button');
  if (!button) return;

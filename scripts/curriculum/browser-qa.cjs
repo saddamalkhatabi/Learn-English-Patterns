@@ -23,6 +23,14 @@ async function until(check, label) {
 }
 async function main() {
  const app = createServer({publicOrigin:'https://learn-english.yem1.com/'});
+ let viewerUnavailable=false;
+ const [serve]=app.listeners('request');
+ app.off('request',serve);
+ app.on('request',(request,response)=>{
+  if(viewerUnavailable && /^\/vendor\/pdfjs-[^/]+\/web\/viewer\.html\?/.test(request.url)) {
+   response.writeHead(404,{'Content-Type':'text/html'}).end('<p>Viewer unavailable</p>');
+  } else serve(request,response);
+ });
  app.listen(0,'127.0.0.1');
  await once(app,'listening');
  const base = 'http://127.0.0.1:'+app.address().port+'/';
@@ -83,11 +91,18 @@ async function main() {
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
   await go(base+'#home');
   await ready('.home-curriculum-covers img');
-  assert.equal(await evaluate('document.querySelectorAll(".home-curriculum-covers img").length'),3);
+  assert.equal(await evaluate('document.querySelectorAll(".home-curriculum-covers img").length'),11);
+  assert.equal(await evaluate('document.querySelectorAll(".home-grammar-levels bdi").length'),6);
+  assert.ok(await evaluate('$("#home-services").getBoundingClientRect().bottom < $("#home-achievement").getBoundingClientRect().top'));
+  await click('.home-grammar');
+  await waitForPage('#advanced/grammar','.advanced-service-grid');
+  await switchTo('#home');
+  await waitForPage('#home','.home-curriculum-covers img');
   await screenshot('home-curriculum-desktop');
   await click('.home-curriculum');
-  await waitForPage('#advanced','.course-book-card');
+  await waitForPage('#advanced/books','.course-book-card');
   assert.equal(await evaluate('document.querySelectorAll(".course-book-card").length'),11);
+  assert.ok(await evaluate('$(".course-path-hero").getBoundingClientRect().bottom < $("#course-books-host").getBoundingClientRect().top'));
   assert.ok(await evaluate('$("#course-books-host").getBoundingClientRect().bottom < $("#course-grammar-overview").getBoundingClientRect().top'));
   await screenshot('library-desktop');
   await until(()=>evaluate('Boolean(navigator.serviceWorker.controller)'), 'service worker control');
@@ -97,6 +112,8 @@ async function main() {
   await until(()=>evaluate(`${viewer}.document.documentElement.lang==='ar' && ${viewer}.document.documentElement.dir==='rtl' && ${viewer}.document.querySelector('#zoomInButton').title==='قرّب'`),'Arabic PDF controls');
   await screenshot('reader-desktop');
   await click('[data-pdf-close]');
+  await click('[data-course-library]');
+  assert.ok(await evaluate('document.activeElement.matches("#course-books-heading")'));
   await click('[data-course-grammar]');
   assert.ok(await evaluate('document.activeElement.matches("#course-grammar-overview [data-advanced-heading]")'));
   await click('[data-course-level="A1"]');
@@ -106,8 +123,32 @@ async function main() {
   await waitForPage('#advanced','.course-book-card');
   await switchTo('#advanced/grammar');
   await waitForPage('#advanced/grammar','.advanced-service-grid');
-  await click('.course-books-nav a[href="#advanced/books"]');
+  await click('[data-course-library]');
   await waitForPage('#advanced/books','.course-book-card');
+  await call('Network.setBypassServiceWorker',{bypass:true});
+  viewerUnavailable=true;
+  const inlinePreview=await evaluate('navigator.pdfViewerEnabled!==false');
+  await click('.course-book-card [data-course-preview]');
+  if(inlinePreview){
+   await until(()=>evaluate('$(".pdf-reader iframe").src.startsWith("blob:")'),'native PDF fallback');
+   assert.equal(await evaluate('$(".pdf-reader iframe").src.split("#")[1]'),'page=1');
+   assert.equal(await evaluate('fetch($(".pdf-reader iframe").src).then(r=>r.blob()).then(b=>b.slice(0,5).text())'),'%PDF-');
+  } else {
+   await until(()=>evaluate('$(".pdf-reader-status").textContent.includes("الملف متاح")'),'native file actions');
+  }
+  await click('[data-pdf-close]');
+  await evaluate(`(() => {
+   const missing=document.createElement('a');
+   missing.href='course-books/missing-book.pdf';
+   document.body.append(missing);
+   missing.click();
+   missing.remove();
+  })()`);
+  await until(()=>evaluate('$(".pdf-reader-status").textContent.includes("تعذّر الوصول إلى ملف PDF")'),'missing PDF status');
+  assert.ok(await evaluate('$(".pdf-reader iframe").hidden'));
+  await click('[data-pdf-close]');
+  viewerUnavailable=false;
+  await call('Network.setBypassServiceWorker',{bypass:false});
   await switchTo('#advanced/books/FND-06/talk');
   await waitForPage('#advanced/books/FND-06/talk','.course-dialogue-cards');
   const fndAnchor=books[0].units.flatMap(unit=>unit.lessons).find(row=>row.id==='FND-06').page;
@@ -167,6 +208,10 @@ async function main() {
   assert.equal(await evaluate('document.querySelectorAll("dialog.advanced-dialog[open]").length'),0);
   await evaluate('EP.set("language","en")');
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await switchTo('#home');
+  await waitForPage('#home','.home-curriculum-covers img');
+  assert.ok(await evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth+2'),'Mobile home horizontal overflow');
+  await screenshot('home-curriculum-mobile');
   await switchTo('#advanced/books');
   await waitForPage('#advanced/books','.course-book-card');
   assert.equal(await evaluate('document.querySelector("#course-books-heading").textContent'),'Books and curriculum');
@@ -237,7 +282,7 @@ async function main() {
   await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
   assert.equal(await evaluate(`fetch(${JSON.stringify(pdf)},{cache:"reload"}).then(()=>false,()=>true)`),true);
   assert.deepEqual(errors,[]);
-  console.log('Verified illustrated home entry, default books, grammar levels, PDF.js desktop/mobile, Arabic/English controls, deep page links, zoom, expand/return, all 11 HTTP PDFs and TOCs, conversations, local progress and offline PDF viewing/removal.');
+  console.log('Verified illustrated home services, curriculum and grammar shortcuts, PDF.js desktop/mobile, native fallback and missing-file status, all 11 PDFs/TOCs, conversations, local progress and offline PDF viewing/removal.');
  } finally {
   ws?.close();
   browser.kill();

@@ -1,18 +1,21 @@
 .course-books-nav{display:flex;flex-wrap:wrap;gap:.55rem;margin:0 0 1.2rem}
 .course-books-nav a[aria-current=page]{background:#224c44;color:white;border-color:#224c44}
-.course-books-intro{background:#e9f1df;border:1px solid #d5e4cb;border-radius:1rem;padding:clamp(1rem,3vw,2rem);margin-block-end:1rem}
-.course-books-intro h1{margin:0;font-size:clamp(1.55rem,3.5vw,2.55rem);line-height:1.25}
-.course-books-intro p{margin:.45rem 0 .25rem}
-#course-grammar-overview{margin-top:clamp(2.5rem,7vw,5rem)}
+.course-path-hero{margin-block:.65rem 1.4rem}
+.course-path-hero>div{padding:clamp(1.1rem,3vw,2rem)}
+.course-path-hero img{min-height:0;max-height:15rem}
+.course-books-intro{margin-block:.75rem 1rem}
+.course-books-intro h2{margin:0;font-size:clamp(1.4rem,2.5vw,1.9rem);line-height:1.35}
+#course-books-heading,#advanced-course-title{scroll-margin-top:1rem}
+#course-grammar-overview{margin-top:clamp(2rem,5vw,3.5rem);border-top:1px solid var(--line,#dce5dc);padding-top:.85rem}
 #course-books-host{gap:.75rem}
 #course-books-host>h1,#course-books-host>p{margin-block:.3rem}
 [data-course-status]:empty{display:none}
 .course-books-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:1rem}
 .course-book-card{display:grid;grid-template-columns:clamp(4rem,8vw,5.5rem) minmax(0,1fr);grid-template-rows:1fr auto;gap:.75rem;align-items:start;padding:1rem}
 .course-book-card img{display:block;width:100%;height:auto;border-radius:.4rem}
-.course-book-card h2{margin:.18rem 0;font-size:1.05rem;line-height:1.5}
-.course-book-card h2 a{color:inherit;text-decoration:none}
-.course-book-card h2 a:hover{text-decoration:underline}
+.course-book-card h3{margin:.18rem 0;font-size:1.05rem;line-height:1.5}
+.course-book-card h3 a{color:inherit;text-decoration:none}
+.course-book-card h3 a:hover{text-decoration:underline}
 .course-book-card small{display:block}
 .course-book-level{display:inline-block;color:#195246;background:#e7f0e8;border-radius:.4rem;padding:.05rem .45rem;font-weight:750}
 .course-book-card-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.45rem}
@@ -26,22 +29,8 @@
 .course-book-scene{width:min(100%,15rem);aspect-ratio:1;background-repeat:no-repeat;margin-block:.6rem}
 #course-books-host audio{max-width:100%}
 @media(max-width:490px){
+ .course-path-hero img{max-height:7rem}
  .course-book-actions a,.course-book-actions button{white-space:normal;text-align:start}
-}
-.home-curriculum{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(9rem,1fr);gap:1rem;align-items:center;overflow:hidden;margin-block:0 1.5rem;padding:clamp(1rem,3vw,2.1rem);border:1px solid #b8cdb5;border-radius:1.1rem;color:#fff;background:#1e4a40;text-decoration:none}
-.home-curriculum:is(:hover,:focus-visible){background:#25594b}
-.home-curriculum h2{font-size:clamp(1.25rem,2.6vw,2rem);line-height:1.35;margin:0}
-.home-curriculum p{color:#e5f1e6;margin:.4rem 0 .65rem}
-.home-curriculum-action{display:inline-block;background:#e5f2df;color:#183e31;font-weight:750;border-radius:.5rem;padding:.3rem .75rem}
-.home-curriculum-covers{display:flex;justify-content:center;align-items:center;min-width:0;min-height:7rem;direction:ltr}
-.home-curriculum-covers img{display:block;width:min(32%,7.5rem);height:auto;border-radius:.2rem;box-shadow:0 .45rem 1rem #092d2580}
-.home-curriculum-covers img:first-child{transform:rotate(-9deg) translateX(10%)}
-.home-curriculum-covers img:nth-child(2){position:relative;z-index:1;transform:translateY(-.3rem)}
-.home-curriculum-covers img:last-child{transform:rotate(9deg) translateX(-10%)}
-@media(max-width:560px){
- .home-curriculum{grid-template-columns:1fr;gap:.85rem}
- .home-curriculum-covers{grid-row:1}
- .home-curriculum-covers img{width:min(27%,4.25rem)}
 }
 .course-dialogue-index li,.course-dialogue-cards article{background:#edf5f3;padding:.65rem .8rem;margin:.5rem 0;border-radius:.5rem}
 .course-dialogue-index a{display:inline-block;margin-inline:.35rem}
@@ -60,6 +49,7 @@ dialog.pdf-reader.pdf-reader-expanded[open]{position:fixed;top:0;right:0;bottom:
 .pdf-reader-actions button{padding:.35rem .65rem;min-height:2.5rem}
 .pdf-reader-status{margin:.4rem .8rem}
 .pdf-reader iframe{display:block;flex:1 1 0;width:100%;min-height:0;border:0;background:#e9ece6}
+.pdf-reader iframe[hidden]{display:none}
 @media(max-width:640px){
  .pdf-reader{width:98vw;height:96vh;height:96dvh}
  .pdf-reader-bar{padding:.35rem .55rem}

@@ -45,17 +45,39 @@ def media_index(manifest):
             for entry in manifest['media']}
 
 
-def public_file(site, path):
+def public_file(site, path, *, limit=32768, mime=(), byte_range=None):
     url = urllib.parse.urljoin(site, path) + '?deploy-check=' + uuid.uuid4().hex
     request = urllib.request.Request(url, headers={
         'Cache-Control': 'no-cache',
         'User-Agent': 'English-Patterns-Deploy/1.0',
         'Accept': 'application/json, text/plain;q=0.9, */*;q=0.1',
     })
+    if byte_range:
+        request.add_header('Range', byte_range)
     with urllib.request.urlopen(request, timeout=30) as response:
         if urllib.parse.urlsplit(response.geturl()).scheme != 'https':
             raise ValueError('The site redirected the verification request away from HTTPS.')
-        return response.read(32768)
+        if mime and response.headers.get_content_type() not in mime:
+            raise ValueError(f'Unexpected media type for {path}: {response.headers.get_content_type()}')
+        return response.read(limit)
+
+
+def verify_curriculum_files(site, manifest):
+    scripts = ('/viewer.js', '/pdf.js', '/pdf.worker.js', '/pdf.renderer.js')
+    viewer_files = [path for path in manifest['shell'] if path.startswith('vendor/pdfjs-')]
+    for suffix in ('/viewer.html', *scripts):
+        path, = [path for path in viewer_files if path.endswith(suffix)]
+        mime = ('text/html',) if suffix.endswith('.html') else ('text/javascript', 'application/javascript')
+        public_file(site, path, limit=32, mime=mime, byte_range='bytes=0-31')
+    catalogue = Path('public/course-books.json').read_bytes()
+    local_courses = [book['pdf'] for book in json.loads(catalogue)['books']]
+    remote_catalogue = public_file(site, 'course-books.json', limit=len(catalogue)+1, mime=('application/json',))
+    if [book['pdf'] for book in json.loads(remote_catalogue)['books']] != local_courses:
+        raise ValueError('The site has not served the expected curriculum catalogue.')
+    for pdf in local_courses:
+        signature = public_file(site, pdf, limit=5, mime=('application/pdf',), byte_range='bytes=0-4')
+        if signature != b'%PDF-':
+            raise ValueError(f'Missing PDF signature for {pdf}.')
 
 
 def atomic_upload(client, path, stream):
@@ -220,7 +242,8 @@ def deploy(client, site, mode, reconnect=None):
         raise ValueError('The public site and FTPS directory report different application versions.')
     writer = prove_document_root(client, site) if mode == 'publish' else None
     target_build = json.loads(Path(VERSION).read_text(encoding='utf-8'))['version']
-    local_media = media_index(json.loads(Path(MANIFEST).read_text(encoding='utf-8')))
+    local_manifest = json.loads(Path(MANIFEST).read_text(encoding='utf-8'))
+    local_media = media_index(local_manifest)
     remote_media = media_index(json.loads(retrieve(client, MANIFEST)))
     files = runtime_files()
     inventory, shortened = remote_inventory(client, files + [PENDING_MEDIA])
@@ -243,10 +266,13 @@ def deploy(client, site, mode, reconnect=None):
     directories = {parent.as_posix() for path in updates for parent in PurePosixPath(path).parents
                    if parent != PurePosixPath('.')}
     ensure_directories(client, directories)
-    tail = (MANIFEST, *PUBLISH_LAST)
+    tail = ('public/app-client.js', 'public/sw.js', MANIFEST, *PUBLISH_LAST)
     ordered = sorted((path for path in updates if path not in tail), key=lambda path: (path not in local_media, path))
     ordered.extend(path for path in tail if path in updates)
+    activation_start = next((path for path in tail if path in updates), None)
     for index, path in enumerate(ordered, 1):
+        if path == activation_start and 'public/course-books.json' in files:
+            verify_curriculum_files(site, local_manifest)
         exists = path in inventory
         if writer is direct_upload and not exists:
             client.voidcmd('TYPE I')

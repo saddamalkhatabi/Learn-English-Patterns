@@ -26,20 +26,10 @@ function advancedServiceTile(id,{title,description,image,photo}){
   <span><strong>${T(...title)}</strong><small>${T(...description)}</small></span>
  </button>`;
 }
-function advancedHubHTML(overview=false){
- const heading=overview?'h2':'h1';
- return `<section class="advanced-library-hero">
-  <div><${heading} tabindex="-1" data-advanced-heading>${overview?T('مستويات القواعد','Grammar levels'):T(...EPAdvancedReference.pathTitle)}</${heading}>
-   <p>${T('ادرس القواعد والأزمنة وتراكيب الجمل بترتيب متدرّج من A1 إلى C2. اقرأ الشرح والأمثلة، ثم اختبر فهمك وطبّق ما تعلّمته في دروس الأنماط.','Study grammar, tenses and sentence structure in order from A1 to C2. Read the rules and examples, test your understanding, then apply it in the pattern lessons.')}</p>
-   <div class="buttonrow" data-no-instant-lookup>
-    <button class="primary" type="button" onclick="openAdvancedLevel('A1')">${T('ابدأ من A1','Start at A1')}</button>
-    <a class="secondary" href="#library">${T('تعلّم من خلال الأنماط','Learn through patterns')}</a>
-   </div>
-  </div>
-  <img src="assets/home/vocabulary.webp" width="480" height="260" alt="" decoding="async">
- </section>
- <section class="advanced-service-section" aria-labelledby="advanced-course-title">
-  <h2 id="advanced-course-title">${T('ادرس القواعد حسب المستوى','Study grammar by level')}</h2>
+function advancedHubHTML(){
+ return `<section class="advanced-service-section" aria-labelledby="advanced-course-title">
+  <div class="sectionhead"><h2 id="advanced-course-title" tabindex="-1" data-advanced-heading>${T('مستويات القواعد','Grammar levels')}</h2>
+   <a class="secondary" href="#library">${T('تعلّم من خلال الأنماط','Learn through patterns')}</a></div>
   <p class="advanced-course-progress" data-advanced-grammar-progress="">${advancedGrammarProgress()}</p>
   <ol class="advanced-course-levels">${EPAdvancedReference.levels.map(level=>{
    const [title,description]=EPAdvancedReference.levelTopics[level];

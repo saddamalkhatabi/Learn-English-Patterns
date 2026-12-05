@@ -33,11 +33,40 @@ function openPdfReader(link, url) {
  const expand = dialog.querySelector('[data-pdf-expand]');
  const status = dialog.querySelector('[role=status]');
  const frame = dialog.querySelector('iframe');
- const unavailable = () => {
+ const probe = typeof AbortController==='function' ? new AbortController() : null;
+ let viewerStarted = false;
+ let fallbackStarted = false;
+ let nativeFile;
+ const startup = setTimeout(useNativeReader,12000);
+
+ async function useNativeReader() {
+  if (fallbackStarted || !dialog.open) return;
+  fallbackStarted = true;
+  clearTimeout(startup);
+  frame.hidden = true;
   status.hidden = false;
-  status.textContent = T('تعذّر العرض هنا. جرّب فتح الملف في تبويب أو تنزيله.','Preview unavailable. Try opening the file in a tab or downloading it.');
- };
- const startup = setTimeout(unavailable,12000);
+  status.textContent = T('جارٍ التحقّق من ملف PDF…','Checking the PDF…');
+  try {
+   const canPreview = navigator.pdfViewerEnabled!==false;
+   const response = await fetch(file.href,{headers:canPreview?{}:{Range:'bytes=0-4'},signal:probe?.signal});
+   const isPDF = response.ok && /^application\/pdf\b/i.test(response.headers.get('Content-Type')||'');
+   if (!isPDF || !canPreview) response.body?.cancel().catch(()=>{});
+   if (!isPDF) throw Error('PDF unavailable');
+   if (!dialog.open) return;
+   if (!canPreview) {
+    status.textContent = T('الملف متاح. افتحه في تبويب أو نزّله للقراءة على جهازك.','The file is available. Open it in a tab or download it to read on your device.');
+    return;
+   }
+   const pdf = await response.blob();
+   if (!dialog.open) return;
+   nativeFile = URL.createObjectURL(pdf);
+   frame.src = nativeFile+url.hash;
+   frame.hidden = false;
+   status.textContent = T('عرض المتصفح','Browser preview');
+  } catch {
+   if (dialog.open) status.textContent = T('تعذّر الوصول إلى ملف PDF في هذه النسخة من الموقع.','This version of the site could not load the PDF file.');
+  }
+ }
 
  function setExpanded(expanded) {
   dialog.classList.toggle('pdf-reader-expanded',expanded);
@@ -52,43 +81,53 @@ function openPdfReader(link, url) {
  }
  function configureViewer(event) {
   const source = event.detail?.source;
-  if (source!==frame.contentWindow) return;
+  if (fallbackStarted || source!==frame.contentWindow) return;
   const options = source.PDFViewerApplicationOptions;
   const app = source.PDFViewerApplication;
   const lang = T('ar','en-US');
   source.document.documentElement.lang = lang;
   options.setAll({disablePreferences:true, enableScripting:false, annotationEditorMode:-1,
    externalLinkTarget:2, localeProperties:{lang}});
+  viewerStarted = true;
   app.initializedPromise.then(() => {
    clearTimeout(startup);
-   app.eventBus.on('documenterror',unavailable);
+   app.eventBus.on('documenterror',useNativeReader);
    app.eventBus.on('pagesinit',() => {
+    if (fallbackStarted || !dialog.open) return;
     status.hidden = true;
     if (link.dataset.courseBook) courseBookRecord(link.dataset.courseBook,'opened');
    });
-  }).catch(unavailable);
+  }).catch(useNativeReader);
   source.addEventListener('keydown',key => {
    if (key.key==='Escape' && !key.defaultPrevented && !source.document.fullscreenElement &&
        !source.document.querySelector('dialog[open], #findbar:not(.hidden), #secondaryToolbar:not(.hidden)')) back();
   });
  }
+ frame.addEventListener('load',()=>{
+  if (frame.src===viewer.href && !viewerStarted) useNativeReader();
+  if (nativeFile && frame.src.startsWith(nativeFile) && dialog.open && link.dataset.courseBook) {
+   courseBookRecord(link.dataset.courseBook,'opened');
+  }
+ });
  document.addEventListener('webviewerloaded',configureViewer);
  dialog.addEventListener('cancel',event=>{event.preventDefault();back()});
  dialog.addEventListener('close',() => {
   clearTimeout(startup);
+  probe?.abort();
   document.removeEventListener('webviewerloaded',configureViewer);
   document.body.classList.remove('pdf-reader-open');
   dialog.remove();
+  if (nativeFile) URL.revokeObjectURL(nativeFile);
   if (link.isConnected) link.focus({preventScroll:true});
  },{once:true});
  close.addEventListener('click',()=>dialog.close());
  expand.addEventListener('click',()=>setExpanded(!dialog.classList.contains('pdf-reader-expanded')));
+ frame.src = viewer.href;
  stopSpeech();
  document.body.append(dialog);
  document.body.classList.add('pdf-reader-open');
  dialog.showModal();
  close.focus();
- frame.src = viewer.href;
 }
 
 document.addEventListener('click',event=>{
