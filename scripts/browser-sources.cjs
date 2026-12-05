@@ -10,6 +10,7 @@ module.exports=[
  "reference-purpose-context.js",
  "purpose-experience.js",
  "course-books-ui.js",
+ "pdf-reader-ui.js",
  "app.js",
  "structure-rules.js",
  "learning-practice.js",

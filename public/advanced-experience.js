@@ -355,16 +355,21 @@ window.addEventListener('storage',event=>{
  paintAdvancedReadProgress();
 });
 document.addEventListener('DOMContentLoaded',()=>{
+ $('#nav').addEventListener('click',event=>{
+  if(location.hash!=='#advanced'||advancedSection()==='hub'||!unmodifiedLinkClick(event)||!event.target.closest('a[href="#advanced"]'))return;
+  selectAdvancedService('hub');
+ });
  const before=render;
  render=function(){
   if(page!=='advanced'){before();return}
   releaseDialoguePlayer();releaseComparisonGuide();
   nav();
   const bookRoute=courseBooksRoute();
-  if(bookRoute){
-   $('#app').innerHTML=courseBookNav(true)+'<div id="course-books-host" class="stack"><p role="status">'+
-    T('جارٍ تحميل الكتب…','Loading books…')+'</p></div>';
-   paintCourseBooks($('#course-books-host'),bookRoute);
+  const overview=advancedSection()==='hub' && ['#advanced',courseBooksRoot].includes(location.hash);
+  if(overview || bookRoute?.id || bookRoute?.invalid){
+   $('#app').innerHTML=courseBookNav(true)+'<div id="course-books-host" class="stack" tabindex="-1"><p role="status">'+
+    T('جارٍ تحميل الكتب…','Loading books…')+'</p></div>'+(overview?`<div id="course-grammar-overview">${advancedHubHTML(true)}</div>`:'');
+   paintCourseBooks($('#course-books-host'),bookRoute || {});
    EP.decorate();
    return;
   }
@@ -373,5 +378,5 @@ document.addEventListener('DOMContentLoaded',()=>{
   else paintAdvancedResults();
   EP.decorate();
  };
- if(location.hash==='#advanced'||courseBooksRoute()){page='advanced';render()}
+ if(pageFromHash()==='advanced'){page='advanced';render()}
 },{once:true});

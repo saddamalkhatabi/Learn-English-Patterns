@@ -7,7 +7,7 @@
  overflow: hidden;
 }
 .advanced-library-hero > div { align-self: center; padding: clamp(1.25rem,4vw,2.75rem); }
-.advanced-library-hero h1, .advanced-service-heading h1 { margin: 0; font-size: clamp(1.8rem,4vw,3rem); line-height: 1.2; }
+.advanced-library-hero :is(h1,h2), .advanced-service-heading h1 { margin: 0; font-size: clamp(1.8rem,4vw,3rem); line-height: 1.2; }
 .advanced-library-hero p, .advanced-service-heading p { font-size: 1rem; line-height: 1.7; margin: .65rem 0 1.05rem; }
 .advanced-library-hero p { color: #dcece3; }
 .advanced-library-hero .primary { background: #e7f4e5; color: #174338; border-color: #e7f4e5; }

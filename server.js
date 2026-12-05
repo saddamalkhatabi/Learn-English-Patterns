@@ -3,7 +3,7 @@ const {previewHTML}=require('./share-preview.cjs');
 const {createGzip}=require('node:zlib');
 const {pipeline}=require('node:stream');
 const ROOT=path.resolve(__dirname,'public');
-const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg','.zip':'application/zip','.pdf':'application/pdf'};
+const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.ftl':'text/plain; charset=utf-8','.wasm':'application/wasm','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg','.zip':'application/zip','.pdf':'application/pdf'};
 const jpegCache=new Map(),jpegPending=new Map();
 async function jpegVersion(file,stat){
  const key=file+'|'+stat.mtimeMs;
@@ -44,7 +44,7 @@ function createServer({ideaLibrary,publicOrigin=process.env.EP_PUBLIC_URL}={}){
  if(file!==ROOT&&!file.startsWith(ROOT+path.sep)){res.writeHead(403).end();return}
  fs.stat(file,(error,stat)=>{
   if(error||!stat.isFile()){res.writeHead(404).end();return}
-  const size=stat.size,compressible=/\.(html|js|css|json|svg)$/.test(file);
+  const size=stat.size,compressible=/\.(html|m?js|css|json|svg|ftl)$/.test(file);
   const headers={'Content-Type':TYPES[path.extname(file)]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':compressible?'no-cache':'public, max-age=86400','X-Content-Type-Options':'nosniff'};
   if(pathname.startsWith('/assets/')&&pathname.endsWith('.webp')){
    const accept=req.headers.accept||'';

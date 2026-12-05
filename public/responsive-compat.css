@@ -30,7 +30,7 @@ dialog.linked-learning[open] { max-height: min(900px, calc(var(--ep-window-heigh
 .reference-guided-content { flex: 1 1 auto; }
 
 /* Native dialog fallback needs physical offsets and explicit backdrop styling. */
-.dialog-fallback dialog[open]:not([data-mini="true"]) {
+.dialog-fallback dialog[open]:not([data-mini="true"]):not(.pdf-reader-expanded) {
   position: fixed;
   top: calc(var(--ep-window-top) + 8px);
   left: 0;

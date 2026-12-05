@@ -78,10 +78,15 @@ self.addEventListener('fetch',event=>{const request=event.request,url=new URL(re
    return new Response('Content not downloaded for offline use',{status:503,headers:{'Content-Type':'text/plain'}});
   }));return;
  }
- event.respondWith((async()=>{const cache=await caches.open(SHELL).catch(()=>null);if(request.mode==='navigate'){
-  if(url.searchParams.has('share'))try{const response=await fetch(request);if(response.ok)return response}catch(error){}
-  return (cache&&await cache.match(absolute('index.html')).catch(()=>null))||fetch(request);
- }const cached=cache&&await cache.match(request).catch(()=>null);if(cached)return cached;return fetch(request)})());
+ event.respondWith((async()=>{
+  const cache=await caches.open(SHELL).catch(()=>null);
+  const appEntry=request.mode==='navigate'&&(url.pathname===BASE.pathname||url.pathname===new URL('index.html',BASE).pathname);
+  if(appEntry&&url.searchParams.has('share'))try{const response=await fetch(request);if(response.ok)return response}catch(error){}
+  const viewerEntry=request.mode==='navigate'&&/^vendor\/pdfjs-\d+\.\d+\.\d+\/web\/viewer\.html$/.test(url.pathname.slice(BASE.pathname.length));
+  const cacheKey=appEntry?absolute('index.html'):viewerEntry?url.origin+url.pathname:request;
+  const cached=cache&&await cache.match(cacheKey).catch(()=>null);
+  return cached||fetch(request);
+ })());
 });
 self.addEventListener('message',event=>{const data=event.data||{},port=event.ports&&event.ports[0],send=message=>{if(port)port.postMessage(message)};if(data.type==='EP_CANCEL'){downloadCancelled=true;send({cancelled:true});return}
  if(data.type==='EP_BOOK_DOWNLOAD'){event.waitUntil((async()=>{

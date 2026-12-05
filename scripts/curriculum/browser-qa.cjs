@@ -2,12 +2,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {once} = require('node:events');
 const {spawn} = require('node:child_process');
+const os = require('node:os');
 const path = require('node:path');
 const {createServer} = require('../../server.js');
 const {books} = require('../../public/course-books.json');
 
 const out = path.resolve('.local/curriculum-build');
-const profile = fs.mkdtempSync(path.join(out,'browser-'));
+const tempDir = fs.realpathSync(os.tmpdir());
+const profile = fs.mkdtempSync(path.join(tempDir,'lep-curriculum-browser-'));
 const chrome = process.env.LEP_CHROME || 'chromium';
 const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
 async function until(check, label) {
@@ -66,6 +68,12 @@ async function main() {
   const waitForPage = (route,selector) => until(()=>evaluate('location.hash === '+JSON.stringify(route)+' && Boolean(document.querySelector('+JSON.stringify(selector)+'))'),route);
   const click = selector => evaluate('document.querySelector('+JSON.stringify(selector)+').click()');
   const switchTo = route => evaluate('location.hash='+JSON.stringify(route));
+  const viewer = 'document.querySelector(".pdf-reader iframe")?.contentWindow';
+  const readerPage = number => until(()=>evaluate(`(() => {
+   const frame=${viewer};
+   const page=frame?.PDFViewerApplication?.pdfViewer?.currentPageNumber;
+   return page===${number} && Boolean(frame.document.querySelector('.page[data-page-number="${number}"] canvas'));
+  })()`),'rendered PDF page '+number);
   await call('Runtime.enable');
   await call('Network.enable');
   await call('Network.setCacheDisabled',{cacheDisabled:true});
@@ -73,12 +81,33 @@ async function main() {
   await call('Page.addScriptToEvaluateOnNewDocument',{source:`if(location.protocol==='http:' && !localStorage.getItem('nasaq-v1'))
    localStorage.setItem('nasaq-v1',JSON.stringify({done:{1:{interval:3,reviews:2,due:Date.now()+1e9}},seen:[1],last:1,stage:0,voice:0,rate:.85,minutes:42}));`});
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
-  await go(base+'#advanced/books');
-  await ready('.course-book-card');
+  await go(base+'#home');
+  await ready('.home-curriculum-covers img');
+  assert.equal(await evaluate('document.querySelectorAll(".home-curriculum-covers img").length'),3);
+  await screenshot('home-curriculum-desktop');
+  await click('.home-curriculum');
+  await waitForPage('#advanced','.course-book-card');
   assert.equal(await evaluate('document.querySelectorAll(".course-book-card").length'),11);
+  assert.ok(await evaluate('$("#course-books-host").getBoundingClientRect().bottom < $("#course-grammar-overview").getBoundingClientRect().top'));
   await screenshot('library-desktop');
   await until(()=>evaluate('Boolean(navigator.serviceWorker.controller)'), 'service worker control');
   assert.ok(await evaluate(`(async()=>{const cachesList=await caches.keys();const all=await Promise.all(cachesList.map(async name=>(await (await caches.open(name)).keys()).map(r=>r.url)));return !all.flat().some(url=>url.endsWith('.pdf'))})()`));
+  await click('.course-book-card [data-course-preview]');
+  await readerPage(1);
+  await until(()=>evaluate(`${viewer}.document.documentElement.lang==='ar' && ${viewer}.document.documentElement.dir==='rtl' && ${viewer}.document.querySelector('#zoomInButton').title==='قرّب'`),'Arabic PDF controls');
+  await screenshot('reader-desktop');
+  await click('[data-pdf-close]');
+  await click('[data-course-grammar]');
+  assert.ok(await evaluate('document.activeElement.matches("#course-grammar-overview [data-advanced-heading]")'));
+  await click('[data-course-level="A1"]');
+  await ready('#advanced-panel');
+  assert.equal(await evaluate('document.querySelector("#advanced-level").value'),'A1');
+  await click('#nav a[href="#advanced"]');
+  await waitForPage('#advanced','.course-book-card');
+  await switchTo('#advanced/grammar');
+  await waitForPage('#advanced/grammar','.advanced-service-grid');
+  await click('.course-books-nav a[href="#advanced/books"]');
+  await waitForPage('#advanced/books','.course-book-card');
   await switchTo('#advanced/books/FND-06/talk');
   await waitForPage('#advanced/books/FND-06/talk','.course-dialogue-cards');
   const fndAnchor=books[0].units.flatMap(unit=>unit.lessons).find(row=>row.id==='FND-06').page;
@@ -153,9 +182,32 @@ async function main() {
   await evaluate('closeLesson()');
   await switchTo('#advanced/books/pre-a1');
   await waitForPage('#advanced/books/pre-a1','.course-book-toc');
-  await click('[data-course-preview]');
-  await ready('dialog.course-pdf-dialog[open] iframe');
-  await click('dialog.course-pdf-dialog button[type=submit]');
+  const reviewPage = books[0].units[0].reviewPage;
+  const reviewLink = `.course-book-toc a[href$="#page=${reviewPage}"]`;
+  await click(reviewLink);
+  await readerPage(reviewPage);
+  await until(()=>evaluate(`${viewer}.document.documentElement.lang==='en-US'`),'English PDF controls');
+  const scale = await evaluate(`${viewer}.PDFViewerApplication.pdfViewer.currentScale`);
+  await evaluate(`${viewer}.document.querySelector('#zoomInButton').click()`);
+  await until(()=>evaluate(`${viewer}.PDFViewerApplication.pdfViewer.currentScale > ${scale}`),'PDF zoom');
+  await evaluate(`(() => {
+   const frame=${viewer};
+   const pageInput=frame.document.querySelector('#pageNumber');
+   pageInput.value=${reviewPage+1};
+   pageInput.dispatchEvent(new frame.Event('change',{bubbles:true}));
+  })()`);
+  await readerPage(reviewPage+1);
+  await click('[data-pdf-expand]');
+  await screenshot('reader-mobile-expanded');
+  const dimensions=await evaluate(`(() => {
+   const {x,y,width,height}=$('.pdf-reader').getBoundingClientRect();
+   return {x,y,width,height,innerWidth,innerHeight};
+  })()`);
+  assert.ok(Math.abs(dimensions.width-dimensions.innerWidth)<=1 && Math.abs(dimensions.height-dimensions.innerHeight)<=1,JSON.stringify(dimensions));
+  await click('[data-pdf-expand]');
+  assert.ok(await evaluate('!$(".pdf-reader").classList.contains("pdf-reader-expanded")'));
+  await click('[data-pdf-close]');
+  await until(()=>evaluate(`document.activeElement.matches(${JSON.stringify(reviewLink)})`),'return to originating link');
   assert.ok(await evaluate('JSON.parse(localStorage.getItem("patterns-course-books-progress-v1"))["pre-a1"].opened'));
   await click('[data-course-offline="pre-a1"]');
   await until(()=>evaluate('document.querySelector("[data-course-status]")?.textContent.includes("Book saved")'),'book saved');
@@ -165,6 +217,10 @@ async function main() {
   const pdf = books[0].pdf;
   assert.equal(await evaluate(`fetch(${JSON.stringify(pdf)},{headers:{Range:"bytes=0-7"}}).then(r=>r.status)`),206);
   assert.equal(await evaluate(`fetch(${JSON.stringify(books[0].data)}).then(r=>r.json()).then(book=>book.id)`),'pre-a1');
+  await click('[data-course-preview]');
+  await readerPage(1);
+  await screenshot('reader-mobile-offline');
+  await click('[data-pdf-close]');
   await switchTo('#advanced/books/FND-01/listen');
   await waitForPage('#advanced/books/FND-01/listen','[data-course-complete="FND-01"]');
   await call('Page.reload');
@@ -181,11 +237,14 @@ async function main() {
   await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
   assert.equal(await evaluate(`fetch(${JSON.stringify(pdf)},{cache:"reload"}).then(()=>false,()=>true)`),true);
   assert.deepEqual(errors,[]);
-  console.log('Verified desktop/mobile, all 11 HTTP PDFs and TOCs, book-to-conversation recall, tier filters and coach playback order, local progress, offline range and removal.');
+  console.log('Verified illustrated home entry, default books, grammar levels, PDF.js desktop/mobile, Arabic/English controls, deep page links, zoom, expand/return, all 11 HTTP PDFs and TOCs, conversations, local progress and offline PDF viewing/removal.');
  } finally {
   ws?.close();
   browser.kill();
   if (app.listening) await new Promise(resolve=>app.close(resolve));
+  if(path.dirname(fs.realpathSync(profile))===tempDir) {
+   try { fs.rmSync(profile,{recursive:true,force:true,maxRetries:2}); } catch {}
+  }
  }
 }
 main().catch(error=>{console.error(error);process.exitCode=1});

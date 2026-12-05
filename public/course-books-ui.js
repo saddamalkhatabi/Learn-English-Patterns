@@ -1,4 +1,5 @@
 const courseBooksRoot = '#advanced/books';
+const courseGrammarRoot = '#advanced/grammar';
 const courseBooksProgressKey = 'patterns-course-books-progress-v1';
 const courseBooksReviewDays = [1,3,7,14];
 let courseBooksManifestRequest;
@@ -53,9 +54,10 @@ function courseBookReviewDue(record) {
 }
 
 function courseBookNav(books) {
+ const library = !books && location.hash===courseBooksRoot ? '#advanced' : courseBooksRoot;
  return `<nav class="course-books-nav" aria-label="${T('المسار المنهجي','Structured curriculum')}" data-no-instant-lookup>
-  <a class="secondary" ${books ? 'aria-current="page"' : ''} href="${courseBooksRoot}">${T('الكتب والمنهج الدراسي','Books and curriculum')}</a>
-  <a class="secondary" ${books ? '' : 'aria-current="page"'} href="#advanced">${T('مستويات القواعد','Grammar levels')}</a>
+  <a class="secondary" ${books ? 'aria-current="page"' : ''} href="${library}">${T('الكتب والمنهج الدراسي','Books and curriculum')}</a>
+  <a class="secondary" ${books ? '' : 'aria-current="page"'} href="${courseGrammarRoot}" data-course-grammar>${T('مستويات القواعد','Grammar levels')}</a>
  </nav>`;
 }
 
@@ -64,10 +66,14 @@ function courseBookLink(id, label, fromShare = false) {
  return `<a href="${base}${courseBooksRoot}/${H(id)}">${H(label)}</a>`;
 }
 
+function courseBookPDFLink(book, page = 1, label) {
+ return `<a ${label?'':'class="secondary" data-course-preview'} href="${H(book.pdf)}#page=${page}" data-course-book="${H(book.id)}" data-pdf-title="${H(T(book.titleAr,book.title))}">${label || T('قراءة PDF','Read PDF')}</a>`;
+}
+
 function courseBookActions(book, page = 1) {
  const pdf = H(book.pdf);
  return `<div class="buttonrow course-book-actions" data-no-instant-lookup>
-  <button class="primary" type="button" data-course-preview="${pdf}" data-course-page="${page}" data-course-book="${H(book.id)}">${T('قراءة PDF','Read PDF')}</button>
+  ${courseBookPDFLink(book,page)}
   <a class="secondary" href="${pdf}" download="${H('LEP-'+book.level+'-'+book.edition+'.pdf')}">${T('تنزيل PDF','Download PDF')}</a>
   <button class="secondary" data-course-offline="${H(book.id)}" type="button">${T('حفظ الكتاب دون اتصال','Save book offline')}</button>
   <button class="textlink" data-course-remove="${H(book.id)}" type="button">${T('إزالة نسخة هذا الإصدار من الجهاز','Remove this edition from device')}</button>
@@ -87,8 +93,11 @@ function courseBooksLibrary(books, review) {
   return time && time<=Date.now();
  });
  return `<section aria-labelledby="course-books-heading">
-  <h1 tabindex="-1" id="course-books-heading">${T('الكتب والمنهج الدراسي','Books and curriculum')}</h1>
-  <p class="course-books-note">${courseBookEditionNotice(review)}</p>
+  <div class="course-books-intro">
+   <h1 tabindex="-1" id="course-books-heading">${T('الكتب والمنهج الدراسي','Books and curriculum')}</h1>
+   <p>${T(`${books.length} دورة من البداية إلى المستوى المتقدّم. اختر كتابك وانتقل من صفحاته إلى الدروس والمحادثات والتمارين.`,`${books.length} courses from beginner to advanced. Choose a book and move from its pages to the lessons, conversations and exercises.`)}</p>
+   <small>${courseBookEditionNotice(review)}</small>
+  </div>
   ${current ? `<p>${T('استئناف آخر درس','Resume last lesson')} · ${courseBookLink(current.id,T(current.titleAr,current.title))}</p>` : ''}
   ${due.length ? `<details><summary>${T(`مراجعة مستحقة · ${due.length}`,`Reviews due · ${due.length}`)}</summary>
    <ul>${due.map(lesson=>`<li><a href="${courseBooksRoot}/${H(lesson.id)}/practice">${H(T(lesson.titleAr,lesson.title))}</a></li>`).join('')}</ul></details>` : ''}
@@ -96,17 +105,17 @@ function courseBooksLibrary(books, review) {
    const members = book.units.flatMap(unit=>unit.lessons);
    const practiced = members.filter(lesson=>progress[lesson.id]?.completed).length;
    return `<article class="panel course-book-card">
-    <a href="${courseBooksRoot}/${H(book.id)}" aria-label="${H(T(book.titleAr,book.title))}">
-     <img src="${H(book.cover)}" width="600" height="850" loading="lazy" alt="">
-    </a>
-    <div><p><bdi>${H(book.level)} · ${H(book.edition)}</bdi></p>
+    <img src="${H(book.cover)}" width="600" height="850" loading="lazy" alt="">
+    <div><bdi class="course-book-level">${H(book.level)}</bdi>
     <h2>${courseBookLink(book.id,T(book.titleAr,book.title))}</h2>
-    <p>${H(T(book.units[0].titleAr,book.units[0].outcome))}</p>
-    <p>${courseBookLink(book.id,T('الفهرس والدروس والمحادثات','Contents, lessons and conversations'))}</p>
-    <p>${T(`${book.units.length} وحدات · ${members.length} دروس · ${book.pages} صفحة`,
-     `${book.units.length} units · ${members.length} lessons · ${book.pages} pages`)} · <bdi>${(book.bytes/1024/1024).toFixed(1)} MB</bdi></p>
-    <p>${T(`اكتمال بالتقييم الذاتي ${practiced} من ${members.length}`,`Self-reported completion ${practiced} of ${members.length}`)}</p>
-    ${courseBookActions(book)}</div></article>`;
+    <small>${T(`${members.length} درسًا · ${book.pages} صفحة`,`${members.length} lessons · ${book.pages} pages`)}</small>
+    ${practiced ? `<small>${T(`أكملت ${practiced} من ${members.length} بالتقييم الذاتي`,`Self-reported completion ${practiced} of ${members.length}`)}</small>` : ''}
+    </div>
+    <div class="course-book-card-actions" data-no-instant-lookup>
+     <a class="primary" href="${courseBooksRoot}/${H(book.id)}">${T('الدروس والفهرس','Lessons and contents')}</a>
+     ${courseBookPDFLink(book)}
+     <a class="textlink" href="${H(book.pdf)}" download>${T('تنزيل','Download')}</a>
+    </div></article>`;
   }).join('')}</div>
  </section>`;
 }
@@ -119,16 +128,16 @@ function courseBooksContents(book, detail, review) {
    ${courseBookLink(lesson.id,T(lesson.titleAr,lesson.title))}
    <small><bdi>${H(lesson.id)}</bdi> · ${T('ص','p.')} ${lesson.page}
    ${progress[lesson.id]?.completed ? ' · '+T('أُكمل ذاتيًا','Self-reported complete') : ''}</small></li>`).join('')}</ol>
-  <a href="${H(book.pdf)}#page=${unit.reviewPage}">${T('مراجعة الوحدة في PDF','Unit review in PDF')}</a>
+  ${courseBookPDFLink(book,unit.reviewPage,T('مراجعة الوحدة في PDF','Unit review in PDF'))}
  </details>`).join('');
  return `<p><a href="${courseBooksRoot}">${T('كل الكتب','All books')}</a></p>
   <h1 tabindex="-1" id="course-books-heading">${H(T(book.titleAr,book.title))} · <bdi>${H(book.level)}</bdi></h1>
   <p>${courseBookEditionNotice(review)} · <bdi>${H(book.edition)}</bdi>
   ${progress[book.id]?.opened ? ' · '+T('فُتح الملف على هذا الجهاز','PDF opened on this device') : ''}</p>
   ${courseBookActions(book)}
-  <p><a href="${H(book.pdf)}#page=${book.keysPage}">${T('المفاتيح ونصوص الاستماع','Answer keys and listening scripts')}</a>
-  · <a href="${H(book.pdf)}#page=${book.keysPage-1}">${T('مهمة الأداء المستقل','Independent performance task')}</a>
-  ${book.conversationPage?` · <a href="${H(book.pdf)}#page=${book.conversationPage}">${T('مختبر المحادثات في الكتاب','Conversation lab in PDF')}</a>`:''}</p>
+  <p>${courseBookPDFLink(book,book.keysPage,T('المفاتيح ونصوص الاستماع','Answer keys and listening scripts'))}
+  · ${courseBookPDFLink(book,book.keysPage-1,T('مهمة الأداء المستقل','Independent performance task'))}
+  ${book.conversationPage?' · '+courseBookPDFLink(book,book.conversationPage,T('مختبر المحادثات في الكتاب','Conversation lab in PDF')):''}</p>
   <h2>${T('الوحدات والدروس','Units and lessons')}</h2>
   <div class="course-book-toc">${units}</div>
   ${detail.conversationIndex?.length?`<details class="panel"><summary>${T('مختبر المحادثات · استمع وطبّق','Conversation lab · listen and use')}</summary>
@@ -189,7 +198,7 @@ function courseBooksLesson(book, lesson, all, part) {
   <a class="secondary" href="${target}/practice">${T('التمارين','Practice')}</a>
   <a class="secondary" href="${target}/listen">${T('الاستماع','Listening')}</a>
   <a class="secondary" href="${target}/talk">${T('المحادثة','Conversation')}</a>
-  <a href="${H(book.pdf)}#page=${part==='practice'?metadata.practicePage:metadata.page}">PDF · ${part==='practice'?metadata.practicePage:metadata.page}</a>
+  ${courseBookPDFLink(book,part==='practice'?metadata.practicePage:metadata.page,`PDF · ${part==='practice'?metadata.practicePage:metadata.page}`)}
  </div>
  ${part==='talk'?courseBookTalk(lesson):part==='listen' ? `<section class="panel"><h2>${T('الاستماع','Listening')}</h2>${ltr(lesson.listening.question)}
   ${listening ? courseBookAudio(listening) : `<p>${T('لا يوجد تسجيل مطابق. اطلب من شريك قراءة النص قبل أن تفتحه.','No matching recording yet. Ask a partner to read the script before opening it.')}</p>`}
@@ -270,23 +279,6 @@ async function addCourseBookRuleLinks(host, id) {
  } catch {}
 }
 
-function showCourseBookPDF(button) {
- const {coursePreview:path,coursePage:page,courseBook:id} = button.dataset;
- const dialog = document.createElement('dialog');
- dialog.className = 'course-pdf-dialog';
- dialog.setAttribute('aria-labelledby','course-pdf-heading');
- dialog.innerHTML = `<form method="dialog" class="buttonrow">
-  <h2 id="course-pdf-heading">${T('قراءة الكتاب','Read the book')}</h2>
-  <button class="secondary" type="submit">${T('إغلاق','Close')}</button>
-  <a href="${H(path)}#page=${H(page)}" target="_blank" rel="noopener">${T('فتح في نافذة جديدة','Open in new window')}</a>
-  <a href="${H(path)}" download>${T('تنزيل','Download')}</a>
- </form><iframe title="${T('صفحات الكتاب','Book pages')}" src="${H(path)}#page=${H(page)}"></iframe>`;
- document.body.append(dialog);
- dialog.addEventListener('close',()=>{dialog.remove();button.focus()},{once:true});
- dialog.showModal();
- courseBookRecord(id,'opened');
-}
-
 async function manageCourseBookOffline(button) {
  const group = button.closest('.course-book-actions');
  const status = group.nextElementSibling;
@@ -308,11 +300,17 @@ async function manageCourseBookOffline(button) {
 
 document.addEventListener('click',event=>{
  if (event.target.closest?.('[data-course-rule-links] a')) event.target.closest('dialog')?.close();
+ const grammar = event.target.closest?.('[data-course-grammar]');
+ const grammarHeading = grammar && $('#course-books-heading') && $('#course-grammar-overview [data-advanced-heading]');
+ if (grammar && grammarHeading && unmodifiedLinkClick(event)) {
+  event.preventDefault();
+  grammarHeading.focus({preventScroll:true});
+  grammarHeading.closest('section').scrollIntoView({block:'start'});
+ }
  const button = event.target.closest?.('button');
  if (!button) return;
- if (button.hasAttribute('data-course-preview')) showCourseBookPDF(button);
  if (button.hasAttribute('data-course-offline') || button.hasAttribute('data-course-remove')) manageCourseBookOffline(button);
- if (button.hasAttribute('data-course-retry')) paintCourseBooks($('#course-books-host'),courseBooksRoute());
+ if (button.hasAttribute('data-course-retry')) paintCourseBooks($('#course-books-host'),courseBooksRoute() || {});
  if (button.hasAttribute('data-course-review') && courseBookRecord(button.dataset.courseReview,'reviewed')) {
   button.textContent = T('سُجِّلت المراجعة','Review recorded');
   button.disabled = true;

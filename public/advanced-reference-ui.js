@@ -26,9 +26,10 @@ function advancedServiceTile(id,{title,description,image,photo}){
   <span><strong>${T(...title)}</strong><small>${T(...description)}</small></span>
  </button>`;
 }
-function advancedHubHTML(){
+function advancedHubHTML(overview=false){
+ const heading=overview?'h2':'h1';
  return `<section class="advanced-library-hero">
-  <div><h1 tabindex="-1" data-advanced-heading>${T(...EPAdvancedReference.pathTitle)}</h1>
+  <div><${heading} tabindex="-1" data-advanced-heading>${overview?T('مستويات القواعد','Grammar levels'):T(...EPAdvancedReference.pathTitle)}</${heading}>
    <p>${T('ادرس القواعد والأزمنة وتراكيب الجمل بترتيب متدرّج من A1 إلى C2. اقرأ الشرح والأمثلة، ثم اختبر فهمك وطبّق ما تعلّمته في دروس الأنماط.','Study grammar, tenses and sentence structure in order from A1 to C2. Read the rules and examples, test your understanding, then apply it in the pattern lessons.')}</p>
    <div class="buttonrow" data-no-instant-lookup>
     <button class="primary" type="button" onclick="openAdvancedLevel('A1')">${T('ابدأ من A1','Start at A1')}</button>
@@ -80,7 +81,7 @@ function selectAdvancedService(id){
  }else advancedTab=id;
  advancedPage=0;
  render();
- $('[data-advanced-heading]')?.focus({preventScroll:true});
+ ($('#course-books-host')||$('[data-advanced-heading]'))?.focus({preventScroll:true});
  window.scrollTo(0,0);
 }
 function openAdvancedLevel(level){
