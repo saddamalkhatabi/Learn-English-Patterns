@@ -32,7 +32,9 @@ def main():
         parser.error('sharded runs require a separate output directory')
     output = PUBLIC / 'dialogue-audio.json'
     published = json.loads(output.read_text(encoding='utf-8'))
-    dialogues = json.loads((PUBLIC / 'dialogues.json').read_text(encoding='utf-8'))['dialogues']
+    dialogues = [dialogue for name in ('curriculum-conversations', 'dialogues')
+                 if (PUBLIC / (name + '.json')).is_file()
+                 for dialogue in json.loads((PUBLIC / (name + '.json')).read_text(encoding='utf-8'))['dialogues']]
     destination = args.output_dir or PUBLIC
     (destination / 'assets/audio').mkdir(parents=True, exist_ok=True)
     catalog = {}

@@ -125,7 +125,7 @@ function coachPlan(source){
   showSentencePurposes:flag(source.showSentencePurposes,false),
   expandVocabulary:flag(source.expandVocabulary,false),showEnglish:flag(source.showEnglish,true),
   dialoguesPerPattern,dialogueOrder:source.dialogueOrder==='random'&&[1,2].includes(dialoguesPerPattern)?'random':'ordered',
-  dialogueTier:list(source.dialogueTier,['all','graded','1','2','3'],'all'),
+  dialogueTier:list(source.dialogueTier,['all','graded','core','advanced','1','2','3'],'all'),
   readingSeconds:list(source.readingSeconds,[null,0,5,10,15,25,30,40,45,60],null),rate:speed(source.rate),imageMode:imageMode(source.imageMode)
  };
 }

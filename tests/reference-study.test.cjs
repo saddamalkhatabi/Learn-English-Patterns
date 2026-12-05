@@ -24,7 +24,7 @@ test('every course sentence can play a recorded purpose and new prompts match th
  }
  for(const [id,[ar,en]] of Object.entries(require('../content/course-example-purposes.json'))){
   const cue=recordings[cueId('purpose',en,'female')];
-  assert.deepEqual(prompts[id],{ar,en,path:cue.path},id);
+  assert.deepEqual(prompts[id],{ar,en,path:cue.path,source:'authored'},id);
   assert.equal(cue.text,en);
   verify(cue);
  }

@@ -4,6 +4,8 @@ require('./build-advanced-reference.cjs').write();
 require('./build-grammar-study.cjs').write();
 require('./build-reference-song-extras.cjs');
 require('./build-song-study.cjs');
+const curriculumConversations=require('./curriculum/conversations.cjs')();
+fs.writeFileSync(path.join(root,'curriculum-conversations.json'),JSON.stringify(curriculumConversations)+'\n');
 const courseSentencePurposes=require('./build-course-sentence-purposes.cjs')();
 fs.writeFileSync(path.join(root,'course-sentence-purposes.json'),JSON.stringify(courseSentencePurposes)+'\n');
 const cues=require('../public/training-audio.json');
@@ -33,7 +35,7 @@ shell.push(...pdfViewerAssets.map(asset=>`${pdfViewer}/${asset}`));
 const sets={course:new Set(),library:new Set(),all:new Set()},add=(rows,set)=>{for(const s of rows){for(const r of Object.values(s.recordings||{}))if(r.sha256)set.add(r.path);if(s.image&&['assistant-reviewed','visually_reviewed','imported-unreviewed'].includes(s.image.status))set.add(s.image.atlas)}};
 for(const p of ['pilot','supplement'])add(require('../public/'+p+'.json').sentences,sets.course);add(require('../public/source-corpus.json').sentences,sets.library);
 add(require('../public/expansion-media.json').sentences,sets.course);
-for(const dialogue of require('../public/dialogues.json').dialogues){
+for(const dialogue of [...curriculumConversations.dialogues,...require('../public/dialogues.json').dialogues]){
  const audio=require('../public/dialogue-audio.json')[dialogue.id];
  if(audio&&JSON.stringify(audio.signature)===JSON.stringify(dialogue.lines.map(line=>[line.en,line.voice])))sets.course.add(audio.path);
 }

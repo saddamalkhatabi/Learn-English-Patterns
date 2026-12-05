@@ -53,7 +53,7 @@ class NasaqRoutePlayer{
     const level=levels.indexOf(dialogue.learningLevel);
     return target<0||level<0?0:level>target?levels.length+level-target:target-level;
    };
-   list.sort((left,right)=>(left.tier||3)-(right.tier||3)||difficulty(left)-difficulty(right)||Number(right.after===id)-Number(left.after===id));
+   list.sort((left,right)=>(left.tier||3)-(right.tier||3)||Number(Boolean(right.bookId))-Number(Boolean(left.bookId))||difficulty(left)-difficulty(right)||Number(right.after===id)-Number(left.after===id));
   }
   let previous;try{previous=JSON.parse(storage.getItem('nasaq-route-v2'))}catch{}
   this.session={schema:2,ids:[],cursor:0,phase:'sentence',offset:0,voice:'male',voiceMode:'alternate',rate:1,mode:'listen',completed:[],autoNextPattern:true,includeDialogues:false,readingSeconds:null,
@@ -145,7 +145,8 @@ class NasaqRoutePlayer{
   const available=this.dialoguesForPattern(id).filter(dialogue=>dialogue.audio);
   const tier=this.session.dialogueTier;
   if(tier==='graded')return [1,2,3].map(level=>available.find(row=>(row.tier||3)===level)).filter(Boolean);
-  const poolByTier=['1','2','3'].includes(tier)?available.filter(row=>String(row.tier||3)===tier):available;
+  const poolByTier=['1','2','3'].includes(tier)?available.filter(row=>String(row.tier||3)===tier):
+   tier==='core'?available.filter(row=>(row.tier||3)<3):tier==='advanced'?available.filter(row=>(row.tier||3)===3):available;
   const limit=this.dialogueLimit;
   if(this.dialogueOrder==='ordered')return this.requireConversation||limit===-1?poolByTier:poolByTier.slice(0,limit);
   // Keep the saved queue stable for resume. At each new stage draw unheard recordings first.

@@ -147,6 +147,7 @@ function courseBooksContents(book, detail, review) {
   <p>${courseBookEditionNotice(review)} · <bdi>${H(book.edition)}</bdi>
   ${progress[book.id]?.opened ? ' · '+T('فُتح الملف على هذا الجهاز','PDF opened on this device') : ''}</p>
   ${courseBookActions(book)}
+  <p><a class="primary" href="${courseBooksRoot}/${H(book.id)}/talk">${T('استمع إلى محادثات هذا الكتاب','Listen to this book’s conversations')}</a></p>
   <p>${courseBookPDFLink(book,book.keysPage,T('المفاتيح ونصوص الاستماع','Answer keys and listening scripts'))}
   · ${courseBookPDFLink(book,book.keysPage-1,T('مهمة الأداء المستقل','Independent performance task'))}
   ${book.conversationPage?' · '+courseBookPDFLink(book,book.conversationPage,T('مختبر المحادثات في الكتاب','Conversation lab in PDF')):''}</p>
@@ -176,6 +177,7 @@ function courseBookTalk(lesson) {
  const rows=lesson.shortConversations||[];
  const linkedPatterns = [...new Map(lesson.targetPatterns.flatMap(target => target.related.map(row=>[row.id,target.form]))).entries()];
  return `<section class="panel"><h2>${T('محادثة الكتاب','Book conversation')}</h2>
+  <div id="book-dialogue-player" data-dialogue-player></div>
   <ul lang="en" dir="ltr">${lesson.dialogue.map(([speaker,text])=>`<li><b>${H(speaker)}</b> ${H(text)}</li>`).join('')}</ul>
   <p lang="ar" dir="rtl">${H(lesson.pair)}</p>
   ${rows.length?`<h3>${T('النمط نفسه على الموقع','Use the same construction on the site')}</h3>
@@ -186,6 +188,27 @@ function courseBookTalk(lesson) {
      <a class="secondary" href="${H(row.practiceHref)}">${T('أدِّ دورك من الذاكرة','Recall your role')}</a></div></article>`).join('')}</div></section>`).join('')}`:''}
   ${lesson.dialogueBridge?`<p><a href="${H(lesson.dialogueBridge.href)}">${H(T(lesson.dialogueBridge.ar,lesson.dialogueBridge.en))} · ${T('المحادثة الممتدة','Extended conversation')}</a></p>`:''}
   </section>`;
+}
+
+function bookConversationIndex(book) {
+ const items=PILOT?.dialogues.filter(dialogue=>dialogue.bookId===book.id)||[];
+ return `<section aria-labelledby="course-books-heading" class="panel">
+  <p><a href="${courseBooksRoot}/${H(book.id)}">${H(T(book.titleAr,book.title))}</a></p>
+  <h1 id="course-books-heading" tabindex="-1">${T('محادثات الكتاب','Book conversations')} · <bdi>${H(book.level)}</bdi></h1>
+  <p>${T(`${items.length} محادثة بترتيب الدروس.`,`${items.length} conversations in lesson order.`)}</p>
+  ${items.some(row=>row.audio)?`<button class="primary" type="button" onclick="playBookConversations('${H(book.id)}')">${T('شغّل محادثات الكتاب بالترتيب','Play the book’s conversations in order')}</button>`:''}
+  <div id="book-dialogue-player" data-dialogue-player></div>
+  <img class="course-dialogue-qr" src="curriculum-qr-${H(book.id)}.svg" width="112" height="112" alt="${T('رمز QR لمحادثات هذا الكتاب','QR code for this book’s conversations')}">
+  <ol>${items.map(dialogue=>`<li><a href="${courseBooksRoot}/${H(dialogue.lessonId)}/talk">${H(T(dialogue.ar,dialogue.en))}</a>
+   · <small>${dialogue.audio?T('تسجيل متزامن','Synced recording'):T('النص متاح والتسجيل قيد الإعداد','Transcript available, recording pending')}</small></li>`).join('')}</ol>
+ </section>`;
+}
+
+function playBookConversations(bookId){
+ const ids=PILOT.dialogues.filter(dialogue=>dialogue.bookId===bookId&&dialogue.audio).map(dialogue=>dialogue.id);
+ if(!ids.length)return;
+ dialogueQueue={ids,index:0,label:T('محادثات الكتاب','Book conversations'),hostId:'book-dialogue-player'};
+ openDialogue(ids[0],true,'book-dialogue-player');
 }
 
 function courseBooksLesson(book, lesson, all, part) {
@@ -262,16 +285,17 @@ async function paintCourseBooks(host, route) {
   if (!host.isConnected) return;
   const all = books.flatMap(book => book.units.flatMap(unit => unit.lessons));
   const book = books.find(book => book.id===route.id || book.units.some(unit=>unit.lessons.some(lesson=>lesson.id===route.id)));
-  if (route.invalid || (route.id && !book) || (route.part && route.id===book?.id)) throw Error('Unknown book or lesson');
+  if (route.invalid || (route.id && !book) || (route.part && route.part!=='talk' && route.id===book?.id)) throw Error('Unknown book or lesson');
   if (!book) host.innerHTML = courseBooksLibrary(books,review);
   else {
-   const detail = await courseBookData(book.data);
+   const [detail] = await Promise.all([courseBookData(book.data),route.part==='talk'?pilotReady:null]);
    if (!host.isConnected) return;
    const lesson = detail.lessons.find(lesson=>lesson.id===route.id);
    if (lesson) {
     courseBookRecord(lesson.id,'visited');
     host.innerHTML = courseBooksLesson(book,lesson,all,route.part);
-   } else host.innerHTML = courseBooksContents(book,detail,review);
+    if(route.part==='talk')openDialogue('book-'+lesson.id.toLowerCase(),false,'book-dialogue-player',true);
+   } else host.innerHTML = route.part==='talk'?bookConversationIndex(book):courseBooksContents(book,detail,review);
   }
   EP.decorate();
   if (route.id) host.querySelector('h1')?.focus({preventScroll:true});

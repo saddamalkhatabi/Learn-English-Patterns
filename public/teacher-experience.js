@@ -31,10 +31,10 @@ function teacherDialogueOptions(){
   `<option value="${value}" ${selected===value?'selected':''}>${T(ar,en)}</option>`).join('');
  return `<label class="field">${T('تدرّج المحادثات','Conversation progression')}
   <select id="route-dialogue-tier" data-native-select>${options([
-   ['graded','المستويات الثلاثة بالتدرّج لكل نمط','One per tier, in order for each pattern'],
-   ['1','المستوى الأول فقط','Tier 1 only'],['2','المستوى الثاني فقط','Tier 2 only'],
-   ['3','المستوى الثالث فقط','Tier 3 only'],['all','كل المستويات مع اختيار العدد','Any tier with the chosen count']
-  ],route.session.dialogueTier||'all')}</select></label>
+   ['graded','من المحادثات الأساسية إلى المتقدمة','From core to advanced conversations'],
+   ['core','محادثات أساسية','Core conversations'],['advanced','محادثات متقدمة','Advanced conversations'],
+   ['all','كل المحادثات مع اختيار العدد','All conversations with selected count']
+  ],({'1':'core','2':'core','3':'advanced'})[route.session.dialogueTier]||route.session.dialogueTier||'all')}</select></label>
   <label class="field">${T('عدد المحادثات خارج التدرّج التلقائي','Conversation count outside graded playback')}
   <select id="route-dialogues" data-native-select aria-describedby="route-dialogue-selection-help">
    <optgroup label="${T('اختيار عشوائي متنوع','Varied random selection')}">

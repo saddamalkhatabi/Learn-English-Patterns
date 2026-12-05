@@ -7,7 +7,10 @@ const incoming = process.argv[2];
 assert(incoming, 'Pass the directory containing the downloaded shards');
 const output = 'public/dialogue-audio.json';
 const existing = JSON.parse(fs.readFileSync(output, 'utf8'));
-const { dialogues } = require('../public/dialogues.json');
+const dialogues = ['curriculum-conversations','dialogues'].flatMap(name=>{
+ const file=`public/${name}.json`;
+ return fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')).dialogues:[];
+});
 const expected = new Map(dialogues.map(dialogue => [dialogue.id, dialogue]));
 const staged = new Map();
 const cueOutput='public/training-audio.json';

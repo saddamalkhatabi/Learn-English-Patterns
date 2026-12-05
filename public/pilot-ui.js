@@ -2,9 +2,9 @@
 let PILOT=null,route=null,pilotAudit=null,coachFrame=0,hideCoachText=false,hideCoachArabic=false,coachPaintKey='',courseLoadFailed=false,courseMediaLimited=false;
 const expansionData=epFetchJSON('expansion-media.json',25000);
 const expansionReady=expansionData.catch(()=>null);
-const dialogueReady=Promise.all(['dialogues.json','dialogue-audio.json','english-practice.json','pattern-conversations.json','pattern-conversation-audio.json'].map(path=>epFetchJSON(path).catch(()=>null)))
- .then(([source,media,practice,short,shortAudio])=>[...(source?.dialogues||[]),...(practice?.dialogues||[]),...(short?.dialogues||[])].map(dialogue=>{
-  const audio=(dialogue.tier?shortAudio:media)?.[dialogue.id];
+const dialogueReady=Promise.all(['dialogues.json','dialogue-audio.json','english-practice.json','pattern-conversations.json','pattern-conversation-audio.json','curriculum-conversations.json'].map(path=>epFetchJSON(path).catch(()=>null)))
+ .then(([source,media,practice,short,shortAudio,curriculum])=>[...(curriculum?.dialogues||[]),...(source?.dialogues||[]),...(practice?.dialogues||[]),...(short?.dialogues||[])].map(dialogue=>{
+  const audio=(dialogue.tier&&!dialogue.bookId?shortAudio:media)?.[dialogue.id];
   const signature=dialogue.lines.map(line=>[line.en,line.voice]);
   return {...dialogue,audio:audio&&JSON.stringify(audio.signature)===JSON.stringify(signature)?audio:null};
  }));

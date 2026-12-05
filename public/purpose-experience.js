@@ -38,6 +38,7 @@ function makePurposeTrack(id,specific){
 }
 function purposeTrack(row){
  const id=sentencePurpose(row);
+ if(PILOT?.sentencePurposes?.[row.id])return courseSentencePurposeTrack(row);
  if(row.pattern_id||!row.grammar)return makePurposeTrack(id);
  const guide=referenceGuide(row);
  const specific=referenceStudyAudio.purposePrompt(row,guide);
