@@ -27,9 +27,21 @@ async function main() {
  const [serve]=app.listeners('request');
  app.off('request',serve);
  app.on('request',(request,response)=>{
+  if(request.url==='/?previous-shell=1'){
+   const html=fs.readFileSync(path.resolve('public/index.html'),'utf8').replace(/<link rel="stylesheet" href="(?:course-books|pattern-dialogues)\.css">/g,'');
+   response.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html);
+   return;
+  }
   if(viewerUnavailable && /^\/vendor\/pdfjs-[^/]+\/web\/viewer\.html\?/.test(request.url)) {
    response.writeHead(404,{'Content-Type':'text/html'}).end('<p>Viewer unavailable</p>');
-  } else serve(request,response);
+   return;
+  }
+  if(viewerUnavailable && /^\/course-books\/[^?]+\.pdf$/.test(request.url)){
+   const writeHead=response.writeHead.bind(response);
+   response.writeHead=(status,headers)=>writeHead(status,headers?.['Content-Type']==='application/pdf'?
+    {...headers,'Content-Type':'application/octet-stream'}:headers);
+  }
+  serve(request,response);
  });
  app.listen(0,'127.0.0.1');
  await once(app,'listening');
@@ -89,8 +101,9 @@ async function main() {
   await call('Page.addScriptToEvaluateOnNewDocument',{source:`if(location.protocol==='http:' && !localStorage.getItem('nasaq-v1'))
    localStorage.setItem('nasaq-v1',JSON.stringify({done:{1:{interval:3,reviews:2,due:Date.now()+1e9}},seen:[1],last:1,stage:0,voice:0,rate:.85,minutes:42}));`});
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
-  await go(base+'#home');
+  await go(base+'?previous-shell=1#home');
   await ready('.home-curriculum-covers img');
+  await until(()=>evaluate(`Boolean($('link[href="course-books.css"]')?.sheet && $('link[href="pattern-dialogues.css"]')?.sheet)`),'styles available with previous startup HTML');
   assert.equal(await evaluate('document.querySelectorAll(".home-curriculum-covers img").length'),11);
   assert.equal(await evaluate('document.querySelectorAll(".home-grammar-levels bdi").length'),6);
   assert.ok(await evaluate('$("#home-services").getBoundingClientRect().bottom < $("#home-achievement").getBoundingClientRect().top'));

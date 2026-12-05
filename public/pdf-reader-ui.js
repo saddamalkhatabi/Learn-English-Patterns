@@ -49,17 +49,19 @@ function openPdfReader(link, url) {
   try {
    const canPreview = navigator.pdfViewerEnabled!==false;
    const response = await fetch(file.href,{headers:canPreview?{}:{Range:'bytes=0-4'},signal:probe?.signal});
-   const isPDF = response.ok && /^application\/pdf\b/i.test(response.headers.get('Content-Type')||'');
-   if (!isPDF || !canPreview) response.body?.cancel().catch(()=>{});
-   if (!isPDF) throw Error('PDF unavailable');
+   const type = response.headers.get('Content-Type')||'';
+   if (!response.ok || !/^application\/(pdf|octet-stream)\b/i.test(type)) {
+    response.body?.cancel().catch(()=>{});
+    throw Error('PDF unavailable');
+   }
+   const pdf = await response.blob();
+   if (await new Response(pdf.slice(0,5)).text()!=='%PDF-') throw Error('PDF signature unavailable');
    if (!dialog.open) return;
    if (!canPreview) {
     status.textContent = T('الملف متاح. افتحه في تبويب أو نزّله للقراءة على جهازك.','The file is available. Open it in a tab or download it to read on your device.');
     return;
    }
-   const pdf = await response.blob();
-   if (!dialog.open) return;
-   nativeFile = URL.createObjectURL(pdf);
+   nativeFile = URL.createObjectURL(pdf.slice(0,pdf.size,'application/pdf'));
    frame.src = nativeFile+url.hash;
    frame.hidden = false;
    status.textContent = T('عرض المتصفح','Browser preview');

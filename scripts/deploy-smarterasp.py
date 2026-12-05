@@ -75,7 +75,8 @@ def verify_curriculum_files(site, manifest):
     if [book['pdf'] for book in json.loads(remote_catalogue)['books']] != local_courses:
         raise ValueError('The site has not served the expected curriculum catalogue.')
     for pdf in local_courses:
-        signature = public_file(site, pdf, limit=5, mime=('application/pdf',), byte_range='bytes=0-4')
+        # The previous Node.js runtime may serve static PDFs as binary during rollout.
+        signature = public_file(site, pdf, limit=5, mime=('application/pdf', 'application/octet-stream'), byte_range='bytes=0-4')
         if signature != b'%PDF-':
             raise ValueError(f'Missing PDF signature for {pdf}.')
 

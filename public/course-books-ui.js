@@ -5,6 +5,16 @@ const courseBooksReviewDays = [1,3,7,14];
 let courseBooksManifestRequest;
 const courseBooksRequests = new Map();
 
+// A running server can still serve the previous startup HTML during a rolling release.
+for (const file of ['course-books.css','pattern-dialogues.css']) {
+ if (document.head.querySelector(`link[rel="stylesheet"][href="${file}"]`)) continue;
+ const stylesheet = document.createElement('link');
+ stylesheet.rel = 'stylesheet';
+ stylesheet.href = file;
+ const compatibility = document.head.querySelector('link[href="responsive-compat.css"]');
+ document.head.insertBefore(stylesheet,compatibility);
+}
+
 function courseBooksRoute() {
  const prefix = courseBooksRoot + '/';
  if (location.hash === courseBooksRoot) return {id:'', part:''};
