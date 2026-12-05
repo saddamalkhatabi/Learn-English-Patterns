@@ -19,7 +19,7 @@ def render(binary, pdf, prefix, *, max_size=1220, page=None):
 
 def expected_urls(lesson):
     base = "https://learn-english.yem1.com/#advanced/books/" + lesson
-    return {base, base + "/practice", base + "/listen"}
+    return {base, base + "/practice", base + "/listen", base + "/talk"}
 
 
 def decode(image):

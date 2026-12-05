@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "42fd4ddbd53db653",
+  "version": "d79422f912794a5c",
   "shell": [
     "advanced-experience.css",
     "advanced-reference.json",
@@ -34,6 +34,9 @@
     "manifest.json",
     "offline-core.js",
     "pattern-catalog.json",
+    "pattern-conversation-audio.json",
+    "pattern-conversations.json",
+    "pattern-dialogues.css",
     "pilot-audit.json",
     "pilot.json",
     "portable.css",
@@ -42613,6 +42616,3246 @@
       "path": "assets/audio/pattern-9175-12-male.mp3",
       "sha256": "53aa13c0f563bbf03cc51d9ea4e030e8e11709c86dcddc1ead6b04fa6be72563",
       "bytes": 22749,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-1-conversation-1-a11b6c926642.mp3",
+      "sha256": "a11b6c92664256cc15ed18bb5d93119c53b842064161333ad7e06735d3b03815",
+      "bytes": 28172,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-1-conversation-2-abaf2de1bf37.mp3",
+      "sha256": "abaf2de1bf37288b35abcc2258e161478025e8023d38cdc0d0bae1663c2ebd9d",
+      "bytes": 39836,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-10-conversation-1-06d559a59b14.mp3",
+      "sha256": "06d559a59b1475b9f0279c46901e72b88178a2b37c5cfe386e7c10ddfe37c90f",
+      "bytes": 29468,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-10-conversation-2-ecb395284b4c.mp3",
+      "sha256": "ecb395284b4c32c89b8acf17b1fa30b0421ec2fd1dc5b1fb84a85782b44e9a7a",
+      "bytes": 57116,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-102-conversation-1-1adb5a35f2c7.mp3",
+      "sha256": "1adb5a35f2c72c65e6d467c30cff9891188754977984f480f9e43720c1505b05",
+      "bytes": 26444,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-102-conversation-2-1b10c323b014.mp3",
+      "sha256": "1b10c323b014545c8f22d1a8b97b1faaf432f424ad6b312a12adbd1c08f78668",
+      "bytes": 45740,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-103-conversation-1-9ef73ed5d0dd.mp3",
+      "sha256": "9ef73ed5d0dd02db9d3eaa81ff7257a2c8823956362f5b8cea2f7bf815d8df4a",
+      "bytes": 23420,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-103-conversation-2-aa0336a0219f.mp3",
+      "sha256": "aa0336a0219f49c47d3e9bedc6d7a9d8be3eb0f12d035e37162568ddde38bae4",
+      "bytes": 40988,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-104-conversation-1-96ef0fc628cb.mp3",
+      "sha256": "96ef0fc628cb4156448a63b2f3aa994cd870da173d38df206620c4a77496d78e",
+      "bytes": 26732,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-104-conversation-2-31192acb279c.mp3",
+      "sha256": "31192acb279cda702e33b77c54a3cdfd9129d293487d26915349cf40cc13ff23",
+      "bytes": 38972,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-105-conversation-1-dd3809ca3923.mp3",
+      "sha256": "dd3809ca39235dbf45216baf18cb56229120d728e62899a83a802e005c946042",
+      "bytes": 26732,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-105-conversation-2-24635302c6d8.mp3",
+      "sha256": "24635302c6d8eba2479276af3f64834590a0cf2fa735d9ecb390d4594df10b41",
+      "bytes": 48620,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-106-conversation-1-2c13f73b23e7.mp3",
+      "sha256": "2c13f73b23e76f6f3e66722bb43da3b7177bc8c0d7367515bbe4099c86f61b10",
+      "bytes": 25724,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-106-conversation-2-8b06034da635.mp3",
+      "sha256": "8b06034da6356e4cc282eda527049587fca4fff445196097bb78e54c7c4e78fb",
+      "bytes": 43868,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-107-conversation-1-9f1810e02d01.mp3",
+      "sha256": "9f1810e02d0102c57a57b74ebb78c2ce1e1b518b71fecf5fa8863570189b5314",
+      "bytes": 23852,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-107-conversation-2-f417ac6ab66f.mp3",
+      "sha256": "f417ac6ab66f1a1c05a8cad74eb1c5d3ce62e1ec4242333771fe42d5ef15d5bb",
+      "bytes": 46316,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-109-conversation-1-23f415b17f58.mp3",
+      "sha256": "23f415b17f586d21b3b8e8a82a0dca38e0aa66918fac137479c21cfa6d414d99",
+      "bytes": 23852,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-109-conversation-2-6704682036f8.mp3",
+      "sha256": "6704682036f875aceb46d800b5d622d19267fc3ca205230c3967e4841391e49c",
+      "bytes": 41996,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-11-conversation-1-a2cc7078437f.mp3",
+      "sha256": "a2cc7078437ff81cc7b7784be03ca38f2ad6b4bec3ddf5e66245624661e8fb9a",
+      "bytes": 27452,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-11-conversation-2-4f0647ca7415.mp3",
+      "sha256": "4f0647ca741566c5b53c65a3ad44adafec4ca47694b6541ba74521cc98ca78f4",
+      "bytes": 55100,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-111-conversation-1-19dcee294109.mp3",
+      "sha256": "19dcee294109df383c53c2ad2672c0c17077033c418e439e2e37aac1d9400fdd",
+      "bytes": 22988,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-111-conversation-2-7d554260f430.mp3",
+      "sha256": "7d554260f430c1ab46cc089664a0fddb54bd1460dd24b7b655f7f08506e7f790",
+      "bytes": 45308,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-112-conversation-1-bb241049ca3f.mp3",
+      "sha256": "bb241049ca3ff0c853960f0605ec514beaa893d3ef9f12ce3430da973d6c70c5",
+      "bytes": 26732,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-112-conversation-2-4d9aff855b8c.mp3",
+      "sha256": "4d9aff855b8cfbd94bb13b09f38ee0812318834c9b9d9c48aac214ace05c2eef",
+      "bytes": 48764,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-113-conversation-1-05937732749c.mp3",
+      "sha256": "05937732749c99c1e8d0c800a494899664f69b6ae2451be0fc3a7b06dba08171",
+      "bytes": 27596,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-113-conversation-2-f71a99f331f8.mp3",
+      "sha256": "f71a99f331f834427756ab97c91d82e416ed77a30c55fec47b29cdb506eaa34f",
+      "bytes": 43292,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-114-conversation-1-40b23bec05c8.mp3",
+      "sha256": "40b23bec05c8b94a1f4afbab5f0707d318fd6e581b26179aa06f5d4bd5581708",
+      "bytes": 23852,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-114-conversation-2-b0ac6ab27b8e.mp3",
+      "sha256": "b0ac6ab27b8e205c5ca0597586d1c1e18fe956d88caf797f4f68bb8b0540fe57",
+      "bytes": 51932,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-116-conversation-1-f513f65dafab.mp3",
+      "sha256": "f513f65dafab071e3c2ba469ca18d43b5f46b61bc33d627ca34fd8b2eb16f03f",
+      "bytes": 25436,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-116-conversation-2-3832a5f6ef37.mp3",
+      "sha256": "3832a5f6ef373ac905c301ac4b3088f93957f857a18998d2f875e26c056b4534",
+      "bytes": 45308,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-117-conversation-1-1a5f5be82f05.mp3",
+      "sha256": "1a5f5be82f05a14aa29f882f871018894d558d0f4c295f32bb4e2ed0eb390fa2",
+      "bytes": 28172,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-117-conversation-2-9f6062096998.mp3",
+      "sha256": "9f60620969984ffec85211f5e02eb91970cfd1254479d185afe87f9335277937",
+      "bytes": 50924,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-118-conversation-1-6dcf248d12d5.mp3",
+      "sha256": "6dcf248d12d5395f5b06aa0fd2abdffdea7b7e651e1d00494aa0deaf9b753d50",
+      "bytes": 28028,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-118-conversation-2-a52905d17f3d.mp3",
+      "sha256": "a52905d17f3d709ab653bd1901d66ce166e77291d96eb008e4261e3de2afea23",
+      "bytes": 49196,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-12-conversation-1-b41e00194469.mp3",
+      "sha256": "b41e00194469b963b0d104b44bf5b3fc5238a7c322f15c23d9f0c57ae762526f",
+      "bytes": 31340,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-12-conversation-2-39cb00b6b313.mp3",
+      "sha256": "39cb00b6b3134f8cf6b5b6ddb9764552134d928eece2d585d8171319cfcbe818",
+      "bytes": 47756,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-13-conversation-1-9226eda360b4.mp3",
+      "sha256": "9226eda360b434c1fc7b683bc688f46d6af54c9e9c53b959a20ef4ba3faadbb5",
+      "bytes": 27164,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-13-conversation-2-ca9eaa2642fc.mp3",
+      "sha256": "ca9eaa2642fc72b137e68fda1047cc102474a00f2b39c26fb2a8403aea0a4b83",
+      "bytes": 46316,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-2-conversation-1-b2b817e158cc.mp3",
+      "sha256": "b2b817e158cccc1f038c560092387872f24ebb3241b1eab8cf9f44eaa7d98148",
+      "bytes": 27884,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-2-conversation-2-f9ab9bf91b8d.mp3",
+      "sha256": "f9ab9bf91b8d1ead7166c5e7bc223cdc2405b96d4a19d82b0858c87b2894ab11",
+      "bytes": 45164,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-3-conversation-1-2ccd37cded55.mp3",
+      "sha256": "2ccd37cded556d734baba8442815eb4161dc98be77b9e977895b89efa89d68b2",
+      "bytes": 31484,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-3-conversation-2-e21a30fae564.mp3",
+      "sha256": "e21a30fae5648f504cadcc8afa699f504a515fbbee5d21b2cf149aab8619fdc6",
+      "bytes": 42284,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-4-conversation-1-4a3ed8401ec9.mp3",
+      "sha256": "4a3ed8401ec9e2253e1b9ae1eeb132f7be6fabb3f166b2eb0a9de590e7348ae4",
+      "bytes": 28892,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-4-conversation-2-b01f5ad7903f.mp3",
+      "sha256": "b01f5ad7903f4888e9b537e3ce893a9e4f8571e67e9a4a5ab42b24c727d20dcc",
+      "bytes": 46748,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-5-conversation-1-fa5f65e14567.mp3",
+      "sha256": "fa5f65e145672541306e648952f9b16ccdbe6e4307dcd5d817006c9d81bf8404",
+      "bytes": 26300,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-5-conversation-2-6f76173b55c8.mp3",
+      "sha256": "6f76173b55c857b26f24015920a17ec20c1a4dd75de26a3bcfe9acbf9f7c0535",
+      "bytes": 40412,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-6-conversation-1-310d8ce704e0.mp3",
+      "sha256": "310d8ce704e099c99d386352ea2c7e9eaf844caa9185d8d0dd193fc33fece04e",
+      "bytes": 23852,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-6-conversation-2-f93cb045ec99.mp3",
+      "sha256": "f93cb045ec99c2cbc0a7881d0ed8635fed565659b5cfc5e704e80151ab0556b8",
+      "bytes": 46172,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-7-conversation-1-37bad70329c1.mp3",
+      "sha256": "37bad70329c1e20aebecf8f47d8f81be67cd3a7febfbdfd6400e206efa550d74",
+      "bytes": 27020,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-7-conversation-2-8a2531a3c6f7.mp3",
+      "sha256": "8a2531a3c6f74a1fd04277b0c1b8661c0dcf1f2c05ff30ed6f64693a38aa7cae",
+      "bytes": 48620,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-8-conversation-1-98509de77fca.mp3",
+      "sha256": "98509de77fca464329b3b5ceb8e9f830f74eae9117eb7935dd4226fc7a7300b6",
+      "bytes": 27740,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-8-conversation-2-596e486ab280.mp3",
+      "sha256": "596e486ab2808300a7b66dcc907451cf493f100ceffd5621d63115ca86b010ce",
+      "bytes": 51068,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9-conversation-1-f68dbeb6e3af.mp3",
+      "sha256": "f68dbeb6e3af96d3fbda1d83003a654bd6d93bc5e501b572fc089ea7dc774df4",
+      "bytes": 27452,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9-conversation-2-8f5e8a8becc6.mp3",
+      "sha256": "8f5e8a8becc65b893bdf3b2cbc1b336e0722a78e9ecd3d1ae34eb178d0b999f4",
+      "bytes": 49196,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9017-conversation-1-38015f7f1c34.mp3",
+      "sha256": "38015f7f1c343660861c52a3527400041f1242d463257a9ba8341a00cf7b064d",
+      "bytes": 26156,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9017-conversation-2-6c056d756315.mp3",
+      "sha256": "6c056d7563155ec6445d95eac823684fbc1c97b67a6f288514e6cb4f4a531de3",
+      "bytes": 48332,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9018-conversation-1-2432556eb20d.mp3",
+      "sha256": "2432556eb20df258d0991199c768bd5018c0f94ed589255b670396b67d6f7c06",
+      "bytes": 29180,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9018-conversation-2-8b772ab32e58.mp3",
+      "sha256": "8b772ab32e58c98bac16800f28abc61fa35131c2eb5e24caae523b0884ca4235",
+      "bytes": 49052,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9019-conversation-1-42a5ee041983.mp3",
+      "sha256": "42a5ee041983b6aeaf66f246adbf40efdb7dd20b14ca698bdd78a276ff6ce134",
+      "bytes": 32924,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9019-conversation-2-9056973b7da3.mp3",
+      "sha256": "9056973b7da3a03a26580515d1540d64d91696db8e65fdbca9f40788e4043ffa",
+      "bytes": 50348,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9020-conversation-1-3d20c3ef592c.mp3",
+      "sha256": "3d20c3ef592c06574f9dabde805f09ad7ddab144b0b20b6523630b7d0450edfb",
+      "bytes": 31052,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9020-conversation-2-6de4fea657c1.mp3",
+      "sha256": "6de4fea657c121156b3467324f09e9d7de5ad4f7cba48a62816f4efc47728624",
+      "bytes": 56108,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9021-conversation-1-531f8c302f2e.mp3",
+      "sha256": "531f8c302f2e2f2a7453dee11c531ef8e769fd7c71bf92b7c508c029084563d3",
+      "bytes": 29756,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9021-conversation-2-28629c0d382c.mp3",
+      "sha256": "28629c0d382c0cd7a9438576de20a197659d454988f38656e033c2881b2f988d",
+      "bytes": 55964,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9022-conversation-1-bed6568a771d.mp3",
+      "sha256": "bed6568a771daf8b26b082ab775cd95925900cb330eadf2343afba14d19f4084",
+      "bytes": 32636,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9022-conversation-2-080a8dff12c6.mp3",
+      "sha256": "080a8dff12c620109ad58dcda7e208b4ac365eb81247b6d80ea551c3ae96bc06",
+      "bytes": 44156,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9023-conversation-1-ecfc4e3e9222.mp3",
+      "sha256": "ecfc4e3e9222c0485d8a21f19a8dca3355b9b62de5e4142ae490eceb24a03260",
+      "bytes": 30476,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9023-conversation-2-73efdc2191cb.mp3",
+      "sha256": "73efdc2191cb9db4a1be9f04fe60046601a6f65da88f21d3ee6f948d95773843",
+      "bytes": 52940,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9024-conversation-1-b0b3d895ff21.mp3",
+      "sha256": "b0b3d895ff21d6e0848ca1d7d32f1d3b0c97188b9934ba47c01cef7e9f8d81f3",
+      "bytes": 30188,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9024-conversation-2-9d2fc3caa6f7.mp3",
+      "sha256": "9d2fc3caa6f7ae3d5a279ae37967b849b4c51e11954678db34e536572ed3edaf",
+      "bytes": 53372,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9025-conversation-1-c943c7b46ae5.mp3",
+      "sha256": "c943c7b46ae5416adc356fdbea4d429ba8b64c4ed3ab86083412ccfe998ed561",
+      "bytes": 31484,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9025-conversation-2-81b578e7ff8b.mp3",
+      "sha256": "81b578e7ff8b4123a504f9a3399d73b3043bb210881c7fdafce8f4fc9df12cce",
+      "bytes": 56540,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9026-conversation-1-9ca0784d3063.mp3",
+      "sha256": "9ca0784d30639fa791c22e6d4753591d34b81c7a17238a018d5c0b5a8bebcb33",
+      "bytes": 32492,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9026-conversation-2-319a4bb4b93d.mp3",
+      "sha256": "319a4bb4b93dc34a1dacdea3efed0983885735ead1e5efa6212d60a97a9eb066",
+      "bytes": 51788,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9027-conversation-1-b9ce17d6fea3.mp3",
+      "sha256": "b9ce17d6fea3c6d0fa325d85ae0915b1648aad03474ef966c47b66262a87f21e",
+      "bytes": 27308,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9027-conversation-2-1e6a0dca2e64.mp3",
+      "sha256": "1e6a0dca2e64b666fe370a07d124d8960500ea282604e467789c103ea11085f1",
+      "bytes": 58988,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9028-conversation-1-e3a9a8aeaa4e.mp3",
+      "sha256": "e3a9a8aeaa4e01bf95e9bddd821faf11fc7a9aaab935cf813788eed22efcc186",
+      "bytes": 26012,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9028-conversation-2-500dffa0a99b.mp3",
+      "sha256": "500dffa0a99b58d2197ad80f8f28d50ffdbdf1eb4cb9a25e3eec0d0adf8bf704",
+      "bytes": 54524,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9029-conversation-1-eda9129ba42e.mp3",
+      "sha256": "eda9129ba42e5afaaabb380e439f3255e05339249029e03856ee98bc9d53fd84",
+      "bytes": 30908,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9029-conversation-2-86913e806c11.mp3",
+      "sha256": "86913e806c11ec7f613f909aa6fbb37119564e00013124818279b2dce746d6ee",
+      "bytes": 46604,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9030-conversation-1-2599ce18f55c.mp3",
+      "sha256": "2599ce18f55c818b1fffaa6a9261be32de1bb80880d4fbb2194dd7ad7278bb41",
+      "bytes": 33644,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9030-conversation-2-675b5413e971.mp3",
+      "sha256": "675b5413e971bc3f4c7ea13ca6004aa8b319f86ba8799f4c6af64c593fd7374a",
+      "bytes": 52220,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9031-conversation-1-59147c0387c3.mp3",
+      "sha256": "59147c0387c313ba4d2ffa82d672b67ba1c39c26f3f69165c4befc8c22e7dc20",
+      "bytes": 31052,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9031-conversation-2-219609bac01c.mp3",
+      "sha256": "219609bac01c0291c204ea3c904989b26a71512d1a870f77ab6e0ee6ddef95ce",
+      "bytes": 51788,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9032-conversation-1-334f8bd668ff.mp3",
+      "sha256": "334f8bd668ff6caa96bfc339649fd98f9f100a64ab744c35690ca4d71db269c9",
+      "bytes": 29756,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9032-conversation-2-25d29840ab66.mp3",
+      "sha256": "25d29840ab66b963e9978c6a300dc9325c024dae9dad87a31d378a392395b16b",
+      "bytes": 51788,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9033-conversation-1-d6c510195172.mp3",
+      "sha256": "d6c510195172605498dea477157dad5d2f6b2402541059cc443c190a8f8be9e2",
+      "bytes": 25580,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9033-conversation-2-5d91082905b1.mp3",
+      "sha256": "5d91082905b1aa0aa41441ce83186572a0a77fcc4a766d3e3afbb2772e7678b2",
+      "bytes": 50204,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9034-conversation-1-41e47774bfd1.mp3",
+      "sha256": "41e47774bfd16c2eed32da05bb589c0145b7a239163e5cd4b856456e52c50c3d",
+      "bytes": 35228,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9034-conversation-2-981cab876846.mp3",
+      "sha256": "981cab876846b0acad0bf4163dfbc727239e022c163dfe5448a00ea8994de5e8",
+      "bytes": 49484,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9035-conversation-1-53762b514dca.mp3",
+      "sha256": "53762b514dca948962aa7d31b87b381904812b82ba63dbbf93ff428b7e6b9fb8",
+      "bytes": 26444,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9035-conversation-2-6888ecbd4ef1.mp3",
+      "sha256": "6888ecbd4ef15d8afdeadbb2f4a505f939b7daf22d87a40172ce9441922da31d",
+      "bytes": 48476,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9036-conversation-1-795346b1380e.mp3",
+      "sha256": "795346b1380ecea53e7b0a77e4a7ff03657f88d2a12d273280c283c64c5c3d8e",
+      "bytes": 26300,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9036-conversation-2-9c29e0aa0cc5.mp3",
+      "sha256": "9c29e0aa0cc5c5f7529c139edb918d01ef77f91467006c308bd1e6215258a242",
+      "bytes": 50348,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9037-conversation-1-92836a173704.mp3",
+      "sha256": "92836a17370420a1665ccab67fef0c28ff28bd3c9c12d7ea2dc34f56fdcee760",
+      "bytes": 28460,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9037-conversation-2-52e49728206f.mp3",
+      "sha256": "52e49728206fc73ff3633761642411dd3eceddefa991818f479861631aa2348c",
+      "bytes": 47468,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9039-conversation-1-19130a0f50b4.mp3",
+      "sha256": "19130a0f50b430a45f99d0d3f627268f7749d9eda081a34f80d9651a3d78f069",
+      "bytes": 30188,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9039-conversation-2-d0b1f37c026d.mp3",
+      "sha256": "d0b1f37c026db3447cbdd434947a37cdd79a12443085e89ff584807374db644b",
+      "bytes": 51932,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9040-conversation-1-cbe25e1b20e7.mp3",
+      "sha256": "cbe25e1b20e74322c7ee18eca0017d183aa8be96f4a6cbb09c83224a14b0bff1",
+      "bytes": 25436,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9040-conversation-2-b2a5d4fc04fa.mp3",
+      "sha256": "b2a5d4fc04fa88dd268117c1a400772e793dc9f4918e1f215bfa3cfc13d32d73",
+      "bytes": 47756,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9041-conversation-1-f86c309ec3e4.mp3",
+      "sha256": "f86c309ec3e481816d9006ac130c9a901e43a00cfbf5d1dad518e11a9aaf09ea",
+      "bytes": 27020,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9041-conversation-2-8e3e7fedbe2d.mp3",
+      "sha256": "8e3e7fedbe2d9a665c9c557d1ec28faa2c87242c9c22334d888b553e24dfee10",
+      "bytes": 48764,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9044-conversation-1-9a3e45642ea7.mp3",
+      "sha256": "9a3e45642ea7ba4e44eae5fff6ad12bd4abfe9909bca9f3fa070601b60637302",
+      "bytes": 32924,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9044-conversation-2-78e1612af8b8.mp3",
+      "sha256": "78e1612af8b84f2e119b4dd7917d72dcc17ce534b95016fcbdbc88e93029d9b2",
+      "bytes": 48044,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9045-conversation-1-39d24986e34a.mp3",
+      "sha256": "39d24986e34abd14354ff674f3ab564e9a2c362e4f08f900985ebc0104413a15",
+      "bytes": 28460,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9045-conversation-2-653d87fd4670.mp3",
+      "sha256": "653d87fd4670be495bf6740e425e4cf6c7dbde8d8ae33036a41cd69a229d5fa1",
+      "bytes": 57692,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9046-conversation-1-9f02a49abc4c.mp3",
+      "sha256": "9f02a49abc4c90819689edf262ec9def471024303ddd4e1b27d95cac25c9adf1",
+      "bytes": 30476,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9046-conversation-2-cc27577bca1f.mp3",
+      "sha256": "cc27577bca1fef128a8fa2fe3883f56c6c56bb5fbc5f43c2dac3f3666b0b5372",
+      "bytes": 52508,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9047-conversation-1-e110bb202e84.mp3",
+      "sha256": "e110bb202e8420f097e23334eff576c7ab043e59047bf8da582b3cafbed9a391",
+      "bytes": 29324,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9047-conversation-2-69801f665664.mp3",
+      "sha256": "69801f665664be877af994bd3561ce2359678c2d338d802d700e1ea25ea1b9f9",
+      "bytes": 52940,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9049-conversation-1-8c22dbf47580.mp3",
+      "sha256": "8c22dbf475805ec3cd8d4d0b0971d90809afdfab4dde30915596487614fba10f",
+      "bytes": 26588,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9049-conversation-2-21f8698fbc7b.mp3",
+      "sha256": "21f8698fbc7ba3569bd23d33e7a71f416eb4f45f3dc49d838e6e7d27deaf3389",
+      "bytes": 49340,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9050-conversation-1-b8d9e862d150.mp3",
+      "sha256": "b8d9e862d1502602e29afed3139fe4120febd296abfa1a0831ab625e3bb793ce",
+      "bytes": 24140,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9050-conversation-2-fc8bb4e02769.mp3",
+      "sha256": "fc8bb4e02769b4e450ea079a34c7fe4a515df6bf8e96d58c98ff1b0ab1a66a39",
+      "bytes": 51068,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9051-conversation-1-e7d79bf9f5d3.mp3",
+      "sha256": "e7d79bf9f5d3cd264ddddcd48a6adf12af7df7f9985e0aeadba525c5cfb600d8",
+      "bytes": 25580,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9051-conversation-2-e6e0040162a9.mp3",
+      "sha256": "e6e0040162a9743e59a5eb645ce9af7390693eec6d799dfe2ddf126d78766da3",
+      "bytes": 44588,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9052-conversation-1-5bd1e9ce113c.mp3",
+      "sha256": "5bd1e9ce113cfb883fc5522788adb843a771ec1ac4e8c49fdc21e91310f30732",
+      "bytes": 28316,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9052-conversation-2-2d9685d93f40.mp3",
+      "sha256": "2d9685d93f40597ce842cbf7cae1d5e96f7a7a9157855ebca241dc9350ae4c68",
+      "bytes": 46460,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9053-conversation-1-9369f408aa98.mp3",
+      "sha256": "9369f408aa98aecda604ad7df9a0976a064281015fd63b92517119db5acc7e34",
+      "bytes": 25724,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9053-conversation-2-32d00d92a2ef.mp3",
+      "sha256": "32d00d92a2efe7aec71c50c99145429019cff6e766167d7ab91a606ddfae6724",
+      "bytes": 49484,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9054-conversation-1-82c6c96e23af.mp3",
+      "sha256": "82c6c96e23af7cd61cba550ad17fa0e913b0660f5328f9fdc7c603f7f3e26932",
+      "bytes": 24860,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9054-conversation-2-d6a3f4212c47.mp3",
+      "sha256": "d6a3f4212c473edcf0cb47dbb3ec6da2fb96b2e89ff1612fc2482aaba2db9afc",
+      "bytes": 42716,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9055-conversation-1-d9bb6c0d086c.mp3",
+      "sha256": "d9bb6c0d086cbe610571a284591ffc0415cd87992454e8f1211b871d6c3be028",
+      "bytes": 26300,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9055-conversation-2-bace73c50de0.mp3",
+      "sha256": "bace73c50de0571bd5a62781dbebbe64bf5b8e34bc900ad7bcd5061c773bfcc6",
+      "bytes": 47036,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9056-conversation-1-1565a0bd3b1a.mp3",
+      "sha256": "1565a0bd3b1a7ad9f83c599365c2aff07c33a4b5016276d7815d85875c1b4413",
+      "bytes": 26588,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9056-conversation-2-0c8ecb40acf8.mp3",
+      "sha256": "0c8ecb40acf886e15a4c31e1ebff29e488289e5fa2a61ec792278f6fae8d9170",
+      "bytes": 47180,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9057-conversation-1-627514537109.mp3",
+      "sha256": "627514537109ac87aff43f0a1e7645be95d66fd85dcac153fe1ed36cfeb75e0e",
+      "bytes": 30044,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9057-conversation-2-7fea03458e04.mp3",
+      "sha256": "7fea03458e043d86c49e8cbd65079668ba20a02258a12673cde622fd9fbedac4",
+      "bytes": 50780,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9058-conversation-1-f4b3917c9fbf.mp3",
+      "sha256": "f4b3917c9fbfff2befa00bb495efc6b4e41020a16efe06dd1b266e3ae3c0e4ad",
+      "bytes": 26156,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9058-conversation-2-7ea544464645.mp3",
+      "sha256": "7ea544464645aff8fbe36c4cbec370151bd55a25a898a71d255aa916d7854386",
+      "bytes": 50780,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9059-conversation-1-c3c0ca36c63c.mp3",
+      "sha256": "c3c0ca36c63ca984b6d5be8209f481a3b8c7562ad8077a2bdcad2bee2e4c83b6",
+      "bytes": 26588,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9059-conversation-2-a8f3eed06969.mp3",
+      "sha256": "a8f3eed06969758724c1d9d618a9c5d69f54e0a69aa3b725f25e3622b5aaeff8",
+      "bytes": 49340,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9060-conversation-1-ef2ff88dd866.mp3",
+      "sha256": "ef2ff88dd866c093dbeabdfe247da28c4571b3b2ac5bcbb6d852f7dc253a8423",
+      "bytes": 23996,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9060-conversation-2-cf19296315a3.mp3",
+      "sha256": "cf19296315a33b5fef3af25d707d6d44c23205d557c9ddec9e72e637f6959079",
+      "bytes": 46172,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9061-conversation-1-36f6ec1c1658.mp3",
+      "sha256": "36f6ec1c16586649e01704a74fad2f87659a4a7a6b857ddda0d91bb85ae9d8b1",
+      "bytes": 22700,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9061-conversation-2-ba5b643d9733.mp3",
+      "sha256": "ba5b643d97330e75d858041798c2f9c66e2ed16cf7ae4334fddaecdc10f868b4",
+      "bytes": 51932,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9062-conversation-1-a12e6e0bfac9.mp3",
+      "sha256": "a12e6e0bfac95f624030aba14f312982290cc3d437ba43d58d1174973ca94bce",
+      "bytes": 29324,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9062-conversation-2-50694a691c03.mp3",
+      "sha256": "50694a691c0374c6c0ffca7d36483539d99e8207d3e31eec7c63649286426bb7",
+      "bytes": 47612,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9063-conversation-1-3a57198d5f21.mp3",
+      "sha256": "3a57198d5f218e2139c5b234cd9ef7155d8d0886041b26b883d009aad23dc76b",
+      "bytes": 25580,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9063-conversation-2-dad80c13d73a.mp3",
+      "sha256": "dad80c13d73a0e6a7fc12090e062d18627c04939ec126d6c7022ecc759bcedc0",
+      "bytes": 45308,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9064-conversation-1-fdb1ed1ca3c8.mp3",
+      "sha256": "fdb1ed1ca3c81c9240c2b97d8a4560e7e7e88a90e8f3e7f28642255eb87e0776",
+      "bytes": 24572,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9064-conversation-2-705d858b35d6.mp3",
+      "sha256": "705d858b35d63ac37f6c0ce68faad7ae1115918e6701ac04018d7f160904d60c",
+      "bytes": 52076,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9065-conversation-1-9679af5d900e.mp3",
+      "sha256": "9679af5d900edaf88b9ed79266699ecbbd82b3eeccc2ead3fe2c738e3a4250dd",
+      "bytes": 25436,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9065-conversation-2-5dfdcc5db671.mp3",
+      "sha256": "5dfdcc5db671df86ebfe63960c7d75f7c8a67858fcb749dc4f3b97f95e88b43c",
+      "bytes": 50204,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9066-conversation-1-8a0d9abf5c02.mp3",
+      "sha256": "8a0d9abf5c02075201a2e8a53ab858b34747d5797e8a5d122f6d06627eaa45a8",
+      "bytes": 31916,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9066-conversation-2-619e8167ce88.mp3",
+      "sha256": "619e8167ce888f6db8151ecc0733722e76443201f6386057dd3012e52f9324e0",
+      "bytes": 54236,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9067-conversation-1-bbd6706c9a16.mp3",
+      "sha256": "bbd6706c9a1625b3988a3ba681a094ea77b97e3d42804e65c9f90e6121d43a8b",
+      "bytes": 32780,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9067-conversation-2-5ba15659e8d9.mp3",
+      "sha256": "5ba15659e8d9b4ed5d1788415ac097810466c6fd970e25190f1ea180a9794a6e",
+      "bytes": 50204,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9068-conversation-1-599f3d331eba.mp3",
+      "sha256": "599f3d331ebaad7e479ecc2bb45294d6adc5dd6127f3e8e48bea60b374dcef59",
+      "bytes": 26300,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9068-conversation-2-7c1dad5b8f24.mp3",
+      "sha256": "7c1dad5b8f2465f5970315f300b7dc0968e97cddc99c8b1f5ce9bca1418a531b",
+      "bytes": 49484,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9069-conversation-1-d2b22bb7f92a.mp3",
+      "sha256": "d2b22bb7f92aed0889103094e177405ea861999b6033afb9c40285f8ff53c8a9",
+      "bytes": 30044,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9069-conversation-2-ad6344f1b193.mp3",
+      "sha256": "ad6344f1b1935c7794a0e3254ec9c34351e743869b92a2d2a016aa9b4b28ce40",
+      "bytes": 53516,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9070-conversation-1-b3caf77bdc95.mp3",
+      "sha256": "b3caf77bdc955f7828c517acbdbe8672a0e27b61fcc27bee9da21f69debd6c34",
+      "bytes": 25724,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9070-conversation-2-5636122fb4c1.mp3",
+      "sha256": "5636122fb4c1a72f6b636e2512da4c44e4f19415e73282f0dfd533f319ac3414",
+      "bytes": 47612,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9071-conversation-1-322070033d8c.mp3",
+      "sha256": "322070033d8c5a4b363cfb68df8ce2f1c5ba21f430049dd749ba80dbe239a507",
+      "bytes": 29612,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9071-conversation-2-c947e0132621.mp3",
+      "sha256": "c947e0132621af2f9eaadbc4336d46fe13288071d884344c16ec8afe8c4ad532",
+      "bytes": 50636,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9072-conversation-1-872bb51e7e45.mp3",
+      "sha256": "872bb51e7e45dd28cdc692a41be477d52e0357f0ad8cf4cbb32e961b1f36c477",
+      "bytes": 31052,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9072-conversation-2-289ab5c71083.mp3",
+      "sha256": "289ab5c71083f9d168bfe2324b274f5ba89a701420bd3e4691a80a4d9d9b4ee8",
+      "bytes": 57836,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9073-conversation-1-54642a2d9a00.mp3",
+      "sha256": "54642a2d9a00800bed4d33ca542e16db784289455ede8b6b82f4edad9a818d41",
+      "bytes": 30044,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9073-conversation-2-3bd8e82c70a1.mp3",
+      "sha256": "3bd8e82c70a121f7fab6b18b616e30c0cba1200c98da0269bbbfce9fe966a5de",
+      "bytes": 51068,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9074-conversation-1-2d96da97e7ce.mp3",
+      "sha256": "2d96da97e7cea78ea591609e6b370dd5dd64d915d43d875fd209cbfe0dabf318",
+      "bytes": 31196,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9074-conversation-2-2c81cb6a8431.mp3",
+      "sha256": "2c81cb6a8431e192ad337b6936dff75c313fb107a139dedf3dbc5ebe151d53a0",
+      "bytes": 49916,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9075-conversation-1-e5d082500ca3.mp3",
+      "sha256": "e5d082500ca3020ab09873d147891d268255fdbe827245463dae77250b8ff953",
+      "bytes": 31628,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9075-conversation-2-3003bfc0e350.mp3",
+      "sha256": "3003bfc0e3507c0683aceaec0ade5c413be575b68a6bbe94830d6a14b3905673",
+      "bytes": 51644,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9076-conversation-1-358b159cc226.mp3",
+      "sha256": "358b159cc2266fbe7b4d5089d1a1927c0a1d81a73c659f56ed24ccb78c531cf0",
+      "bytes": 32780,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9076-conversation-2-ec665949c9cf.mp3",
+      "sha256": "ec665949c9cf8b80f5b25b67791299ebef43eacaad64d525c8ae31a983d1dbe8",
+      "bytes": 52796,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9077-conversation-1-15bdaa9bf6be.mp3",
+      "sha256": "15bdaa9bf6be675e167dafb9aa85ad7bc6e09fa2b6070f6a9c7f780c5389b7c4",
+      "bytes": 32492,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9077-conversation-2-eb7bc7f429ea.mp3",
+      "sha256": "eb7bc7f429eaab5d95b4c3491164b8620ed281ba2e9031050558363e6a2be1d9",
+      "bytes": 44300,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9078-conversation-1-7c58cffcd5bf.mp3",
+      "sha256": "7c58cffcd5bf72816a591908f95daede2bc3a40aac3c248f39a3401464095abe",
+      "bytes": 30908,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9078-conversation-2-3509a4e71f3b.mp3",
+      "sha256": "3509a4e71f3b5fe82af425684f02f28bd279403b11b00435ae03d05b2d6164d6",
+      "bytes": 52220,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9079-conversation-1-c78b05c9ec06.mp3",
+      "sha256": "c78b05c9ec069c83342d7288bd47ff0a52f63323f186b0cc895cd31ac5fea778",
+      "bytes": 32060,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9079-conversation-2-e0af18ee9a3e.mp3",
+      "sha256": "e0af18ee9a3e1c136dbaf9c708d7025bad21b2449aca4eeff150d112ef00fb42",
+      "bytes": 56396,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9080-conversation-1-8f0d91b96f2d.mp3",
+      "sha256": "8f0d91b96f2dfc10dc697d576a3d1ac2a1d2f04741f916d6d93d3c3c7eb36681",
+      "bytes": 28460,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9080-conversation-2-37d5d4b0aab8.mp3",
+      "sha256": "37d5d4b0aab89527a7dd1d70185d4cc520976d410a233622b85c5ddd9c4e3735",
+      "bytes": 47612,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9081-conversation-1-34a076123db8.mp3",
+      "sha256": "34a076123db8ac3650e7e6925e1d89b334e4d2b8555589c24bfb09d9a622275a",
+      "bytes": 27884,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9081-conversation-2-2bd1646381e5.mp3",
+      "sha256": "2bd1646381e58e6f49d28b8b65c80bc89e57210b875ed0af45e657984727d063",
+      "bytes": 45164,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9082-conversation-1-8afa6ba88ec2.mp3",
+      "sha256": "8afa6ba88ec288c83930a15a2540b9d222d3136bd471767c28223638ca92d663",
+      "bytes": 27164,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9082-conversation-2-7d139483ec8d.mp3",
+      "sha256": "7d139483ec8d5be28c9f24a8611d4dd8e7ad781e065d81a3cdfbdc4fa3747be9",
+      "bytes": 51788,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9083-conversation-1-5ee487c43db6.mp3",
+      "sha256": "5ee487c43db68fe4547a66a6c5004670b8c167491fc4a9e359274c7888f77a17",
+      "bytes": 28172,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9083-conversation-2-4c90b28272b2.mp3",
+      "sha256": "4c90b28272b28c1b28cb9d2b84d3cf3809d169972428fd6d9dc19bd9093e093c",
+      "bytes": 53084,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9084-conversation-1-f3334c50bcce.mp3",
+      "sha256": "f3334c50bccef7832caf8603e6606510aca9ad786b019f24b08ce01cf1c4b9a6",
+      "bytes": 33356,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9084-conversation-2-d776edb30b16.mp3",
+      "sha256": "d776edb30b16acc067f08628c86504a154b3b4817677d535c1fdec717866869f",
+      "bytes": 54380,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9086-conversation-1-e048f4883459.mp3",
+      "sha256": "e048f4883459b8c1b707cf3e865b02415dcb8e29d1a230947bf4c71fe49aadcd",
+      "bytes": 28028,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9086-conversation-2-103d872162ca.mp3",
+      "sha256": "103d872162ca967481fca1a5c53d4a7d7350d12023a4462892e6e7de69590a01",
+      "bytes": 50636,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9087-conversation-1-e3f32e0d4195.mp3",
+      "sha256": "e3f32e0d4195d2218bb31a038c054b86b69907297dd08b5c2baac09f0b5c0703",
+      "bytes": 29612,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9087-conversation-2-437a2b904b37.mp3",
+      "sha256": "437a2b904b37022303df6c5e1eae879252e55fb1988685a22486f708852accf1",
+      "bytes": 54668,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9088-conversation-1-f5ad62716f24.mp3",
+      "sha256": "f5ad62716f244152f31f080917104071dbb8985cf8e7741e798a114343152325",
+      "bytes": 30620,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9088-conversation-2-b28fc51239f5.mp3",
+      "sha256": "b28fc51239f5d13317f245e87eedad7053870c58fe426a9f8f0a011476a53ae9",
+      "bytes": 57548,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9089-conversation-1-43b9239792ba.mp3",
+      "sha256": "43b9239792ba82c8360c507bc50356bcefae2a66755600abed2c0f155a13afe7",
+      "bytes": 34220,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9089-conversation-2-5f8552122984.mp3",
+      "sha256": "5f855212298480208bbbf619fbd138219549eb8236268e959510ad6079622970",
+      "bytes": 52076,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9090-conversation-1-72e65f28ead0.mp3",
+      "sha256": "72e65f28ead082e239ff9ff42dbb9271b6031f34eb75216b97504c4d46eec488",
+      "bytes": 29468,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9090-conversation-2-8733284933af.mp3",
+      "sha256": "8733284933af54d6bc30b3f1872e615cb64fd27ce31503eceb57524183a42b2b",
+      "bytes": 52076,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9091-conversation-1-9f72862a48b1.mp3",
+      "sha256": "9f72862a48b19e70c3d1695f167fff709c93809400b6e9bab0a2c54c3a339a96",
+      "bytes": 28028,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9091-conversation-2-8b7bca90ab6e.mp3",
+      "sha256": "8b7bca90ab6e2030090bcb03919afec1a72085ea1aa057e167f69b6de9c42a6b",
+      "bytes": 49772,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9092-conversation-1-a5fb467d30c1.mp3",
+      "sha256": "a5fb467d30c15672acd92477c5e4236d5694b8690b17ab0a4f9caf2ca0cf5161",
+      "bytes": 33500,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9092-conversation-2-c80693acb821.mp3",
+      "sha256": "c80693acb82183a0bed80afabc2c4e84253e9ab9a4c3f642d4034287ae638a1e",
+      "bytes": 49916,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9093-conversation-1-7e176a96460a.mp3",
+      "sha256": "7e176a96460a5b21eabacf5f6bb6c6a4201e7541b9c1d4904e7fb71572a85553",
+      "bytes": 31196,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9093-conversation-2-5b799f6725aa.mp3",
+      "sha256": "5b799f6725aab9fc7982137eb1ef2d69830b886fd67d3c362c0a9847acb2b1f0",
+      "bytes": 54524,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9094-conversation-1-a5b5f0ef87d8.mp3",
+      "sha256": "a5b5f0ef87d86e0aad3339400f630997e44b43e27ef13dd18d498c3b3d526b9b",
+      "bytes": 29612,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9094-conversation-2-d679467d1f0a.mp3",
+      "sha256": "d679467d1f0a2f6342e7c94cb9e14444e5239c8db8dc198657c73d86ff589a16",
+      "bytes": 48620,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9095-conversation-1-aefa9cda1bd6.mp3",
+      "sha256": "aefa9cda1bd633b266727411b310e0c563fb00c6459cf100fa4730b7b2599d65",
+      "bytes": 31772,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9095-conversation-2-05b920ae0e63.mp3",
+      "sha256": "05b920ae0e639b55e130c420a6026a23eff8f3ffefb5885abc50e7c09109192f",
+      "bytes": 57404,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9096-conversation-1-ef4ab0060fea.mp3",
+      "sha256": "ef4ab0060fea28f3ff0749725a30fc98b8d087bcb92895aa44a8527982943df0",
+      "bytes": 30908,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9096-conversation-2-c16a18197ad9.mp3",
+      "sha256": "c16a18197ad922b3a7648d5b5a86f7728390683fe8cf33a1ee549bec831f97e4",
+      "bytes": 51932,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9097-conversation-1-bc0d1023ab36.mp3",
+      "sha256": "bc0d1023ab367cb1c75bc449a99db293e2a1a62adb703d701c34e917fbe55bec",
+      "bytes": 31196,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9097-conversation-2-4b52159c275e.mp3",
+      "sha256": "4b52159c275ece8df683501f2bf7ce04e0acfe110bb98c8873bcb8a6adea9165",
+      "bytes": 55100,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9098-conversation-1-b15f178d4750.mp3",
+      "sha256": "b15f178d47501c0a2415a6947ab2c17e3b4b7a5b6a05cd9862e0fe28ae3231e1",
+      "bytes": 31484,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9098-conversation-2-dd1c936f7245.mp3",
+      "sha256": "dd1c936f7245339160109ddd965871e7d895b670db4a65d68e0a569b56dea45b",
+      "bytes": 54380,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9099-conversation-1-88367b9ec450.mp3",
+      "sha256": "88367b9ec450a28c0df8df16400615d6bae36279ad85b1b0b10cefdfe38701a8",
+      "bytes": 37388,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9099-conversation-2-8db949a48a7c.mp3",
+      "sha256": "8db949a48a7c49be576f0ebf77c3518a0461553da3e297ebe3c860810fbdfd2a",
+      "bytes": 58988,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9100-conversation-1-b43684115152.mp3",
+      "sha256": "b43684115152ef0d4ec757b2092b5e4bca1600631a4718f562e48058bda53d61",
+      "bytes": 29756,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9100-conversation-2-ee561bc56c21.mp3",
+      "sha256": "ee561bc56c213de7cf5d571e870b08be1a01dc28512fafab79d21531e813ff14",
+      "bytes": 51644,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9101-conversation-1-54a5f30cbf32.mp3",
+      "sha256": "54a5f30cbf32ba6faaa7ae6929797757c21dc35809b107e675d323b1d73528f0",
+      "bytes": 27308,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9101-conversation-2-17042c8c476b.mp3",
+      "sha256": "17042c8c476b6a9a75ff0975777818757277c087e174155bad39e462dd9c9a38",
+      "bytes": 60716,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9102-conversation-1-fd817e339082.mp3",
+      "sha256": "fd817e3390823549623367e582ea7bb8932d00dacdba540b3e28d6453289a603",
+      "bytes": 31772,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9102-conversation-2-bcec92ed8dc6.mp3",
+      "sha256": "bcec92ed8dc62d1eed0ab014f2048cb8340fc1ca23cd6410948208ff620eda5c",
+      "bytes": 55388,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9103-conversation-1-47f6d10bf1b9.mp3",
+      "sha256": "47f6d10bf1b95bc4321a97c320de133fc2c865a57c2bf577c6cb28ed06658b78",
+      "bytes": 28460,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9103-conversation-2-85b98a0f23fc.mp3",
+      "sha256": "85b98a0f23fce169027d687cee66e2b860d5cee15d56b287eb3abfd4fffb0258",
+      "bytes": 45884,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9104-conversation-1-5994f2c1ce57.mp3",
+      "sha256": "5994f2c1ce57f9a178d1b4be9754aaa4bcf7ba5fda54b07a72b38d11b64c4b5d",
+      "bytes": 29612,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9104-conversation-2-13274401e359.mp3",
+      "sha256": "13274401e359d3cb553df4e30856b2bb2cec3286b6b5dc9b89cbb61307d4dab8",
+      "bytes": 54380,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9105-conversation-1-393280f72ba7.mp3",
+      "sha256": "393280f72ba7ca709a9bc0bed7af6440d6e8e453da50e8454ace6c5e67e03aa1",
+      "bytes": 32924,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9105-conversation-2-9d56e323673e.mp3",
+      "sha256": "9d56e323673e2ff84341b60fc19032c9231b9bf414b5e7ae2141a375dced04b2",
+      "bytes": 57116,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9106-conversation-1-b17b246b750c.mp3",
+      "sha256": "b17b246b750c804987a8a67e94ac176e0f7e1123f0ed2c57fe0779c93c6f3f7d",
+      "bytes": 30188,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9106-conversation-2-ab4cbe476a25.mp3",
+      "sha256": "ab4cbe476a25e9fb79b0890b60c577ad4366b2a31a115f22b628c204f8b09c79",
+      "bytes": 61436,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9107-conversation-1-359f54b88414.mp3",
+      "sha256": "359f54b884142a0f0a82498756adbdaf6da8d607fbbc0820ea7c1a664019405f",
+      "bytes": 30476,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9107-conversation-2-e79bce5dd5b8.mp3",
+      "sha256": "e79bce5dd5b8278fbfe3ea8095c9090859b7a91e2520fb22bc79164453e59aa6",
+      "bytes": 59708,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9108-conversation-1-583fd6c40e31.mp3",
+      "sha256": "583fd6c40e310de735bb4c29cbe25b661cffebf1f21d23b1c7ed41b81450bb5d",
+      "bytes": 30044,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9108-conversation-2-0661a61a6c4d.mp3",
+      "sha256": "0661a61a6c4dc3477ccf38d0a9c2f0d8b930d99a026e4458e0b5a8a8b3bfe9ff",
+      "bytes": 54524,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9109-conversation-1-c741562909fd.mp3",
+      "sha256": "c741562909fd07a6b4573a0f5f353311ed1044ba98c8fceefde63da7b7eae136",
+      "bytes": 33356,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9109-conversation-2-03be361bc4ab.mp3",
+      "sha256": "03be361bc4abdecdd7c004e376ae77730dc4203dee115017cc6a1dbf7378334d",
+      "bytes": 54524,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9110-conversation-1-273952becb5d.mp3",
+      "sha256": "273952becb5d7e1e787a8355de05d097cea98e82a7cb9e3fbf34f991dafc48ba",
+      "bytes": 30044,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9110-conversation-2-d1b166ddca91.mp3",
+      "sha256": "d1b166ddca91fcd033a35aa07cd0ecadf5cb5f32cbcc7839bc299d0c998d59db",
+      "bytes": 54668,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9111-conversation-1-329e59e1cfe6.mp3",
+      "sha256": "329e59e1cfe670cecd1837d15a7b6095e5d245f208e90b05b4d9a84ff021adb6",
+      "bytes": 35228,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9111-conversation-2-1662416ad552.mp3",
+      "sha256": "1662416ad5526256104607d45973159c67adc24f8c6dc6c2d4a91e9b9d0e3b42",
+      "bytes": 60140,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9112-conversation-1-2a73c0bbf7da.mp3",
+      "sha256": "2a73c0bbf7daf8f8a13fc4899e14526e27d1173108fe622e7b5f1ecae286786a",
+      "bytes": 33356,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9112-conversation-2-eb0dd22b91db.mp3",
+      "sha256": "eb0dd22b91db47c49ac71caf54968a857a18119f27e88d45ab65a79ba06e29ac",
+      "bytes": 56108,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9113-conversation-1-764012fadfcc.mp3",
+      "sha256": "764012fadfcc8cd09fe5be9b8e2cfd3a8b0a816a1a0571295732158714f3a1ee",
+      "bytes": 28028,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9113-conversation-2-5badb0470473.mp3",
+      "sha256": "5badb047047399afc2b47545d979193966b1bf179ab6ab2e834ddf21c99e4c7d",
+      "bytes": 54956,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9114-conversation-1-14f57a152dfb.mp3",
+      "sha256": "14f57a152dfb94ec95b49491d7120ab0fcafddf4a0e13c6d90746b1c4ef58070",
+      "bytes": 36812,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9114-conversation-2-4b13673736f8.mp3",
+      "sha256": "4b13673736f82cd56602f340f94c8e730065416130365e2f0afe25df97e67fe0",
+      "bytes": 62588,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9116-conversation-1-95f5200b09e9.mp3",
+      "sha256": "95f5200b09e9cb862fa760fc6d1002797df5ab33c4941325038525565e51ecfe",
+      "bytes": 28316,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9116-conversation-2-8068df5901b6.mp3",
+      "sha256": "8068df5901b6ac33b0dd92a8c7fca7cb9cb397ab5ea15cddd696b9413ddb29dd",
+      "bytes": 51932,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9117-conversation-1-040852881ac9.mp3",
+      "sha256": "040852881ac9ae165e8997334ee5f452514f99c9bcaf29cdd7dc58fcead01342",
+      "bytes": 30188,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9117-conversation-2-282287d04eeb.mp3",
+      "sha256": "282287d04eeb7036e797e515045276db31655e81923c96d469880293bed6664f",
+      "bytes": 54668,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9118-conversation-1-71995980fcb1.mp3",
+      "sha256": "71995980fcb1d5235ece4e5bebb4685f934b140d9595dd4880adbe915cc723f5",
+      "bytes": 32348,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9118-conversation-2-9ae0933ba50d.mp3",
+      "sha256": "9ae0933ba50d4575c2b049f613c003954327c8bffd53a3e5e983c33bf0a360d2",
+      "bytes": 62732,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9119-conversation-1-d6df5d202123.mp3",
+      "sha256": "d6df5d202123799d411c2421984982db7c78b466c64b67ead3a20038176384b9",
+      "bytes": 33644,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9119-conversation-2-98751a29812e.mp3",
+      "sha256": "98751a29812e39b3d63e92548327d55840fdbd7ace6c34639bbb6d9486aced0a",
+      "bytes": 59996,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9120-conversation-1-1ff7654c7dfa.mp3",
+      "sha256": "1ff7654c7dfa9886c66e6222d86f870af8323f7ef742f119de36550a7e7c11e7",
+      "bytes": 28316,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9120-conversation-2-6c4700d80873.mp3",
+      "sha256": "6c4700d808735cd716a72a19b6b2682db94225e875503229834a32d2b4bff8d0",
+      "bytes": 53804,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9121-conversation-1-2676279f50b7.mp3",
+      "sha256": "2676279f50b721256944747c8ce123f8315ca508895339afe9554d106a81d82b",
+      "bytes": 33212,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9121-conversation-2-c3ab358781e2.mp3",
+      "sha256": "c3ab358781e2ab6c8f989c775572f23504258e318e3e5d74ba28eab902f13ed8",
+      "bytes": 57404,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9122-conversation-1-29a0f612ed23.mp3",
+      "sha256": "29a0f612ed23eea19004295f256ad2327be32bd19713900562365b5688784df1",
+      "bytes": 28604,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9122-conversation-2-34f047dd59ec.mp3",
+      "sha256": "34f047dd59ec50650492a8092b55955440ac83b82d9f5318a954f6f743ac4f34",
+      "bytes": 59996,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9123-conversation-1-05f7cb42234a.mp3",
+      "sha256": "05f7cb42234ad85f5da0181e33de24cb976a0de5696cacfd37ec5c262f367bd2",
+      "bytes": 32636,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9123-conversation-2-8627f74495e7.mp3",
+      "sha256": "8627f74495e76218b779d73a357aee6e07ba1957f468f49deb5a6853e9d558b8",
+      "bytes": 56972,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9124-conversation-1-f5d95755c46a.mp3",
+      "sha256": "f5d95755c46a213b1ff2f5170b1757f918e0bd326794b70aed521ce287cad2d2",
+      "bytes": 29036,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9124-conversation-2-4bf624cb8359.mp3",
+      "sha256": "4bf624cb8359561e187a5a625366b27059140c91f760f000b50d4baa25dba449",
+      "bytes": 56828,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9125-conversation-1-e5a4511f7970.mp3",
+      "sha256": "e5a4511f7970d99a62d67962474907ceba09222df10755c2bf5f19d88193dc9c",
+      "bytes": 31052,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9125-conversation-2-50eaa1d1d383.mp3",
+      "sha256": "50eaa1d1d38326e0e025d95240d51c447649468d26a34a8689b79445e5707ab8",
+      "bytes": 62156,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9126-conversation-1-a87234c44cb3.mp3",
+      "sha256": "a87234c44cb34770e3b87ade4f41e1f1c582fa5759a2188b82b7775bcdf0ea45",
+      "bytes": 34364,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9126-conversation-2-d44f10d62086.mp3",
+      "sha256": "d44f10d62086d08995e7a0c3189d5c45d9cb7cb3b69b73cc39076eb5a987c3b7",
+      "bytes": 58268,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9127-conversation-1-381ce735d179.mp3",
+      "sha256": "381ce735d1798431dac8faa5eead0864f1ed77f63ff9652cb789da830b9e9139",
+      "bytes": 30476,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9127-conversation-2-290d12b8a062.mp3",
+      "sha256": "290d12b8a06287634674147fce4062acc3e77d25a491739fec5d1f4b334f7792",
+      "bytes": 54668,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9128-conversation-1-c6a711e64666.mp3",
+      "sha256": "c6a711e64666d1d22d52c39ee1f5fbfeaa395d183efa4385ad67f8e90aa07f83",
+      "bytes": 26588,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9128-conversation-2-39fd76630029.mp3",
+      "sha256": "39fd766300297ea305c86d6668545397067d351dbea909c4207bfd2b4387d86d",
+      "bytes": 54812,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9129-conversation-1-2873b5e60e81.mp3",
+      "sha256": "2873b5e60e818bc029226f9cb541a2736e6601aee560c0fd12d4595b4f0a806d",
+      "bytes": 26588,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9129-conversation-2-9098a03724a5.mp3",
+      "sha256": "9098a03724a5be43f4296b1dacfc887f24f4e7ec657937a2a549c7d77a4fd3fa",
+      "bytes": 53948,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9130-conversation-1-ce4986bb63f3.mp3",
+      "sha256": "ce4986bb63f35d3c14b2b179c85d9180ebe3b9620715f70daa13ce80ceee6ba9",
+      "bytes": 29900,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9130-conversation-2-577c6d1aa5c0.mp3",
+      "sha256": "577c6d1aa5c00b60a4879c02c71cec77452a1eed8d2d20f5a8eb849356534203",
+      "bytes": 53804,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9131-conversation-1-b129dcda6eef.mp3",
+      "sha256": "b129dcda6eefc6e9f8eb64ab0c243df9742355e31c58fee7a4affd5a6209ce3a",
+      "bytes": 34508,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9131-conversation-2-cde8ad60f66b.mp3",
+      "sha256": "cde8ad60f66b620b7663d76c79727d79056c3f948a40d26315e867175feef46a",
+      "bytes": 59708,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9132-conversation-1-7d221a7be834.mp3",
+      "sha256": "7d221a7be83482f2580c552af5722813f0f5a935b61250de3bfdf7a7b13cb79d",
+      "bytes": 28172,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9132-conversation-2-3a397e926856.mp3",
+      "sha256": "3a397e926856540cd290581b61d5525e00b3f1942f73070d2c93b506c224ec60",
+      "bytes": 55964,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9133-conversation-1-28b9f019cffc.mp3",
+      "sha256": "28b9f019cffcfcfd6b046e70f8cfbab5925d9adfb125385286011691cae2fd2f",
+      "bytes": 25868,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9133-conversation-2-bfb119d038b9.mp3",
+      "sha256": "bfb119d038b93e729cf51f020e8541568eae2daef3d4adca635f8d282bbf5a4f",
+      "bytes": 58988,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9134-conversation-1-91ff4f7d6d58.mp3",
+      "sha256": "91ff4f7d6d5841003a7a3fd2d9b553c2308404f904b9bf3800971ae0767799bb",
+      "bytes": 29612,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9134-conversation-2-136a9bd83823.mp3",
+      "sha256": "136a9bd83823311196edec1850b6c2d802d35785278c893f07f3f6e8097d5750",
+      "bytes": 63884,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9135-conversation-1-1bf30caf97cb.mp3",
+      "sha256": "1bf30caf97cb99bd99c0fb3ba16a812c3b050af726509adee72828c1d9baca90",
+      "bytes": 33932,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9135-conversation-2-01273c565074.mp3",
+      "sha256": "01273c565074e1573b33fe4762d1f969820a62d105ff16ff50b707ab187f264a",
+      "bytes": 55100,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9136-conversation-1-325b7bad485d.mp3",
+      "sha256": "325b7bad485d4d5eea63b913570e583b262c679d1320fdc7a9eb663bca1f9691",
+      "bytes": 28316,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9136-conversation-2-0c543004fd58.mp3",
+      "sha256": "0c543004fd58006901e03748578bf57961364a54ed6dc03e955ef63a556296fc",
+      "bytes": 55820,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9137-conversation-1-6869b55fdee7.mp3",
+      "sha256": "6869b55fdee786628afa0a54c446db6be364107a46b17b67228639a22d62c1bd",
+      "bytes": 35084,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9137-conversation-2-51b7cb295587.mp3",
+      "sha256": "51b7cb295587b4b77d23ba20e7a4940921460de877c3e7921013efd7da842332",
+      "bytes": 61580,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9138-conversation-1-f7da93b571cb.mp3",
+      "sha256": "f7da93b571cbe8403da124801606cd628413aa23cd976a9d4f0ca5fba2fe702c",
+      "bytes": 33356,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9138-conversation-2-9c7dde2ad651.mp3",
+      "sha256": "9c7dde2ad651748aaeaa4ebcc714e2d0e752bf9c5026e3fd2ac4eba053d9cf2e",
+      "bytes": 61724,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9139-conversation-1-c0078bd2c0a9.mp3",
+      "sha256": "c0078bd2c0a9e55e9efbd3a1247e9fb9de7fc72e61122d05196121c43c1aa3e0",
+      "bytes": 31772,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9139-conversation-2-b5b7bde43ae1.mp3",
+      "sha256": "b5b7bde43ae15e7318b6dd109fce3bf0ed5b939bed9e141893dbb74b02211750",
+      "bytes": 51644,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9140-conversation-1-1fdb4f0934c0.mp3",
+      "sha256": "1fdb4f0934c0a39fd9377195843d4067e556214527e1a82972c7c1ee1b4288e8",
+      "bytes": 33644,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9140-conversation-2-bf104840483e.mp3",
+      "sha256": "bf104840483e814f3620bd4cdc0ef3a3175c52849aaba8ec89ea2ef14089c0c2",
+      "bytes": 61724,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9141-conversation-1-ee22666b1c8a.mp3",
+      "sha256": "ee22666b1c8a9eda3b940ad3b3043bbda2eeb5857c4ae507e6a9ff9b52097f8a",
+      "bytes": 30476,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9141-conversation-2-670f64664ff2.mp3",
+      "sha256": "670f64664ff22c3417d1c4df0321610f27f65d5cb0f63d10deb4262a38dd6374",
+      "bytes": 58556,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9142-conversation-1-7ffcfc017ae4.mp3",
+      "sha256": "7ffcfc017ae425bd17ebab87679ce4928d3d5fd24f4a3edc0ff85f9318cdd409",
+      "bytes": 28460,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9142-conversation-2-362b509caed6.mp3",
+      "sha256": "362b509caed6b096c61fee72933a24afe82b6918bec8c394e9bb6c83d6a8ebc9",
+      "bytes": 61148,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9143-conversation-1-3a3f6d605e91.mp3",
+      "sha256": "3a3f6d605e91ca93c7d566cca2520e589d243e22b22d4aacfa91e1c1e38d4935",
+      "bytes": 31052,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9143-conversation-2-83aff190210e.mp3",
+      "sha256": "83aff190210e8ee5dbeb9f5fe3cba32731957e743132af84e88445b08110aa41",
+      "bytes": 60284,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9144-conversation-1-a3d5eb8f5040.mp3",
+      "sha256": "a3d5eb8f504028765d928a22dd91320b6853157fb15c5483fa58217f8cebf823",
+      "bytes": 34508,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9144-conversation-2-69a2a9ed8d1b.mp3",
+      "sha256": "69a2a9ed8d1bb19994f3181ee31e4ef17e590ee19f36005da2b2b06bd97e99fb",
+      "bytes": 70076,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9145-conversation-1-7dc0b80f0723.mp3",
+      "sha256": "7dc0b80f0723c17eaa9ab5ffa060c6907dc2969552e4817ad5830a9621ac7a91",
+      "bytes": 31628,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9145-conversation-2-9bc99995f32a.mp3",
+      "sha256": "9bc99995f32a7e254633b4594e4dc890a76dcee6b077fae7da13ed16466a8d04",
+      "bytes": 56684,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9146-conversation-1-bbbcc254e14d.mp3",
+      "sha256": "bbbcc254e14d3932699d4bcfcf44767ed14010ca1e86e3296f0bf7cf29bbe787",
+      "bytes": 34940,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9146-conversation-2-a7a5da18cae0.mp3",
+      "sha256": "a7a5da18cae0eb892a7962b57af6dc24a64c83cc04fd191947592851ba0fb206",
+      "bytes": 61580,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9147-conversation-1-aae80449a21a.mp3",
+      "sha256": "aae80449a21aef7cac25b5c82eac4705ad85bdfa7b7c1a7511e341be9d3739f2",
+      "bytes": 36812,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9147-conversation-2-4a10687697da.mp3",
+      "sha256": "4a10687697da335142096e3d7cf8ecaf0f7ad11b7f7f3717f1aa9ae10f7982aa",
+      "bytes": 63884,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9148-conversation-1-91df5bfedcdd.mp3",
+      "sha256": "91df5bfedcdd1e055bac9a6b3d11b6af7983505571b8ee79986b3dfb5fa11ebc",
+      "bytes": 32780,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9148-conversation-2-f9ef8711f635.mp3",
+      "sha256": "f9ef8711f6350e6161b08e19925c3c760c26e52e085833ee89a337d408fc0813",
+      "bytes": 58556,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9149-conversation-1-7dbe815a740d.mp3",
+      "sha256": "7dbe815a740dff77bbe904136b75ea4154837419493d4cf8508dddcb2e363096",
+      "bytes": 37964,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9149-conversation-2-150d262a8beb.mp3",
+      "sha256": "150d262a8bebb46e1a2463f73f4a1c9908dc7b39fc2e85d9684c7bb9f75ab276",
+      "bytes": 62012,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9150-conversation-1-6e6e5b87c68e.mp3",
+      "sha256": "6e6e5b87c68e0af96a5eaec5afd22933bb3d3f07f20d1170fb0ccba08d151624",
+      "bytes": 36236,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9150-conversation-2-ff964cbec265.mp3",
+      "sha256": "ff964cbec265b7209aa55dbe4ecd90d99ed9ea9853623a4533cbaa7489fcd012",
+      "bytes": 64172,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9151-conversation-1-83217590174a.mp3",
+      "sha256": "83217590174a1bba3c4a77d9bfce902d75b224fc6cac95251651aa0ddc6ad89f",
+      "bytes": 34508,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9151-conversation-2-4a9e4061212a.mp3",
+      "sha256": "4a9e4061212a4d3a9ff683ca58ce421c9685cc0070a3bad5a3150bde68c6a0e2",
+      "bytes": 49772,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9152-conversation-1-7bb8a06ab8ac.mp3",
+      "sha256": "7bb8a06ab8aca97c5863d9436f7f2f7b51bc9fc3aa558dbf20eae5af7c4683f5",
+      "bytes": 36380,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9152-conversation-2-1a3fac233e4f.mp3",
+      "sha256": "1a3fac233e4f57e20db384ed15082fb7190b33bce604fb5f605a33fe12a194cb",
+      "bytes": 58556,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9153-conversation-1-bb5e656526d0.mp3",
+      "sha256": "bb5e656526d0af4cd4bae542ae39d09c1483159dd0802fdb47002236d4084efd",
+      "bytes": 36812,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9153-conversation-2-fc996860cb71.mp3",
+      "sha256": "fc996860cb71c49c25eac8429fc1a6c54aaa33c71fc935a2854168ec62f4c590",
+      "bytes": 55100,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9154-conversation-1-dd81d1723a60.mp3",
+      "sha256": "dd81d1723a60970c1ce658361c894725e85cedaf074abb39e836a6559d10fe30",
+      "bytes": 45020,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9154-conversation-2-5aae78b095cd.mp3",
+      "sha256": "5aae78b095cd2e74c0199285a7e26b04fb670c844d6c09ce9515f5f6eb1248e6",
+      "bytes": 75980,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9155-conversation-1-d5cfcbf0472a.mp3",
+      "sha256": "d5cfcbf0472a5917c52bfa6e36cdbe2f2b94c7eff462233bcf2b76f842f57b90",
+      "bytes": 36668,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9155-conversation-2-e89930929387.mp3",
+      "sha256": "e89930929387503ee5baac6aa3a8fcdc037cdc52c6a64c40e0e9e4f42aeb10df",
+      "bytes": 63452,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9156-conversation-1-839da6c153ad.mp3",
+      "sha256": "839da6c153ad071cdbc8a34bc160ef678786376885be4f57b72dbf349f15a62f",
+      "bytes": 33356,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9156-conversation-2-555d6f6093e8.mp3",
+      "sha256": "555d6f6093e8073e48eaea127b0913da9d069c7159e0cd65d919bc3631409180",
+      "bytes": 59564,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9157-conversation-1-22c9d59ba9dc.mp3",
+      "sha256": "22c9d59ba9dcd00fa78e8d572a644116679500f8f4dd8ba372cc4caf8a7f1d0a",
+      "bytes": 35660,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9157-conversation-2-6d20f82cf847.mp3",
+      "sha256": "6d20f82cf8472390867cce630162acb36eccdbba6c687fccf50a103f0b27d6a9",
+      "bytes": 65612,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9158-conversation-1-f1c75e578c8e.mp3",
+      "sha256": "f1c75e578c8e6864491907984f6e34fabc5d2940f53f3150b52064b0aa5e34ca",
+      "bytes": 38108,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9158-conversation-2-5d24950ef85e.mp3",
+      "sha256": "5d24950ef85e5baa606ed03b9e1549bc92e7b9e00e00271f342a65b64334f776",
+      "bytes": 63020,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9159-conversation-1-201376a4d923.mp3",
+      "sha256": "201376a4d923cad7d0110f5be3b6820e5f88956981731b20290860aa52f43e09",
+      "bytes": 38972,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9159-conversation-2-658b5b52ad9e.mp3",
+      "sha256": "658b5b52ad9ef6af1a4e0392b902a33086343b6cbdf9d42b9da09297023d9b99",
+      "bytes": 70796,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9160-conversation-1-c286c5065542.mp3",
+      "sha256": "c286c5065542ba20a29b4227247d7725b88dd6ed958cb68430bdca5fceee6147",
+      "bytes": 38108,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9160-conversation-2-d38179684951.mp3",
+      "sha256": "d3817968495108effb3bad0d1b9541f93fbec28f900343fcb1e0344fa084559a",
+      "bytes": 64748,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9161-conversation-1-416bd5a99283.mp3",
+      "sha256": "416bd5a99283d03f9aa58b7fd0e628b3258a44617cb72ddd536b0ce2705b9093",
+      "bytes": 37100,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9161-conversation-2-606f5c17435e.mp3",
+      "sha256": "606f5c17435efa86eea06f747c40d46f40b8449a3daa4f1bff2a9be6ff9ecf58",
+      "bytes": 57980,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9162-conversation-1-50c5a8044df1.mp3",
+      "sha256": "50c5a8044df13cad8ea8b82a1cd3428ad26c7345cd6203c6e8000c6f51537437",
+      "bytes": 30620,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9162-conversation-2-bf552756d1bc.mp3",
+      "sha256": "bf552756d1bc753ec492914c6587be22f3cc70f6075a9e508ce174c8db2243d7",
+      "bytes": 57116,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9163-conversation-1-19c712cb5dc1.mp3",
+      "sha256": "19c712cb5dc103cd25d9631ad2e01166cb852dff179643644ada18313322318a",
+      "bytes": 37244,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9163-conversation-2-e0a614dff579.mp3",
+      "sha256": "e0a614dff5799c47d438e6f91e989ccbe67de6f197268f68ee7181c5966fa127",
+      "bytes": 66764,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9164-conversation-1-5fd5bd037da7.mp3",
+      "sha256": "5fd5bd037da738eaea763e2c2d0e26d4481ba7b9cc1058adc7e44aacde353795",
+      "bytes": 33644,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9164-conversation-2-3fec7a616340.mp3",
+      "sha256": "3fec7a616340d2762a8b2c41585c290703896e068c39bcc11e342cbb983796a9",
+      "bytes": 64748,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9165-conversation-1-dec654e61b8f.mp3",
+      "sha256": "dec654e61b8f3b13acb331a37a5919b58fd024757aae9e86bcf59f160dcad6c8",
+      "bytes": 31484,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9165-conversation-2-550cf85fcf19.mp3",
+      "sha256": "550cf85fcf199284dbab0cfc4a4189bf5c6bf6ccb642c172f09ece6860e850c1",
+      "bytes": 51068,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9166-conversation-1-c21eafe90bde.mp3",
+      "sha256": "c21eafe90bdef53b1fa5f7b74fee8cecba5867d5bc4fe83f08c7b35970a17be8",
+      "bytes": 49052,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9166-conversation-2-bda79901afbf.mp3",
+      "sha256": "bda79901afbfb59a789975596fefe044e9c82bfff91c575e97d3f6c623e83923",
+      "bytes": 57692,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9167-conversation-1-8e479ea1e7da.mp3",
+      "sha256": "8e479ea1e7da4f5c45c6c1673f3122cd538e8ca34b671acce907be5648b6a338",
+      "bytes": 34364,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9167-conversation-2-54c5be9ff591.mp3",
+      "sha256": "54c5be9ff591a869b4fe21d6f4878ee9555bd8241763cdc3acc3db57de660aa2",
+      "bytes": 64748,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9168-conversation-1-364dbcf30211.mp3",
+      "sha256": "364dbcf302111c7620227c17f297cd079c1331dda511f750b79b9583c5afe12c",
+      "bytes": 34508,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9168-conversation-2-85b96ecf9a7c.mp3",
+      "sha256": "85b96ecf9a7cf0f4cd46127b46edeb55c8fdf66311aca61e7676c3b9282cb3a1",
+      "bytes": 60716,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9169-conversation-1-0bca3696137d.mp3",
+      "sha256": "0bca3696137d80c8025f72528d8ceb48a8aa906135563cde72856c3980009ea5",
+      "bytes": 37676,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9169-conversation-2-b338c643b865.mp3",
+      "sha256": "b338c643b86590bd7763ae708dc1f91f609f12fba00cdeabcdd0b244dd580d11",
+      "bytes": 56972,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9170-conversation-1-a62e6279f1a4.mp3",
+      "sha256": "a62e6279f1a427db4b9b3b3d9a43e1f1004ff62b7f253c4a0bf2bfeef6669973",
+      "bytes": 35516,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9170-conversation-2-6867fb381feb.mp3",
+      "sha256": "6867fb381febd0f489a458815083295932a73fc11f141b13bb9bc8032f8cd299",
+      "bytes": 61868,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9171-conversation-1-3b37679c9280.mp3",
+      "sha256": "3b37679c9280bba2f1f286b5db585c0cd3e060af9daddb704655bd176cdc2570",
+      "bytes": 32924,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9171-conversation-2-7e180328a952.mp3",
+      "sha256": "7e180328a95274b742dc53af8666526e1ef519f858f00926c3c15c098890f16e",
+      "bytes": 49628,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9172-conversation-1-96b15fd5fb14.mp3",
+      "sha256": "96b15fd5fb1432c283003ab48cdadf72029a02954c5ffcfa722faae4559dab62",
+      "bytes": 34076,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9172-conversation-2-329293c5e81d.mp3",
+      "sha256": "329293c5e81d4c6b4e941fc1a6f93058043c61f5495ccc3403994b8ee039b378",
+      "bytes": 55676,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9173-conversation-1-a9d1bbbf8b5f.mp3",
+      "sha256": "a9d1bbbf8b5f59875db5c16deb01a01824cb528a3e73a59173e8b4fe28a8d507",
+      "bytes": 36092,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9173-conversation-2-ee6a59af8a77.mp3",
+      "sha256": "ee6a59af8a77e31e6cff1747655d94cb48ba28db199cc6820ee6f05a85e174d1",
+      "bytes": 64316,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9174-conversation-1-fe13d5bd2641.mp3",
+      "sha256": "fe13d5bd2641f7669cb2ebbf8ffcdb3e58e3cb65003797a2f17219c0070aac32",
+      "bytes": 35372,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9174-conversation-2-d09b0c7044a8.mp3",
+      "sha256": "d09b0c7044a898f09584b7cd67a5f72a342a73f0896763db4c999008e3255aed",
+      "bytes": 58556,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9175-conversation-1-dcfd9cf0ac80.mp3",
+      "sha256": "dcfd9cf0ac8085eca54cd8eee00835f2823255a85db1bf8b6a5ec7e89b499716",
+      "bytes": 37244,
+      "groups": [
+        "course",
+        "all"
+      ]
+    },
+    {
+      "path": "assets/audio/pattern-conversations/pattern-9175-conversation-2-b88be2448b07.mp3",
+      "sha256": "b88be2448b07cc93d6dc572d0017393c67242278a883181eeb03d3a0ce754f6e",
+      "bytes": 74684,
       "groups": [
         "course",
         "all"
@@ -251273,233 +254516,233 @@
       ]
     },
     {
-      "path": "course-books/pre-a1-7f950127a477.pdf",
-      "sha256": "7f950127a477fc16b9daf39989dac3df3a874f8f5bbb3e389f11843ef6a83d1c",
-      "bytes": 1302921,
+      "path": "course-books/pre-a1-0f0e7e068b0a.pdf",
+      "sha256": "0f0e7e068b0adbe74b445c949dff094683f4963a8b53382ed62c2b5c5ccb7558",
+      "bytes": 1882976,
       "groups": [],
       "book": "pre-a1"
     },
     {
-      "path": "course-books/pre-a1-d3ab124f5862.json",
-      "sha256": "d3ab124f58620161d4454099b7d0e87dbbf83c7408c4a7ae677133b12b948ff9",
-      "bytes": 97409,
+      "path": "course-books/pre-a1-de320a7164d4.json",
+      "sha256": "de320a7164d4caa9d500184d90b62471ea0a4cc9727a8b69a82bc9c9eae56af1",
+      "bytes": 156755,
       "groups": [],
       "book": "pre-a1"
     },
     {
-      "path": "course-books/pre-a1-95d66510d0a4.svg",
-      "sha256": "95d66510d0a416b0002664b0afe8d065d4d3f5cd634e48c5e7912b82aeee3b39",
-      "bytes": 589,
+      "path": "course-books/pre-a1-13bd3c2f0c31.svg",
+      "sha256": "13bd3c2f0c31c38c356ff7c180679932dedabf2f5451bcf17f0eed954321fb08",
+      "bytes": 104557,
       "groups": [],
       "book": "pre-a1"
     },
     {
-      "path": "course-books/a1-d5f3a13fe4d4.pdf",
-      "sha256": "d5f3a13fe4d4c0674511751e18b89130a67dca930bf5598f3c02a010abb9d8be",
-      "bytes": 1741975,
+      "path": "course-books/a1-3b677d5762a3.pdf",
+      "sha256": "3b677d5762a33f68a3ee76afb8b0df9e04983f158e47041e1521603957068054",
+      "bytes": 2936133,
       "groups": [],
       "book": "a1"
     },
     {
-      "path": "course-books/a1-72a7eca5461a.json",
-      "sha256": "72a7eca5461a806fa515fbc9323b0af79b4dbd945d4bb8d112f5f0ccc92b01e2",
-      "bytes": 129605,
+      "path": "course-books/a1-d6e1238cfca9.json",
+      "sha256": "d6e1238cfca9cfa91ee3116112068b06dc62fda9938d899102cda94eafaba0e2",
+      "bytes": 277147,
       "groups": [],
       "book": "a1"
     },
     {
-      "path": "course-books/a1-4c45da348ebb.svg",
-      "sha256": "4c45da348ebb1d8e02d02645c584a75c7438b71acaec909e709c242e4732dd2a",
-      "bytes": 590,
+      "path": "course-books/a1-33bc465de283.svg",
+      "sha256": "33bc465de2837455e7a0e4dd3b2e4f0de9b5a59a455dc241a272a319ad27bbed",
+      "bytes": 104458,
       "groups": [],
       "book": "a1"
     },
     {
-      "path": "course-books/a2-6f6735ca205e.pdf",
-      "sha256": "6f6735ca205e6aeb0185ab81ce51176b4e204dcdda32f9bbacade677a3aab017",
-      "bytes": 1760383,
+      "path": "course-books/a2-e621d0eb3abb.pdf",
+      "sha256": "e621d0eb3abbb70f3cdb594097f26c1c00f51aee588df34918b46b0c6f179c26",
+      "bytes": 3136428,
       "groups": [],
       "book": "a2"
     },
     {
-      "path": "course-books/a2-bcb2f5ad6fcc.json",
-      "sha256": "bcb2f5ad6fccd9315b0bfe3a3dc63e04f2f508df34866f4937b831fe4f34b085",
-      "bytes": 128201,
+      "path": "course-books/a2-b2ea0273414a.json",
+      "sha256": "b2ea0273414ae02d00371104596c4c9a7fc2cf7d4428cc7efca21f016b95dda4",
+      "bytes": 293589,
       "groups": [],
       "book": "a2"
     },
     {
-      "path": "course-books/a2-8d6d318f8daf.svg",
-      "sha256": "8d6d318f8dafcee75c9c1083116d8ed11ef5311457c9148a3690bdd743261829",
-      "bytes": 592,
+      "path": "course-books/a2-93bcc21f1ded.svg",
+      "sha256": "93bcc21f1dedcd935efbe33d8c2ed6821943000ae136b41bc40f41e20a51bcb5",
+      "bytes": 110520,
       "groups": [],
       "book": "a2"
     },
     {
-      "path": "course-books/b1-1-b6380314e365.pdf",
-      "sha256": "b6380314e365de3bb13877f534633919c664bfff3735f8cf21a6eaf3cf19c99c",
-      "bytes": 1872487,
+      "path": "course-books/b1-1-6b0ee76c1b1a.pdf",
+      "sha256": "6b0ee76c1b1ac2786e718c126bbc1328c1b0f3fdd6552d8924b912d3e9b70da1",
+      "bytes": 2765944,
       "groups": [],
       "book": "b1-1"
     },
     {
-      "path": "course-books/b1-1-b171367390f1.json",
-      "sha256": "b171367390f1c9e30181f8374f58f6d24d5e389c00d552a4a2f2a4414b8a1c8b",
-      "bytes": 151416,
+      "path": "course-books/b1-1-a5e4b0f47ae5.json",
+      "sha256": "a5e4b0f47ae5c91dbf7d1cd6b651f232e48cf0f9803800d4dff7253b1c7280ba",
+      "bytes": 282380,
       "groups": [],
       "book": "b1-1"
     },
     {
-      "path": "course-books/b1-1-8f9bf2be5297.svg",
-      "sha256": "8f9bf2be5297060158e86e9f6e5a3bcf6782fc4f6879592d801a4d039faa80c8",
-      "bytes": 598,
+      "path": "course-books/b1-1-6de0a226abf1.svg",
+      "sha256": "6de0a226abf1f4bf20754d16db01410144d34569c9c3f4f2329103fbb9565a08",
+      "bytes": 87298,
       "groups": [],
       "book": "b1-1"
     },
     {
-      "path": "course-books/b1-2-19dd770f9f6a.pdf",
-      "sha256": "19dd770f9f6ad7c6e681ed5798fbdb1df802c5ea3e40b848259c494984a8d99a",
-      "bytes": 1869064,
+      "path": "course-books/b1-2-0fa2f20452e2.pdf",
+      "sha256": "0fa2f20452e2a5a9e4dca35d98c517ef376af9dde978c023eed99e291754250b",
+      "bytes": 2639961,
       "groups": [],
       "book": "b1-2"
     },
     {
-      "path": "course-books/b1-2-1d86aaf0f1c9.json",
-      "sha256": "1d86aaf0f1c9d837ebe9c463c672f6b1938f1828f28049a5d1177f8fbf23ab33",
-      "bytes": 145328,
+      "path": "course-books/b1-2-e3d625e6a383.json",
+      "sha256": "e3d625e6a38356db098ec10e539876f3b712456081144394b8a5e6413510e982",
+      "bytes": 224265,
       "groups": [],
       "book": "b1-2"
     },
     {
-      "path": "course-books/b1-2-8cef4545efa8.svg",
-      "sha256": "8cef4545efa809186b1cfe969aac2de3df1771937b3381d6d23347772f803707",
-      "bytes": 602,
+      "path": "course-books/b1-2-b820896a1274.svg",
+      "sha256": "b820896a1274a70193be02c25916e5c8d8c5a02433c00cbfe26a44ed6a4f5bbb",
+      "bytes": 91518,
       "groups": [],
       "book": "b1-2"
     },
     {
-      "path": "course-books/b2-1-dd01412170de.pdf",
-      "sha256": "dd01412170dede008530c5fedfafe0549b5828a896747991038f0aeb089e4c61",
-      "bytes": 1893450,
+      "path": "course-books/b2-1-d92cf8f1a1be.pdf",
+      "sha256": "d92cf8f1a1beb98e3340eb99c72aa46c1fba3d23af7119938ee602d2fac87fc0",
+      "bytes": 2530480,
       "groups": [],
       "book": "b2-1"
     },
     {
-      "path": "course-books/b2-1-50fe08231877.json",
-      "sha256": "50fe0823187778b283c28561817d15b2a1c451e28fef841e864d866d5bdaaa32",
-      "bytes": 162462,
+      "path": "course-books/b2-1-7fe7d3d95f72.json",
+      "sha256": "7fe7d3d95f7204d2f33345e040e78e5c2051d709551ae32e54d398eb7ef799ae",
+      "bytes": 187668,
       "groups": [],
       "book": "b2-1"
     },
     {
-      "path": "course-books/b2-1-a97365be7d12.svg",
-      "sha256": "a97365be7d123c62c8bfa077db49a3fda60a06317f1c4efb5ca5528c80b7a124",
-      "bytes": 600,
+      "path": "course-books/b2-1-3778746c3b04.svg",
+      "sha256": "3778746c3b04cbf6cc1986f32b9b9bcf64c1edc9cda9894c1af7cd1e61d0a1ad",
+      "bytes": 96152,
       "groups": [],
       "book": "b2-1"
     },
     {
-      "path": "course-books/b2-2-0247fab86db3.pdf",
-      "sha256": "0247fab86db335e3b54474d4b3de9a4a9496c64886704ebe2d160515d18de2e1",
-      "bytes": 1889137,
+      "path": "course-books/b2-2-d46438a16669.pdf",
+      "sha256": "d46438a16669ed99756e8a577cd4b9708a2ca4b0887a6e73cee7a9f368a1b4d4",
+      "bytes": 2510544,
       "groups": [],
       "book": "b2-2"
     },
     {
-      "path": "course-books/b2-2-1965e6287ec5.json",
-      "sha256": "1965e6287ec56c24a1ff0c0fcd3ab62a0a3fc83f0309525e86349ff8c5c47280",
-      "bytes": 156238,
+      "path": "course-books/b2-2-715d72dc9510.json",
+      "sha256": "715d72dc9510242020a005f8ee4c73fb407db5a95a5d0966e5facfa648e468bc",
+      "bytes": 171601,
       "groups": [],
       "book": "b2-2"
     },
     {
-      "path": "course-books/b2-2-fd52186f5470.svg",
-      "sha256": "fd52186f547088122795b3d615f52ea9fdcc0a9bf859d576fbdb4af498c0a393",
-      "bytes": 601,
+      "path": "course-books/b2-2-116f34810a64.svg",
+      "sha256": "116f34810a6484d71dc54b59061796193f8fff4e3eb5d8bb73b2daf4d4b9403f",
+      "bytes": 84093,
       "groups": [],
       "book": "b2-2"
     },
     {
-      "path": "course-books/c1-1-6c6e07e29649.pdf",
-      "sha256": "6c6e07e296499f45a6fe00c71e1ebe3e6577d3b224c4cc4db03b601bfbb881fa",
-      "bytes": 1967351,
+      "path": "course-books/c1-1-96a043353c97.pdf",
+      "sha256": "96a043353c97d9b3d4f04638cf902f17bc66055675506f1d2c96871fde77043e",
+      "bytes": 2561139,
       "groups": [],
       "book": "c1-1"
     },
     {
-      "path": "course-books/c1-1-29813f04a7be.json",
-      "sha256": "29813f04a7be2419c992da686be687a5ab9b96439874b5980b57a2cd2993dcf3",
-      "bytes": 167534,
+      "path": "course-books/c1-1-9629fa8a6585.json",
+      "sha256": "9629fa8a65859b0d0355153c911a93f88e03dfc734085fe8fd5972e22cc9b57b",
+      "bytes": 171716,
       "groups": [],
       "book": "c1-1"
     },
     {
-      "path": "course-books/c1-1-27eebe2d78da.svg",
-      "sha256": "27eebe2d78da224f792cbf454fa9136821881859761f4db7ce7706937b77d3dd",
-      "bytes": 602,
+      "path": "course-books/c1-1-f60675cb1a14.svg",
+      "sha256": "f60675cb1a148f3b7a156d8d4eff179f2699fe1a34e3d3a04563d3872bb52973",
+      "bytes": 87302,
       "groups": [],
       "book": "c1-1"
     },
     {
-      "path": "course-books/c1-2-753233a1ce3c.pdf",
-      "sha256": "753233a1ce3c27cca1d4bdfb46344cbfee5067bb28de43df1b8ffa4aa4c3c7c3",
-      "bytes": 1953586,
+      "path": "course-books/c1-2-eb406cc2971c.pdf",
+      "sha256": "eb406cc2971c82d1bf346f8aa94a71bbc99a00507110c1358c46a82a1d4d48fc",
+      "bytes": 2560097,
       "groups": [],
       "book": "c1-2"
     },
     {
-      "path": "course-books/c1-2-6fa69a91166a.json",
-      "sha256": "6fa69a91166a9adf9df2adbbf69c119ec7d77a5a516ed68519486f24792f0022",
-      "bytes": 160521,
+      "path": "course-books/c1-2-8b42f85b8bed.json",
+      "sha256": "8b42f85b8bed8bef1e38430f83adcba063c925f2b33be4725e631e0e9130841a",
+      "bytes": 161312,
       "groups": [],
       "book": "c1-2"
     },
     {
-      "path": "course-books/c1-2-5b2fc8653f54.svg",
-      "sha256": "5b2fc8653f547c70c3c6af0f1d6497c195a2c4546b369e27354b9ed133b4c213",
-      "bytes": 597,
+      "path": "course-books/c1-2-8da3fcb8bb63.svg",
+      "sha256": "8da3fcb8bb63b217989b6d4a031315260d0b65eac6a9c0ce6437c4c9d58a41fe",
+      "bytes": 106445,
       "groups": [],
       "book": "c1-2"
     },
     {
-      "path": "course-books/c2-1-5394c1399b56.pdf",
-      "sha256": "5394c1399b56af3d7d32a2ac6ae31e1e9f0017d37257f40912003b55d5fcb156",
-      "bytes": 1977853,
+      "path": "course-books/c2-1-a670380208cc.pdf",
+      "sha256": "a670380208cc335d195a211cab945796e980ee9726494ac1393c0877daf951f5",
+      "bytes": 2594959,
       "groups": [],
       "book": "c2-1"
     },
     {
-      "path": "course-books/c2-1-3084fc4d50a6.json",
-      "sha256": "3084fc4d50a6f38403207cd5a9b031b0554a563d62ddc1a1d2d0995b7c994f74",
-      "bytes": 172867,
+      "path": "course-books/c2-1-4e0177275cc6.json",
+      "sha256": "4e0177275cc6876bfca52bc03782716395820dffa3da51e114e4eb2759ad3f93",
+      "bytes": 173658,
       "groups": [],
       "book": "c2-1"
     },
     {
-      "path": "course-books/c2-1-344a81f27c37.svg",
-      "sha256": "344a81f27c37b617989aebc4563f692c2dab11c77b553f53c92d75adc2a848d5",
-      "bytes": 604,
+      "path": "course-books/c2-1-2474ba29ede2.svg",
+      "sha256": "2474ba29ede2459d1ab158dac14bbb468209bf10d0bee9d74dabce041f943392",
+      "bytes": 110532,
       "groups": [],
       "book": "c2-1"
     },
     {
-      "path": "course-books/c2-2-ad8b48d916be.pdf",
-      "sha256": "ad8b48d916be03212b22174197a77e6c66a20937e4b232c54ff9da2b1e93d427",
-      "bytes": 1957716,
+      "path": "course-books/c2-2-3c88417f7700.pdf",
+      "sha256": "3c88417f7700077d45fbcb2f4eecfebc39c30d45eafc159fc9d254257755c976",
+      "bytes": 2563738,
       "groups": [],
       "book": "c2-2"
     },
     {
-      "path": "course-books/c2-2-4e5d9242da28.json",
-      "sha256": "4e5d9242da28e97f0332e6ffe89f9e5dbe655686f762e5c20a6378d03d76b361",
-      "bytes": 162795,
+      "path": "course-books/c2-2-0959c4527a40.json",
+      "sha256": "0959c4527a402da5a90f7fd33c741eb41b939e85b18d84d78b36324a9c5d91d1",
+      "bytes": 163586,
       "groups": [],
       "book": "c2-2"
     },
     {
-      "path": "course-books/c2-2-93a44b094219.svg",
-      "sha256": "93a44b094219a5ad579d1ff7e7a0e37d506c7e53c21dc1036bc142b2fa190181",
-      "bytes": 600,
+      "path": "course-books/c2-2-d82985af37be.svg",
+      "sha256": "d82985af37be83e0d134a1c09bed464061f80221125dd0402530e6031fb56f40",
+      "bytes": 104468,
       "groups": [],
       "book": "c2-2"
     }

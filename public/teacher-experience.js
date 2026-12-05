@@ -27,9 +27,15 @@ function teacherSummary(){
 }
 function teacherDialogueOptions(){
  const choice=route.dialogueOrder==='random'?'random-'+route.dialogueLimit:String(route.dialogueLimit);
- const options=rows=>rows.map(([value,ar,en])=>
-  `<option value="${value}" ${choice===value?'selected':''}>${T(ar,en)}</option>`).join('');
- return `<label class="field">${T('مرحلة المحادثة · استمع إلى واحدة كاملة على الأقل','Conversation stage · listen to at least one in full')}
+ const options=(rows,selected=choice)=>rows.map(([value,ar,en])=>
+  `<option value="${value}" ${selected===value?'selected':''}>${T(ar,en)}</option>`).join('');
+ return `<label class="field">${T('تدرّج المحادثات','Conversation progression')}
+  <select id="route-dialogue-tier" data-native-select>${options([
+   ['graded','المستويات الثلاثة بالتدرّج لكل نمط','One per tier, in order for each pattern'],
+   ['1','المستوى الأول فقط','Tier 1 only'],['2','المستوى الثاني فقط','Tier 2 only'],
+   ['3','المستوى الثالث فقط','Tier 3 only'],['all','كل المستويات مع اختيار العدد','Any tier with the chosen count']
+  ],route.session.dialogueTier||'all')}</select></label>
+  <label class="field">${T('عدد المحادثات خارج التدرّج التلقائي','Conversation count outside graded playback')}
   <select id="route-dialogues" data-native-select aria-describedby="route-dialogue-selection-help">
    <optgroup label="${T('اختيار عشوائي متنوع','Varied random selection')}">
     ${options([['random-1','محادثة واحدة عشوائيًا','One random conversation'],['random-2','محادثتان عشوائيًا حسب المتاح','Two random conversations when available']])}
@@ -38,8 +44,8 @@ function teacherDialogueOptions(){
     ${options([['1','محادثة واحدة','One conversation'],['2','حتى محادثتين','Up to two conversations'],
      ['3','حتى ثلاث محادثات','Up to three conversations'],['-1','كل المحادثات المرتبطة','All related conversations']])}
    </optgroup>
-  </select><small id="route-dialogue-selection-help">${T('يقدّم الاختيار العشوائي المحادثات التي لم تُشغّلها بعد، ثم يعيد الأقدم تشغيلًا عند الحاجة.',
-   'Random selection starts with conversations you haven’t played yet, then returns to the least recently played when needed.')}</small></label>`;
+  </select><small id="route-dialogue-selection-help">${T('في التدرّج تُشغّل محادثة واحدة من كل مستوى متاح. في الاختيار العشوائي تُقدّم التسجيلات التي لم تُشغّلها بعد.',
+   'Graded playback plays one recording from each available tier. Random selection starts with recordings you haven’t played yet.')}</small></label>`;
 }
 function teacherDialoguePanel(){
  const index=(route.session.dialogueCursor??0)+1;
@@ -49,7 +55,7 @@ function teacherDialoguePanel(){
   <p>${T('استمع إلى محادثة واحدة كاملة على الأقل قبل الانتقال إلى النمط التالي.','Listen to at least one full conversation before moving to the next pattern.')}</p>
   <div class="dialogue-navigation">
    <button class="secondary" onclick="chooseCoachDialogue(-1)" ${index<=1?'disabled':''}>${T('المحادثة السابقة','Previous conversation')}</button>
-   <label>${T('محادثات هذا النمط','Conversations for this pattern')}<select onchange="route.chooseDialogue(this.value)">${choices.map(d=>`<option value="${H(d.id)}" ${d.id===route.activeDialogue.id?'selected':''}>${H(T(d.ar,d.en))} · ${d.learningLevel||''}</option>`).join('')}</select></label>
+   <label>${T('محادثات هذا النمط','Conversations for this pattern')}<select onchange="route.chooseDialogue(this.value)">${choices.map(d=>`<option value="${H(d.id)}" ${d.id===route.activeDialogue.id?'selected':''}>${H(patternDialogueTierLabel(d.tier||3))} · ${H(T(d.ar,d.en))}</option>`).join('')}</select></label>
    <button class="secondary" onclick="chooseCoachDialogue(1)" ${index>=count?'disabled':''}>${T('المحادثة التالية','Next conversation')}</button>
   </div>
   ${dialoguePanel(route.activeDialogue,'jumpCoachDialogue')}</div>`;
@@ -160,6 +166,7 @@ function teacherRouteOptions(field=$){
   purposeId:field('#route-purpose').value,ruleIntro:field('#route-rule-intro').value,
   showSentencePurposes:field('#route-show-sentence-purposes').checked,expandVocabulary:field('#route-expand-vocabulary').checked,
   autoNextPattern:field('#route-auto-next').checked,dialogueOrder:randomDialogue?'random':'ordered',
+  dialogueTier:field('#route-dialogue-tier')?.value||'all',
   dialoguesPerPattern:Number(randomDialogue?dialogueChoice.slice(7):dialogueChoice),
   readingSeconds:field('#route-reading-seconds').value==='default'?null:Number(field('#route-reading-seconds').value),rate:route.session.rate};
 }

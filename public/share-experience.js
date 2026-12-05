@@ -369,6 +369,10 @@ async function launchSharedService(target,action,item,view={}){
   if(view.turn!=null)cueDialoguePreview(dialogue,$('#dialogue-player'),view.turn);
   return focusSharedService('#dialogue-player');
  }
+ if(target==='dialogues'&&action==='recall'){
+  await pilotReady;
+  return page===target&&openPatternDialogueRecall(item);
+ }
  if(target==='dialogues'&&action==='practice'){
   await Promise.all([pilotReady,dialogueArchiveReady]);
   if(page!==target||!dialoguePracticeRecord(item))return false;

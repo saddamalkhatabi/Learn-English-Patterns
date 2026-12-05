@@ -26,6 +26,13 @@ for(const dialogue of require('../public/dialogues.json').dialogues){
  const audio=require('../public/dialogue-audio.json')[dialogue.id];
  if(audio&&JSON.stringify(audio.signature)===JSON.stringify(dialogue.lines.map(line=>[line.en,line.voice])))sets.course.add(audio.path);
 }
+const shortConversations=require('../public/pattern-conversations.json').dialogues;
+const shortAudio=require('../public/pattern-conversation-audio.json');
+for(const dialogue of shortConversations){
+ const audio=shortAudio[dialogue.id];
+ if(!audio||JSON.stringify(audio.signature)!==JSON.stringify(dialogue.lines.map(line=>[line.en,line.voice])))throw Error('Missing short conversation recording: '+dialogue.id);
+ sets.course.add(audio.path);
+}
 const englishAudio=require('../public/english-usage-audio.json');
 for(const recordings of Object.values(englishAudio.sentences))
  for(const recording of Object.values(recordings))sets.course.add(recording.path);

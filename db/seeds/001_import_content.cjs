@@ -5,13 +5,14 @@ const english = require('../../public/english-usage.js');
 const root = path.resolve(__dirname, '../..');
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const names = ['pilot', 'supplement', 'expansion-media', 'source-corpus', 'curriculum', 'pattern-catalog',
-  'dialogues', 'dialogue-audio', 'english-practice', 'english-usage-audio', 'comparisons', 'scene-archive', 'idea-scenes', 'conversation-scenes', 'training-audio','vocabulary-index'];
+  'dialogues', 'dialogue-audio', 'pattern-conversations', 'pattern-conversation-audio',
+  'english-practice', 'english-usage-audio', 'comparisons', 'scene-archive', 'idea-scenes', 'conversation-scenes', 'training-audio','vocabulary-index'];
 const displayable = new Set(['visually_reviewed', 'assistant-reviewed', 'imported-unreviewed']);
 
 exports.seed = async db => {
   const files = Object.fromEntries(names.map(name => [name, fs.readFileSync(path.join(root, 'public', name+'.json'))]));
   const sources = Object.fromEntries(names.map(name => [name, hash(files[name])]));
-  const fingerprint = hash(JSON.stringify({ format: 7, sources }));
+  const fingerprint = hash(JSON.stringify({ format: 8, sources }));
   if ((await db('content_state').where('key', 'current_import').first())?.value === fingerprint) {
     console.log('Content already indexed: ' + fingerprint.slice(0, 12));
     return;
@@ -55,15 +56,16 @@ exports.seed = async db => {
   }
   const dialogueRows=[], turns=[], turnPatterns=[];
   const practice = new Set(data['english-practice'].dialogues.map(dialogue=>dialogue.id));
-  for(const dialogue of [...data.dialogues.dialogues,...data['english-practice'].dialogues]){
+  for(const dialogue of [...data.dialogues.dialogues,...data['english-practice'].dialogues,...data['pattern-conversations'].dialogues]){
     const additional=practice.has(dialogue.id);
-    const asset=additional?data['english-usage-audio'].dialogues[dialogue.id]:data['dialogue-audio'][dialogue.id];
+    const asset=dialogue.tier?data['pattern-conversation-audio'][dialogue.id]:
+      additional?data['english-usage-audio'].dialogues[dialogue.id]:data['dialogue-audio'][dialogue.id];
     const signature=dialogue.lines.map(line=>[additional?english.analyze(line.en,line).us:line.en,line.voice]);
     const audio=asset&&JSON.stringify(asset.signature)===JSON.stringify(signature)?asset:null;
     const pictures=additional?data['conversation-scenes'].scenes[dialogue.id]?.turns:null;
     if(audio)addMedia(audio,'dialogue');
     else gaps.push({entity_id:dialogue.id,kind:'dialogue-audio',reason:'pending'});
-    dialogueRows.push({id:dialogue.id,title_ar:dialogue.ar,title_en:dialogue.en,after_pattern_id:dialogue.after??null,media_path:audio?.path??null});
+    dialogueRows.push({id:dialogue.id,title_ar:dialogue.ar,title_en:dialogue.en,after_pattern_id:dialogue.after??null,media_path:audio?.path??null,tier:dialogue.tier||3});
     dialogue.lines.forEach((line, position)=>{
       const id=dialogue.id+'/'+(position+1), time=audio?.turns[position];
       turns.push({id,dialogue_id:dialogue.id,position,voice:line.voice,en:audio?signature[position][0]:line.en,ar:line.ar,

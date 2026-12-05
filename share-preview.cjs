@@ -2,11 +2,19 @@ const model=require('./public/share-model.js');
 const advanced=require('./public/advanced-curriculum.js');
 const catalog=require('./public/pattern-catalog.json');
 const patterns=new Map(catalog.patterns.map(row=>[row.planned_pattern_id||row.id,row]));
+const shortDialogues=new Map(require('./public/pattern-conversations.json').dialogues.map(row=>[row.id,row]));
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({
  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
 }[char]));
 function details(descriptor){
- const {kind,target,section,plan}=descriptor;
+ const {kind,target,section,plan,action,item}=descriptor;
+ const short=target==='dialogues'&&shortDialogues.get(item);
+ if(short&&(action==='dialogue'||action==='recall')){
+  const label=action==='recall'?'استرجع دورك':'استمع إلى المحادثة';
+  const pattern=patterns.get(short.after);
+  return [`${label} · ${pattern?.form||short.en}`,
+   `المستوى ${short.tier} · ${short.lines.length} أدوار. استمع إلى المثال ثم استخدم النمط في موقف جديد.`,'dialogues'];
+ }
  if(kind==='pattern'){
   const pattern=patterns.get(target);
   return pattern?[`درس النمط · ${pattern.form}`,

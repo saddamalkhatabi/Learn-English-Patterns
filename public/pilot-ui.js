@@ -2,9 +2,9 @@
 let PILOT=null,route=null,pilotAudit=null,coachFrame=0,hideCoachText=false,hideCoachArabic=false,coachPaintKey='',courseLoadFailed=false,courseMediaLimited=false;
 const expansionData=epFetchJSON('expansion-media.json',25000);
 const expansionReady=expansionData.catch(()=>null);
-const dialogueReady=Promise.all(['dialogues.json','dialogue-audio.json','english-practice.json'].map(path=>epFetchJSON(path).catch(()=>null)))
- .then(([source,media,practice])=>[...(source?.dialogues||[]),...(practice?.dialogues||[])].map(dialogue=>{
-  const audio=media?.[dialogue.id];
+const dialogueReady=Promise.all(['dialogues.json','dialogue-audio.json','english-practice.json','pattern-conversations.json','pattern-conversation-audio.json'].map(path=>epFetchJSON(path).catch(()=>null)))
+ .then(([source,media,practice,short,shortAudio])=>[...(source?.dialogues||[]),...(practice?.dialogues||[]),...(short?.dialogues||[])].map(dialogue=>{
+  const audio=(dialogue.tier?shortAudio:media)?.[dialogue.id];
   const signature=dialogue.lines.map(line=>[line.en,line.voice]);
   return {...dialogue,audio:audio&&JSON.stringify(audio.signature)===JSON.stringify(signature)?audio:null};
  }));
@@ -29,7 +29,7 @@ const pilotReady=Promise.all([epFetchJSON('pilot.json'),expansionData,dialogueRe
  data.learningLevels=learningLevels.patterns;
  data.sentenceLearningLevels=learningLevels.sentences;
  const dialogueOrder=new Map(learningLevels.dialogueOrder.map((id,index)=>[id,index]));
- data.dialogues=dialogues.map(dialogue=>({...projectEnglishDialogue(dialogue,dialogue.audio),learningLevel:learningLevels.dialogues[dialogue.id]}))
+ data.dialogues=dialogues.map(dialogue=>({...projectEnglishDialogue(dialogue,dialogue.audio),learningLevel:learningLevels.dialogues[dialogue.id]||dialogue.level}))
   .sort((a,b)=>(dialogueOrder.get(a.id)??Infinity)-(dialogueOrder.get(b.id)??Infinity));
  PILOT=data;for(const p of PILOT.patterns){let existing=patterns.find(x=>x.id===p.id);const rows=PILOT.sentences.filter(s=>s.pattern_id===p.id),examples=rows.map(s=>[s.en,s.ar]);const value={...(existing||{}),id:p.id,source:p.source||existing?.source||[],form:p.form,ar:p.title,meaning:p.explanation_ar||existing?.meaning||p.comparison.ar,topic:p.topic||existing?.topic||'أنماط مترابطة',level:rows[0]?.difficulty.cefr||'A1',examples,comparisonQuiz:p.comparisonQuiz,wrong:p.wrong||existing?.wrong||'',compare:p.comparison.ar,words:examples[0][0].split(' ')};if(existing)Object.assign(existing,value);else patterns.push(value)}
  for(const p of patterns)if(p.id===13)p.topic='الرغبات والخطط';

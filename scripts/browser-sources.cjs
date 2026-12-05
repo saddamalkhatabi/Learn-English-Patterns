@@ -52,6 +52,7 @@ module.exports=[
  "idea-lab.js",
  "smart-library.js",
  "dialogue-practice.js",
+ "pattern-dialogue-ui.js",
  "pattern-scene-ideas.js",
  "pattern-practice.js",
  "pattern-scene-board.js",

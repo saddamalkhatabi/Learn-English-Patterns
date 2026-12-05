@@ -53,7 +53,7 @@ class NasaqRoutePlayer{
     const level=levels.indexOf(dialogue.learningLevel);
     return target<0||level<0?0:level>target?levels.length+level-target:target-level;
    };
-   list.sort((left,right)=>difficulty(left)-difficulty(right)||Number(right.after===id)-Number(left.after===id));
+   list.sort((left,right)=>(left.tier||3)-(right.tier||3)||difficulty(left)-difficulty(right)||Number(right.after===id)-Number(left.after===id));
   }
   let previous;try{previous=JSON.parse(storage.getItem('nasaq-route-v2'))}catch{}
   this.session={schema:2,ids:[],cursor:0,phase:'sentence',offset:0,voice:'male',voiceMode:'alternate',rate:1,mode:'listen',completed:[],autoNextPattern:true,includeDialogues:false,readingSeconds:null,
@@ -112,13 +112,13 @@ class NasaqRoutePlayer{
   return this.session?.ruleIntro||'rule-and-purpose';
  }
  configure({patternIds=this.data.pattern_order,stage=0,cefr='',learningLevel='',mode='listen',voiceMode='alternate',rate=1,autoNextPattern=true,routeId='',sample=0,
-  includeDialogues=false,dialoguesPerPattern=includeDialogues?1:0,dialogueOrder='ordered',readingSeconds=null,
+  includeDialogues=false,dialoguesPerPattern=includeDialogues?1:0,dialogueOrder='ordered',dialogueTier='all',readingSeconds=null,
   purposeId='',ruleIntro,speakPurpose,showSentencePurposes=this.session?.showSentencePurposes??false,
   expandVocabulary=this.session?.expandVocabulary??false}={}){
   this.pause();const ids=this.queue({patternIds,stage,cefr,learningLevel,sample,purposeId});
   if(this.requireConversation&&!dialoguesPerPattern)dialoguesPerPattern=1;
   this.session={schema:2,ids,cursor:0,phase:'sentence',offset:0,voice:voiceMode==='female'?'female':'male',voiceMode,mode,rate:+rate,completed:[],autoNextPattern,includeDialogues:dialoguesPerPattern!==0,dialoguesPerPattern,readingSeconds,
-   dialogueOrder,dialogueHistory:this.session?.dialogueHistory||[],
+   dialogueOrder,dialogueTier,dialogueHistory:this.session?.dialogueHistory||[],
    ruleIntro:this.ruleIntroMode(ruleIntro,speakPurpose),showSentencePurposes,expandVocabulary,fullCourse:!sample&&!stage&&!cefr&&!learningLevel&&!routeId&&!purposeId&&new Set(patternIds).size===this.data.pattern_order.length,curriculumRevision:this.data.revision,
    filters:{patternIds,stage:+stage,cefr,learningLevel,routeId,sample,purposeId}};
   this.error='';this.save();this.emit();return ids.length;
@@ -143,10 +143,13 @@ class NasaqRoutePlayer{
  dialoguesForPattern(id){return this.dialoguesByPattern.get(id)||[]}
  dialogueQueueForPattern(id){
   const available=this.dialoguesForPattern(id).filter(dialogue=>dialogue.audio);
+  const tier=this.session.dialogueTier;
+  if(tier==='graded')return [1,2,3].map(level=>available.find(row=>(row.tier||3)===level)).filter(Boolean);
+  const poolByTier=['1','2','3'].includes(tier)?available.filter(row=>String(row.tier||3)===tier):available;
   const limit=this.dialogueLimit;
-  if(this.dialogueOrder==='ordered')return this.requireConversation||limit===-1?available:available.slice(0,limit);
+  if(this.dialogueOrder==='ordered')return this.requireConversation||limit===-1?poolByTier:poolByTier.slice(0,limit);
   // Keep the saved queue stable for resume. At each new stage draw unheard recordings first.
-  const pool=[...new Map(available.map(dialogue=>[dialogue.id,dialogue])).values()];
+  const pool=[...new Map(poolByTier.map(dialogue=>[dialogue.id,dialogue])).values()];
   const recent=new Map(this.session.dialogueHistory.map((dialogueId,index)=>[dialogueId,index]));
   const fresh=pool.filter(dialogue=>!recent.has(dialogue.id));
   const selected=[];
@@ -292,7 +295,7 @@ class NasaqRoutePlayer{
    if(selected.length){
     this.session.dialogueIds=selected.map(dialogue=>dialogue.id);
     this.session.dialogueCursor=0;
-    this.session.dialogueRemaining=this.dialogueLimit===-1?selected.length:Math.min(this.dialogueLimit,selected.length);
+    this.session.dialogueRemaining=this.session.dialogueTier==='graded'||this.dialogueLimit===-1?selected.length:Math.min(this.dialogueLimit,selected.length);
     this.session.dialoguePositions={};
     if(this.narrate)this.startCue('dialogue-intro');
     else this.startDialogue(selected[0].id);

@@ -9,6 +9,8 @@ const {sentences: archive} = require('../../public/source-corpus.json');
 const {patterns: catalog} = require('../../public/pattern-catalog.json');
 const {units: rules} = require('../../public/grammar-study.json');
 const {dialogues} = require('../../public/dialogues.json');
+const {dialogues: shortConversations} = require('../../public/pattern-conversations.json');
+const illustrations = require('../../content/curriculum/illustrations.json');
 const dialogueAudio = require('../../public/dialogue-audio.json');
 const publicDir = path.resolve(__dirname, '../../public');
 const core = ['pilot', 'supplement', 'expansion-media'].flatMap(name => require('../../public/' + name + '.json').sentences);
@@ -45,6 +47,12 @@ function share(kind, settings) {
  const url = EPShare.link(new URL(series.origin), descriptor);
  return './' + url.search + url.hash;
 }
+function shortDialogueLinks(dialogue) {
+ return {...dialogue,
+  href:share('service',{target:'dialogues',action:'dialogue',item:dialogue.id}),
+  practiceHref:share('service',{target:'dialogues',action:'recall',item:dialogue.id})};
+}
+const shortByPattern = group(shortConversations.map(shortDialogueLinks), row=>row.after);
 const bookRoute = (id, subsection = '') => '#advanced/books' + (id ? '/' + id : '') + (subsection ? '/' + subsection : '');
 function mediaMatches(text, role, index) {
  return (sentenceMatches.get(sentenceKey(text)) || []).map(row => {
@@ -152,8 +160,10 @@ function collect() {
   lesson.dialogueEvidence = matchTurns(lesson.dialogue);
   lesson.dialogueBridge = bridge(lesson.id);
   const links = [...new Set(lesson.targetPatterns.flatMap(row => row.related.map(link=>link.id)))];
+  lesson.shortConversations = links.flatMap(id=>shortByPattern.get(id)||[]);
+  lesson.visualCards = illustrations[lesson.id] || [];
   lesson.coachHref = links.length ? share('coach-plan', {action:'route',
-   plan:{version:1, patternIds:links, mode:'interactive', autoNextPattern:false}}) : null;
+   plan:{version:1, patternIds:links, mode:'interactive', dialogueTier:'graded', autoNextPattern:false}}) : null;
   lesson.scaleCandidates = Object.keys(series.scales);
   lesson.reviewStatus = 'awaiting_human_review';
  }
@@ -177,7 +187,16 @@ function collect() {
   };
  });
  if ([...references.keys()].some(id => !archiveById.has(id))) throw Error('Unknown source reference');
- for (const book of books) {
+ const bands={'a1':'A1','a2':'A2','b1-1':'B1','b1-2':'B1','b2-1':'B2','b2-2':'B2'};
+ const assigned = new Map();
+ for (const [index, book] of books.entries()) {
+  const level=bands[book.id];
+  const ids=[...shortByPattern.keys()].filter(id=>shortByPattern.get(id)[0].level===level);
+  const split=books[index+1]&&bands[books[index+1].id]===level;
+  book.conversationIndex=ids.filter((id,i)=>!assigned.has(id)&&(!split||i<Math.ceil(ids.length/2))).map(id=>{
+   assigned.set(id,book.id);
+   return {patternId:id,form:livePatternById.get(id).form,dialogues:shortByPattern.get(id)};
+  });
   book.capstone = design.capstones[book.id];
   book.assessment ||= design.assessments[book.id];
   if (book.units.length * 4 !== book.lessons.length) throw Error('Unit length changed: ' + book.id);
@@ -188,6 +207,7 @@ function collect() {
     .map(kind => lesson.id + '/' + kind);
   }
  }
+ if (assigned.size!==shortByPattern.size) throw Error('A platform pattern is missing from the books');
  return {books, corpus, patterns: [...patternDefinitions.values()]};
 }
 module.exports = {collect, series, hash, bookRoute};

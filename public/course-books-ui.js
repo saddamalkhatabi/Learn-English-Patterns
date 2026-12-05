@@ -9,7 +9,7 @@ function courseBooksRoute() {
  if (location.hash === courseBooksRoot) return {id:'', part:''};
  if (!location.hash.startsWith(prefix)) return null;
  const [id, part = '', ...extra] = location.hash.slice(prefix.length).split('/');
- return {id, part, invalid: !id || extra.length > 0 || !['', 'practice', 'listen'].includes(part)};
+ return {id, part, invalid: !id || extra.length > 0 || !['', 'practice', 'listen', 'talk'].includes(part)};
 }
 
 function courseBooksManifest() {
@@ -74,7 +74,11 @@ function courseBookActions(book, page = 1) {
  </div><p role="status" data-course-status></p>`;
 }
 
-function courseBooksLibrary(books) {
+function courseBookEditionNotice(review) {
+ return review==='approved'?T('إصدار معتمد للاستخدام الداخلي','Approved for internal use'):
+  T('نسخ مرشحة للإصدار الداخلي، بانتظار المراجعة البشرية.','Internal release candidates awaiting human review.');
+}
+function courseBooksLibrary(books, review) {
  const progress = courseBooksProgress();
  const lessons = books.flatMap(book => book.units.flatMap(unit => unit.lessons));
  const current = lessons.filter(lesson => progress[lesson.id]?.visited).sort((a,b) => progress[b.id].visited - progress[a.id].visited)[0];
@@ -84,7 +88,7 @@ function courseBooksLibrary(books) {
  });
  return `<section aria-labelledby="course-books-heading">
   <h1 tabindex="-1" id="course-books-heading">${T('الكتب والمنهج الدراسي','Books and curriculum')}</h1>
-  <p class="course-books-note">${T('نسخ مرشحة للإصدار الداخلي، بانتظار المراجعة البشرية.','Internal release candidates awaiting human review.')}</p>
+  <p class="course-books-note">${courseBookEditionNotice(review)}</p>
   ${current ? `<p>${T('استئناف آخر درس','Resume last lesson')} · ${courseBookLink(current.id,T(current.titleAr,current.title))}</p>` : ''}
   ${due.length ? `<details><summary>${T(`مراجعة مستحقة · ${due.length}`,`Reviews due · ${due.length}`)}</summary>
    <ul>${due.map(lesson=>`<li><a href="${courseBooksRoot}/${H(lesson.id)}/practice">${H(T(lesson.titleAr,lesson.title))}</a></li>`).join('')}</ul></details>` : ''}
@@ -98,6 +102,7 @@ function courseBooksLibrary(books) {
     <div><p><bdi>${H(book.level)} · ${H(book.edition)}</bdi></p>
     <h2>${courseBookLink(book.id,T(book.titleAr,book.title))}</h2>
     <p>${H(T(book.units[0].titleAr,book.units[0].outcome))}</p>
+    <p>${courseBookLink(book.id,T('الفهرس والدروس والمحادثات','Contents, lessons and conversations'))}</p>
     <p>${T(`${book.units.length} وحدات · ${members.length} دروس · ${book.pages} صفحة`,
      `${book.units.length} units · ${members.length} lessons · ${book.pages} pages`)} · <bdi>${(book.bytes/1024/1024).toFixed(1)} MB</bdi></p>
     <p>${T(`اكتمال بالتقييم الذاتي ${practiced} من ${members.length}`,`Self-reported completion ${practiced} of ${members.length}`)}</p>
@@ -106,7 +111,7 @@ function courseBooksLibrary(books) {
  </section>`;
 }
 
-function courseBooksContents(book, detail) {
+function courseBooksContents(book, detail, review) {
  const progress = courseBooksProgress();
  const units = book.units.map(unit => `<details class="panel" open>
   <summary>${H(T(unit.titleAr,unit.title))}</summary>
@@ -118,13 +123,18 @@ function courseBooksContents(book, detail) {
  </details>`).join('');
  return `<p><a href="${courseBooksRoot}">${T('كل الكتب','All books')}</a></p>
   <h1 tabindex="-1" id="course-books-heading">${H(T(book.titleAr,book.title))} · <bdi>${H(book.level)}</bdi></h1>
-  <p>${T('نسخة داخلية للمراجعة البشرية','Internal copy for human review')} · <bdi>${H(book.edition)}</bdi>
+  <p>${courseBookEditionNotice(review)} · <bdi>${H(book.edition)}</bdi>
   ${progress[book.id]?.opened ? ' · '+T('فُتح الملف على هذا الجهاز','PDF opened on this device') : ''}</p>
   ${courseBookActions(book)}
   <p><a href="${H(book.pdf)}#page=${book.keysPage}">${T('المفاتيح ونصوص الاستماع','Answer keys and listening scripts')}</a>
-  · <a href="${H(book.pdf)}#page=${book.keysPage-1}">${T('مهمة الأداء المستقل','Independent performance task')}</a></p>
+  · <a href="${H(book.pdf)}#page=${book.keysPage-1}">${T('مهمة الأداء المستقل','Independent performance task')}</a>
+  ${book.conversationPage?` · <a href="${H(book.pdf)}#page=${book.conversationPage}">${T('مختبر المحادثات في الكتاب','Conversation lab in PDF')}</a>`:''}</p>
   <h2>${T('الوحدات والدروس','Units and lessons')}</h2>
   <div class="course-book-toc">${units}</div>
+  ${detail.conversationIndex?.length?`<details class="panel"><summary>${T('مختبر المحادثات · استمع وطبّق','Conversation lab · listen and use')}</summary>
+  <ul class="course-dialogue-index">${detail.conversationIndex.map(item=>`<li><strong lang="en" dir="ltr">${H(item.form)}</strong>
+  ${item.dialogues.map(row=>`<a href="${H(row.href)}">${H(patternDialogueTierLabel(row.tier))}</a>
+  <a href="${H(row.practiceHref)}">${T('استرجع الدور','Recall the role')} ${row.tier}</a>`).join('')}</li>`).join('')}</ul></details>`:''}
   <details class="panel"><summary>${T('مهمة الأداء الختامية','Final performance task')} · <bdi>${H(T(detail.capstone.ar,detail.capstone.en))}</bdi></summary>
   <ol lang="en" dir="ltr">${detail.capstone.tasks.map(task=>'<li>'+H(task)+'</li>').join('')}</ol>
   <h3>${T('بطاقات الموقف','Situation cards')}</h3><ul lang="en" dir="ltr">
@@ -141,6 +151,21 @@ function courseBookQuestions(title, pairs) {
  return `<h3>${title}</h3><ol lang="en" dir="ltr">${pairs.map(([question]) => '<li>'+H(question)+'</li>').join('')}</ol>
   <details><summary>${T('اظهر نموذج الإجابة','Reveal sample answers')}</summary><ol lang="en" dir="ltr">${pairs.map(([,answer]) => '<li>'+H(answer)+'</li>').join('')}</ol></details>`;
 }
+function courseBookTalk(lesson) {
+ const rows=lesson.shortConversations||[];
+ const linkedPatterns = [...new Map(lesson.targetPatterns.flatMap(target => target.related.map(row=>[row.id,target.form]))).entries()];
+ return `<section class="panel"><h2>${T('محادثة الكتاب','Book conversation')}</h2>
+  <ul lang="en" dir="ltr">${lesson.dialogue.map(([speaker,text])=>`<li><b>${H(speaker)}</b> ${H(text)}</li>`).join('')}</ul>
+  <p lang="ar" dir="rtl">${H(lesson.pair)}</p>
+  ${rows.length?`<h3>${T('النمط نفسه على الموقع','Use the same construction on the site')}</h3>
+   ${linkedPatterns.filter(([id])=>rows.some(row=>row.after===id)).map(([id,form])=>`<section class="course-dialogue-set">
+   <h4 lang="en" dir="ltr">${H(form)}</h4><div class="course-dialogue-cards">${rows.filter(row=>row.after===id).map(row=>`<article><h5>${H(patternDialogueTierLabel(row.tier))}</h5>
+    <p><strong lang="en" dir="ltr">${H(row.en)}</strong></p>
+    <div class="buttonrow"><a class="secondary" href="${H(row.href)}">${T('استمع إلى المحادثة','Listen to the exchange')}</a>
+     <a class="secondary" href="${H(row.practiceHref)}">${T('أدِّ دورك من الذاكرة','Recall your role')}</a></div></article>`).join('')}</div></section>`).join('')}`:''}
+  ${lesson.dialogueBridge?`<p><a href="${H(lesson.dialogueBridge.href)}">${H(T(lesson.dialogueBridge.ar,lesson.dialogueBridge.en))} · ${T('المحادثة الممتدة','Extended conversation')}</a></p>`:''}
+  </section>`;
+}
 
 function courseBooksLesson(book, lesson, all, part) {
  const progress = courseBooksProgress();
@@ -152,7 +177,8 @@ function courseBooksLesson(book, lesson, all, part) {
   items.findIndex(other=>other.index===row.index)===i);
  const evidence = [...new Map(lesson.dialogueEvidence.map(row => [row.dialogueId,row])).values()];
  const grammarProgress = lesson.grammar.filter(row => advancedProgress.correct[row.id] && advancedProgress.correct[row.id+'/practice']).length;
- const linked = book.units.flatMap(unit => unit.lessons).find(item => item.id===lesson.id).patternIds;
+ const metadata = book.units.flatMap(unit => unit.lessons).find(item => item.id===lesson.id);
+ const linked = metadata.patternIds;
  const patternsPracticed = linked.filter(id=>state.done[id]).length;
  const reviewDue = courseBookReviewDue(progress[lesson.id]);
  return `<p><a href="${courseBooksRoot}/${H(book.id)}">${H(T(book.titleAr,book.title))}</a> · <bdi>${H(lesson.id)}</bdi></p>
@@ -162,9 +188,10 @@ function courseBooksLesson(book, lesson, all, part) {
   <a class="secondary" href="${target}">${T('الدرس','Lesson')}</a>
   <a class="secondary" href="${target}/practice">${T('التمارين','Practice')}</a>
   <a class="secondary" href="${target}/listen">${T('الاستماع','Listening')}</a>
-  <a href="${H(book.pdf)}#page=${lesson.page}">PDF · ${lesson.page}</a>
+  <a class="secondary" href="${target}/talk">${T('المحادثة','Conversation')}</a>
+  <a href="${H(book.pdf)}#page=${part==='practice'?metadata.practicePage:metadata.page}">PDF · ${part==='practice'?metadata.practicePage:metadata.page}</a>
  </div>
- ${part==='listen' ? `<section class="panel"><h2>${T('الاستماع','Listening')}</h2>${ltr(lesson.listening.question)}
+ ${part==='talk'?courseBookTalk(lesson):part==='listen' ? `<section class="panel"><h2>${T('الاستماع','Listening')}</h2>${ltr(lesson.listening.question)}
   ${listening ? courseBookAudio(listening) : `<p>${T('لا يوجد تسجيل مطابق. اطلب من شريك قراءة النص قبل أن تفتحه.','No matching recording yet. Ask a partner to read the script before opening it.')}</p>`}
   <details><summary>${T('النص والإجابة','Transcript and answer')}</summary>${ltr(lesson.listening.script)}${ltr(lesson.listening.answer)}</details>
   ${lesson.dialogueBridge ? `<h3>${T('استماع إضافي من الموقع','Additional platform listening')}</h3>
@@ -210,12 +237,12 @@ function courseBooksLesson(book, lesson, all, part) {
 
 async function paintCourseBooks(host, route) {
  try {
-  const {books} = await courseBooksManifest();
+  const {books,review} = await courseBooksManifest();
   if (!host.isConnected) return;
   const all = books.flatMap(book => book.units.flatMap(unit => unit.lessons));
   const book = books.find(book => book.id===route.id || book.units.some(unit=>unit.lessons.some(lesson=>lesson.id===route.id)));
   if (route.invalid || (route.id && !book) || (route.part && route.id===book?.id)) throw Error('Unknown book or lesson');
-  if (!book) host.innerHTML = courseBooksLibrary(books);
+  if (!book) host.innerHTML = courseBooksLibrary(books,review);
   else {
    const detail = await courseBookData(book.data);
    if (!host.isConnected) return;
@@ -223,7 +250,7 @@ async function paintCourseBooks(host, route) {
    if (lesson) {
     courseBookRecord(lesson.id,'visited');
     host.innerHTML = courseBooksLesson(book,lesson,all,route.part);
-   } else host.innerHTML = courseBooksContents(book,detail);
+   } else host.innerHTML = courseBooksContents(book,detail,review);
   }
   EP.decorate();
   if (route.id) host.querySelector('h1')?.focus({preventScroll:true});

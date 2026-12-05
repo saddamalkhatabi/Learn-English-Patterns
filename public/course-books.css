@@ -23,3 +23,9 @@
  .course-book-card{grid-template-columns:minmax(4.8rem,22%) minmax(0,1fr);gap:.75rem}
  .course-book-actions a,.course-book-actions button{white-space:normal;text-align:start}
 }
+.course-dialogue-index li,.course-dialogue-cards article{background:#edf5f3;padding:.65rem .8rem;margin:.5rem 0;border-radius:.5rem}
+.course-dialogue-index a{display:inline-block;margin-inline:.35rem}
+.course-dialogue-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.6rem}
+.course-dialogue-set{margin-block:1rem}
+.course-dialogue-set h4,.course-dialogue-cards h5{margin:.15rem 0;color:#23524b}
+.course-dialogue-cards h5{font-size:.92rem}

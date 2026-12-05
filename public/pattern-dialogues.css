@@ -1,0 +1,8 @@
+.pattern-dialogue-recall{width:min(94vw,42rem);max-height:88vh;padding:0;overflow:auto;border:1px solid #aec9bd;border-radius:1rem}
+.pattern-dialogue-recall-inner{padding:clamp(.85rem,4vw,1.65rem)}
+.pattern-dialogue-recall form{justify-content:space-between;align-items:center}
+.pattern-dialogue-recall h2,.pattern-dialogue-recall h3{line-height:1.25;margin:.3rem 0}
+.pattern-dialogue-recall textarea{width:100%;margin:.3rem 0}
+.pattern-dialogue-recall p{margin:.65rem 0}
+.pattern-dialogue-recall [data-drill-model]{border-block-start:1px solid #cadbd3;margin-block-start:1rem;padding-block-start:.6rem}
+.pattern-dialogue-recall [data-drill-model] strong{font-size:1.15rem}

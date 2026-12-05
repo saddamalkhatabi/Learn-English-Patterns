@@ -49,7 +49,7 @@ const serviceActions={
  library:['lessons','lesson-pictures','lesson-words'],coach:['route','pictures','words','simulation'],
  purposes:['practice','purpose-detail'],songs:['playlist','song','lyrics','pictures','words'],
  'scene-studio':['photos','photo','journeys','journey','pictures','words','pattern-set'],
- dialogues:['playlist','dialogue','practice'],comparisons:['listen','read'],
+ dialogues:['playlist','dialogue','practice','recall'],comparisons:['listen','read'],
  references:['results','pictures','words','sentence'],vocabulary:['atlas','term'],
  advanced:['phrases','comparisons','grammar','idioms','review','exam',...Object.keys(advancedReferenceTabs)],
  progress:['summary'],path:['levels'],curriculum:['filters'],routes:['route-list'],catalog:['scenes'],
@@ -61,7 +61,7 @@ const viewFilters={
  songs:{'song-library':['query','collection','level']},
  'scene-studio':{'photo-library':['query','topic','level','collection','pattern','purpose'],
   'studio-journeys':['query','level'],'studio-picture-practice':['scope','difficulty','order'],'photo-vocabulary':['type']},
- dialogues:{conversations:['query','level','purpose','category','visual','status','pattern']},
+ dialogues:{conversations:['query','level','purpose','category','visual','status','pattern','tier']},
  comparisons:{comparisons:['query','level','type','size','purpose']},
  vocabulary:{vocabulary:['query','type','collection','pattern','level','regional']},
  advanced:Object.fromEntries(Object.keys({...advancedTabs,...advancedReferenceTabs}).map(id=>
@@ -125,6 +125,7 @@ function coachPlan(source){
   showSentencePurposes:flag(source.showSentencePurposes,false),
   expandVocabulary:flag(source.expandVocabulary,false),showEnglish:flag(source.showEnglish,true),
   dialoguesPerPattern,dialogueOrder:source.dialogueOrder==='random'&&[1,2].includes(dialoguesPerPattern)?'random':'ordered',
+  dialogueTier:list(source.dialogueTier,['all','graded','1','2','3'],'all'),
   readingSeconds:list(source.readingSeconds,[null,0,5,10,15,25,30,40,45,60],null),rate:speed(source.rate),imageMode:imageMode(source.imageMode)
  };
 }
@@ -152,7 +153,7 @@ function normalize(kind,descriptor={}){
   const action=list(descriptor.action,['view',...(serviceActions[target]||[])],'');
   if(!action)return null;
   const item=serviceItem(descriptor.item);
-  if(['song','photo','journey','dialogue','term','sentence','lesson-pictures','lesson-words','purpose-detail'].includes(action)&&!item)return null;
+  if(['song','photo','journey','dialogue','recall','term','sentence','lesson-pictures','lesson-words','purpose-detail'].includes(action)&&!item)return null;
   const source=descriptor.view||{},view=serviceView(target,source);
   if(action==='pattern-set'){
    if(!/^[1-9]\d{0,4}$/.test(item))return null;

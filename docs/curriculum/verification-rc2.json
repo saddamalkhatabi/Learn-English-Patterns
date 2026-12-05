@@ -1,0 +1,140 @@
+{
+  "edition": "2026.12-rc2",
+  "baseCommit": "8932fda6",
+  "books": [
+    {
+      "book": "pre-a1",
+      "pdf": "course-books/pre-a1-0f0e7e068b0a.pdf",
+      "sha256": "0f0e7e068b0adbe74b445c949dff094683f4963a8b53382ed62c2b5c5ccb7558",
+      "pages": 66,
+      "qrCodes": 96,
+      "namedLinks": 63,
+      "overflow": 0
+    },
+    {
+      "book": "a1",
+      "pdf": "course-books/a1-3b677d5762a3.pdf",
+      "sha256": "3b677d5762a33f68a3ee76afb8b0df9e04983f158e47041e1521603957068054",
+      "pages": 99,
+      "qrCodes": 128,
+      "namedLinks": 84,
+      "overflow": 0
+    },
+    {
+      "book": "a2",
+      "pdf": "course-books/a2-e621d0eb3abb.pdf",
+      "sha256": "e621d0eb3abbb70f3cdb594097f26c1c00f51aee588df34918b46b0c6f179c26",
+      "pages": 103,
+      "qrCodes": 128,
+      "namedLinks": 84,
+      "overflow": 0
+    },
+    {
+      "book": "b1-1",
+      "pdf": "course-books/b1-1-6b0ee76c1b1a.pdf",
+      "sha256": "6b0ee76c1b1ac2786e718c126bbc1328c1b0f3fdd6552d8924b912d3e9b70da1",
+      "pages": 92,
+      "qrCodes": 128,
+      "namedLinks": 84,
+      "overflow": 0
+    },
+    {
+      "book": "b1-2",
+      "pdf": "course-books/b1-2-0fa2f20452e2.pdf",
+      "sha256": "0fa2f20452e2a5a9e4dca35d98c517ef376af9dde978c023eed99e291754250b",
+      "pages": 92,
+      "qrCodes": 128,
+      "namedLinks": 84,
+      "overflow": 0
+    },
+    {
+      "book": "b2-1",
+      "pdf": "course-books/b2-1-d92cf8f1a1be.pdf",
+      "sha256": "d92cf8f1a1beb98e3340eb99c72aa46c1fba3d23af7119938ee602d2fac87fc0",
+      "pages": 89,
+      "qrCodes": 128,
+      "namedLinks": 84,
+      "overflow": 0
+    },
+    {
+      "book": "b2-2",
+      "pdf": "course-books/b2-2-d46438a16669.pdf",
+      "sha256": "d46438a16669ed99756e8a577cd4b9708a2ca4b0887a6e73cee7a9f368a1b4d4",
+      "pages": 88,
+      "qrCodes": 128,
+      "namedLinks": 84,
+      "overflow": 0
+    },
+    {
+      "book": "c1-1",
+      "pdf": "course-books/c1-1-96a043353c97.pdf",
+      "sha256": "96a043353c97d9b3d4f04638cf902f17bc66055675506f1d2c96871fde77043e",
+      "pages": 94,
+      "qrCodes": 128,
+      "namedLinks": 83,
+      "overflow": 0
+    },
+    {
+      "book": "c1-2",
+      "pdf": "course-books/c1-2-eb406cc2971c.pdf",
+      "sha256": "eb406cc2971c82d1bf346f8aa94a71bbc99a00507110c1358c46a82a1d4d48fc",
+      "pages": 94,
+      "qrCodes": 128,
+      "namedLinks": 83,
+      "overflow": 0
+    },
+    {
+      "book": "c2-1",
+      "pdf": "course-books/c2-1-a670380208cc.pdf",
+      "sha256": "a670380208cc335d195a211cab945796e980ee9726494ac1393c0877daf951f5",
+      "pages": 94,
+      "qrCodes": 128,
+      "namedLinks": 83,
+      "overflow": 0
+    },
+    {
+      "book": "c2-2",
+      "pdf": "course-books/c2-2-3c88417f7700.pdf",
+      "sha256": "3c88417f7700077d45fbcb2f4eecfebc39c30d45eafc159fc9d254257755c976",
+      "pages": 94,
+      "qrCodes": 128,
+      "namedLinks": 83,
+      "overflow": 0
+    }
+  ],
+  "shortConversations": {
+    "count": 360,
+    "patterns": 180,
+    "matchedPictures": 349,
+    "reviewedPictureBindings": 99,
+    "pictureReviewPending": 250,
+    "awaitingAuditoryReview": 360,
+    "recordings": 360,
+    "turns": 900,
+    "reusedTurns": 362,
+    "newTurnBindings": 538
+  },
+  "checks": {
+    "build": "passed",
+    "tests": {
+      "passed": 161,
+      "failed": 0
+    },
+    "browser": {
+      "desktopWidth": 1440,
+      "mobileWidth": 390,
+      "bookToRolePractice": "passed",
+      "exactPdfPageLink": "passed",
+      "gradedCoach": "passed",
+      "conversationTierFilter": "passed",
+      "localProgress": "passed",
+      "offlineBookColdReload": "passed"
+    },
+    "sqliteMigration": {
+      "tier1": 180,
+      "tier2": 180,
+      "tier3": 605
+    },
+    "release": "internal review"
+  }
+}
