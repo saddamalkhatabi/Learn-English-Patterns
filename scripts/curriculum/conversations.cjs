@@ -81,7 +81,10 @@ function conversations() {
    sceneId ||= bestPhoto(lesson,photos);
    const illustration=!sceneId&&illustrations[lesson.id]?.[0];
    const target = lines.findIndex(line => line.patterns.length);
+   const audioTitle=lesson.title.split(/\s+/).some(word=>!/[a-z\d]/i.test(word)) ?
+    lesson.title.replace(/\s+\/\s+/g,' or ').replace(/…/g,'').replace(/\s+\.{2,}$/,'') : null;
    rows.push({id,bookId,lessonId:lesson.id,level,tier,category:'daily',en:lesson.title,ar:lesson.titleAr,
+    ...(audioTitle?{audioTitle}:{}),
     contextAr:lesson.outcomeAr,after:lines[target]?.patterns[0] || null,targetTurn:Math.max(target,0),
     ...(sceneId ? {sceneId,sceneReview:'pending-context-review'} : illustration ? {illustration} : {}),
     translationReview:lines.every(line => line.ar)?'pending':'partial',lines:lines.map(line => ({...line,...(sceneId?{scene:sceneId}:{})}))});

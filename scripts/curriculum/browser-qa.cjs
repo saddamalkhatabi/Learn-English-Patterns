@@ -153,6 +153,15 @@ async function main() {
   await waitForPage('#advanced/books/FND-06/talk','.course-dialogue-cards');
   assert.equal(await evaluate('$("#book-dialogue-player").dataset.dialogue'),'book-fnd-06');
   assert.match(await evaluate('$("#book-dialogue-player").textContent'),/My name is Ali/);
+  const recording=require('../../public/dialogue-audio.json')['book-fnd-06'];
+  if(process.env.DIALOGUE_AUDIO_REQUIRED==='1')assert.ok(recording,'Book conversation recording');
+  if(recording){
+   await ready('#book-dialogue-player audio');
+   await until(()=>evaluate('$("#book-dialogue-player audio").readyState>=1'),'book recording metadata');
+   assert.equal(await evaluate('$("#book-dialogue-player audio").getAttribute("src")'),recording.path);
+   await evaluate(`$("#book-dialogue-player audio").currentTime=${(recording.turns[1].start_ms+10)/1000}`);
+   await until(()=>evaluate('$("#book-dialogue-player .dialogue-active").dataset.turn==="book-fnd-06:1"'),'synchronized book turn');
+  }
   const fndAnchor=books[0].units.flatMap(unit=>unit.lessons).find(row=>row.id==='FND-06').page;
   assert.ok(await evaluate(`Boolean(document.querySelector('#course-books-host a[href$="#page=${fndAnchor}"]'))`));
   await screenshot('book-conversation-desktop');

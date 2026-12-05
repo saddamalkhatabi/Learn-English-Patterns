@@ -168,7 +168,7 @@ function dialoguePanel(dialogue, jump, targetId){
  const turns=targetId?dialogue.lines.flatMap((line,i)=>line.patterns.includes(targetId)?[i]:[]):[];
  return `<section class="dialogue-panel" data-target-pattern="${targetId||''}" data-lifecycle="${Boolean(life)}" data-priority="${priority}"><div class="dialogue-panel-title"><h2>${H(T(dialogue.ar,dialogue.en))}</h2>${dialoguePriorityControl(dialogue)}</div>
   <p class="lesson-hint">${patternDialogueTierLabel(dialogue.tier||3)} ${dialogue.learningLevel?' · '+learningLevelLabel(dialogue.learningLevel):''}</p>
-  ${dialogue.tier&&dialogue.audio?.auditory_review==='pending'?`<p class="lesson-hint">${T('تسجيل مركّب آليًا · بانتظار المراجعة السمعية','Assembled audio · listening review pending')}</p>`:''}
+  ${dialogue.audio&&(dialogue.bookId||dialogue.audio.auditory_review==='pending')?`<p class="lesson-hint">${T('تسجيل مركّب آليًا · بانتظار المراجعة السمعية','Assembled audio · listening review pending')}</p>`:''}
   ${dialogue.bookId&&page!=='advanced'?`<p><a href="${courseBooksRoot}/${H(dialogue.lessonId)}/talk">${T('افتح درس الكتاب','Open the book lesson')} · <bdi>${H(dialogue.lessonId)}</bdi></a></p>`:''}
   ${dialogue.translationReview==='partial'&&EP.prefs.language==='ar'?'<p class="lesson-hint">ترجمة بعض الأدوار قيد المراجعة.</p>':''}
   ${turns.length?`<section class="dialogue-target-turns"><b>${T('استعمالات النمط الحالي','Uses of the current pattern')}</b>
