@@ -27,13 +27,55 @@ on:
       - scripts/merge-dialogue-audio.cjs
       - .github/workflows/produce-dialogues.yml
   workflow_dispatch:
+    inputs:
+      restore_run:
+        description: Prior GitHub Actions run whose successful audio shards should be reused
+        type: string
+        required: false
 permissions:
   contents: write
 concurrency:
   group: dialogue-production-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  recover:
+    if: github.event_name == 'workflow_dispatch' && inputs.restore_run != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    outputs:
+      revision: ${{ steps.save.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.ref_name }}'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.restore_run }}
+          pattern: dialogue-audio-*
+          path: recovered-shards/
+      - id: save
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          npm ci --no-audit --no-fund
+          node scripts/merge-dialogue-audio.cjs recovered-shards
+          npm run build
+          npm test
+          git config user.name 'English Patterns media'
+          git config user.email 'noreply@users.noreply.github.com'
+          git add -- public/dialogue-audio.json public/training-audio.json public/coach-cues.json public/course-sentence-purposes.json public/assets/audio public/app-client.js public/app-version.js public/app-version.json public/offline-manifest.json public/reference-study.json public/vocabulary-index.json public/scene-vocabulary.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Restore verified audio shards from the preceding run'
+            git push origin "HEAD:$TARGET_BRANCH"
+          fi
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   plan:
+    needs: recover
+    if: '!cancelled() && (needs.recover.result == ''success'' || needs.recover.result == ''skipped'')'
     runs-on: ubuntu-latest
     outputs:
       needed: ${{ steps.audio.outputs.needed }}
@@ -42,7 +84,7 @@ jobs:
       revision: ${{ steps.audio.outputs.revision }}
     steps:
       - uses: actions/checkout@v4
-        with: {ref: '${{ github.ref }}'}
+        with: {ref: '${{ needs.recover.outputs.revision || github.sha }}'}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - id: audio
