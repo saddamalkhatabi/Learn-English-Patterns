@@ -177,8 +177,7 @@ function courseBookTalk(lesson) {
  const rows=lesson.shortConversations||[];
  const linkedPatterns = [...new Map(lesson.targetPatterns.flatMap(target => target.related.map(row=>[row.id,target.form]))).entries()];
  return `<section class="panel"><h2>${T('محادثة الكتاب','Book conversation')}</h2>
-  <div id="book-dialogue-player" data-dialogue-player></div>
-  <ul lang="en" dir="ltr">${lesson.dialogue.map(([speaker,text])=>`<li><b>${H(speaker)}</b> ${H(text)}</li>`).join('')}</ul>
+  <div id="book-dialogue-player" data-dialogue-player><ul lang="en" dir="ltr">${lesson.dialogue.map(([speaker,text])=>`<li><b>${H(speaker)}</b> ${H(text)}</li>`).join('')}</ul></div>
   <p lang="ar" dir="rtl">${H(lesson.pair)}</p>
   ${rows.length?`<h3>${T('النمط نفسه على الموقع','Use the same construction on the site')}</h3>
    ${linkedPatterns.filter(([id])=>rows.some(row=>row.after===id)).map(([id,form])=>`<section class="course-dialogue-set">

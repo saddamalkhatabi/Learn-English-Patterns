@@ -72,7 +72,11 @@ function dialoguePriorityControl(dialogue){
  <option value="text" ${priority==='text'?'selected':''}>${T('النص الكامل','Full transcript')}</option>
  <option value="image" ${priority==='image'?'selected':''}>${T('المشهد','Scene')}</option></select></label>`;
 }
-function dialogueResumeKey(hostId){return hostId==='lesson-dialogue-player'?`lesson-${current?.id}`:'catalog'}
+function dialogueResumeKey(hostId){
+ if(hostId==='lesson-dialogue-player')return `lesson-${current?.id}`;
+ if(hostId==='book-dialogue-player')return `book-${location.hash.split('/')[2]}`;
+ return 'catalog';
+}
 function pauseDialogueAudio(except){
  document.querySelectorAll('[data-dialogue-player] audio').forEach(audio=>{
   if(audio!==except)audio.pause();
@@ -122,9 +126,10 @@ function dialogueVisual(dialogue,index){
  const entry=dialogueSceneArchive[dialogue.id];
  const image=entry?.turns?.[index+1]||entry?.cover;
  if(image)return `<img class="dialogue-dedicated-photo" src="${H(image.path)}" width="${image.width}" height="${image.height}" alt="${H(T(image.ar,image.en))}" loading="lazy">`;
+ if(dialogue.illustration)return `<img class="dialogue-dedicated-photo" src="data:image/svg+xml,${H(encodeURIComponent(dialogue.illustration.svg))}" width="420" height="310" alt="${H(dialogue.illustration.label)}" loading="lazy">`;
  const example=dialogueScene(line.scene);
  if(!example?.image)return '';
- return `${pilotScene(example)}<small class="dialogue-illustrative">${dialogue.sceneReview==='imported-unreviewed'?
+ return `${pilotScene(example)}<small class="dialogue-illustrative">${['imported-unreviewed','pending-context-review'].includes(dialogue.sceneReview)?
   T('مشهد توضيحي · المراجعة البصرية معلقة','Illustrative scene · visual review pending'):T('مشهد توضيحي','Illustrative scene')}</small>`;
 }
 function dialogueImageButton(dialogue,index,thumb=false){
@@ -164,6 +169,8 @@ function dialoguePanel(dialogue, jump, targetId){
  return `<section class="dialogue-panel" data-target-pattern="${targetId||''}" data-lifecycle="${Boolean(life)}" data-priority="${priority}"><div class="dialogue-panel-title"><h2>${H(T(dialogue.ar,dialogue.en))}</h2>${dialoguePriorityControl(dialogue)}</div>
   <p class="lesson-hint">${patternDialogueTierLabel(dialogue.tier||3)} ${dialogue.learningLevel?' · '+learningLevelLabel(dialogue.learningLevel):''}</p>
   ${dialogue.tier&&dialogue.audio?.auditory_review==='pending'?`<p class="lesson-hint">${T('تسجيل مركّب آليًا · بانتظار المراجعة السمعية','Assembled audio · listening review pending')}</p>`:''}
+  ${dialogue.bookId&&page!=='advanced'?`<p><a href="${courseBooksRoot}/${H(dialogue.lessonId)}/talk">${T('افتح درس الكتاب','Open the book lesson')} · <bdi>${H(dialogue.lessonId)}</bdi></a></p>`:''}
+  ${dialogue.translationReview==='partial'&&EP.prefs.language==='ar'?'<p class="lesson-hint">ترجمة بعض الأدوار قيد المراجعة.</p>':''}
   ${turns.length?`<section class="dialogue-target-turns"><b>${T('استعمالات النمط الحالي','Uses of the current pattern')}</b>
    <div class="buttonrow">${turns.map(i=>`<button type="button" class="secondary" data-no-instant-lookup data-target-turn="${i}" onclick="jumpToLessonPatternTurn(${i},this)">▶ ${T(`استمع من الدور ${i+1}`,`Play from turn ${i+1}`)}</button>`).join('')}</div></section>`:''}
   ${dialoguePurposeMarkup(EPPurposes.forDialogue(dialogue))}
@@ -180,7 +187,7 @@ function dialoguePanel(dialogue, jump, targetId){
    <summary><span class="transcript-show">${T('عرض المحادثة كاملة','Show full conversation')}</span><span class="transcript-hide">${T('إخفاء نص المحادثة','Hide conversation transcript')}</span></summary>
    <ol>${dialogue.lines.map((line,i)=>`<li data-dialogue-line="${i}" ${turns.includes(i)?'data-lesson-pattern-turn':''}>
     ${dialogue.audio?`<button class="dialogue-turn-play" onclick="${jump}(${i},this)" aria-label="${T('استمع من الدور','Listen from turn')} ${i+1}">▶</button>`:''}
-    <div><strong>${line.voice==='male'?T('عمر','Omar'):T('سارة','Sara')}</strong><p lang="en" dir="ltr">${dialogueWords(line,targetId)}</p>${EP.ar(line.ar)}${dialogueSourceNote(line)}</div>
+    <div><strong>${H(line.speaker || (line.voice==='male'?T('عمر','Omar'):T('سارة','Sara')))}</strong><p lang="en" dir="ltr">${dialogueWords(line,targetId)}</p>${EP.ar(line.ar)}${dialogueSourceNote(line)}</div>
     ${dialogue.tier?'':`<figure class="dialogue-turn-visual">${dialogueImageButton(dialogue,i,true)}<figcaption>${dialogueSceneExplanation(dialogue,i,true)}</figcaption></figure>`}
    </li>`).join('')}</ol>
   </details></section>`;
@@ -199,7 +206,7 @@ function paintDialogue(panel,dialogue,ms){
  if(active.dataset.turn!==turnKey){
   const visual=dialogueImageButton(dialogue,index);
   active.dataset.turn=turnKey;
-  const speaker=line.voice==='male'?T('عمر','Omar'):T('سارة','Sara');
+  const speaker=H(line.speaker || (line.voice==='male'?T('عمر','Omar'):T('سارة','Sara')));
   const explanation=visual?dialogueSceneExplanation(dialogue,index):'';
   active.innerHTML=`<div class="dialogue-photo">${visual}${explanation&&panel.id==='coach-body'
    ?`<details><summary>${T('وصف الصورة','Photo description')}</summary>${explanation}</details>`:explanation}</div><div class="dialogue-live-text">
@@ -485,10 +492,10 @@ playCatalogSentence=function(id){
 let dialogueLearningLevel='';
 function dialoguesPage(){
  const groups=new Map();
- const textAdvanced=new Set();
+ const bookLevels=new Set();
  for(const entry of dialogueEntries()){
   if(entry.status==='audio')groups.set(entry.level,(groups.get(entry.level)||0)+1);
-  if(entry.status==='text'&&['C1','C2'].includes(entry.level))textAdvanced.add(entry.level);
+  if(['Pre-A1','C1','C2'].includes(entry.level)&&entry.status!=='planned')bookLevels.add(entry.level);
  }
  return '<section id="dialogue-catalog-view">'+head(T('المحادثات','Conversations'),T('استمع إلى عنوان كل محادثة ثم إلى شخصين يستخدمان الأنماط في موقف واحد. يتغيّر المشهد مع الأدوار، ويمكنك فتح النص الكامل في أي وقت.','Hear each title, then listen to two people use patterns in context. The scene follows the turns, and the full transcript is always available.'))+
   `<div class="buttonrow dialogue-series">
@@ -504,7 +511,7 @@ function dialoguesPage(){
    <optgroup label="${T('تصنيفات المحادثات','Conversation collections')}">${Object.entries(dialoguePurposes).map(([id,names])=>`<option value="${id}">${T(...names)}</option>`).join('')}</optgroup></select></label>
    ${dialogueSelect('visual',T('طريقة الممارسة','Practice format'),T('كل المحادثات','All conversations'),{journey:[`دورة مصوّرة · ${Object.keys(dialogueLifecycles).length} محادثة`,`Illustrated journey · ${Object.keys(dialogueLifecycles).length} conversations`],speaking:['تبادل الأدوار من A1 إلى C2','Role practice from A1 to C2']})}
    <label>${T('مستوى التعلّم','Learning level')}<select id="dialogue-level" onchange="selectDialogueLevel(this.value)">${learningLevelOptions(dialogueLearningLevel)}
-    ${textAdvanced.size?`<optgroup label="${T('تمارين أدوار مكتوبة','Written role-play exercises')}">${[...textAdvanced].sort().map(level=>
+    ${bookLevels.size?`<optgroup label="${T('مستويات إضافية','Additional levels')}">${['Pre-A1','C1','C2'].filter(level=>bookLevels.has(level)).map(level=>
      `<option value="${level}" ${dialogueLearningLevel===level?'selected':''}>${level}</option>`).join('')}</optgroup>`:''}</select></label>
    <label>${T('النمط','Pattern')}<select id="dialogue-pattern" onchange="resetDialogueFilters()" dir="ltr"></select></label>
   </form>

@@ -5,6 +5,7 @@ const { normalize } = require('../../public/vocabulary-core.js');
 const legacy = require('../../public/dialogues.json').dialogues;
 const course = ['pilot','expansion-media'].map(name => require('../../public/'+name+'.json'));
 const initialTranslations = require('../../content/curriculum/conversation-translations.json');
+const illustrations = require('../../content/curriculum/illustrations.json');
 const sentenceRows = course.flatMap(data => data.sentences);
 const patterns = new Map(course.flatMap(data => data.patterns.map(pattern => [pattern.id, pattern.form])));
 const ignore = new Set('the this that these those are you your and but with from for then they them there have what when where about before after would could says saying just really think more some know want need good time make have been does doing do not something going people person adult man woman young small large'.split(' '));
@@ -78,10 +79,11 @@ function conversations() {
      ar:translations?.[index] || sentence?.ar || '', patterns:[...ids].filter(pattern => patterns.has(pattern))};
    });
    sceneId ||= bestPhoto(lesson,photos);
+   const illustration=!sceneId&&illustrations[lesson.id]?.[0];
    const target = lines.findIndex(line => line.patterns.length);
    rows.push({id,bookId,lessonId:lesson.id,level,tier,category:'daily',en:lesson.title,ar:lesson.titleAr,
     contextAr:lesson.outcomeAr,after:lines[target]?.patterns[0] || null,targetTurn:Math.max(target,0),
-    ...(sceneId ? {sceneId,sceneReview:'pending-context-review'} : {}),
+    ...(sceneId ? {sceneId,sceneReview:'pending-context-review'} : illustration ? {illustration} : {}),
     translationReview:lines.every(line => line.ar)?'pending':'partial',lines:lines.map(line => ({...line,...(sceneId?{scene:sceneId}:{})}))});
   }
  }

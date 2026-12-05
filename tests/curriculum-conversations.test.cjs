@@ -18,7 +18,7 @@ test('every curriculum conversation matches the printed turns in order',()=>{
    const dialogue=items.get(lesson.id);
    assert.equal(dialogue.bookId,id);
    assert.deepEqual(dialogue.lines.map(({speaker,en})=>[speaker,en]),lesson.dialogue);
-   if(id==='pre-a1')assert.ok(dialogue.lines.every(line=>line.ar),lesson.id);
+   if(dialogue.tier===1)assert.ok(dialogue.lines.every(line=>line.ar),lesson.id);
   }
  }
 });

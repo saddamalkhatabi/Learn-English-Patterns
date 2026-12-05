@@ -151,6 +151,8 @@ async function main() {
   await call('Network.setBypassServiceWorker',{bypass:false});
   await switchTo('#advanced/books/FND-06/talk');
   await waitForPage('#advanced/books/FND-06/talk','.course-dialogue-cards');
+  assert.equal(await evaluate('$("#book-dialogue-player").dataset.dialogue'),'book-fnd-06');
+  assert.match(await evaluate('$("#book-dialogue-player").textContent'),/My name is Ali/);
   const fndAnchor=books[0].units.flatMap(unit=>unit.lessons).find(row=>row.id==='FND-06').page;
   assert.ok(await evaluate(`Boolean(document.querySelector('#course-books-host a[href$="#page=${fndAnchor}"]'))`));
   await screenshot('book-conversation-desktop');
@@ -165,15 +167,15 @@ async function main() {
   assert.ok(await evaluate(`Object.values(state.dailyPractice||{}).flat().includes('dialogue-recall:pattern-113-conversation-1')`));
   await click('.pattern-dialogue-recall form button');
   await evaluate('openPatternLesson(113,document.activeElement,6)');
-  await ready('#lesson-dialogue-player audio');
-  assert.equal(await evaluate('document.querySelector("#lesson-dialogue-select").value'),'pattern-113-conversation-1');
+  await ready('#lesson-dialogue-player[data-dialogue]');
+  assert.match(await evaluate('document.querySelector("#lesson-dialogue-select").value'),/^book-/);
   await evaluate('document.querySelector("#lesson-dialogue-select").value="pattern-113-conversation-2";selectLessonConversation()');
   assert.equal(await evaluate('document.querySelector("#lesson-dialogue-player").dataset.dialogue'),'pattern-113-conversation-2');
   await evaluate('closeLesson()');
   await go(base+'#dialogues');
   await ready('#dialogue-pattern option[value="113"]');
-  await evaluate('document.querySelector("#dialogue-tier").value="1";document.querySelector("#dialogue-pattern").value="113";resetDialogueFilters()');
-  assert.equal(await evaluate('document.querySelectorAll(".dialogue-cover").length'),1);
+  await evaluate('document.querySelector("#dialogue-tier").value="core";document.querySelector("#dialogue-pattern").value="113";resetDialogueFilters()');
+  assert.ok(await evaluate('filteredDialogueEntries().filter(row=>row.group==="core").length>=2'));
   await go(base+'#coach');
   await ready('#route-dialogue-tier');
   await evaluate('document.querySelector("#route-dialogue-tier").value="graded";route.configure({...teacherRouteOptions(),patternIds:[113]})');
@@ -189,6 +191,9 @@ async function main() {
    await waitForPage(route,'.course-book-toc');
    await until(()=>evaluate('document.querySelector("#course-books-heading")?.textContent.includes('+JSON.stringify(book.level)+')'),book.level);
    assert.equal(await evaluate('document.querySelectorAll(".course-book-toc details").length'),book.units.length);
+   await click(`a[href="${route}/talk"]`);
+   await waitForPage(route+'/talk','.course-dialogue-qr');
+   assert.equal(await evaluate('$("#course-books-host ol").children.length'),book.units.reduce((n,u)=>n+u.lessons.length,0));
   }
   const lesson = '#advanced/books/A1-01';
   await switchTo(lesson);
@@ -217,10 +222,11 @@ async function main() {
   assert.equal(await evaluate('document.querySelector("#course-books-heading").textContent'),'Books and curriculum');
   assert.ok(await evaluate('document.documentElement.scrollWidth<=document.documentElement.clientWidth+2'),'Mobile horizontal overflow');
   await screenshot('library-mobile');
-  await evaluate('openPatternLesson(113,document.activeElement,0)');
+  await evaluate('openPatternLesson(113,document.activeElement,7)');
   await ready('[data-pattern-dialogue-shortcut="113"]');
   await click('[data-pattern-dialogue-shortcut="113"]');
   await ready('.pattern-dialogue-recall[open]');
+  assert.equal(await evaluate('$("[data-drill-dialogue]").querySelectorAll("optgroup").length'),2);
   assert.ok(await evaluate('document.querySelector(".pattern-dialogue-recall").getBoundingClientRect().width<=innerWidth'));
   await screenshot('conversation-recall-mobile');
   await click('.pattern-dialogue-recall form button');
