@@ -117,8 +117,10 @@ function collect() {
  const patternDefinitions = new Map();
  for (const [position, lesson] of allLessons.entries()) {
   if (!/^[A-Z\d]+-\d{2}$/.test(lesson.id) || lessonIds.has(lesson.id)) throw Error('Invalid lesson ID ' + lesson.id);
+  const prerequisiteLinks = series.prerequisiteLinks?.[lesson.id] || [];
+  if (prerequisiteLinks.some(id => !lessonIds.has(id))) throw Error('Prerequisite must precede ' + lesson.id);
   lessonIds.add(lesson.id);
-  lesson.prerequisites = position ? [allLessons[position - 1].id] : [];
+  lesson.prerequisites = [...new Set([...prerequisiteLinks, ...(position ? [allLessons[position - 1].id] : [])])];
   lesson.recycle = [1, 3, 7, 14].map(offset => allLessons[position - offset]?.id).filter(Boolean);
   lesson.grammar = (series.grammar[lesson.id] || []).map(id => {
    if (!Object.hasOwn(rules, id)) throw Error('Unknown grammar rule ' + id);

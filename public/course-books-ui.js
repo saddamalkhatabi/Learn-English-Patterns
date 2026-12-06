@@ -168,7 +168,10 @@ function courseBooksContents(book, detail, review) {
   <p><a class="primary" href="${courseBooksRoot}/${H(book.id)}/talk">${T('استمع إلى محادثات هذا الكتاب','Listen to this book’s conversations')}</a></p>
   <p>${courseBookPDFLink(book,book.keysPage,T('المفاتيح ونصوص الاستماع','Answer keys and listening scripts'))}
   · ${courseBookPDFLink(book,book.keysPage-1,T('مهمة الأداء المستقل','Independent performance task'))}
+  ${book.assessmentPage?' · '+courseBookPDFLink(book,book.assessmentPage,T('اختبار الكتاب في PDF','Book assessment in PDF')):''}
   ${book.conversationPage?' · '+courseBookPDFLink(book,book.conversationPage,T('مختبر المحادثات في الكتاب','Conversation lab in PDF')):''}</p>
+  ${book.extendedReadings?.length ? `<h2>${T('قراءات موسّعة','Extended readings')}</h2>
+   <ul>${book.extendedReadings.map(item=>`<li>${courseBookPDFLink(book,item.page,H(T(item.titleAr,item.title)))}</li>`).join('')}</ul>` : ''}
   <h2>${T('الوحدات والدروس','Units and lessons')}</h2>
   <div class="course-book-toc">${units}</div>
   ${detail.conversationIndex?.length?`<details class="panel"><summary>${T('مختبر المحادثات · استمع وطبّق','Conversation lab · listen and use')}</summary>

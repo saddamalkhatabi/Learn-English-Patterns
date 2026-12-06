@@ -106,9 +106,15 @@ async function build() {
    hasRecordedListening: lesson.media.some(row => row.role === 'listening' && row.audio.length > 0),
    route: bookRoute(lesson.id), printPage: lesson.page, reviewStatus: lesson.reviewStatus
   });
+  const assessmentPage = pageOf('assessment');
+  const extendedReadings = (book.extendedReadings || []).map(({title,ar},index) => ({
+   title,titleAr:ar,page:pageOf('reading-'+(index+1)),keysPage:pageOf('reading-key-'+(index+1)),
+  }));
   manifest.books.push({id:book.id, level:book.level, title:book.title, titleAr:book.titleAr, pages:pageCount, units,
    edition:series.edition, bytes:bytes.length, sha256, cover:'course-books/'+coverName, pdf:'course-books/'+pdfName,
-   data:'course-books/'+detailName, keysPage:book.keysPage, conversationPage:book.conversationPage||null});
+   data:'course-books/'+detailName, keysPage:book.keysPage, conversationPage:book.conversationPage||null,
+   assessmentPage, extendedReadings,
+  });
   notebookBooks.push({
    id:book.id, level:book.level, title:book.title, titleAr:book.titleAr, pdf:`public/course-books/${pdfName}`, sha256,
    pages:pageReport.length, bytes:bytes.length,
@@ -118,16 +124,15 @@ async function build() {
     lessons:book.lessons.filter(lesson => lesson.unit === index+1).map(lesson => ({
      id:lesson.id, title:lesson.title, titleAr:lesson.titleAr,
      startPage:pageOf(lesson.id, lesson.page), endPage:pageOf(lesson.id+'-practice', lesson.practicePage),
-     outcomeAr:lesson.outcomeAr, skills:lesson.scaleCandidates, prerequisites:lesson.prerequisites,
+     outcomeAr:lesson.outcomeAr, skills:['reading','listening','writing','speaking','interaction'],
+     descriptorCandidates:lesson.scaleCandidates, prerequisites:lesson.prerequisites,
      reviewLessons:lesson.recycle, patterns:lesson.targetPatterns.map(({id,form,meaningAr,example}) => ({id,form,meaningAr,example})),
      grammar:lesson.grammar, vocabulary:lesson.vocab.map(([en]) => en),
     })),
    })),
-   assessmentPage:pageOf('assessment'), capstonePage:pageOf('capstone'), assessmentKeysPage:pageOf('assessment-keys'),
+   assessmentPage, capstonePage:pageOf('capstone'), assessmentKeysPage:pageOf('assessment-keys'),
    conversationLabPages:[...anchorPages].filter(([id]) => /^conversation-lab-\d+$/.test(id)).map(([, page]) => page),
-   extendedReadings:(book.extendedReadings || []).map(({title,ar}, index) => ({
-    title,titleAr:ar,page:pageOf('reading-'+(index+1)),keysPage:pageOf('reading-key-'+(index+1)),
-   })),
+   extendedReadings,
   });
   fs.copyFileSync(pdf, path.join(scratch, pdfName));
   fs.writeFileSync(path.join(scratch, coverName), coverSvg);
