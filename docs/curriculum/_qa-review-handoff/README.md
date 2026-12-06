@@ -46,3 +46,6 @@ None
 - QA-08/QA-08-Manifest.json
 
 QA-07 recovered text tables also added. The full original ZIPs and visual evidence, large truncated inventories QA-01/03, and untransferred ancillary files remain in original Library archives; keep those archives until verified. Source code and curriculum remain unchanged in this handoff. Continue with QA-09. Do not delete this folder until owner instructs after confirmed implementation.
+
+## QA-09 started — 2026-12-06
+- [QA-09/QA-09-Report-AR.md](QA-09/QA-09-Report-AR.md) — full source inventory, systemic memory/retrieval audit, 11-lesson sample and independent schedule arithmetic test. Phase remains open; resume the remaining 333 lesson-level reviews and runtime verification. QA-01–08 remain archived; no curriculum source changes. QA-10–12 pending. Do not count this as completion of QA-09.
