@@ -1,0 +1,137 @@
+[
+  {
+    "id": "QA-08-SYS-01",
+    "status": "proposed_system_requirement",
+    "severity": "high",
+    "title": "Blueprint and decision validity",
+    "evidence_ar": "لا يوجد في الحقول المفحوصة ربط كل بند بواصف ومخرج محدد مع أوزان وشروط دعم؛ rubric أسماء أربعة معايير فقط.",
+    "proposed_fix_ar": "إنشاء assessment blueprint: construct, outcomeId, descriptorCandidate, itemId, skill, function, difficulty, purpose, supportPolicy, scoringRule. فصل placement/formative/mastery/exit.",
+    "acceptance_ar": "كل مخرج أساسي لديه دليل استقبال وإنتاج أو تفاعل مناسب، وكل قرار مستوى له أدلة مستقلة متعددة؛ لا اعتبار عدد الدروس أو النسبة الخام شهادة CEFR."
+  },
+  {
+    "id": "QA-08-SYS-02",
+    "status": "proposed_system_requirement",
+    "severity": "high",
+    "title": "C2.2 repetitive guided recall",
+    "evidence_ar": "جميع 96 تمرين Recall تعيد ملء جمل النماذج الثلاثة في كل درس؛ 10 بنود لغة التقييم الختامي كلها Complete. هذه أدلة استرجاع موجّه لا أداء مستقل.",
+    "proposed_fix_ar": "الإبقاء على الاسترجاع، وإضافة مهام جديدة لتمييز الدلالة والإنتاج والتصحيح والتفاعل، مع أمثلة متعددة وإعادة اختبار مؤجلة.",
+    "acceptance_ar": "كل درس له مهمة مستقلة غير مطابقة للنموذج؛ C2.2 exit blueprint لا يقتصر على الإكمال؛ المهام المفتوحة تحكم بمعايير أداء."
+  },
+  {
+    "id": "QA-08-SYS-03",
+    "status": "proposed_system_requirement",
+    "severity": "high",
+    "title": "Answer schemas and equivalence",
+    "evidence_ar": "practice وreadingQuestions تستخدم أزواج سؤال/جواب فقط؛ بدائل صحيحة مخزنة أحيانًا بسلاسل مثل if / whether؛ نموذج مفتوح قد يُعامل كمفتاح حرفي.",
+    "proposed_fix_ar": "أنواع closed_choice, cloze, multi_answer, numeric_time, semantic_short, rewrite, open_performance; acceptedAnswers array, sampleAnswer, rubric, partialCredit, forbiddenContradictions; لا تقسيم slash آلي في كل السياقات.",
+    "acceptance_ar": "اختبارات للتطبيع الآمن للفواصل والاقتباسات وحالة الأحرف، الأرقام والكلمات، British/US؛ لا قبول نفي معكوس أو تغيير زمن/شرط؛ المعنى المفتوح بمراجعة بشرية/آلية منضبطة."
+  },
+  {
+    "id": "QA-08-SYS-04",
+    "status": "proposed_system_requirement",
+    "severity": "high",
+    "title": "Construct-relevant prompts",
+    "evidence_ar": "بعض الأسئلة المتقدمة تختبر اتخاذ قرار إداري دون محفز أو تقيس معرفة مجال أكثر من اللغة.",
+    "proposed_fix_ar": "كل سؤال يحتاج مادة لازمة معروضة أو إحالة واضحة، ومهمة لغوية محددة. لا تمنح درجة لغة لمجرد موافقة المتعلم على الرأي النموذجي.",
+    "acceptance_ar": "مراجع مستقل يستطيع الحل من المحفز، والبدائل المعقولة مقبولة؛ افصل فهم اللغة من المعرفة التخصصية."
+  },
+  {
+    "id": "QA-08-SYS-05",
+    "status": "proposed_system_requirement",
+    "severity": "high",
+    "title": "Rubric anchored levels",
+    "evidence_ar": "learning-design.cjs:182-187 أربعة عناوين عامة، بلا أوصاف مستويات أو أمثلة تقدير في ذلك المصدر.",
+    "proposed_fix_ar": "مقاييس منفصلة للمعنى، تحقيق المهمة، التحكم اللغوي، الطلاقة/الوضوح، التفاعل/الوساطة عند الانطباق، الاستقلال والاستجابة للتغيير. أوصاف سلوكية 0–4 محلية للتجربة لا حدود CEFR رسمية.",
+    "acceptance_ar": "مراجعان يقدران عينة مشتركة ويبحثان الاختلاف؛ no-evidence منفصل عن 0، ولا تُجمع درجة النطق مع إتقان الأنماط على نحو يخفي الضعف."
+  },
+  {
+    "id": "QA-08-SYS-06",
+    "status": "proposed_system_requirement",
+    "severity": "medium",
+    "title": "Unit checks and progression",
+    "evidence_ar": "64 وحدة B1–C2 لها سؤال استماع واحد وتطبيق؛ 22 وحدة Pre-A1/A1/A2 تعتمد تطبيق آخر درس بدل مراجعة استماع وحدة في المصدر. print.cjs:114-119 يعيد أول تدريب من كل درس.",
+    "proposed_fix_ar": "إضافة مراجعة تراكمية مستقلة لكل وحدة تتضمن مخرجات من كل درس، ولا تعتبر إعادة السؤال الأول اختبار نقل. دعم بصري ملائم للمبتدئ.",
+    "acceptance_ar": "86 وحدة لها مهام قصيرة متنوعة وتقييم تطبيق وعودة لمتطلبات سابقة؛ تمييز مراجعة الذاكرة عن تقييم الإتقان."
+  },
+  {
+    "id": "QA-08-SYS-07",
+    "status": "proposed_system_requirement",
+    "severity": "high",
+    "title": "Listening separation",
+    "evidence_ar": "print.cjs:103 يعرض رابط Open listening and script، والمصدر يصرح بالاستماع مع مدرس أو شريك؛ يجب فصل النص عند القياس المستقل.",
+    "proposed_fix_ar": "Assessment mode: audio before transcript, replay policy by task, alternate accessible accommodations, record reading vs listening evidence separately.",
+    "acceptance_ar": "عدم تسريب النص أو الإجابة أثناء الاختبار، وتسجيل مرات الاستماع/المساعدة؛ راجع QA-05 واستدراكه. لا تدّع تشغيل الصوت قبل الاختبار الفعلي."
+  },
+  {
+    "id": "QA-08-SYS-08",
+    "status": "proposed_system_requirement",
+    "severity": "high",
+    "title": "Independent vs supported",
+    "evidence_ar": "capstone وactivities يحتويان بالفعل على changed situation وrecall؛ يلزم دليل محدد لطبيعة الدعم وتاريخ المهمة والجديد منها.",
+    "proposed_fix_ar": "سجل attempt: taskVersion, patternIds, learnerResponse, mode, cueCount, transcriptVisible, feedbackBeforeAnswer, assessor, evidence, confidence; لا تخزن التسجيل إلا بموافقة.",
+    "acceptance_ar": "لا يصنف أداء موجه أو بعد عرض الحل كإتقان مستقل، وإعادة الاختبار بموقف مختلف محفوظ المصدر."
+  },
+  {
+    "id": "QA-08-SYS-09",
+    "status": "proposed_system_requirement",
+    "severity": "high",
+    "title": "Delayed mastery",
+    "evidence_ar": "جدول 1/3/7/14 ظاهر في print.cjs:110؛ لا يثبت أنه سجل نتائج مؤجلة على مستوى النمط.",
+    "proposed_fix_ar": "ربط كل نمط بمراجعات مؤجلة قابلة للتكيف، ومهمة انتقال جديدة، وإرجاع حالة يحتاج مراجعة عند تراجع الأداء.",
+    "acceptance_ar": "تثبت اختبارات محلية للتعرف والفهم والاسترجاع والإنتاج والنقل والاحتفاظ دون ادعاء أن الفواصل معيار علمي ثابت لجميع المتعلمين؛ تكامل QA-09."
+  },
+  {
+    "id": "QA-08-SYS-10",
+    "status": "proposed_system_requirement",
+    "severity": "high",
+    "title": "Book exit coverage",
+    "evidence_ar": "Pre-A1/A1/A2 تسعة أسئلة ختامية مغلقة لكل كتاب؛ الثمانية الأخرى 20 لكل كتاب. المشاريع موجودة لكنها تحتاج مخطط قياس مستقل.",
+    "proposed_fix_ar": "عينات متعددة لكل مهارة حسب المستوى؛ forms A/B، بنود محفوظة للاختبار، مشروع وأداء غير محضر، تقييم وساطة متى انطبق.",
+    "acceptance_ar": "لا يسمح بنجاح من بند واحد أو نسبة مجموع فقط؛ معايير قرار محلية تُعاير بالبيانات ومراجعة الخبراء."
+  },
+  {
+    "id": "QA-08-SYS-11",
+    "status": "proposed_system_requirement",
+    "severity": "medium",
+    "title": "Duplicate/reuse governance",
+    "evidence_ar": "ثماني مجموعات أسئلة متطابقة في Guided (لا تعارض في المفاتيح بعد التطبيع)، وهو مقبول للتدوير لكنه قد يسرب بنود اختبار الخروج.",
+    "proposed_fix_ar": "وسم reactivation/reuse وإخراج بنود الامتحان من مخزون التدريب أو بناء نسخ موازية؛ trace item lineage.",
+    "acceptance_ar": "تقرير تكرارات نصية ودلالية، وعدم استخدام السؤال المدرب نفسه دليلاً وحيدًا على النقل."
+  },
+  {
+    "id": "QA-08-SYS-12",
+    "status": "proposed_system_requirement",
+    "severity": "high",
+    "title": "Fairness, accessibility, privacy",
+    "evidence_ar": "المهام تحتوي سياقات رقمية ومهنية وتقييم صوتي؛ لا يتضح من المصادر المفحوصة بروتوكول موحد للتيسيرات والخصوصية والمراجعة.",
+    "proposed_fix_ar": "توفير بدائل مكافئة لا تغير المهارة المقاسة، وتفريق غياب الجهاز/الوقت/الإتاحة من ضعف اللغة؛ عدم مطالبة ببيانات شخصية؛ consent/retention/delete recording.",
+    "acceptance_ar": "اختبارات قارئ الشاشة واتجاه العربية والتشغيل وإعادة المحاولة، ومراجعة انحياز السياقات واللهجات؛ حفظ الحد الأدنى من البيانات."
+  },
+  {
+    "id": "QA-08-SYS-13",
+    "status": "proposed_system_requirement",
+    "severity": "high",
+    "title": "Calibration and release gate",
+    "evidence_ar": "لا تتوافر هنا بيانات تجريبية عن صعوبة البنود أو ثبات التصحيح أو اتساق المقيمين؛ لا اعتماد أكاديمي نهائي.",
+    "proposed_fix_ar": "تجربة متعلمين من فئات مختلفة بإذنهم؛ تحليل أداء البنود ومعدلات البدائل والالتباس، اتفاق المقيمين، تعديل العتبات، تحقق CEFR بشواهد خارجية عند الحاجة.",
+    "acceptance_ar": "حفظ النسخ والتعديلات ومبرراتها؛ إغلاق الأخطاء المثبتة، مراجعة كل مفتاح، فحص تجريبي فعلي، والإفصاح عن حدود الاستدلال قبل أي شهادة."
+  },
+  {
+    "id": "QA-08-SYS-14",
+    "status": "proposed_system_requirement",
+    "severity": "high",
+    "title": "Runtime answer handling verification",
+    "evidence_ar": "لم يُفحص محرك تصحيح التطبيق الفعلي في هذه المرحلة؛ لا يمكن استنتاج سلوك الواجهة من بنية البيانات وحدها.",
+    "proposed_fix_ar": "اختبر مسارات درس/ممارسة/استماع/محادثة واختبار ختامي، مع أمثلة إجابات صحيحة ومتنوعة وخاطئة جزئيًا، خاصة النص الحر والـ slash.",
+    "acceptance_ar": "اختبارات end-to-end تثبت عدم تسريب الإجابات، عدم رفض جواب صحيح، وعدم قبول معنى مخالف؛ المراجع البشري يحسم الحالات غير الواضحة."
+  },
+  {
+    "id": "QA-08-SYS-15",
+    "status": "proposed_system_requirement",
+    "severity": "high",
+    "title": "Pattern assessment trace",
+    "evidence_ar": "model.cjs:101-108 يتحقق من cloze حرفي بكلمة واحدة فقط، و:136-138 يسند الاسترجاع والنقل على مستوى الدرس والمراجعة معلقة.",
+    "proposed_fix_ar": "مصفوفة patternId × evidenceType × assessmentItemId؛ كل نمط يربط بدليل مخصص أو علاقة تعليمية موثقة دون مساواة وجود الجملة بالإتقان.",
+    "acceptance_ar": "حفظ كافة روابط الأرشيف QA-07؛ أي حالة unsupported تبقى مفتوحة، واختبار سلوك التغذية الراجعة والانتقال بعد تغيير النمط."
+  }
+]

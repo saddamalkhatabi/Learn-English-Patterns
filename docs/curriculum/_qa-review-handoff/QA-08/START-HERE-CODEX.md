@@ -1,0 +1,2 @@
+# QA-08 handoff
+Read the Arabic report, issue JSON, systemic requirements and blueprint. Inventory is exhaustive for listed source fields, not a signed answer-key audit. Do not automatically replace all open model answers or infer CEFR mastery from cloze. Resolve cross-phase duplicates before edits. Preserve source version and review all changes. Run rebuild and runtime checks after implementing. Work only when owner instructs; this folder is temporary.

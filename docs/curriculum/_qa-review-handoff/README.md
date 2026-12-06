@@ -33,3 +33,16 @@ Files:
 
 Read failures:
 None
+
+## QA-08 added
+- QA-08/QA-08-Report-AR.md
+- QA-08/QA-08-Issues.json
+- QA-08/QA-08-Issues.csv
+- QA-08/QA-08-System-Issues.json
+- QA-08/QA-08-Coverage.csv
+- QA-08/QA-08-Assessment-Inventory.csv
+- QA-08/QA-08-Assessment-Blueprint.md
+- QA-08/START-HERE-CODEX.md
+- QA-08/QA-08-Manifest.json
+
+QA-07 recovered text tables also added. The full original ZIPs and visual evidence, large truncated inventories QA-01/03, and untransferred ancillary files remain in original Library archives; keep those archives until verified. Source code and curriculum remain unchanged in this handoff. Continue with QA-09. Do not delete this folder until owner instructs after confirmed implementation.
