@@ -130,7 +130,7 @@ function courseBooksLibrary(books, review) {
   </div>
   ${current ? `<p>${T('استئناف آخر درس','Resume last lesson')} · ${courseBookLink(current.id,T(current.titleAr,current.title))}</p>` : ''}
   ${due.length ? `<details><summary>${T(`مراجعة مستحقة · ${due.length}`,`Reviews due · ${due.length}`)}</summary>
-   <ul>${due.map(lesson=>`<li><a href="${courseBooksRoot}/${H(lesson.id)}/practice">${H(T(lesson.titleAr,lesson.title))}</a></li>`).join('')}</ul></details>` : ''}
+   <ul>${due.map(lesson=>`<li><a href="${courseBooksRoot}/${H(lesson.id)}/recall">${H(T(lesson.titleAr,lesson.title))}</a></li>`).join('')}</ul></details>` : ''}
   <div class="course-books-grid">${books.map(book => {
    const members = book.units.flatMap(unit=>unit.lessons);
    const practiced = members.filter(lesson=>progress[lesson.id]?.completed).length;
@@ -205,7 +205,7 @@ function courseBookRecall(lesson, due) {
   <div hidden data-course-recall-examples>
    <h3 tabindex="-1">${T('أمثلة للمقارنة','Examples for comparison')}</h3>
    <ol lang="en" dir="ltr">${lesson.targetPatterns.map(({form,example}) =>
-    `<li><strong>${H(form)}</strong>${ltr(example)}</li>`).join('')}</ol>
+    `<li><strong>${H(form)}</strong><p>${H(example)}</p></li>`).join('')}</ol>
    ${due && due <= Date.now() ? `<p>${T('قيّم محاولتك قبل كشف الأمثلة.','Rate your attempt before you revealed the examples.')}</p>
    <div class="buttonrow">${[
     ['independent','استرجعت دون مساعدة','Recalled without help'],

@@ -44,7 +44,7 @@ function conversationCard({form,dialogues}) {
 }
 function meaningMap(unit) {
  const steps = meaningMaps[unit.id];
- return steps ? '<div class="meaning-map"><b>Meaning in context '+ar('المعنى في السياق')+'</b><ol>'+
+ return steps ? '<div class="meaning-map"><b>Unit roadmap '+ar('خريطة الوحدة')+'</b><ol>'+
   steps.map(step=>'<li>'+escape(step)+'</li>').join('')+'</ol></div>':'';
 }
 function pagesFor(book, qrs, index, visuals) {

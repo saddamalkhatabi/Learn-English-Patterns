@@ -68,8 +68,7 @@ def main():
         assert not path or re.fullmatch(rf'assets/audio/dialogue-{key}-[0-9a-f]{{12}}\.mp3', path)
         target = PUBLIC / path
         old_signature = prior.get('signature', [])
-        reusable = (target.is_file() and old_signature == signature[:len(old_signature)]
-                    and len(prior.get('turns', [])) == len(old_signature)
+        reusable = (target.is_file() and len(prior.get('turns', [])) == len(old_signature)
                     and prior.get('sha256') == hashlib.sha256(target.read_bytes()).hexdigest())
         title = dialogue.get('audioTitle', dialogue['en']).strip().rstrip('.!?') + '.'
         if reusable and old_signature == signature and prior.get('title') == title and prior.get('intro'):
@@ -92,7 +91,8 @@ def main():
                 clip = PUBLIC / recording['path'] if recording else None
                 raw = None
                 old = (prior.get('intro') if index == 0 and prior.get('title') == title
-                       else prior['turns'][index - 1] if 0 < index <= len(old_signature) else None)
+                       else prior['turns'][index - 1] if 0 < index <= len(old_signature)
+                       and old_signature[index - 1] == [english, voice] else None)
                 if previous_pcm is not None and old:
                     start_ms, end_ms = old['start_ms'], old['end_ms']
                     raw = previous_pcm[start_ms * 48:end_ms * 48]

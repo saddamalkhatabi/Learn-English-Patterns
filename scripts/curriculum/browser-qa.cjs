@@ -88,6 +88,11 @@ async function main() {
   const waitForPage = (route,selector) => until(()=>evaluate('location.hash === '+JSON.stringify(route)+' && Boolean(document.querySelector('+JSON.stringify(selector)+'))'),route);
   const click = selector => evaluate('document.querySelector('+JSON.stringify(selector)+').click()');
   const switchTo = route => evaluate('location.hash='+JSON.stringify(route));
+  const reload = async () => {
+   const oldTimeOrigin = await evaluate('performance.timeOrigin');
+   await call('Page.reload');
+   await until(()=>evaluate(`performance.timeOrigin !== ${oldTimeOrigin}`),'fresh document');
+  };
   const viewer = 'document.querySelector(".pdf-reader iframe")?.contentWindow';
   const readerPage = number => until(()=>evaluate(`(() => {
    const frame=${viewer};
@@ -190,9 +195,9 @@ async function main() {
   await click('.pattern-dialogue-recall form button');
   await evaluate('openPatternLesson(113,document.activeElement,6)');
   await ready('#lesson-dialogue-player[data-dialogue]');
-  assert.match(await evaluate('document.querySelector("#lesson-dialogue-select").value'),/^book-/);
-  await evaluate('document.querySelector("#lesson-dialogue-select").value="pattern-113-conversation-2";selectLessonConversation()');
-  assert.equal(await evaluate('document.querySelector("#lesson-dialogue-player").dataset.dialogue'),'pattern-113-conversation-2');
+  assert.ok(await evaluate('Array.from(document.querySelector("#lesson-conversation [data-conversation-choice]").options).some(option=>option.value.startsWith("book-"))'));
+  await evaluate('const choice=document.querySelector("#lesson-conversation [data-conversation-choice]");choice.value="pattern-113-conversation-2";choice.dispatchEvent(new Event("change",{bubbles:true}));');
+  await until(()=>evaluate('document.querySelector("#lesson-dialogue-player").dataset.dialogue==="pattern-113-conversation-2"'),'follow-up selected');
   await evaluate('closeLesson()');
   await go(base+'#dialogues');
   await ready('#dialogue-pattern option[value="113"]');
@@ -241,7 +246,7 @@ async function main() {
   assert.equal(await evaluate(`${reviewRecord}.reviewOutcome`),'supported');
   assert.equal(await evaluate(`${reviewRecord}.reviewStep ?? 0`),0);
   assert.equal(await evaluate('courseBookRecord("A1-01","reviewed","independent")'),false);
-  await call('Page.reload');
+  await reload();
   await waitForPage(recall,'[data-course-reveal]');
   assert.equal(await evaluate(`${reviewRecord}.reviewOutcome`),'supported');
   assert.equal(await evaluate('document.querySelectorAll("[data-course-review]").length'),0);
@@ -250,7 +255,7 @@ async function main() {
    progress['A1-01'].reviewed = Date.now()-86400000;
    localStorage.setItem('patterns-course-books-progress-v1',JSON.stringify(progress));
   }`);
-  await call('Page.reload');
+  await reload();
   await waitForPage(recall,'[data-course-reveal]');
   await click('[data-course-reveal]');
   await click('[data-course-outcome="independent"]');
