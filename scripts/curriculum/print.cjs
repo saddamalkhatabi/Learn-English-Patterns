@@ -5,7 +5,8 @@ const meaningMaps = require('../../content/curriculum/meaning-maps.json');
 const escape = value => String(value).replace(/[&<>"']/g, c => ({
  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[c]);
-const ar = value => '<span lang="ar" dir="rtl">' + escape(value) + '</span>';
+const ar = value => '<span lang="ar" dir="rtl">' + String(value).split(/((?:[A-Za-z’'-]+ )?\/[A-Za-z\u0250-\u02FF]+\/)/)
+ .map((segment, index) => index % 2 ? '<bdi dir="ltr" class="phonetics">'+escape(segment)+'</bdi>' : escape(segment)).join('') + '</span>';
 const p = value => '<p>' + escape(value) + '</p>';
 const heading = (en, arabic) => '<h2>' + escape(en) + ' <small>' + ar(arabic) + '</small></h2>';
 const link = (url, caption) => '<a href="' + escape(url) + '">' + escape(caption) + '</a>';
@@ -91,13 +92,11 @@ function pagesFor(book, qrs, index, visuals) {
     '<div class="patterns">' + lesson.targetPatterns.map(({form, meaningAr, example}) =>
      '<div><strong>'+escape(form)+'</strong> '+ar(meaningAr)+' <p>'+escape(example)+'</p></div>').join('') + '</div>' +
     (lesson.grammar_en ? heading('Build and compare', 'التركيب والمقارنة') + p(lesson.grammar_en) + '<p>'+ar(lesson.grammar_ar)+'</p>' + p(lesson.contrast) : '') +
-    (lesson.learningNoteAr ? '<p class="meta">'+ar(lesson.learningNoteAr)+'</p>' : '')+
     '<div class="dialogue-layout">'+photoBlock+
     '<section>'+heading('Model conversation', 'محادثة نموذجية')+dialogue+'</section></div>'+
     '<p class="sound">'+ar(lesson.sound)+'</p>' +
     (practice.length?'<p class="platform-links"><b>Same pattern online</b> '+practice.join(' · ')+'</p>':'')+
-    '<div class="qrrow">'+qr('', 'Interactive lesson')+ qr('practice', 'Practice')+qr('listen', 'Listening')+qr('talk','Conversation')+'</div>'+
-    '<p class="meta">'+link('#'+lesson.id+'-practice','Practice on the next page')+'</p>',
+    '<div class="qrrow">'+qr('', 'Interactive lesson')+ qr('practice', 'Practice')+qr('listen', 'Listening')+qr('talk','Conversation')+'</div>',
     'compact lesson-model', lesson.id);
    lesson.practicePage = put(lesson.title,
     heading('Read for meaning', 'اقرأ للفهم') + '<div class="text">'+p(lesson.reading)+'</div>' + numbered(lesson.readingQuestions.map(([question]) => question)) +
@@ -108,6 +107,7 @@ function pagesFor(book, qrs, index, visuals) {
     heading('Speak and write', 'تحدث واكتب') + '<div class="taskbox"><p>'+ar(lesson.pair)+'</p>' + p(lesson.write)+
     (index >= 5 ? p('Write your response in a notebook or a separate file.') : '')+'</div>'+ (index < 5 ? lines(2) : '') +
     heading('Recall and transfer', 'الاسترجاع والتطبيق') +
+    (lesson.learningNoteAr ? '<p class="meta">'+ar(lesson.learningNoteAr)+'</p>' : '')+
     Object.entries({Recall:'recall', Fluency:'fluency', Group:'group', Transfer:'transfer'}).map(([label, key]) =>
      '<p><b>'+label+'</b> '+escape(lesson.activities[key][0])+'</p>').join('') +
     '<p class="meta">1 · 3 · 7 · 14 days' +
@@ -180,6 +180,7 @@ const css = `
 *{box-sizing:border-box}
 body{margin:0;color:#192c37;font:10.8pt/1.42 Arial,"DejaVu Sans",sans-serif;print-color-adjust:exact}
 [lang=ar]{font-family:Tahoma,"DejaVu Sans",sans-serif;unicode-bidi:isolate}
+.phonetics{white-space:nowrap}
 p,dl,ol,ul{margin:1.8mm 0}
 ol,ul{padding-inline-start:6mm}
 li{margin:.7mm 0}
@@ -249,7 +250,8 @@ function render(book, qrs, index, visuals) {
  const {pages, palette} = pagesFor(book, qrs, index, visuals);
  const markup = pages.map(({title, content, css, id}, index) =>
   '<article class="page '+css+'" data-page="'+(index+1)+'"'+(id ? ' id="'+escape(id)+'"' : '')+'>'+
-   (css==='cover' ? content : '<header><span>LEARN ENGLISH PATTERNS · '+escape(book.level)+'</span><span>'+escape(id || book.title)+'</span></header>'+
+   (css==='cover' ? content : '<header><span>LEARN ENGLISH PATTERNS · '+escape(book.level)+'</span><span>'+escape(id || book.title)+
+    (css.includes('lesson-model') ? ' · '+link('#'+id+'-practice','Practice page') : '')+'</span></header>'+
     '<div class="content"><h1>'+escape(title)+'</h1>'+content+'</div><footer><span>'+escape(series.edition)+' · '+ar('نسخة للمراجعة')+'</span><span>'+(index+1)+'</span></footer>')+
   '</article>').join('');
  return {html:'<!doctype html><html lang="en"><meta charset="utf-8"><title>'+escape(book.title)+' | Learn English Patterns</title><style>'+css+'</style><body style="--book:'+palette.shade+'">'+markup+'</body></html>',
