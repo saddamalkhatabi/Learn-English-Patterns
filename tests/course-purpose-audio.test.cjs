@@ -66,3 +66,23 @@ test('a stalled contextual cue retries the same recording and preserves its meas
  assert.equal(played[1].recording.end_ms,clip.end_ms);
  assert.deepEqual(revoked,['blob:purpose']);
 });
+
+test('recorded cues wait for the media position when the wall-clock timer fires early',async()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../public/vocabulary-ui.js'),'utf8');
+ const helper=source.slice(source.indexOf('function playVocabularyClip'),source.indexOf('function playVocabularyEntry'));
+ const audio={currentTime:0,play:async()=>{},pause(){this.paused=true}};
+ let check;
+ const play=vm.runInNewContext(`${helper}\nplayVocabularyClip`,{
+  setTimeout:callback=>{check=callback},clearTimeout() {},requestAnimationFrame() {},cancelAnimationFrame() {}
+ });
+ const clip=play({path:'bank.mp3',start_ms:400,end_ms:750},{audio,rate:1});
+ audio.onloadedmetadata();
+ audio.onplaying();
+ audio.currentTime=0.6;
+ check();
+ assert.equal(audio.paused,undefined);
+ audio.currentTime=0.75;
+ check();
+ assert.equal(await clip.done,true);
+ assert.equal(audio.paused,true);
+});

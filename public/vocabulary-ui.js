@@ -261,8 +261,13 @@ function playVocabularyClip(clip,{audio=new Audio(),rate=state.rate||1}={}){
   if(clip.end_ms==null)return;
   clearTimeout(timer);cancelAnimationFrame(frame);
   const tick=()=>{if(stopped)return;if(audio.currentTime*1000>=clip.end_ms){end(true);return}frame=requestAnimationFrame(tick)};
+  const checkEnd=()=>{
+   const remaining=(clip.end_ms-audio.currentTime*1000)/audio.playbackRate;
+   if(remaining<=0){end(true);return}
+   timer=setTimeout(checkEnd,Math.max(20,remaining));
+  };
   tick();
-  timer=setTimeout(()=>end(true),Math.max(20,(clip.end_ms-audio.currentTime*1000)/audio.playbackRate));
+  if(!stopped)checkEnd();
  };
  audio.onended=()=>end(true);audio.onerror=()=>end(false);audio.play().catch(()=>end(false));
  return {done,stop:()=>end(false)};
