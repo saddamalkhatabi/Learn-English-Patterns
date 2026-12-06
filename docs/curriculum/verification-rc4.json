@@ -1,0 +1,1108 @@
+{
+  "schema": 1,
+  "edition": "2026.12-rc4",
+  "sourceCommit": "73a98b482d2e9b6f2a4c7943260df8c936caf714",
+  "status": "internal_candidate",
+  "previousGeneralVerification": "verification-rc3.json",
+  "gates": {
+    "G0": "partial",
+    "G1": "open",
+    "G2": "open",
+    "G3": "open",
+    "G4": "open",
+    "G5": "open",
+    "G6": "partial",
+    "G7": "blocked"
+  },
+  "reviewed": {
+    "printed": {
+      "icons": {
+        "positions": 225,
+        "lessons": 56
+      },
+      "cues": {
+        "positions": 128,
+        "lessons": 32
+      },
+      "photo": {
+        "positions": 30,
+        "lessons": 30
+      }
+    },
+    "uniqueIconLabelAndArtworkPairs": 135,
+    "icons": "Compared distinct images with their English labels, then reviewed all printed groups in context.",
+    "photos": "Reviewed the 30 printed photos against captions. Supplementary photos remain labelled as examples.",
+    "textualCues": "Compared the A2 teaching cards with the corresponding reading or conversation."
+  },
+  "artworkUpdates": {
+    "changedPlacements": 81,
+    "changedCueLessons": 9,
+    "flags": {
+      "Egypt": {
+        "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Egypt.svg",
+        "officialReference": "https://www.presidency.eg/en/مصر/معلومات-أساسية/العلم-الوطنى/العلم-المصري-الحالي/",
+        "lessons": [
+          "FND-07",
+          "FND-08",
+          "A1-01"
+        ]
+      },
+      "Yemen": {
+        "officialReference": "https://www.mofa-ye.org/Pages/about-yemen/geographical-and-political-definition/",
+        "lessons": [
+          "FND-07",
+          "FND-08",
+          "A1-01"
+        ]
+      }
+    },
+    "changes": [
+      {
+        "lesson": "FND-07",
+        "slot": 1,
+        "before": "Yemen",
+        "after": "Yemen",
+        "reason": "Shared 3:2 flag artwork, keeps the black band black; Egypt uses the detailed national emblem."
+      },
+      {
+        "lesson": "FND-07",
+        "slot": 2,
+        "before": "Egypt",
+        "after": "Egypt",
+        "reason": "Shared 3:2 flag artwork, keeps the black band black; Egypt uses the detailed national emblem."
+      },
+      {
+        "lesson": "FND-08",
+        "slot": 2,
+        "before": "Yemen",
+        "after": "Yemen",
+        "reason": "Shared 3:2 flag artwork, keeps the black band black; Egypt uses the detailed national emblem."
+      },
+      {
+        "lesson": "FND-08",
+        "slot": 3,
+        "before": "Egypt",
+        "after": "Egypt",
+        "reason": "Shared 3:2 flag artwork, keeps the black band black; Egypt uses the detailed national emblem."
+      },
+      {
+        "lesson": "A1-01",
+        "slot": 3,
+        "before": "Yemen",
+        "after": "Yemen",
+        "reason": "Shared 3:2 flag artwork, keeps the black band black; Egypt uses the detailed national emblem."
+      },
+      {
+        "lesson": "A1-01",
+        "slot": 4,
+        "before": "Egypt",
+        "after": "Egypt",
+        "reason": "Shared 3:2 flag artwork, keeps the black band black; Egypt uses the detailed national emblem."
+      },
+      {
+        "lesson": "FND-03",
+        "slot": 1,
+        "before": "pin",
+        "after": "pin",
+        "reason": "A recognizable pushpin with one symmetrical cap, a clear metal shaft and a centered point."
+      },
+      {
+        "lesson": "FND-04",
+        "slot": 3,
+        "before": "desk",
+        "after": "desk",
+        "reason": "Use drawers and open knee space to distinguish a desk from a table."
+      },
+      {
+        "lesson": "A1-04",
+        "slot": 3,
+        "before": "desk",
+        "after": "desk",
+        "reason": "Use drawers and open knee space to distinguish a desk from a table."
+      },
+      {
+        "lesson": "FND-04",
+        "slot": 4,
+        "before": "chair",
+        "after": "chair",
+        "reason": "Show a recognizable back, seat and legs with a side view."
+      },
+      {
+        "lesson": "FND-23",
+        "slot": 1,
+        "before": "chair",
+        "after": "chair",
+        "reason": "Show a recognizable back, seat and legs with a side view."
+      },
+      {
+        "lesson": "A1-09",
+        "slot": 3,
+        "before": "chair",
+        "after": "chair",
+        "reason": "Show a recognizable back, seat and legs with a side view."
+      },
+      {
+        "lesson": "FND-02",
+        "slot": 2,
+        "before": "sun",
+        "after": "sun",
+        "reason": "Give the standalone sun a round centre and separate rays."
+      },
+      {
+        "lesson": "FND-03",
+        "slot": 3,
+        "before": "fan",
+        "after": "fan",
+        "reason": "Show a tabletop fan with moving blades, a stem and a base."
+      },
+      {
+        "lesson": "FND-19",
+        "slot": 4,
+        "before": "bread",
+        "after": "bread",
+        "reason": "A scored loaf with a crust distinguishes bread from a filled sandwich."
+      },
+      {
+        "lesson": "A1-17",
+        "slot": 2,
+        "before": "bread",
+        "after": "bread",
+        "reason": "A scored loaf with a crust distinguishes bread from a filled sandwich."
+      },
+      {
+        "lesson": "FND-16",
+        "slot": 2,
+        "before": "on",
+        "after": "on",
+        "reason": "The item touches the top edge visibly."
+      },
+      {
+        "lesson": "A1-10",
+        "slot": 2,
+        "before": "on",
+        "after": "on",
+        "reason": "The item touches the top edge visibly."
+      },
+      {
+        "lesson": "FND-16",
+        "slot": 3,
+        "before": "under",
+        "after": "under",
+        "reason": "Separate the lower item from the surface so it cannot look attached."
+      },
+      {
+        "lesson": "A1-10",
+        "slot": 3,
+        "before": "under",
+        "after": "under",
+        "reason": "Separate the lower item from the surface so it cannot look attached."
+      },
+      {
+        "lesson": "FND-15",
+        "slot": 1,
+        "before": "kitchen",
+        "after": "kitchen",
+        "reason": "Show a sink and a cooker with a pot, two distinct kitchen cues."
+      },
+      {
+        "lesson": "A1-09",
+        "slot": 1,
+        "before": "kitchen",
+        "after": "kitchen",
+        "reason": "Show a sink and a cooker with a pot, two distinct kitchen cues."
+      },
+      {
+        "lesson": "FND-23",
+        "slot": 4,
+        "before": "help",
+        "after": "help",
+        "reason": "Two people share the load so the cue represents help rather than a person waving."
+      },
+      {
+        "lesson": "A1-08",
+        "slot": 4,
+        "before": "help",
+        "after": "help",
+        "reason": "Two people share the load so the cue represents help rather than a person waving."
+      },
+      {
+        "lesson": "A1-31",
+        "slot": 4,
+        "before": "help",
+        "after": "help",
+        "reason": "Two people share the load so the cue represents help rather than a person waving."
+      },
+      {
+        "lesson": "A1-18",
+        "slot": 1,
+        "before": "eggs",
+        "after": "eggs",
+        "reason": "Show identifiable eggs in place of a word-only card."
+      },
+      {
+        "lesson": "A1-18",
+        "slot": 4,
+        "before": "cheese",
+        "after": "cheese",
+        "reason": "Show a recognizable cheese wedge."
+      },
+      {
+        "lesson": "FND-14",
+        "slot": 1,
+        "before": "mother",
+        "after": "mother",
+        "reason": "Label family tree nodes and highlight the relationship to the learner."
+      },
+      {
+        "lesson": "A1-05",
+        "slot": 1,
+        "before": "mother",
+        "after": "mother",
+        "reason": "Label family tree nodes and highlight the relationship to the learner."
+      },
+      {
+        "lesson": "FND-14",
+        "slot": 2,
+        "before": "father",
+        "after": "father",
+        "reason": "Label family tree nodes and highlight the relationship to the learner."
+      },
+      {
+        "lesson": "A1-05",
+        "slot": 2,
+        "before": "father",
+        "after": "father",
+        "reason": "Label family tree nodes and highlight the relationship to the learner."
+      },
+      {
+        "lesson": "FND-14",
+        "slot": 3,
+        "before": "sister",
+        "after": "sister",
+        "reason": "Label family tree nodes and highlight the relationship to the learner."
+      },
+      {
+        "lesson": "A1-05",
+        "slot": 3,
+        "before": "sister",
+        "after": "sister",
+        "reason": "Label family tree nodes and highlight the relationship to the learner."
+      },
+      {
+        "lesson": "FND-14",
+        "slot": 4,
+        "before": "brother",
+        "after": "brother",
+        "reason": "Label family tree nodes and highlight the relationship to the learner."
+      },
+      {
+        "lesson": "A1-05",
+        "slot": 4,
+        "before": "brother",
+        "after": "brother",
+        "reason": "Label family tree nodes and highlight the relationship to the learner."
+      },
+      {
+        "lesson": "FND-18",
+        "slot": 1,
+        "before": "6:00",
+        "after": "6:00",
+        "reason": "Derive hour and minute angles from the printed time, with distinct hand lengths."
+      },
+      {
+        "lesson": "FND-18",
+        "slot": 2,
+        "before": "7:00",
+        "after": "7:00",
+        "reason": "Derive hour and minute angles from the printed time, with distinct hand lengths."
+      },
+      {
+        "lesson": "A1-13",
+        "slot": 2,
+        "before": "7:00",
+        "after": "7:00",
+        "reason": "Derive hour and minute angles from the printed time, with distinct hand lengths."
+      },
+      {
+        "lesson": "A1-30",
+        "slot": 4,
+        "before": "7:00",
+        "after": "7:00",
+        "reason": "Derive hour and minute angles from the printed time, with distinct hand lengths."
+      },
+      {
+        "lesson": "FND-18",
+        "slot": 3,
+        "before": "8:00",
+        "after": "8:00",
+        "reason": "Derive hour and minute angles from the printed time, with distinct hand lengths."
+      },
+      {
+        "lesson": "A1-13",
+        "slot": 3,
+        "before": "8:00",
+        "after": "8:00",
+        "reason": "Derive hour and minute angles from the printed time, with distinct hand lengths."
+      },
+      {
+        "lesson": "FND-18",
+        "slot": 4,
+        "before": "9:00",
+        "after": "9:00",
+        "reason": "Derive hour and minute angles from the printed time, with distinct hand lengths."
+      },
+      {
+        "lesson": "A1-16",
+        "slot": 1,
+        "before": "8:30",
+        "after": "8:30",
+        "reason": "Derive hour and minute angles from the printed time, with distinct hand lengths."
+      },
+      {
+        "lesson": "A1-16",
+        "slot": 2,
+        "before": "10:15",
+        "after": "10:15",
+        "reason": "Derive hour and minute angles from the printed time, with distinct hand lengths."
+      },
+      {
+        "lesson": "A1-16",
+        "slot": 3,
+        "before": "9:45",
+        "after": "9:45",
+        "reason": "Derive hour and minute angles from the printed time, with distinct hand lengths."
+      },
+      {
+        "lesson": "A1-16",
+        "slot": 4,
+        "before": "11:00",
+        "after": "11:00",
+        "reason": "Derive hour and minute angles from the printed time, with distinct hand lengths."
+      },
+      {
+        "lesson": "A1-24",
+        "slot": 3,
+        "before": "4:00",
+        "after": "4:00",
+        "reason": "Derive hour and minute angles from the printed time, with distinct hand lengths."
+      },
+      {
+        "lesson": "A1-29",
+        "slot": 2,
+        "before": "10:30",
+        "after": "10:30",
+        "reason": "Derive hour and minute angles from the printed time, with distinct hand lengths."
+      },
+      {
+        "lesson": "A1-04",
+        "slot": 4,
+        "before": "page 12",
+        "after": "Dialogue · page 12",
+        "reason": "Keep page 12 tied to the dialogue, while the reading correctly says page 10."
+      },
+      {
+        "lesson": "A1-06",
+        "slot": 1,
+        "before": "bag",
+        "after": "Reading · Sara’s blue bag",
+        "reason": "Match the owner and colour stated in the reading."
+      },
+      {
+        "lesson": "A1-06",
+        "slot": 2,
+        "before": "phone",
+        "after": "Reading · Omar’s black phone",
+        "reason": "Match the owner and colour stated in the reading."
+      },
+      {
+        "lesson": "A1-06",
+        "slot": 3,
+        "before": "key",
+        "after": "Reading · Lina’s key",
+        "reason": "Bind the key to the owner named in the reading."
+      },
+      {
+        "lesson": "A1-28",
+        "slot": 1,
+        "before": "SUNNY",
+        "after": "SUNNY",
+        "reason": "Show the state of the weather instead of repeating the label inside the frame."
+      },
+      {
+        "lesson": "A1-28",
+        "slot": 3,
+        "before": "CLOUDY",
+        "after": "CLOUDY",
+        "reason": "Show the state of the weather instead of repeating the label inside the frame."
+      },
+      {
+        "lesson": "A1-28",
+        "slot": 2,
+        "before": "RAINY",
+        "after": "RAINY",
+        "reason": "Show the state of the weather instead of repeating the label inside the frame."
+      },
+      {
+        "lesson": "A1-28",
+        "slot": 4,
+        "before": "WINDY",
+        "after": "WINDY",
+        "reason": "Show the state of the weather instead of repeating the label inside the frame."
+      },
+      {
+        "lesson": "A1-11",
+        "slot": 1,
+        "before": "BANK",
+        "after": "BANK",
+        "reason": "Use a distinctive simple landmark picture; preserve the printed label."
+      },
+      {
+        "lesson": "A1-12",
+        "slot": 4,
+        "before": "BANK",
+        "after": "BANK",
+        "reason": "Use a distinctive simple landmark picture; preserve the printed label."
+      },
+      {
+        "lesson": "A1-11",
+        "slot": 2,
+        "before": "LIBRARY",
+        "after": "LIBRARY",
+        "reason": "Use a distinctive simple landmark picture; preserve the printed label."
+      },
+      {
+        "lesson": "A1-24",
+        "slot": 4,
+        "before": "LIBRARY",
+        "after": "LIBRARY",
+        "reason": "Use a distinctive simple landmark picture; preserve the printed label."
+      },
+      {
+        "lesson": "A1-11",
+        "slot": 3,
+        "before": "SCHOOL",
+        "after": "SCHOOL",
+        "reason": "Use a distinctive simple landmark picture; preserve the printed label."
+      },
+      {
+        "lesson": "A1-11",
+        "slot": 4,
+        "before": "PARK",
+        "after": "PARK",
+        "reason": "Use a distinctive simple landmark picture; preserve the printed label."
+      },
+      {
+        "lesson": "A1-12",
+        "slot": 1,
+        "before": "← LEFT",
+        "after": "← LEFT",
+        "reason": "Display a full directional arrow matching the written instruction."
+      },
+      {
+        "lesson": "A1-12",
+        "slot": 2,
+        "before": "↑ STRAIGHT",
+        "after": "↑ STRAIGHT",
+        "reason": "Display a full directional arrow matching the written instruction."
+      },
+      {
+        "lesson": "A1-12",
+        "slot": 3,
+        "before": "→ RIGHT",
+        "after": "→ RIGHT",
+        "reason": "Display a full directional arrow matching the written instruction."
+      },
+      {
+        "lesson": "A1-24",
+        "slot": 1,
+        "before": "TODAY",
+        "after": "Reading · today",
+        "reason": "Identify Noor’s reading sequence explicitly."
+      },
+      {
+        "lesson": "A1-24",
+        "slot": 2,
+        "before": "TOMORROW",
+        "after": "Reading · tomorrow",
+        "reason": "Keep the time actually mentioned in the lesson."
+      },
+      {
+        "lesson": "A1-24",
+        "slot": 3,
+        "before": "4:00",
+        "after": "Dialogue · park",
+        "reason": "No 4:00 appointment is established in the reading or dialogue."
+      },
+      {
+        "lesson": "A1-24",
+        "slot": 4,
+        "before": "LIBRARY",
+        "after": "Reading · library",
+        "reason": "Distinguish the library in the reading from the park in the dialogue."
+      },
+      {
+        "lesson": "A1-20",
+        "slot": 4,
+        "before": "CARD",
+        "after": "CARD",
+        "reason": "Show a payment card without specific numbers or branding."
+      },
+      {
+        "lesson": "A1-20",
+        "slot": 3,
+        "before": "bill $5",
+        "after": "Reading · bill $5",
+        "reason": "Tie the total to the large tea and sandwich in the reading."
+      },
+      {
+        "lesson": "A1-29",
+        "slot": 4,
+        "before": "BUS",
+        "after": "BUS",
+        "reason": "Use a bus with passenger windows instead of a generic printed card."
+      },
+      {
+        "lesson": "A1-30",
+        "slot": 1,
+        "before": "ROOM 305",
+        "after": "Reading · Room 305",
+        "reason": "The room number refers to Huda’s reading card."
+      },
+      {
+        "lesson": "A1-30",
+        "slot": 2,
+        "before": "FLOOR 3",
+        "after": "Reading · Floor 3",
+        "reason": "Attribute the third floor to the same reading card, not room 204."
+      },
+      {
+        "lesson": "A1-30",
+        "slot": 3,
+        "before": "ID CARD",
+        "after": "Reading · Huda Ali",
+        "reason": "Show the stated guest rather than implying an ID requirement."
+      },
+      {
+        "lesson": "A1-30",
+        "slot": 4,
+        "before": "7:00",
+        "after": "Reading · Breakfast 7:00–9:00",
+        "reason": "Preserve both endpoint times and the reading context."
+      },
+      {
+        "lesson": "FND-11",
+        "slot": 1,
+        "before": "red circle",
+        "after": "red circle",
+        "reason": "Use a readily identifiable red tone."
+      },
+      {
+        "lesson": "FND-11",
+        "slot": 3,
+        "before": "green triangle",
+        "after": "green triangle",
+        "reason": "Use true green rather than a blue-green tone."
+      },
+      {
+        "lesson": "FND-11",
+        "slot": 4,
+        "before": "yellow circle",
+        "after": "yellow circle",
+        "reason": "Use an identifiable yellow tone with a legible edge on light paper."
+      },
+      {
+        "lesson": "FND-12",
+        "slot": 1,
+        "before": "big bag",
+        "after": "big bag",
+        "reason": "Show the same bag at two visibly different scales."
+      },
+      {
+        "lesson": "FND-12",
+        "slot": 2,
+        "before": "small bag",
+        "after": "small bag",
+        "reason": "Scale both dimensions of the same bag design."
+      }
+    ],
+    "cueDecisions": [
+      {
+        "lesson": "A2-02",
+        "before": [
+          [
+            "8:00",
+            "Market"
+          ],
+          [
+            "9:00",
+            "Buy fruit"
+          ],
+          [
+            "10:00",
+            "Meet cousin"
+          ],
+          [
+            "12:00",
+            "Prepare lunch"
+          ]
+        ],
+        "after": [
+          [
+            "READING · 8:00",
+            "Go to the market"
+          ],
+          [
+            "NEXT",
+            "Buy apples and bread"
+          ],
+          [
+            "THEN",
+            "Meet his cousin"
+          ],
+          [
+            "LATER",
+            "Prepare lunch"
+          ]
+        ],
+        "reason": "Confirm the time, place, objects and sequence against the named source."
+      },
+      {
+        "lesson": "A2-03",
+        "before": [
+          [
+            "PLAN",
+            "Visit museum"
+          ],
+          [
+            "PROBLEM",
+            "Bus late"
+          ],
+          [
+            "RESULT",
+            "Museum closed"
+          ],
+          [
+            "INSTEAD",
+            "Borrow a book"
+          ]
+        ],
+        "after": [
+          [
+            "READING PLAN",
+            "Visit the museum"
+          ],
+          [
+            "PROBLEM",
+            "Bus late"
+          ],
+          [
+            "RESULT",
+            "Museum closed early"
+          ],
+          [
+            "INSTEAD",
+            "Borrow a book from the library"
+          ]
+        ],
+        "reason": "Confirm the time, place, objects and sequence against the named source."
+      },
+      {
+        "lesson": "A2-05",
+        "before": [
+          [
+            "MONDAY",
+            "Start course"
+          ],
+          [
+            "WEDNESDAY",
+            "Visit family"
+          ],
+          [
+            "WEEKEND",
+            "Speaking practice"
+          ],
+          [
+            "GOAL",
+            "More English"
+          ]
+        ],
+        "after": [
+          [
+            "HUDA · MONDAY",
+            "Start a course"
+          ],
+          [
+            "WEDNESDAY",
+            "Visit her grandmother"
+          ],
+          [
+            "WEEKEND",
+            "Practise speaking with a friend"
+          ],
+          [
+            "DIARY",
+            "Record all three plans"
+          ]
+        ],
+        "reason": "Confirm the time, place, objects and sequence against the named source."
+      },
+      {
+        "lesson": "A2-07",
+        "before": [
+          [
+            "4:00",
+            "Teacher meeting"
+          ],
+          [
+            "5:00",
+            "Still busy"
+          ],
+          [
+            "6:00",
+            "Free to meet"
+          ],
+          [
+            "PLACE",
+            "Library"
+          ]
+        ],
+        "after": [
+          [
+            "READING · 4:00",
+            "Original meeting time"
+          ],
+          [
+            "UNTIL 5:00",
+            "Two members are busy"
+          ],
+          [
+            "6:00",
+            "New meeting time"
+          ],
+          [
+            "PLACE",
+            "Library"
+          ]
+        ],
+        "reason": "Confirm the time, place, objects and sequence against the named source."
+      },
+      {
+        "lesson": "A2-10",
+        "before": [
+          [
+            "PARK",
+            "Free • 5 min"
+          ],
+          [
+            "MUSEUM",
+            "$2 • 10 min"
+          ],
+          [
+            "SPORTS CENTRE",
+            "$5 • 20 min"
+          ],
+          [
+            "CHOOSE",
+            "Price or distance?"
+          ]
+        ],
+        "after": [
+          [
+            "READING · PARK",
+            "Free • 5 min"
+          ],
+          [
+            "MUSEUM",
+            "$2 • 10 min"
+          ],
+          [
+            "SPORTS CENTRE",
+            "$5 • 20 min"
+          ],
+          [
+            "COMPARE",
+            "Price and distance"
+          ]
+        ],
+        "reason": "Confirm the time, place, objects and sequence against the named source."
+      },
+      {
+        "lesson": "A2-15",
+        "before": [
+          [
+            "REQUIRED",
+            "Show card"
+          ],
+          [
+            "PROHIBITED",
+            "Eat in reading room"
+          ],
+          [
+            "OPTIONAL",
+            "Bring notebook"
+          ],
+          [
+            "FREE ENTRY",
+            "No fee"
+          ]
+        ],
+        "after": [
+          [
+            "READING",
+            "Show a library card to borrow books"
+          ],
+          [
+            "READING",
+            "No eating in the reading room"
+          ],
+          [
+            "READING",
+            "Entry is free"
+          ],
+          [
+            "DIALOGUE",
+            "A notebook is optional"
+          ]
+        ],
+        "reason": "Confirm the time, place, objects and sequence against the named source."
+      },
+      {
+        "lesson": "A2-19",
+        "before": [
+          [
+            "REQUEST",
+            "Repeat address"
+          ],
+          [
+            "PERMISSION",
+            "Sit here"
+          ],
+          [
+            "ACCEPT",
+            "Of course not."
+          ],
+          [
+            "THANK",
+            "Thank you."
+          ]
+        ],
+        "after": [
+          [
+            "DIALOGUE",
+            "Do you mind if I sit here?"
+          ],
+          [
+            "ACCEPT",
+            "No, of course not."
+          ],
+          [
+            "REQUEST",
+            "Could you move your bag, please?"
+          ],
+          [
+            "REPLY",
+            "Certainly. Here you are."
+          ]
+        ],
+        "reason": "Confirm the time, place, objects and sequence against the named source."
+      },
+      {
+        "lesson": "A2-24",
+        "before": [
+          [
+            "1",
+            "Open class page"
+          ],
+          [
+            "2",
+            "Choose file"
+          ],
+          [
+            "3",
+            "Check name"
+          ],
+          [
+            "4",
+            "Press Upload"
+          ]
+        ],
+        "after": [
+          [
+            "READING STEP 1",
+            "Open the class page"
+          ],
+          [
+            "2",
+            "Select the assignment and choose your file"
+          ],
+          [
+            "3",
+            "Check the name and press Upload"
+          ],
+          [
+            "4",
+            "Save the confirmation"
+          ]
+        ],
+        "reason": "Confirm the time, place, objects and sequence against the named source."
+      },
+      {
+        "lesson": "A2-28",
+        "before": [
+          [
+            "SINCE",
+            "2024"
+          ],
+          [
+            "FOR",
+            "Two years"
+          ],
+          [
+            "PAST",
+            "Moved here"
+          ],
+          [
+            "NOW",
+            "Still lives here"
+          ]
+        ],
+        "after": [
+          [
+            "READING · SINCE",
+            "Ahmed has lived here since 2024"
+          ],
+          [
+            "READING · FOR",
+            "They have studied together for six months"
+          ],
+          [
+            "DIALOGUE · FOR",
+            "I’ve lived here for two years"
+          ],
+          [
+            "DIALOGUE · SINCE",
+            "I’ve known him since last summer"
+          ]
+        ],
+        "reason": "Confirm the time, place, objects and sequence against the named source."
+      }
+    ]
+  },
+  "pdf": {
+    "pages": 1005,
+    "overflowPages": 0,
+    "decodedQR": 1376,
+    "failedQR": 0,
+    "internalLinks": 1407,
+    "files": [
+      {
+        "bookId": "pre-a1",
+        "path": "public/course-books/pre-a1-c7f7380a57bc.pdf",
+        "pages": 66,
+        "bytes": 1954276,
+        "sha256": "c7f7380a57bce4b1809c92451a3617eaa0625fe15578dad9d09a4da6696a2ba4",
+        "decodedQR": 96,
+        "internalLinks": 93
+      },
+      {
+        "bookId": "a1",
+        "path": "public/course-books/a1-f5ee8dd78f77.pdf",
+        "pages": 99,
+        "bytes": 3005564,
+        "sha256": "f5ee8dd78f77c9d18b0bb1b2ae4633ceea0f80e0e2bf4016132b99ea8200c27f",
+        "decodedQR": 128,
+        "internalLinks": 137
+      },
+      {
+        "bookId": "a2",
+        "path": "public/course-books/a2-624c383bee17.pdf",
+        "pages": 103,
+        "bytes": 3182752,
+        "sha256": "624c383bee1786659c7e810b9c1b90c291f19805c0594139c9e0e5a363eda6fc",
+        "decodedQR": 128,
+        "internalLinks": 140
+      },
+      {
+        "bookId": "b1-1",
+        "path": "public/course-books/b1-1-c4265fa5d497.pdf",
+        "pages": 92,
+        "bytes": 2802007,
+        "sha256": "c4265fa5d497d4200555036370448881364e8b003c900a63d6d1be1749308d61",
+        "decodedQR": 128,
+        "internalLinks": 129
+      },
+      {
+        "bookId": "b1-2",
+        "path": "public/course-books/b1-2-fff5da935b50.pdf",
+        "pages": 92,
+        "bytes": 2677122,
+        "sha256": "fff5da935b50e72e7189d405ec99e2f0dd0295061b2f225f93c795b0a204a4c7",
+        "decodedQR": 128,
+        "internalLinks": 129
+      },
+      {
+        "bookId": "b2-1",
+        "path": "public/course-books/b2-1-d10737f2ca7b.pdf",
+        "pages": 89,
+        "bytes": 2575440,
+        "sha256": "d10737f2ca7b9f38a10745329fa64389556e3015a00bf1e913147efc761b5e59",
+        "decodedQR": 128,
+        "internalLinks": 126
+      },
+      {
+        "bookId": "b2-2",
+        "path": "public/course-books/b2-2-97fa6fc31343.pdf",
+        "pages": 88,
+        "bytes": 2553825,
+        "sha256": "97fa6fc31343e6d64b3ca6b46ae7991153f8757edf97b27adce30b0f985fba15",
+        "decodedQR": 128,
+        "internalLinks": 125
+      },
+      {
+        "bookId": "c1-1",
+        "path": "public/course-books/c1-1-a755d6d5ec22.pdf",
+        "pages": 94,
+        "bytes": 2639612,
+        "sha256": "a755d6d5ec22c3faa30edac4d10088211a8f8cce3ada54700b4da208ef017992",
+        "decodedQR": 128,
+        "internalLinks": 132
+      },
+      {
+        "bookId": "c1-2",
+        "path": "public/course-books/c1-2-ce52edca127d.pdf",
+        "pages": 94,
+        "bytes": 2637156,
+        "sha256": "ce52edca127d5efaa233a10af9f89885140972d73f7224219ca61613b589192d",
+        "decodedQR": 128,
+        "internalLinks": 132
+      },
+      {
+        "bookId": "c2-1",
+        "path": "public/course-books/c2-1-99df5a9eac58.pdf",
+        "pages": 94,
+        "bytes": 2671811,
+        "sha256": "99df5a9eac58d5b674f35d11d69438ca15ee1a6937663a1724c3e801964c22a6",
+        "decodedQR": 128,
+        "internalLinks": 132
+      },
+      {
+        "bookId": "c2-2",
+        "path": "public/course-books/c2-2-718430d05ce5.pdf",
+        "pages": 94,
+        "bytes": 2640146,
+        "sha256": "718430d05ce57983cfcefb96c9f550325a7109f0922e35e15c2c2fbe919039b4",
+        "decodedQR": 128,
+        "internalLinks": 132
+      }
+    ]
+  },
+  "app": {
+    "nodeTestsPassed": 170,
+    "nodeTestsFailed": 0,
+    "browser": "passed",
+    "mediaCheck": "passed"
+  },
+  "retiredFilesHeldOpen": [
+    "course-books/pre-a1-5a1190d65a76.pdf"
+  ]
+}

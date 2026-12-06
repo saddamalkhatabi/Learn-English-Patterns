@@ -1,6 +1,6 @@
 # منهج Learn English Patterns
 
-> `2026.12-rc3` مرشح للمراجعة الداخلية. يتضمن [تقرير الإصلاح والتحقق](RC3-REPORT-AR.md) حالة البوابات، ويُسند [بيان الإصدار](release-manifest.json) و[فهرس NotebookLM](notebooklm-index.json) إلى ملفات PDF الفعلية. توثّق هذه الصفحة تفاصيل الانطلاق، ويوثق [سجل المحادثات](CONVERSATIONS.md) إصدار `rc2`.
+> `2026.12-rc4` مرشح للمراجعة الداخلية. توثّق [مراجعة الأيقونات والصور](RC4-VISUAL-REVIEW-AR.md) الجولة الحالية، ويتضمن [تقرير RC3](RC3-REPORT-AR.md) حالة بوابات الاعتماد الأوسع. يرتبط [بيان الإصدار](release-manifest.json) و[فهرس NotebookLM](notebooklm-index.json) بملفات PDF الفعلية. توثّق هذه الصفحة تفاصيل الانطلاق، ويوثق [سجل المحادثات](CONVERSATIONS.md) إصدار `rc2`.
 
 هذه نقطة الاستئناف للنسخة الداخلية `2026.12-rc1` على فرع `codex/curriculum-books`. خط الأساس `9cd176aa`. الحزمة في `.local/curriculum-handoff`، وقد بقيت أصولها منفصلة عن ملفات البناء العامة.
 
