@@ -35,7 +35,7 @@ function teacherDialogueOptions(){
    ['core','محادثات أساسية','Core conversations'],['advanced','محادثات متقدمة','Advanced conversations'],
    ['all','كل المحادثات مع اختيار العدد','All conversations with selected count']
   ],({'1':'core','2':'core','3':'advanced'})[route.session.dialogueTier]||route.session.dialogueTier||'all')}</select></label>
-  <label class="field">${T('عدد المحادثات خارج التدرّج التلقائي','Conversation count outside graded playback')}
+  <label class="field">${T('عدد المحادثات لكل نمط','Conversations per pattern')}
   <select id="route-dialogues" data-native-select aria-describedby="route-dialogue-selection-help">
    <optgroup label="${T('اختيار عشوائي متنوع','Varied random selection')}">
     ${options([['random-1','محادثة واحدة عشوائيًا','One random conversation'],['random-2','محادثتان عشوائيًا حسب المتاح','Two random conversations when available']])}
@@ -44,8 +44,17 @@ function teacherDialogueOptions(){
     ${options([['1','محادثة واحدة','One conversation'],['2','حتى محادثتين','Up to two conversations'],
      ['3','حتى ثلاث محادثات','Up to three conversations'],['-1','كل المحادثات المرتبطة','All related conversations']])}
    </optgroup>
-  </select><small id="route-dialogue-selection-help">${T('في التدرّج تُشغّل محادثة واحدة من كل مستوى متاح. في الاختيار العشوائي تُقدّم التسجيلات التي لم تُشغّلها بعد.',
-   'Graded playback plays one recording from each available tier. Random selection starts with recordings you haven’t played yet.')}</small></label>`;
+  </select><small id="route-dialogue-selection-help">${T('اختر «كل المحادثات المرتبطة» لتشغيلها كلها حسب النوع. يبدأ الاختيار العشوائي بالتسجيلات التي لم تسمعها بعد.',
+   'Choose “All related conversations” to play every conversation in the selected group. Random playback starts with unheard recordings.')}</small></label>
+  <button class="secondary teacher-conversation-library" type="button" onclick="openTeacherConversations(this)">${T('تصفّح محادثات الاختيار','Browse matching conversations')}</button>`;
+}
+function openTeacherConversations(trigger){
+ const options=teacherRouteOptions();
+ const patternBySentence=new Map(PILOT.sentences.map(row=>[row.id,row.pattern_id]));
+ const ids=[...new Set(route.queue(options).map(id=>patternBySentence.get(id)))];
+ const includeUnlinked=ids.length===PILOT.pattern_order.length;
+ const group=options.dialogueTier==='all'?'graded':options.dialogueTier;
+ openConversationPractice(route.dialoguesForPatterns(ids,{includeUnlinked}),trigger,{group,patternId:ids.length===1?ids[0]:undefined});
 }
 function teacherDialoguePanel(){
  const index=(route.session.dialogueCursor??0)+1;
@@ -55,10 +64,10 @@ function teacherDialoguePanel(){
   <p>${T('استمع إلى محادثة واحدة كاملة على الأقل قبل الانتقال إلى النمط التالي.','Listen to at least one full conversation before moving to the next pattern.')}</p>
   <div class="dialogue-navigation">
    <button class="secondary" onclick="chooseCoachDialogue(-1)" ${index<=1?'disabled':''}>${T('المحادثة السابقة','Previous conversation')}</button>
-   <label>${T('محادثات هذا النمط','Conversations for this pattern')}<select onchange="route.chooseDialogue(this.value)">${choices.map(d=>`<option value="${H(d.id)}" ${d.id===route.activeDialogue.id?'selected':''}>${H(patternDialogueTierLabel(d.tier||3))} · ${H(T(d.ar,d.en))}</option>`).join('')}</select></label>
+   <label>${T('محادثات هذا النمط','Conversations for this pattern')}<select data-native-select onchange="route.chooseDialogue(this.value)">${patternDialogueOptions(choices,route.activeDialogue.id)}</select></label>
    <button class="secondary" onclick="chooseCoachDialogue(1)" ${index>=count?'disabled':''}>${T('المحادثة التالية','Next conversation')}</button>
   </div>
-  ${dialoguePanel(route.activeDialogue,'jumpCoachDialogue')}</div>`;
+  ${dialoguePanel(route.activeDialogue,'jumpCoachDialogue',route.pattern?.id)}</div>`;
 }
 function chooseCoachDialogue(delta){
  const index=(route.session.dialogueCursor??0)+delta;

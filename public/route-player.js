@@ -2,6 +2,13 @@
 (function(root){
 'use strict';
 class NasaqRoutePlayer{
+ static dialoguesInGroup(dialogues,group){
+  if(group==='core')return dialogues.filter(row=>(row.tier||3)<3);
+  if(group==='advanced')return dialogues.filter(row=>(row.tier||3)===3);
+  if(['1','2','3'].includes(group))return dialogues.filter(row=>String(row.tier||3)===group);
+  if(group==='graded')return [...dialogues].sort((a,b)=>(a.tier||3)-(b.tier||3));
+  return dialogues;
+ }
  static conversationCoverage(audio,previous=[]){
   const ranges=[...previous];
   for(let i=0;i<(audio.played?.length||0);i++)ranges.push([audio.played.start(i),audio.played.end(i)]);
@@ -53,7 +60,9 @@ class NasaqRoutePlayer{
     const level=levels.indexOf(dialogue.learningLevel);
     return target<0||level<0?0:level>target?levels.length+level-target:target-level;
    };
-   list.sort((left,right)=>(left.tier||3)-(right.tier||3)||Number(Boolean(right.bookId))-Number(Boolean(left.bookId))||difficulty(left)-difficulty(right)||Number(right.after===id)-Number(left.after===id));
+   list.sort((left,right)=>(left.tier||3)-(right.tier||3)||
+    Number(right.after===id&&Boolean(right.sourceSentenceId))-Number(left.after===id&&Boolean(left.sourceSentenceId))||
+    Number(Boolean(right.bookId))-Number(Boolean(left.bookId))||difficulty(left)-difficulty(right)||Number(right.after===id)-Number(left.after===id));
   }
   let previous;try{previous=JSON.parse(storage.getItem('nasaq-route-v2'))}catch{}
   this.session={schema:2,ids:[],cursor:0,phase:'sentence',offset:0,voice:'male',voiceMode:'alternate',rate:1,mode:'listen',completed:[],autoNextPattern:true,includeDialogues:false,readingSeconds:null,
@@ -141,13 +150,17 @@ class NasaqRoutePlayer{
  get dialogueLimit(){return this.session.dialoguesPerPattern??(this.session.includeDialogues?1:0)}
  get dialogueOrder(){return this.session.dialogueOrder==='random'&&[1,2].includes(this.dialogueLimit)?'random':'ordered'}
  dialoguesForPattern(id){return this.dialoguesByPattern.get(id)||[]}
+ dialoguesForPatterns(ids,{includeUnlinked=false}={}){
+  const selected=new Map(ids.flatMap(id=>this.dialoguesForPattern(id)).map(row=>[row.id,row]));
+  if(includeUnlinked)for(const row of this.data.dialogues||[])if(!selected.has(row.id))selected.set(row.id,row);
+  return [...selected.values()];
+ }
  dialogueQueueForPattern(id){
   const available=this.dialoguesForPattern(id).filter(dialogue=>dialogue.audio);
   const tier=this.session.dialogueTier;
-  if(tier==='graded')return [1,2,3].map(level=>available.find(row=>(row.tier||3)===level)).filter(Boolean);
-  const poolByTier=['1','2','3'].includes(tier)?available.filter(row=>String(row.tier||3)===tier):
-   tier==='core'?available.filter(row=>(row.tier||3)<3):tier==='advanced'?available.filter(row=>(row.tier||3)===3):available;
   const limit=this.dialogueLimit;
+  if(tier==='graded'&&limit!==-1)return [1,2,3].map(level=>available.find(row=>(row.tier||3)===level)).filter(Boolean);
+  const poolByTier=NasaqRoutePlayer.dialoguesInGroup(available,tier);
   if(this.dialogueOrder==='ordered')return this.requireConversation||limit===-1?poolByTier:poolByTier.slice(0,limit);
   // Keep the saved queue stable for resume. At each new stage draw unheard recordings first.
   const pool=[...new Map(poolByTier.map(dialogue=>[dialogue.id,dialogue])).values()];

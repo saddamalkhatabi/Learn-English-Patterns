@@ -133,7 +133,11 @@ function showSpeakingDialogue(dialogue){
  select.onchange=()=>{stopSpeech();paint()};
  list.onclick=event=>{
   const button=event.target.closest('[data-speak-turn]');if(!button)return;
-  const line=dialogue.lines[Number(button.dataset.speakTurn)];speak(line.en,line.voice==='male'?0:1);
+  const line=dialogue.lines[Number(button.dataset.speakTurn)],row=button.closest('li');
+  list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  row.setAttribute('aria-current','true');
+  revealDialogueSpokenText(host,row);
+  speak(line.en,line.voice==='male'?0:1,()=>row.removeAttribute('aria-current'));
  };
  paint();
  showDialogueCatalogDetail(host);

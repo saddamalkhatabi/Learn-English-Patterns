@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const series = require('../../content/curriculum/series.json');
-const { normalize } = require('../../public/vocabulary-core.js');
+const {conversationText:key,conversationSegments,conversationPatterns}=require('../conversation-pattern-links.cjs');
 const legacy = require('../../public/dialogues.json').dialogues;
 const course = ['pilot','expansion-media'].map(name => require('../../public/'+name+'.json'));
 const initialTranslations = require('../../content/curriculum/conversation-translations.json');
@@ -9,10 +9,6 @@ const illustrations = require('../../content/curriculum/illustrations.json');
 const sentenceRows = course.flatMap(data => data.sentences);
 const patterns = new Map(course.flatMap(data => data.patterns.map(pattern => [pattern.id, pattern.form])));
 const ignore = new Set('the this that these those are you your and but with from for then they them there have what when where about before after would could says saying just really think more some know want need good time make have been does doing do not something going people person adult man woman young small large'.split(' '));
-
-function key(text) {
- return normalize(text).replace(/[.!?]+$/, '').trim();
-}
 
 function keywords(text) {
  return new Set((key(text).match(/[a-z]{4,}/g)||[]).map(word=>word.replace(/s$/,'')).filter(word=>!ignore.has(word)));
@@ -71,9 +67,9 @@ function conversations() {
    const lines = lesson.dialogue.map(([speaker,en],index) => {
     const text = key(en);
     const sentence = exact.get(text);
-    const segments = en.split(/[.!?]+\s*/).filter(Boolean).map(key);
+    const segments = conversationSegments(en);
     sceneId ||= sentence?.scene || segments.map(segment=>exact.get(segment)?.scene).find(Boolean);
-    const ids = new Set([...sentence?.patterns || [], ...segments.flatMap(segment => [...exact.get(segment)?.patterns || []])]);
+    const ids = new Set([...sentence?.patterns || [], ...segments.flatMap(segment => [...exact.get(segment)?.patterns || []]),...conversationPatterns(en)]);
     for (const [pattern,prefix] of prefixes) if (segments.some(segment => segment===prefix || segment.startsWith(prefix+' '))) ids.add(pattern);
     return {speaker, voice:speakers.indexOf(speaker)%2 ? 'female' : 'male', en,
      ar:translations?.[index] || sentence?.ar || '', patterns:[...ids].filter(pattern => patterns.has(pattern))};

@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
 const {patterns: levels} = require('../public/learning-levels.json');
+const {conversationText,conversationPatterns}=require('./conversation-pattern-links.cjs');
 
 const course = ['pilot', 'expansion-media'].map(name => require('../public/'+name+'.json'));
 const patterns = new Map(course.flatMap(book => book.patterns).map(pattern => [pattern.id,pattern]));
@@ -16,10 +17,15 @@ const sceneRanks = {'visually_reviewed':0,'assistant-reviewed':1,'imported-unrev
 const hashes = new Map();
 const normalize = text => text.toLowerCase().replace(/[’‘]/g,"'").trim();
 const sameSentence = new Map();
+const patternBySentence = new Map();
 for(const row of [...examples.values(),...archive]){
  const key=normalize(row.en);
  if(!sameSentence.has(key))sameSentence.set(key,[]);
  sameSentence.get(key).push(row);
+ if(patterns.has(row.pattern_id)){
+  const text=conversationText(row.en);
+  patternBySentence.set(text,[...new Set([...(patternBySentence.get(text)||[]),row.pattern_id])]);
+ }
 }
 function usableScene(row){
  const image=row.image;
@@ -55,7 +61,8 @@ const dialogues=rows.flatMap(row=>{
    en:example.en,ar:example.ar,contextAr:example.context,
    level:levels[id]||'A1',category:catalogTopics.find(topic=>sceneTopics.get(example.id)?.includes(topic))||'daily',
    ...(photo?{sceneId:photo.id,sceneReview:photo.image.status}:{}),
-   lines:sequence.map((line,i)=>({voice:i%2===0?'male':'female',...line,scene:photo?.id}))};
+   lines:sequence.map((line,i)=>({voice:i%2===0?'male':'female',...line,scene:photo?.id,
+    patterns:[...new Set([...line.patterns,...patternBySentence.get(conversationText(line.en))||[],...conversationPatterns(line.en)])]}))};
  };
  return [make(1,roleOne,enOne,arOne),make(2,roleTwo,enTwo,arTwo,{en:finalEn,ar:finalAr,patterns:[]})];
 });

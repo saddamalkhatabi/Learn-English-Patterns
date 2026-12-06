@@ -6,26 +6,103 @@ function patternDialogueTierLabel(tier) {
  }[tier];
 }
 function patternDialogueGroup(dialogue){return (dialogue.tier||3)<3?'core':'advanced'}
+function dialogueTitle(dialogue){
+ const en=dialogue.en?.trim()||dialogue.audio?.title||dialogue.lines[0]?.en;
+ const ar=dialogue.ar?.trim()||dialogue.lines[0]?.ar||en;
+ return T(ar||T('محادثة','Conversation'),en||ar||'Conversation');
+}
 function patternDialogueOptions(choices,selected){
  return [['core',T('محادثات أساسية','Core conversations')],['advanced',T('محادثات متقدمة','Advanced conversations')]].map(([group,label])=>{
   const rows=choices.filter(dialogue=>patternDialogueGroup(dialogue)===group);
-  return rows.length?`<optgroup label="${H(label)}">${rows.map(d=>`<option value="${H(d.id)}" ${d.id===selected?'selected':''}>${d.bookId?T('الكتاب · ','Book · '):''}${H(T(d.ar,d.en))}${d.audio?'':T(' · النص فقط',' · Transcript only')}</option>`).join('')}</optgroup>`:'';
+  return rows.length?`<optgroup label="${H(label)}">${rows.map(d=>`<option value="${H(d.id)}" ${d.id===selected?'selected':''}>${d.bookId?T('الكتاب · ','Book · '):''}${H(dialogueTitle(d))}${d.audio?'':T(' · النص فقط',' · Transcript only')}</option>`).join('')}</optgroup>`:'';
  }).join('');
 }
-function patternDialogueRecallButton(id) {
+function patternDialogueRecallButton(id,patternId) {
  return `<button class="secondary" type="button" data-pattern-dialogue-recall="${H(id)}"
-  onclick="openPatternDialogueRecall(this.dataset.patternDialogueRecall,this)">${T('مارس دورك من الذاكرة','Practise your role from memory')}</button>`;
+  onclick="openPatternDialogueRecall(this.dataset.patternDialogueRecall,this,${Number(patternId)||'undefined'})">${T('مارس دورك من الذاكرة','Practise your role from memory')}</button>`;
 }
 function patternConversationShortcut(id) {
- return `<button type="button" class="secondary" data-pattern-dialogue-shortcut="${Number(id)}"
-  onclick="startPatternConversation(${Number(id)},this)">${T('مارس النمط بالمحادثة','Practise the pattern in conversation')}</button>`;
+ return `<button type="button" class="secondary" aria-haspopup="dialog" data-pattern-dialogue-shortcut="${Number(id)}"
+  onclick="startPatternConversation(${Number(id)},this)">${T('الممارسة بالمحادثات','Conversation practice')}</button>`;
 }
 async function startPatternConversation(id,trigger){
  await pilotReady;
  if(!trigger.isConnected)return;
- const dialogue=route?.dialoguesForPattern(id)[0];
- if(dialogue&&openPatternDialogueRecall(dialogue.id,trigger,id))return;
- toast(T('تعذّر تحميل محادثات هذا النمط.','This pattern’s conversations could not load.'));
+ openConversationPractice(route?.dialoguesForPattern(id)||[],trigger,{patternId:id});
+}
+function conversationPickerMarkup(){
+ return `<div class="conversation-picker">
+  <label class="field">${T('نوع الممارسة','Practice type')}<select data-conversation-group data-native-select>
+   <option value="graded">${T('من المحادثات الأساسية إلى المتقدمة','From core to advanced')}</option>
+   <option value="core">${T('المحادثات الأساسية فقط','Core conversations only')}</option>
+   <option value="advanced">${T('المحادثات المتقدمة فقط','Advanced conversations only')}</option>
+  </select></label>
+  <label class="field">${T('اختر محادثة','Choose a conversation')}<select data-conversation-choice data-native-select></select></label>
+  <div class="buttonrow conversation-picker-actions"><button type="button" class="primary" data-conversation-play-all></button></div>
+  <p class="lesson-hint" role="status" data-conversation-count></p>
+ </div>`;
+}
+function bindConversationPicker(host,choices,player,{group='graded',resumeKey}={}){
+ const type=host.querySelector('[data-conversation-group]'),choice=host.querySelector('[data-conversation-choice]');
+ const play=host.querySelector('[data-conversation-play-all]'),count=host.querySelector('[data-conversation-count]');
+ const resume=host.querySelector('[data-conversation-resume]');
+ let ids=[];
+ const preview=()=>{
+  if(choice.value)openDialogue(choice.value,false,player.id,true);
+  else{if(dialogueQueue?.hostId===player.id)stopDialogueQueue();player.querySelector('audio')?.pause();player.replaceChildren();}
+ };
+ const start=(restore=false)=>{
+  if(!ids.length)return;
+  const saved=resumeKey&&dialogueResume[resumeKey];
+  const index=restore?Math.max(0,ids.indexOf(saved?.id)):0;
+  dialogueQueue={ids,index,hostId:player.id,label:T('محادثات الاختيار بالتتابع','Selected conversations in order'),select:choice};
+  choice.value=ids[index];
+  openDialogue(ids[index],true,player.id,false,restore);
+ };
+ const refresh=()=>{
+  const rows=NasaqRoutePlayer.dialoguesInGroup(choices,type.value);
+  ids=rows.filter(row=>row.audio).map(row=>row.id);
+  choice.innerHTML=patternDialogueOptions(rows);
+  choice.disabled=!rows.length;
+  play.disabled=!ids.length;
+  play.textContent=T('▶ تشغيل الكل','▶ Play all')+` (${ids.length})`;
+  count.textContent=rows.length?T(`${rows.length} محادثة · ${ids.length} تسجيلًا`,`${rows.length} conversations · ${ids.length} recordings`):
+   T('لا توجد محادثات لهذا الاختيار.','There are no conversations for this selection.');
+  if(resume){const saved=dialogueResume[resumeKey];resume.hidden=!saved?.offset||!ids.includes(saved.id)}
+  preview();
+ };
+ type.value=group;
+ type.onchange=refresh;
+ choice.onchange=preview;
+ play.onclick=()=>start();
+ if(resume)resume.onclick=()=>start(true);
+ refresh();
+}
+function openConversationPractice(choices,trigger,{patternId,group}={}){
+ if(!choices.length){toast(T('لم تُحمّل محادثات لهذا الاختيار.','No conversations loaded for this selection.'));return}
+ stopSpeech();
+ route?.pause();
+ const dialog=document.createElement('dialog');
+ dialog.className='pattern-dialogue-recall conversation-practice-dialog';
+ dialog.setAttribute('aria-labelledby','conversation-practice-title');
+ const pattern=PILOT?.patterns.find(row=>row.id===patternId);
+ dialog.innerHTML=`<div class="pattern-dialogue-recall-inner">
+  <form method="dialog" class="buttonrow"><h2 id="conversation-practice-title">${T('الممارسة بالمحادثات','Conversation practice')}</h2>
+   <button class="secondary" aria-label="${T('إغلاق','Close')}" autofocus>×</button></form>
+  ${pattern?`<p class="pattern-form" lang="en" dir="ltr">${H(pattern.form)}</p>`:''}
+  ${conversationPickerMarkup()}
+  <div id="practice-dialogue-player" data-dialogue-player data-practice-pattern="${Number(patternId)||''}"></div>
+ </div>`;
+ (trigger?.closest('dialog')||document.body).append(dialog);
+ const player=dialog.querySelector('[data-dialogue-player]');
+ dialog.addEventListener('close',()=>{
+  player.querySelector('audio')?.pause();
+  if(dialogueQueue?.hostId===player.id)dialogueQueue=null;
+  dialog.remove();
+  trigger?.focus();
+ },{once:true});
+ dialog.showModal();
+ bindConversationPicker(dialog,choices,player,{group});
 }
 function playPatternDialogueTurn(dialogue, index, audio) {
  const timing = dialogue.audio?.turns[index];
@@ -85,7 +162,7 @@ function openPatternDialogueRecall(id, trigger=document.activeElement, patternId
    <div class="buttonrow"><button type="button" class="primary" data-drill-log>${T('سجّل المحاولة','Log the attempt')}</button>
    ${next?`<button type="button" class="secondary" data-drill-next>${H(patternDialogueTierLabel(next.tier||3))} →</button>`:''}</div>
   </section></div>`;
- const parent=trigger?.closest('#lesson')||$('#lesson')?.open&&$('#lesson')||document.body;
+ const parent=trigger?.closest('dialog')||$('#lesson')?.open&&$('#lesson')||document.body;
  parent.append(host);
  const query=part=>host.querySelector('[data-drill-'+part+']');
  const audio=host.querySelector('audio');

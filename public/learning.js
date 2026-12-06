@@ -98,10 +98,10 @@ function renderLesson(){const p=current,rows=sentenceRows(),s=lessonScene(),meta
  else if(stage===5){content=examPanel(p.id)}
  else if(stage===7){content=`<div id="lesson-creative-practice">
   <p>${T('اختر تمرينًا على أمثلة هذا النمط. يمكنك التدريب بالصورة أو إعادة بناء الجملة أو التدرب بصوتك.','Choose an exercise for this pattern. Match a picture, rebuild the sentence, or practise aloud.')}</p>
-  <div class="buttonrow">${patternCreativeButton(p.id)}${ideaPracticeButton(p.id)}${patternConversationShortcut(p.id)}</div></div>`}
+  <div class="pattern-practice-actions">${patternConversationShortcut(p.id)}${patternCreativeButton(p.id)}${ideaPracticeButton(p.id)}</div></div>`}
  else{content=lessonConversationPanel(p.id)}
  if(stage===0)content+=lessonPurposeControls(rows);
- if(stage!==7)content+=`<div class="buttonrow">${patternConversationShortcut(p.id)}</div>`;
+ if(stage!==6&&stage!==7)content+=`<div class="buttonrow">${patternConversationShortcut(p.id)}</div>`;
  if(stage===0||stage===4)content+=questionWorkshop({patternId:p.id,context:s?.en||p.examples[example][0],level:learningLevels.patterns[p.id]||p.level});
  $('#lesson-content').innerHTML=`<div class="lesson-top"><b>${esc(p.ar)} · ${learningLevelLabel(learningLevels.patterns[p.id]||p.level)} · ${p.examples.length} جملة</b><button class="secondary lesson-share" type="button" data-share="pattern" data-share-id="${Number(p.id)}">${T('شارك النمط','Share pattern')}</button><button onclick="closeLesson()" aria-label="إغلاق الدرس">×</button></div><div class="lesson-body" data-lesson-stage="${stage}"><div class="lesson-stage-heading"><div><small>${T("المرحلة","Stage")} <bdi>${position+1} / ${lessonStageOrder.length}</bdi></small><h2 class="stage-label" tabindex="-1">${names[stage]}</h2></div><progress max="${lessonStageOrder.length}" value="${position+1}" aria-label="${T("تقدّم مراحل الدرس","Lesson stage progress")}"></progress></div>${content}</div><p id="lesson-step-feedback" class="lesson-step-feedback" role="status"></p><div class="lesson-bottom"><button class="secondary" onclick="previousStage()">${stage?'→ السابق':'إغلاق'}</button><button class="primary" id="next-stage" onclick="nextStage()">${['انتقل إلى فهم البناء ←',T('انتقل إلى المقارنة ←','Continue to usage comparison →'),'انتقل إلى ترتيب الكلمات ←','انتقل إلى تطبيق النمط ←','انتقل إلى الاختبار ←','انتقل إلى المحادثة ←',T('الممارسات الإبداعية ←','Creative practice →'),T('أنهِ الدرس','Finish the lesson')][stage]}</button></div>`;
  if(stage===0&&s?.teaching_note)$('#lesson .translation').insertAdjacentHTML('afterend',bilingual(s.teaching_note.ar,s.teaching_note.en));if(stage===1)markPatternStructure();if(stage===3)updateWords();if(stage===4&&lessonDrafts[p.id])checkProduction();if(stage===5)showSavedExam();
@@ -199,7 +199,7 @@ function nextStage(){
   }
  }
  if(stage===6&&!lessonConversationComplete(current.id)){
-  explainLessonStep(T('استمع إلى محادثة واحدة كاملة للمتابعة إلى الممارسات الإبداعية.','Listen to one full conversation to continue to creative practice.'),'#lesson-dialogue-play');return;
+  explainLessonStep(T('استمع إلى محادثة واحدة كاملة للمتابعة إلى الممارسات الإبداعية.','Listen to one full conversation to continue to creative practice.'),'#lesson-conversation [data-conversation-play-all]');return;
  }
  if(stage===7){
   state.done[current.id]=state.done[current.id]||{due:Date.now()+864e5,interval:1,reviews:0};

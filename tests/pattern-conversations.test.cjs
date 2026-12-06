@@ -27,7 +27,8 @@ test('all 180 core patterns have two distinct bilingual and fully timed short co
    assert.equal(source.pattern_id,pattern.id);
    assert.equal(target.en,source.en);
    assert.equal(target.ar,source.ar);
-   assert.deepEqual(target.patterns,[pattern.id]);
+   assert.equal(target.patterns[0],pattern.id);
+   assert.ok(row.lines.every(line=>line.patterns.every(id=>patterns.some(p=>p.id===id))),row.id);
    assert.ok(row.lines.every(line=>line.en.trim()&&line.ar.trim()));
    assert.equal(new Set(row.lines.map(line=>line.en)).size,row.lines.length);
    const clip=audio[row.id];
@@ -72,4 +73,31 @@ test('conversation playback and the book lab cover all selected tiers with durab
    assert.ok(['dialogue','recall'].includes(parsed.action));
   }
  }
+});
+
+test('all recorded core conversations are available, including books, matches on later turns and foundational skills',()=>{
+ const books=require('../public/curriculum-conversations.json').dialogues;
+ const bookAudio=require('../public/dialogue-audio.json');
+ const catalog=[...dialogues.map(row=>({...row,audio:audio[row.id]})),...books.map(row=>({...row,audio:bookAudio[row.id]}))];
+ const ids=patterns.map(row=>row.id);
+ const route=new Route({data:{patterns,pattern_order:ids,sentences:[...sentences.values()],dialogues:catalog},
+  audio:{addEventListener(){},getAttribute(){return null},pause(){}},storage:null,observePageHide:false});
+ const core=Route.dialoguesInGroup(route.dialoguesForPatterns(ids,{includeUnlinked:true}),'core');
+ assert.equal(core.length,448);
+ assert.equal(new Set(core.map(row=>row.id)).size,448);
+ assert.ok(core.every(row=>row.ar.trim()&&row.en.trim()&&row.audio));
+ assert.ok(core.some(row=>row.id==='book-fnd-01'&&!row.after));
+ const exercise=books.find(row=>row.id==='book-a1-31');
+ assert.ok(exercise.lines.some(line=>line.patterns.includes(9041)));
+ assert.ok(exercise.lines.some(line=>line.patterns.includes(9036)));
+ assert.ok(route.dialoguesForPattern(9036).some(row=>row.id===exercise.id));
+ route.session={dialogueTier:'core',dialoguesPerPattern:-1,dialogueOrder:'ordered'};
+ for(const id of ids){
+  const matches=Route.dialoguesInGroup(route.dialoguesForPattern(id),'core');
+  assert.deepEqual(route.dialogueQueueForPattern(id),matches);
+  assert.equal(matches[0].id,`pattern-${id}-conversation-1`);
+  assert.ok(matches.some(row=>row.id===`pattern-${id}-conversation-2`));
+ }
+ route.session.dialogueTier='graded';
+ assert.deepEqual(route.dialogueQueueForPattern(1),Route.dialoguesInGroup(route.dialoguesForPattern(1),'graded'));
 });

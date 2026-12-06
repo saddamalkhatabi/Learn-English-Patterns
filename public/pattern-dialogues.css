@@ -6,3 +6,20 @@
 .pattern-dialogue-recall p{margin:.65rem 0}
 .pattern-dialogue-recall [data-drill-model]{border-block-start:1px solid #cadbd3;margin-block-start:1rem;padding-block-start:.6rem}
 .pattern-dialogue-recall [data-drill-model] strong{font-size:1.15rem}
+.conversation-practice-dialog{width:min(94vw,58rem);max-height:90vh}
+.conversation-picker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.55rem .85rem;margin-block:.85rem}
+.conversation-picker .field,.conversation-picker select{min-width:0;max-width:100%;width:100%}
+.conversation-picker-actions{margin:0}
+.conversation-picker [data-conversation-count]{margin:auto 0;text-align:end}
+.dialogue-panel .dialogue-live-text,.speaking-lines li{scroll-margin-block:1rem}
+.speaking-lines li[aria-current]{border-inline-start:.25rem solid #267b67;background:#f3faf7;padding-inline-start:.65rem}
+.pattern-card-actions{display:grid;gap:.65rem;margin-block-start:.75rem}
+.pattern-card-study,.pattern-practice-actions{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));align-items:stretch}
+.pattern-card-study>button,.pattern-practice-actions>button,.pattern-practice-actions details>summary,.pattern-card-share{min-height:2.75rem;white-space:normal;line-height:1.35}
+.pattern-practice-actions>.creative-practice-trigger{margin:0;min-width:0}
+.pattern-practice-actions>.creative-practice-trigger>summary{display:flex;justify-content:center;align-items:center}
+.pattern-card-share{justify-self:start}
+@media(max-width:36rem){
+ .conversation-picker{grid-template-columns:minmax(0,1fr)}
+ .conversation-picker [data-conversation-count]{text-align:start}
+}
