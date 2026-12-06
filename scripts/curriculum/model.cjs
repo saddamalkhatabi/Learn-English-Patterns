@@ -10,14 +10,8 @@ const {patterns: catalog} = require('../../public/pattern-catalog.json');
 const {units: rules} = require('../../public/grammar-study.json');
 const {dialogues} = require('../../public/dialogues.json');
 const {dialogues: shortConversations} = require('../../public/pattern-conversations.json');
-const illustrations = require('../../content/curriculum/illustrations.json');
+const illustrations = require('./illustrations.cjs');
 const archiveCoverage = require('../../content/curriculum/archive-coverage.json');
-const flags = new Map(['egypt', 'yemen'].map(country => {
- const file = path.resolve(__dirname, '../../content/curriculum/flags', country + '.svg');
- const image = fs.readFileSync(file).toString('base64');
- return [country, '<svg xmlns="http://www.w3.org/2000/svg" width="90" height="61" viewBox="0 0 100 74">'+
-  '<image x="5" y="7" width="90" height="60" href="data:image/svg+xml;base64,'+image+'"/></svg>'];
-}));
 const dialogueAudio = require('../../public/dialogue-audio.json');
 const publicDir = path.resolve(__dirname, '../../public');
 const core = ['pilot', 'supplement', 'expansion-media'].flatMap(name => require('../../public/' + name + '.json').sentences);
@@ -177,12 +171,7 @@ function collect() {
   lesson.dialogueBridge = bridge(lesson.id);
   const links = [...new Set(lesson.targetPatterns.flatMap(row => row.related.map(link=>link.id)))];
   lesson.shortConversations = links.flatMap(id=>shortByPattern.get(id)||[]);
-  lesson.visualCards = (illustrations[lesson.id] || []).map(card => {
-   if (!card.flag) return card;
-   const svg = flags.get(card.flag);
-   if (!svg) throw Error('Unknown flag in ' + lesson.id + ': ' + card.flag);
-   return {label:card.label, svg};
-  });
+  lesson.visualCards = illustrations[lesson.id] || [];
   lesson.coachHref = links.length ? share('coach-plan', {action:'route',
    plan:{version:1, patternIds:links, mode:'interactive', dialogueTier:'graded', autoNextPattern:false}}) : null;
   lesson.scaleCandidates = Object.keys(series.scales);

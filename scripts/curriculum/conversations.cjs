@@ -5,7 +5,7 @@ const {conversationText:key,conversationSegments,conversationPatterns}=require('
 const legacy = require('../../public/dialogues.json').dialogues;
 const course = ['pilot','expansion-media'].map(name => require('../../public/'+name+'.json'));
 const initialTranslations = require('../../content/curriculum/conversation-translations.json');
-const illustrations = require('../../content/curriculum/illustrations.json');
+const illustrations = require('./illustrations.cjs');
 const sentenceRows = course.flatMap(data => data.sentences);
 const patterns = new Map(course.flatMap(data => data.patterns.map(pattern => [pattern.id, pattern.form])));
 const ignore = new Set('the this that these those are you your and but with from for then they them there have what when where about before after would could says saying just really think more some know want need good time make have been does doing do not something going people person adult man woman young small large'.split(' '));

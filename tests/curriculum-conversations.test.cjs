@@ -18,6 +18,10 @@ test('every curriculum conversation matches the printed turns in order',()=>{
    const dialogue=items.get(lesson.id);
    assert.equal(dialogue.bookId,id);
    assert.deepEqual(dialogue.lines.map(({speaker,en})=>[speaker,en]),lesson.dialogue);
+   if(dialogue.illustration){
+    assert.ok(dialogue.illustration.label,lesson.id);
+    assert.match(dialogue.illustration.svg,/^<svg[ >]/,lesson.id);
+   }
    assert.ok((dialogue.audioTitle||dialogue.en).split(/\s+/).every(word=>/[a-z\d]/i.test(word)),lesson.id);
    if(dialogue.tier===1)assert.ok(dialogue.lines.every(line=>line.ar),lesson.id);
   }

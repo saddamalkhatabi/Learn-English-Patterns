@@ -232,6 +232,12 @@ async function main() {
    await waitForPage(route+'/talk','.course-dialogue-qr');
    assert.equal(await evaluate('$("#course-books-host ol").children.length'),book.units.reduce((n,u)=>n+u.lessons.length,0));
   }
+ const illustratedConversation = '#advanced/books/FND-07/talk';
+ await switchTo(illustratedConversation);
+ const flag = '#book-dialogue-player img[alt="Yemen"]';
+ await waitForPage(illustratedConversation,flag);
+ await until(()=>evaluate(`document.querySelector(${JSON.stringify(flag)})?.naturalWidth > 0`),'rendered conversation flag');
+ await screenshot('book-flag-conversation');
   const lesson = '#advanced/books/A1-01';
   await switchTo(lesson);
   await waitForPage(lesson,'[data-course-complete="A1-01"]');
