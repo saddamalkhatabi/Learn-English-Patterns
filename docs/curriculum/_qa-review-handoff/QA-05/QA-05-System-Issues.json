@@ -1,0 +1,162 @@
+[
+  {
+    "issue_id": "QA-05-SYS-001",
+    "scope": "system",
+    "status": "enhancement",
+    "severity": "High",
+    "title_ar": "تدرج الاستماع الممتد",
+    "current": "نصوص الدروس القصيرة موجودة في كل المستويات؛ C2.2 متوسط 17.9 كلمة مقابل B1.1 24.7. لا يكفي طول النص وحده للحكم على المستوى.",
+    "proposed_ar": "أبق الأنشطة القصيرة كاسترجاع؛ أضف مقاطع ممتدة متعددة الأسئلة والأصوات وتفاوت كثافة المعلومات والضمنية، واجعل التدرج على مستوى الوحدة والكتاب.",
+    "acceptance_ar": "مصفوفة تربط الطول والسرعة ونوع الخطاب وعدد المتكلمين وكثافة المعلومات ودرجة الدعم بأهداف المستوى؛ عينة أداء مستقل لكل وحدة؛ لا تستخدم حدود الكلمات كمعيار CEFR رسمي.",
+    "coordination": "QA-05/07/08",
+    "reference_urls": [
+      "https://www.coe.int/en/web/common-european-framework-reference-languages/phonological-competence",
+      "https://www.teachingenglish.org.uk/professional-development/teachers/teaching-knowledge-database/c/connected-speech"
+    ],
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-05-SYS-002",
+    "scope": "system",
+    "status": "confirmed_schema_gap",
+    "severity": "High",
+    "title_ar": "عقد بيانات الاستماع غير كافٍ لإدارة الصوت",
+    "current": "كل 344 listening object تحتوي script/question/answer فقط؛ لا يثبت ذلك غياب ملفات صوتية في أجزاء أخرى من التطبيق. print.cjs يتيح رابط الاستماع عند توفر تسجيل مطابق ويجيز قراءة معلم/شريك.",
+    "proposed_ar": "أضف حقولاً اختيارية أو manifest منفصل: stableId, sourceHash, audioId, voice/accent, duration, segments, speakers, question variants, accepted answers, evidence span, replay policy. تحقق من بنية التطبيق قبل التغيير.",
+    "acceptance_ar": "لكل نشاط صوت مطابق للنص أو fallback معلن؛ لا تعرض نصاً مكتوباً على أنه اختبار سمعي؛ تحقق من الروابط والملفات بعد البناء.",
+    "coordination": "QA-05/11",
+    "reference_urls": [
+      "https://www.coe.int/en/web/common-european-framework-reference-languages/phonological-competence",
+      "https://www.teachingenglish.org.uk/professional-development/teachers/teaching-knowledge-database/c/connected-speech"
+    ],
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-05-SYS-003",
+    "scope": "system",
+    "status": "enhancement",
+    "severity": "High",
+    "title_ar": "تسلسل التدريب الصوتي للأصوات والنبر والإيقاع",
+    "current": "إرشادات sound موجودة لكنها نص حر؛ لا يوجد داخلها تصنيف منظم أو سجل إتقان تراكمي.",
+    "proposed_ar": "وسوم sound articulation, word stress, sentence focus, rhythm, linking, reductions, intonation, intelligibility؛ مصفوفة introduction → discrimination → production → retrieval → transfer لكل هدف.",
+    "acceptance_ar": "لا يُفقد هدف صوتي عند الانتقال بين الكتب، وتوجد أمثلة جديدة وقياس مؤجل، مع السماح بتنوع اللهجات المقبولة.",
+    "coordination": "QA-05/07/09",
+    "reference_urls": [
+      "https://www.coe.int/en/web/common-european-framework-reference-languages/phonological-competence",
+      "https://www.teachingenglish.org.uk/professional-development/teachers/teaching-knowledge-database/c/connected-speech"
+    ],
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-05-SYS-004",
+    "scope": "system",
+    "status": "enhancement",
+    "severity": "High",
+    "title_ar": "ربط الصوت بالأنماط لا بالجمل المنعزلة فقط",
+    "current": "يوجد 3 أنماط لكل درس وفق الحصر السابق؛ لا يثبت حقل listening وحده تسجيل كل مثال أو صوت كل نمط.",
+    "proposed_ar": "اربط كل patternId بنموذج مسموع في سياق، ثم تمييز وظيفة النمط، استدعاء، تغيير خانة أو أكثر، محادثة جديدة، وتسجيل المتعلم. اربط الحقول بمعرفات ثابتة دون تغيير الأرشيف.",
+    "acceptance_ar": "اختبار نمط في جملة غير محفوظة مع هدف صوتي ومعنى صحيح؛ لا يكفي تكرار التسجيل حرفياً.",
+    "coordination": "QA-03/05/06/09",
+    "reference_urls": [
+      "https://www.coe.int/en/web/common-european-framework-reference-languages/phonological-competence",
+      "https://www.teachingenglish.org.uk/professional-development/teachers/teaching-knowledge-database/c/connected-speech"
+    ],
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-05-SYS-005",
+    "scope": "system",
+    "status": "requires_runtime_verification",
+    "severity": "High",
+    "title_ar": "الاستماع المستقل ومنع تسريب الإجابات",
+    "current": "print.cjs يضع question في صفحة الدرس وscript/answer في المفتاح ويتيح فتح listening and script؛ لم يختبر UI.",
+    "proposed_ar": "افصل وضع التعلم (النص بعد الاستماع مع تمييز الكلمات) عن الاختبار (صوت أولاً، إخفاء النص والمفتاح، إعادة تشغيل وفق السياسة). دعم احتياجات الإتاحة دون خلط أدلة القراءة بالاستماع.",
+    "acceptance_ar": "اختبار UI في الموبايل والكمبيوتر؛ نتيجة قراءة منفصلة عندما يكون النص ظاهراً؛ سجل عدد مرات الاستماع والدعم.",
+    "coordination": "QA-05/08/11",
+    "reference_urls": [
+      "https://www.coe.int/en/web/common-european-framework-reference-languages/phonological-competence",
+      "https://www.teachingenglish.org.uk/professional-development/teachers/teaching-knowledge-database/c/connected-speech"
+    ],
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-05-SYS-006",
+    "scope": "system",
+    "status": "enhancement",
+    "severity": "High",
+    "title_ar": "التصحيح المرن للإجابات السمعية",
+    "current": "الجواب الحالي نص واحد؛ مطابقة حرفية غير كافية. 186 من 344 جواباً يطابق مقطعاً مطبعاً من النص، و158 لا يطابق حرفياً؛ عدم التطابق ليس خطأ بحد ذاته.",
+    "proposed_ar": "استخدم acceptedAnswers + semantic rubric مع numeric/time normalization، مع تحديد أدلة الجواب وسياقه. لا تقبل جواباً يعكس النفي أو درجة اليقين.",
+    "acceptance_ar": "اختبارات موجبة وسالبة لأوقات وأرقام وأسماء ونفي ومرادفات؛ مراجعة بشرية للحالات الغامضة.",
+    "coordination": "QA-05/08",
+    "reference_urls": [
+      "https://www.coe.int/en/web/common-european-framework-reference-languages/phonological-competence",
+      "https://www.teachingenglish.org.uk/professional-development/teachers/teaching-knowledge-database/c/connected-speech"
+    ],
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-05-SYS-007",
+    "scope": "system",
+    "status": "requires_audio_verification",
+    "severity": "Medium",
+    "title_ar": "تنوع الأصوات واللهجات ومواقف الاستماع",
+    "current": "الأنشطة ممثلة في نصوص قصيرة؛ الصوت الحقيقي واللهجات وعدد المتحدثين غير محقق.",
+    "proposed_ar": "صوت مرجعي متسق للتعلم، وتعريض تدريجي لأصوات متنوعة مفهومة، بدءاً من صوت واضح ثم محادثات متعددة ومواقف طبيعية. لا تقيّم تشابه اللهجة مع الناطق الأصلي.",
+    "acceptance_ar": "سجل لهجة وسرعة ومتحدثين وتنوع؛ اختبار فهم مع متحدث جديد.",
+    "coordination": "QA-05/06/07",
+    "reference_urls": [
+      "https://www.coe.int/en/web/common-european-framework-reference-languages/phonological-competence",
+      "https://www.teachingenglish.org.uk/professional-development/teachers/teaching-knowledge-database/c/connected-speech"
+    ],
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-05-SYS-008",
+    "scope": "system",
+    "status": "requires_runtime_verification",
+    "severity": "High",
+    "title_ar": "تغذية راجعة صوتية عادلة",
+    "current": "لم يتم اختبار التعرف الصوتي أو تقييم النطق الفعلي في التطبيق.",
+    "proposed_ar": "افصل فهم المعنى، وضوح الكلام، دقة الصوت المستهدف، النبر السياقي، الطلاقة والتفاعل. لا تجعل ASR أو درجة تقليد النبرة حكماً منفرداً؛ قدم مثالاً مصححاً وفرصة إعادة التسجيل.",
+    "acceptance_ar": "اختبار مع متعلمين عرب بلهجات مختلفة؛ عدم رفض اللهجات المفهومة؛ قياس التقدم بأمثلة جديدة ومراجعة بشرية لعينة.",
+    "coordination": "QA-05/08/09/11",
+    "reference_urls": [
+      "https://www.coe.int/en/web/common-european-framework-reference-languages/phonological-competence",
+      "https://www.teachingenglish.org.uk/professional-development/teachers/teaching-knowledge-database/c/connected-speech"
+    ],
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-05-SYS-009",
+    "scope": "system",
+    "status": "confirmed_schema_gap",
+    "severity": "Medium",
+    "title_ar": "تقييمات الاستماع المبكرة والختامية",
+    "current": "لا يوجد assessment مستقل في JSON الخاص بـ Pre-A1/A1/A2، بينما توجد 5 بنود listening في كل كتاب من الكتب الثمانية الأخرى. قد توجد مراجعات وحدات أو تقييمات خارج الحقل.",
+    "proposed_ar": "تحقق من مراجعات الوحدات والتقييمات الأخرى، ثم أضف عينات قياس مستقلة مناسبة للمستويات المبكرة، وأغن التقييمات المتقدمة بمقاطع أطول وأسئلة متعددة.",
+    "acceptance_ar": "مصفوفة اختبار لكل مستوى تقيس فهم المعنى والتفاصيل والاستنتاج بحسب المستوى؛ لا تعتمد على المحفوظات وحدها.",
+    "coordination": "QA-05/07/08",
+    "reference_urls": [
+      "https://www.coe.int/en/web/common-european-framework-reference-languages/phonological-competence",
+      "https://www.teachingenglish.org.uk/professional-development/teachers/teaching-knowledge-database/c/connected-speech"
+    ],
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-05-SYS-010",
+    "scope": "system",
+    "status": "requires_audio_verification",
+    "severity": "High",
+    "title_ar": "دورة اختبار جودة الصوت قبل النشر",
+    "current": "لم تُسترجع ملفات التسجيلات الفعلية؛ لا يمكن اعتماد جودة TTS أو التسجيل أو التزامن.",
+    "proposed_ar": "توليد الصوت بعد استقرار النصوص المصححة فقط؛ إعادة توليد الملفات المتأثرة وفق hash؛ فحص ملفات صالحة، غياب القص والضوضاء أو صمت زائد، نطق الاختصارات والأرقام والأسماء، التوقيت والتمييز كلمة بكلمة، offline/cache invalidation.",
+    "acceptance_ar": "100% مطابقة hash للمواد المطلوبة؛ اختبار استماع بشري لكل تسجيل حرج وعينة طبقية، مع توسيع العينة عند أي خلل؛ منع نشر الملفات المفقودة أو القديمة.",
+    "coordination": "QA-05/11/12",
+    "reference_urls": [
+      "https://www.coe.int/en/web/common-european-framework-reference-languages/phonological-competence",
+      "https://www.teachingenglish.org.uk/professional-development/teachers/teaching-knowledge-database/c/connected-speech"
+    ],
+    "resolution": "open"
+  }
+]

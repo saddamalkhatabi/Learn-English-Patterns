@@ -1,0 +1,35 @@
+# Temporary curriculum QA handoff
+
+User-authorized preservation on main, 2026-12-06. Do not treat these preliminary reviews as final certification. Start with each phase's Report-AR.md and Issues.json; cross-reference source locators and original evidence before changing content. Preserve source semantics; deduplicate cross-phase issues and rerun tests. No curriculum source changes in this archival commit. The owner wants this temporary folder deleted only after Codex has consumed it and verified the rebuilt output.
+
+This transfer contains text recovered via the file reader, not verified byte-identical ZIP copies. CSV inventories, images, ZIPs and unavailable supporting files are not included in this initial transfer. The original bundles remain in the ChatGPT Library; do not infer missing evidence or close open findings.
+
+Files:
+- QA-07/audit-cefr-coverage.cjs
+- QA-07/QA-07-System-Issues.json
+- QA-07/QA-07-Issues.json
+- QA-07/QA-07-Progression-and-Acceptance.md
+- QA-07/QA-07-Report-AR.md
+- QA-06/QA-06-System-Issues.json
+- QA-06/QA-06-Issues.json
+- QA-06/QA-05-Cross-Phase-Addendum.md
+- QA-06/QA-06-Interaction-Progression.md
+- QA-06/QA-06-Report-AR.md
+- QA-05/QA-05-System-Issues.json
+- QA-05/QA-05-Issues.json
+- QA-05/QA-05-Progression-and-Acceptance.md
+- QA-05/QA-05-Report-AR.md
+- QA-04/QA-04-Manifest.json
+- QA-04/QA-04-Advanced-Arabic-Drafts.json
+- QA-04/QA-04-Issues.json
+- QA-04/QA-04-Report-AR.md
+- verification/QA-01-to-03-Verification-Addendum.md
+- QA-03/QA-03-Issues.json
+- QA-03/QA-03-Report-AR.md
+- QA-01/QA-01-Issues.json
+- QA-01/QA-01-Report-AR.md
+- QA-02/QA-02-Issues.json
+- QA-02/QA-02-Report-AR.md
+
+Read failures:
+None

@@ -1,0 +1,1683 @@
+[
+  {
+    "id": "QA-02-001",
+    "status": "confirmed",
+    "severity": "high",
+    "titleAr": "صورة الدبوس تمثل قلمًا",
+    "locations": [
+      {
+        "book": "pre-a1",
+        "lessonId": "FND-03",
+        "pdfPages": [
+          8
+        ],
+        "element": "pin"
+      }
+    ],
+    "current": "pin — دبوس; Is it a pin?",
+    "observedEvidenceAr": "الشكل ذو جسم أزرق وسن مثلث، وهو نفسه الرسم المعروض باسم pen في FND-02 وFND-04. لا يصور دبوسًا. درس أزواج صوتية يحتاج تمييزًا لا لبس فيه.",
+    "proposedFixAr": "استبدل SVG الخاص بـ pin بدبوس معدني برأس واضح؛ لا تعِد استخدام الرسم لأي أداة كتابة.",
+    "acceptanceCriteriaAr": "اعرض pin وpen بلا ملصقات: يتعرف المراجع على الدبوس والقلم مستقلين؛ طابق الترجمة والاختيار السمعي.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json"
+    ],
+    "evidence": [
+      "evidence/pre-a1-p008.jpg"
+    ],
+    "labelsAffected": [
+      "pin"
+    ]
+  },
+  {
+    "id": "QA-02-002",
+    "status": "confirmed",
+    "severity": "high",
+    "titleAr": "صورة السلة تمثل صندوقًا",
+    "locations": [
+      {
+        "book": "pre-a1",
+        "lessonId": "FND-03",
+        "pdfPages": [
+          8
+        ],
+        "element": "bin"
+      }
+    ],
+    "current": "bin — سلة; Pin or bin?",
+    "observedEvidenceAr": "الرسم صندوق بغطاء/سطح مضلع، مطابق لرسم box في FND-02 وA1-07. لا يميز سلة المهملات.",
+    "proposedFixAr": "ارسم سلة مهملات واضحة بفتحة أو غطاء وشكل متميز عن الصندوق.",
+    "acceptanceCriteriaAr": "تمييز bin عن box وعن pin في اختبار بصري أعمى، مع بقاء كلمة bin وترجمتها.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json"
+    ],
+    "evidence": [
+      "evidence/pre-a1-p008.jpg"
+    ],
+    "labelsAffected": [
+      "bin"
+    ]
+  },
+  {
+    "id": "QA-02-003",
+    "status": "confirmed",
+    "severity": "high",
+    "titleAr": "رسم القلم أقرب إلى قلم رصاص",
+    "locations": [
+      {
+        "book": "a1",
+        "lessonId": "A1-04",
+        "pdfPages": [
+          10
+        ],
+        "element": "pen"
+      },
+      {
+        "book": "a1",
+        "lessonId": "A1-06",
+        "pdfPages": [
+          15
+        ],
+        "element": "pen"
+      },
+      {
+        "book": "a1",
+        "lessonId": "A1-07",
+        "pdfPages": [
+          17
+        ],
+        "element": "pen"
+      },
+      {
+        "book": "pre-a1",
+        "lessonId": "FND-02",
+        "pdfPages": [
+          6
+        ],
+        "element": "pen"
+      },
+      {
+        "book": "pre-a1",
+        "lessonId": "FND-04",
+        "pdfPages": [
+          10
+        ],
+        "element": "pen"
+      },
+      {
+        "book": "pre-a1",
+        "lessonId": "FND-21",
+        "pdfPages": [
+          49
+        ],
+        "element": "pen"
+      },
+      {
+        "book": "pre-a1",
+        "lessonId": "FND-23",
+        "pdfPages": [
+          53
+        ],
+        "element": "pen"
+      }
+    ],
+    "current": "pen — قلم",
+    "observedEvidenceAr": "الصورة جسم أزرق وسن مثلث ذهبي مدبب، توحي بقلم رصاص مبري لا بقلم حبر. في درس الحروف FND-02 يربط المتعلم P-E-N بهذه الصورة.",
+    "proposedFixAr": "اعتمد قلم حبر جاف واضح بسن معدني/كرة ومشبك أو غطاء. اجعل pencil أصلًا مستقلًا.",
+    "acceptanceCriteriaAr": "اختبار تمييز pen/pencil/pin مع ثلاثة أشكال مختلفة؛ مراجعة جميع المواضع المرفقة.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json"
+    ],
+    "evidence": [
+      "evidence/a1-p010.jpg",
+      "evidence/a1-p015.jpg",
+      "evidence/a1-p017.jpg",
+      "evidence/pre-a1-p006.jpg",
+      "evidence/pre-a1-p010.jpg",
+      "evidence/pre-a1-p049.jpg",
+      "evidence/pre-a1-p053.jpg"
+    ],
+    "labelsAffected": [
+      "pen"
+    ]
+  },
+  {
+    "id": "QA-02-004",
+    "status": "confirmed",
+    "severity": "high",
+    "titleAr": "الشاي والحليب متطابقان بصريًا",
+    "locations": [
+      {
+        "book": "a1",
+        "lessonId": "A1-17",
+        "pdfPages": [
+          40
+        ],
+        "element": "milk"
+      },
+      {
+        "book": "a1",
+        "lessonId": "A1-18",
+        "pdfPages": [
+          42
+        ],
+        "element": "milk"
+      },
+      {
+        "book": "pre-a1",
+        "lessonId": "FND-19",
+        "pdfPages": [
+          44
+        ],
+        "element": "milk"
+      }
+    ],
+    "current": "milk — حليب; tea — شاي",
+    "observedEvidenceAr": "الكوب نفسه بسائل أصفر/بني في كلا الملصقين؛ في FND-19 وA1-17 الكلمتان متجاورتان، وفي A1-18 يتكرر حليب الرسم نفسه.",
+    "proposedFixAr": "ارسم حليبًا أبيض في كوب شفاف أو عبوة حليب بجوار كوب، وشايًا بسائل كهرماني؛ لا تعتمد على لون النص.",
+    "acceptanceCriteriaAr": "تمييز الكوبين عند حذف الملصقات، وتطابق الصور مع الحوار Do you like milk? وDo we have any milk?",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json"
+    ],
+    "evidence": [
+      "evidence/a1-p040.jpg",
+      "evidence/a1-p042.jpg",
+      "evidence/pre-a1-p044.jpg"
+    ],
+    "labelsAffected": [
+      "milk"
+    ]
+  },
+  {
+    "id": "QA-02-005",
+    "status": "confirmed",
+    "severity": "high",
+    "titleAr": "الساندويتش مطابق لرسم الخبز",
+    "locations": [
+      {
+        "book": "a1",
+        "lessonId": "A1-20",
+        "pdfPages": [
+          46
+        ],
+        "element": "sandwich"
+      },
+      {
+        "book": "pre-a1",
+        "lessonId": "FND-22",
+        "pdfPages": [
+          51
+        ],
+        "element": "sandwich"
+      }
+    ],
+    "current": "sandwich — شطيرة / سندويتش",
+    "observedEvidenceAr": "الرسم نفسه مثل bread في FND-19 وA1-17: كتلة خبز صفراء بلا حشو واضح. لا يمكن تمييز الخبز عن الساندويتش.",
+    "proposedFixAr": "اعرض خبزًا منفردًا، وساندويتش بطبقتي خبز وحشوة مرئية.",
+    "acceptanceCriteriaAr": "تمييز bread/sandwich بلا نص، ومطابقة طلب الطعام في FND-22 وA1-20.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json"
+    ],
+    "evidence": [
+      "evidence/a1-p046.jpg",
+      "evidence/pre-a1-p051.jpg"
+    ],
+    "labelsAffected": [
+      "sandwich"
+    ]
+  },
+  {
+    "id": "QA-02-006",
+    "status": "confirmed",
+    "severity": "high",
+    "titleAr": "حرف الجر on ممثل بوضع فوق السطح دون تماس",
+    "locations": [
+      {
+        "book": "a1",
+        "lessonId": "A1-10",
+        "pdfPages": [
+          24
+        ],
+        "element": "on"
+      },
+      {
+        "book": "pre-a1",
+        "lessonId": "FND-16",
+        "pdfPages": [
+          37
+        ],
+        "element": "on"
+      }
+    ],
+    "current": "on — على; My book is on the table.",
+    "observedEvidenceAr": "في الرسم دائرة حمراء معلقة فوق المستطيل مع فراغ ظاهر؛ هذا أقرب إلى above/over وليس مثال on على سطح.",
+    "proposedFixAr": "حرّك الكرة لتلامس السطح العلوي فعليًا، واحتفظ بمثال above منفصل إن أضيف.",
+    "acceptanceCriteriaAr": "اختبار بصري يفرق on (تماس) وabove (فراغ)، وin/under/next to دون الاعتماد على الملصق.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json"
+    ],
+    "evidence": [
+      "evidence/a1-p024.jpg",
+      "evidence/pre-a1-p037.jpg"
+    ],
+    "labelsAffected": [
+      "on"
+    ]
+  },
+  {
+    "id": "QA-02-007",
+    "status": "confirmed",
+    "severity": "medium",
+    "titleAr": "غموض تمثيل فعل القراءة مقابل اسم الكتاب",
+    "locations": [
+      {
+        "book": "a1",
+        "lessonId": "A1-13",
+        "pdfPages": [
+          31
+        ],
+        "element": "read"
+      },
+      {
+        "book": "a1",
+        "lessonId": "A1-21",
+        "pdfPages": [
+          49
+        ],
+        "element": "read"
+      },
+      {
+        "book": "a1",
+        "lessonId": "A1-22",
+        "pdfPages": [
+          51
+        ],
+        "element": "read"
+      },
+      {
+        "book": "a1",
+        "lessonId": "A1-23",
+        "pdfPages": [
+          53
+        ],
+        "element": "read"
+      },
+      {
+        "book": "a1",
+        "lessonId": "A1-25",
+        "pdfPages": [
+          58
+        ],
+        "element": "read"
+      },
+      {
+        "book": "a1",
+        "lessonId": "A1-26",
+        "pdfPages": [
+          60
+        ],
+        "element": "read"
+      },
+      {
+        "book": "pre-a1",
+        "lessonId": "FND-17",
+        "pdfPages": [
+          40
+        ],
+        "element": "read"
+      },
+      {
+        "book": "pre-a1",
+        "lessonId": "FND-20",
+        "pdfPages": [
+          46
+        ],
+        "element": "read"
+      }
+    ],
+    "current": "read — يقرأ; I can read.",
+    "observedEvidenceAr": "رسم كتاب مفتوح مطابق تمامًا للملصق book؛ ويظهر read وbook في الصف نفسه في A1-22 وA1-23. الرسم صالح لاسم الشيء لكنه لا يبيّن الفاعل أو الفعل.",
+    "proposedFixAr": "أضف شخصًا ينظر إلى صفحات كتاب ويقرأ؛ أبقِ book كتابًا فقط.",
+    "acceptanceCriteriaAr": "يمكن التعرف على فعل read وعلى book في اختبار بلا نص؛ في A1-25 يطابق فعل القراءة الجاري.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json"
+    ],
+    "evidence": [
+      "evidence/a1-p031.jpg",
+      "evidence/a1-p049.jpg",
+      "evidence/a1-p051.jpg",
+      "evidence/a1-p053.jpg",
+      "evidence/a1-p058.jpg",
+      "evidence/a1-p060.jpg",
+      "evidence/pre-a1-p040.jpg",
+      "evidence/pre-a1-p046.jpg"
+    ],
+    "labelsAffected": [
+      "read"
+    ]
+  },
+  {
+    "id": "QA-02-008",
+    "status": "confirmed",
+    "severity": "medium",
+    "titleAr": "فعل الكتابة لا يظهر فاعلًا أو فعلًا",
+    "locations": [
+      {
+        "book": "a1",
+        "lessonId": "A1-21",
+        "pdfPages": [
+          49
+        ],
+        "element": "write"
+      },
+      {
+        "book": "a1",
+        "lessonId": "A1-25",
+        "pdfPages": [
+          58
+        ],
+        "element": "write"
+      },
+      {
+        "book": "pre-a1",
+        "lessonId": "FND-20",
+        "pdfPages": [
+          46
+        ],
+        "element": "write"
+      }
+    ],
+    "current": "write — يكتب",
+    "observedEvidenceAr": "الرسم أداة كتابة فقط وهو نفسه المستخدم لـ pen (ويبدو قلم رصاص). لا تظهر يد أو ورقة أو أثر كتابة.",
+    "proposedFixAr": "ارسم يدًا تمسك القلم وتكتب حروفًا على ورقة.",
+    "acceptanceCriteriaAr": "تمييز write من pen/pencil؛ وجود فاعل وفعل وهدف بصري واضح.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json"
+    ],
+    "evidence": [
+      "evidence/a1-p049.jpg",
+      "evidence/a1-p058.jpg",
+      "evidence/pre-a1-p046.jpg"
+    ],
+    "labelsAffected": [
+      "write"
+    ]
+  },
+  {
+    "id": "QA-02-009",
+    "status": "confirmed",
+    "severity": "medium",
+    "titleAr": "فعل الشرب ممثل بكوب ماء ساكن",
+    "locations": [
+      {
+        "book": "pre-a1",
+        "lessonId": "FND-17",
+        "pdfPages": [
+          40
+        ],
+        "element": "drink"
+      }
+    ],
+    "current": "drink — يشرب; I drink water.",
+    "observedEvidenceAr": "كوب ماء فقط، مطابق لرسم water في FND-22 وFND-24 وA1-31. لا يصور الشرب.",
+    "proposedFixAr": "أظهر شخصًا يرفع الكوب إلى فمه؛ أبقِ water كوب ماء فقط.",
+    "acceptanceCriteriaAr": "تمييز drink (الفعل) من water (الشيء) بلا ملصقات.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json"
+    ],
+    "evidence": [
+      "evidence/pre-a1-p040.jpg"
+    ],
+    "labelsAffected": [
+      "drink"
+    ]
+  },
+  {
+    "id": "QA-02-010",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "الطاولة والمكتب يحتاجان إلى سياق وظيفي واضح",
+    "locations": [
+      {
+        "book": "a1",
+        "lessonId": "A1-04",
+        "pdfPages": [
+          10
+        ],
+        "element": "desk / table"
+      },
+      {
+        "book": "pre-a1",
+        "lessonId": "FND-04",
+        "pdfPages": [
+          10
+        ],
+        "element": "desk / table"
+      },
+      {
+        "book": "pre-a1",
+        "lessonId": "FND-15",
+        "pdfPages": [
+          35
+        ],
+        "element": "desk / table"
+      }
+    ],
+    "current": "desk — مكتب; table — طاولة",
+    "observedEvidenceAr": "الرسم طاولة مستطيلة بسيطة في كلتا الكلمتين. قد يكون التمثيل عامًا مقبولًا؛ لا يوضح الاستعمال الدراسي/العملي للمكتب.",
+    "proposedFixAr": "أظهر desk مع دفتر وأدوات عمل/أدراج، وtable مع استخدام مائدة أو سطح عام؛ لا تجعل الشكل وحده قاعدة للفرق.",
+    "acceptanceCriteriaAr": "المراجع يستطيع شرح المقصود من السياق؛ لا يعد تطابق الرسم وحده دليلًا على خطأ الترجمة.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json"
+    ],
+    "evidence": [
+      "evidence/a1-p010.jpg",
+      "evidence/pre-a1-p010.jpg",
+      "evidence/pre-a1-p035.jpg"
+    ],
+    "labelsAffected": [
+      "table",
+      "desk"
+    ]
+  },
+  {
+    "id": "QA-02-011",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "العلاقات الأسرية مبينة بالجنس والحجم دون علاقة",
+    "locations": [
+      {
+        "book": "pre-a1",
+        "lessonId": "FND-14",
+        "pdfPages": [
+          33
+        ],
+        "element": "mother / father / sister / brother"
+      },
+      {
+        "book": "a1",
+        "lessonId": "A1-05",
+        "pdfPages": [
+          13
+        ],
+        "element": "mother / father / sister / brother"
+      }
+    ],
+    "current": "mother, father, sister, brother",
+    "observedEvidenceAr": "رسوم أفراد منفصلين بأحجام مختلفة. لا يُستدل على علاقة الأخوة/الأبوة من الجنس أو العمر وحدهما؛ sister تبدو كأم أصغر، وbrother كأب أصغر.",
+    "proposedFixAr": "شجرة عائلة بسيطة بمتكلم مرجعي (me) وروابط عائلية، ثم بطاقات الأفراد.",
+    "acceptanceCriteriaAr": "تحديد العلاقة بالنسبة للمتكلم في صورة بلا كلمات؛ تجنب تعليم أن كل بالغ أب/أم وكل صغير أخ/أخت.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json"
+    ],
+    "evidence": [
+      "evidence/pre-a1-p033.jpg",
+      "evidence/a1-p013.jpg"
+    ],
+    "labelsAffected": [
+      "mother",
+      "father",
+      "sister",
+      "brother"
+    ]
+  },
+  {
+    "id": "QA-02-012",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "رمز help لا يوضح من يساعد من",
+    "locations": [
+      {
+        "book": "a1",
+        "lessonId": "A1-08",
+        "pdfPages": [
+          19
+        ],
+        "element": "help"
+      },
+      {
+        "book": "a1",
+        "lessonId": "A1-31",
+        "pdfPages": [
+          71
+        ],
+        "element": "help"
+      },
+      {
+        "book": "pre-a1",
+        "lessonId": "FND-23",
+        "pdfPages": [
+          53
+        ],
+        "element": "help"
+      }
+    ],
+    "current": "help — يساعد / مساعدة",
+    "observedEvidenceAr": "شخص واحد وذراع مرفوعة؛ يمكن تفسيرها كإشارة أو طلب لا كفعل مساعدة.",
+    "proposedFixAr": "شخصان: أحدهما يساعد الآخر في حمل حقيبة أو الوصول لشيء، وتحديد دور الطلب مقابل العرض.",
+    "acceptanceCriteriaAr": "تمييز Can you help me? عن Can I help you? في مشهدين واضحين.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json"
+    ],
+    "evidence": [
+      "evidence/a1-p019.jpg",
+      "evidence/a1-p071.jpg",
+      "evidence/pre-a1-p053.jpg"
+    ],
+    "labelsAffected": [
+      "help"
+    ]
+  },
+  {
+    "id": "QA-02-013",
+    "status": "confirmed",
+    "severity": "high",
+    "titleAr": "صورة مرجعية مفقودة في درس وصف الملابس",
+    "locations": [
+      {
+        "book": "a1",
+        "lessonId": "A1-27",
+        "pdfPages": [
+          62
+        ],
+        "element": "clothing cards / reading stimulus"
+      },
+      {
+        "book": "a1",
+        "lessonId": "A1-27",
+        "pdfPages": [
+          63
+        ],
+        "element": "reading"
+      }
+    ],
+    "current": "In the picture, Sara is wearing a green coat. Ali is wearing a blue shirt and black trousers. Nabil is wearing a hat.",
+    "observedEvidenceAr": "الصفحة 62 تحتوي بطاقات نصية BLUE SHIRT / GREEN COAT / BLACK SHOES / HAT لا صورًا للملابس أو الأشخاص. صفحة 63 تقول In the picture ولا توجد صورة مرجعية لأصحاب الملابس. BLACK SHOES تخص الحوار بينما القراءة black trousers.",
+    "proposedFixAr": "أنشئ مشهدًا بثلاث شخصيات: Sara بمعطف أخضر، Ali بقميص أزرق وبنطال أسود، Nabil بقبعة؛ سمِّ الأشخاص أو اربطهم بمفتاح، واجعل حذاء الحوار بطاقة مستقلة.",
+    "acceptanceCriteriaAr": "يمكن إجابة سؤال Who is wearing a hat? من المشهد وحده؛ صحة الألوان والأشخاص والملابس؛ النص والقراءة والحوار يحدد كل منها مرجعه.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json",
+      "content/curriculum/a1.json",
+      "scripts/curriculum/print.cjs"
+    ],
+    "evidence": [
+      "evidence/a1-p062.jpg",
+      "evidence/a1-p063.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-014",
+    "status": "confirmed",
+    "severity": "medium",
+    "titleAr": "بطاقة البريد الإلكتروني ناقصة وغير ممثلة للقيمة المرجعية",
+    "locations": [
+      {
+        "book": "a1",
+        "lessonId": "A1-03",
+        "pdfPages": [
+          8
+        ],
+        "element": "Email: example"
+      },
+      {
+        "book": "a1",
+        "lessonId": "A1-03",
+        "pdfPages": [
+          9
+        ],
+        "element": "reading"
+      }
+    ],
+    "current": "Email: example",
+    "observedEvidenceAr": "بطاقة ص 8 تعرض example فقط بينما بطاقة القراءة ص 9 تقول Email: nabil@example.com. ليست قيمة بريد إلكتروني مكتملة.",
+    "proposedFixAr": "اعرض nabil@example.com كما في القراءة، مع خط يكفي للمقروئية أو بطاقة معلومات واحدة حقيقية البنية.",
+    "acceptanceCriteriaAr": "عرض عنوان البريد كاملًا بالترتيب الصحيح دون قص وباتجاه LTR.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json",
+      "content/curriculum/a1.json"
+    ],
+    "evidence": [
+      "evidence/a1-p008.jpg",
+      "evidence/a1-p009.jpg"
+    ],
+    "labelsAffected": [
+      "Email: example"
+    ]
+  },
+  {
+    "id": "QA-02-015",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "صفحة الكتاب 12 في الحوار و10 في القراءة بلا تعيين للمرجع",
+    "locations": [
+      {
+        "book": "a1",
+        "lessonId": "A1-04",
+        "pdfPages": [
+          10
+        ],
+        "element": "page 12"
+      },
+      {
+        "book": "a1",
+        "lessonId": "A1-04",
+        "pdfPages": [
+          11
+        ],
+        "element": "reading"
+      }
+    ],
+    "current": "Visual: page 12; dialogue: Page twelve.; reading: Open your book at page 10.",
+    "observedEvidenceAr": "البطاقة صحيحة للحوار؛ ليست خطأ عدديًا بذاتها. لكن قد يخلط المبتدئ بين البطاقات ونص القراءة إن لم يُعنون المرجع.",
+    "proposedFixAr": "عنون البطاقة Model conversation cue أو ضع بطاقتين منفصلتين للقراءة والحوار.",
+    "acceptanceCriteriaAr": "لا تغيير لرقم صحيح في سياق مستقل؛ يستطيع الطالب تحديد الإجابة 10 للقراءة و12 للحوار.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json",
+      "content/curriculum/a1.json",
+      "scripts/curriculum/print.cjs"
+    ],
+    "evidence": [
+      "evidence/a1-p010.jpg",
+      "evidence/a1-p011.jpg"
+    ],
+    "labelsAffected": [
+      "page 12"
+    ]
+  },
+  {
+    "id": "QA-02-016",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "الألوان في بطاقات المفقودات غير مطابقة للوصف إن استُخدمت كمشهد قراءة",
+    "locations": [
+      {
+        "book": "a1",
+        "lessonId": "A1-06",
+        "pdfPages": [
+          15
+        ],
+        "element": "bag / phone"
+      },
+      {
+        "book": "a1",
+        "lessonId": "A1-06",
+        "pdfPages": [
+          16
+        ],
+        "element": "reading"
+      }
+    ],
+    "current": "Reading: A blue bag belongs to Sara. A black phone belongs to Omar.",
+    "observedEvidenceAr": "البطاقة bag خضراء مائلة للتركوازي وphone أزرق، بلا أسماء؛ الملصق العام صحيح لكنه لا يمثل مفقودات القراءة الدقيقة.",
+    "proposedFixAr": "إما عنونة البطاقات كمفردات مستقلة أو عرض حقيبة زرقاء وهاتف أسود مع بطاقة المالك في مشهد القراءة.",
+    "acceptanceCriteriaAr": "إذا كانت وسيلة قراءة فلابد من تطابق اللون والمالك؛ إذا كانت بطاقة مفردة فلا تربطها بمشهد القراءة ضمنيًا.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json",
+      "content/curriculum/a1.json",
+      "scripts/curriculum/print.cjs"
+    ],
+    "evidence": [
+      "evidence/a1-p015.jpg",
+      "evidence/a1-p016.jpg"
+    ],
+    "labelsAffected": [
+      "bag",
+      "phone"
+    ]
+  },
+  {
+    "id": "QA-02-017",
+    "status": "enhancement",
+    "severity": "medium",
+    "titleAr": "عنوان Town map دون خريطة علاقات مكانية",
+    "locations": [
+      {
+        "book": "a1",
+        "lessonId": "A1-11",
+        "pdfPages": [
+          26
+        ],
+        "element": "town cards"
+      },
+      {
+        "book": "a1",
+        "lessonId": "A1-11",
+        "pdfPages": [
+          27
+        ],
+        "element": "reading"
+      }
+    ],
+    "current": "Town map: The school is next to the library. The park is opposite the bank. The hospital is near the station.",
+    "observedEvidenceAr": "أربع بطاقات نصية BANK/LIBRARY/SCHOOL/PARK لا تبين مواقعها النسبية، ولا تحتوي hospital/station. القراءة صحيحة نصيًا وليست خريطة حقيقية.",
+    "proposedFixAr": "أنشئ خريطة مبسطة توضح next to وopposite وnear وفق العلاقات في القراءة؛ أضف المستشفى والمحطة.",
+    "acceptanceCriteriaAr": "حل سؤال What is opposite the bank? من الخريطة، مع تحقق علاقات المكان من النص.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json",
+      "content/curriculum/a1.json"
+    ],
+    "evidence": [
+      "evidence/a1-p026.jpg",
+      "evidence/a1-p027.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-018",
+    "status": "enhancement",
+    "severity": "medium",
+    "titleAr": "بطاقات الطقس مجرد كلمات لا تمثل الطقس بصريًا",
+    "locations": [
+      {
+        "book": "a1",
+        "lessonId": "A1-28",
+        "pdfPages": [
+          64
+        ],
+        "element": "weather cards"
+      }
+    ],
+    "current": "SUNNY / RAINY / CLOUDY / WINDY",
+    "observedEvidenceAr": "كل بطاقة إطار أبيض ونص مكرر. لا توجد شمس أو مطر أو سحب أو أثر رياح.",
+    "proposedFixAr": "أضف رموزًا مميزة: شمس، قطرات مطر، سحب، رياح وأثرها على أوراق/علم.",
+    "acceptanceCriteriaAr": "التعرف على الحالات الأربع بلا ملصق؛ لا تعتمد على لون خلفية البطاقة وحده.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json"
+    ],
+    "evidence": [
+      "evidence/a1-p064.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-019",
+    "status": "enhancement",
+    "severity": "medium",
+    "titleAr": "بطاقات eggs وcheese مجرد نصوص في درس الكمية",
+    "locations": [
+      {
+        "book": "a1",
+        "lessonId": "A1-18",
+        "pdfPages": [
+          42
+        ],
+        "element": "eggs / cheese"
+      }
+    ],
+    "current": "eggs — بيض; cheese — جبن",
+    "observedEvidenceAr": "إطار نصي مكرر لا يصور البيض أو الجبن؛ لا يدعم المقارنة المرئية بين اسم معدود جمع واسم غير معدود في السياق.",
+    "proposedFixAr": "اعرض عدة بيضات وقطعة جبن مع بطاقة مستقلة للحليب.",
+    "acceptanceCriteriaAr": "يتعرف المبتدئ على المفردتين ويستطيع وصف some eggs / some cheese من الصورة.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json"
+    ],
+    "evidence": [
+      "evidence/a1-p042.jpg"
+    ],
+    "labelsAffected": [
+      "eggs",
+      "cheese"
+    ]
+  },
+  {
+    "id": "QA-02-020",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "البطاقات تجمع بيانات غير منسوبة لمشهد بعينه",
+    "locations": [
+      {
+        "book": "a1",
+        "lessonId": "A1-24",
+        "pdfPages": [
+          55
+        ],
+        "element": "time / room cards"
+      },
+      {
+        "book": "a1",
+        "lessonId": "A1-30",
+        "pdfPages": [
+          69
+        ],
+        "element": "time / room cards"
+      }
+    ],
+    "current": "A1-24: TODAY / TOMORROW / 4:00 / LIBRARY. A1-30: ROOM 305 / FLOOR 3 / ID CARD / 7:00.",
+    "observedEvidenceAr": "في A1-24 لا يذكر نص القراءة أو الحوار الساعة 4. في A1-30 بطاقة 305/3 توافق القراءة، بينما الحوار 204/2. اختلاف السياق جائز لكن مرجع البطاقة غير مميز.",
+    "proposedFixAr": "إزالة الوقت غير المسند أو وصفه كتمرين جديد؛ تسمية بطاقة الفندق Reading cue وإبقاء الحوار مستقلًا.",
+    "acceptanceCriteriaAr": "تمييز بيانات كل مصدر قبل الإجابة؛ لا يعد اختلاف سيناريوهات مستقلة خطأ في الأرقام.",
+    "sourceCandidates": [
+      "content/curriculum/illustrations.json",
+      "content/curriculum/a1.json",
+      "scripts/curriculum/print.cjs"
+    ],
+    "evidence": [
+      "evidence/a1-p055.jpg",
+      "evidence/a1-p069.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-021",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "مواعيد إضافية لا يسندها النص في بطاقات الماضي",
+    "locations": [
+      {
+        "book": "a2",
+        "lessonId": "A2-02",
+        "pdfPages": [
+          6
+        ],
+        "element": "cues"
+      },
+      {
+        "book": "a2",
+        "lessonId": "A2-02",
+        "pdfPages": [
+          7
+        ],
+        "element": "reading"
+      }
+    ],
+    "current": "8:00 Market / 9:00 Buy fruit / 10:00 Meet cousin / 12:00 Prepare lunch",
+    "observedEvidenceAr": "نص القراءة ص 7 يذكر الذهاب للسوق في الثامنة ويذكر التسلسل دون توقيت 9 أو 10 أو 12.",
+    "proposedFixAr": "احتفظ بالثامنة، واستخدم Next/Then/Later للأحداث التي لا وقت محدد لها، أو صرّح أن الجدول موقف إضافي.",
+    "acceptanceCriteriaAr": "كل وقت معروض إما وارد في النص المرتبط أو موصوف بوضوح كمعطى لمهمة مستقلة.",
+    "sourceCandidates": [
+      "content/curriculum/a2.json",
+      "scripts/curriculum/print.cjs"
+    ],
+    "evidence": [
+      "evidence/a2-p006.jpg",
+      "evidence/a2-p007.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-022",
+    "status": "confirmed",
+    "severity": "medium",
+    "titleAr": "بطاقة الاتجاهات تختصر نقطة البداية بطريقة غير دقيقة",
+    "locations": [
+      {
+        "book": "a2",
+        "lessonId": "A2-17",
+        "pdfPages": [
+          40
+        ],
+        "element": "cues"
+      },
+      {
+        "book": "a2",
+        "lessonId": "A2-17",
+        "pdfPages": [
+          41
+        ],
+        "element": "reading"
+      }
+    ],
+    "current": "START: Museum; GO STRAIGHT: Crossing; TURN LEFT: Past café; ARRIVE: Station",
+    "observedEvidenceAr": "القراءة ص 41: نقطة البداية مكتب معلومات سياحية بجوار المتحف، وليست المتحف نفسه. المسار يسارًا عند المعبر ثم المرور بالمقهى مطابق للقراءة؛ الحوار مختلف يمينًا عند البنك.",
+    "proposedFixAr": "START: Tourist information desk (next to the museum). TURN LEFT: At the crossing; ثم PASS: Café. ضع Reading route / Dialogue route كعنوانين منفصلين؛ حافظ على اختلاف الطريقين.",
+    "acceptanceCriteriaAr": "تتبع المسار الصحيح دون استنتاج أن القراءة والحوار مسار واحد؛ صحة البداية والاتجاه والمعالم.",
+    "sourceCandidates": [
+      "content/curriculum/a2.json",
+      "scripts/curriculum/print.cjs"
+    ],
+    "evidence": [
+      "evidence/a2-p040.jpg",
+      "evidence/a2-p041.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-023",
+    "status": "review_required",
+    "severity": "high",
+    "titleAr": "إشارة الموافقة على الإذن تحتاج إظهار السؤال كاملًا",
+    "locations": [
+      {
+        "book": "a2",
+        "lessonId": "A2-19",
+        "pdfPages": [
+          44
+        ],
+        "element": "cues"
+      }
+    ],
+    "current": "PERMISSION: Sit here / ACCEPT: Of course not.",
+    "observedEvidenceAr": "الجواب No, of course not. صحيح بعد Do you mind if I sit here? لكن البطاقة المختصرة ACCEPT: Of course not. دون السؤال الكامل قد تفسر على أنها رفض لـ Can I sit here?.",
+    "proposedFixAr": "ضع السؤال كاملًا والرد No, of course not. (Go ahead.)، مع تمييز قبول Can I...? بـ Yes, of course.",
+    "acceptanceCriteriaAr": "يتعرف المتعلم على قبول الإذن في الصيغتين دون عكس معنى Yes/No.",
+    "sourceCandidates": [
+      "content/curriculum/a2.json",
+      "scripts/curriculum/print.cjs"
+    ],
+    "evidence": [
+      "evidence/a2-p044.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-024",
+    "status": "confirmed",
+    "severity": "medium",
+    "titleAr": "تاريخ الزيارة في البطاقة أقل دقة من القراءة",
+    "locations": [
+      {
+        "book": "a2",
+        "lessonId": "A2-26",
+        "pdfPages": [
+          60
+        ],
+        "element": "cues"
+      },
+      {
+        "book": "a2",
+        "lessonId": "A2-26",
+        "pdfPages": [
+          61
+        ],
+        "element": "reading"
+      }
+    ],
+    "current": "FIRST VISIT: Last March",
+    "observedEvidenceAr": "القراءة ص 61: She went there for the first time in March last year. في إصدار ديسمبر 2026، last March يشير عادة إلى مارس 2026، بينما March last year إلى مارس 2025.",
+    "proposedFixAr": "استبدل Last March بـ March last year أو استخدم تاريخًا ثابتًا موحدًا.",
+    "acceptanceCriteriaAr": "البطاقة والنص يعبران عن الشهر والسنة نفسيهما بغض النظر عن تاريخ الدراسة.",
+    "sourceCandidates": [
+      "content/curriculum/a2.json",
+      "scripts/curriculum/print.cjs"
+    ],
+    "evidence": [
+      "evidence/a2-p060.jpg",
+      "evidence/a2-p061.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-025",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "الجدول الإجرائي مختصر وقد يفهم كإجراء كامل",
+    "locations": [
+      {
+        "book": "a2",
+        "lessonId": "A2-24",
+        "pdfPages": [
+          55
+        ],
+        "element": "cues"
+      },
+      {
+        "book": "a2",
+        "lessonId": "A2-24",
+        "pdfPages": [
+          56
+        ],
+        "element": "reading"
+      }
+    ],
+    "current": "Open class page → Choose file → Check name → Press Upload",
+    "observedEvidenceAr": "القراءة ص 56 تشمل select the assignment ثم save the confirmation؛ البطاقة لا تعرضهما. لا يعد ذلك خطأ إن كانت ملخصًا جزئيًا.",
+    "proposedFixAr": "إما أضف الخطوتين أو سمّ المخطط Key steps (summary).",
+    "acceptanceCriteriaAr": "إذا كان مخطط إجراء كاملًا، يغطي كل خطوة في النص دون تغيير ترتيبها.",
+    "sourceCandidates": [
+      "content/curriculum/a2.json",
+      "scripts/curriculum/print.cjs"
+    ],
+    "evidence": [
+      "evidence/a2-p055.jpg",
+      "evidence/a2-p056.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-026",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "ربط since 2024 بمدة two years يعتمد على زمن مرجعي غير ظاهر",
+    "locations": [
+      {
+        "book": "a2",
+        "lessonId": "A2-28",
+        "pdfPages": [
+          64
+        ],
+        "element": "cues"
+      },
+      {
+        "book": "a2",
+        "lessonId": "A2-28",
+        "pdfPages": [
+          65
+        ],
+        "element": "reading"
+      }
+    ],
+    "current": "SINCE: 2024 / FOR: Two years / PAST: Moved here / NOW: Still lives here",
+    "observedEvidenceAr": "القراءة ص 65 تشير إلى الانتقال في 2024 بلا يوم أو شهر، وإلى الدراسة مع الجار لمدة ستة أشهر؛ نموذج الحوار يستخدم two years في سياق مستقل. قد يفهم الطالب أن الفرق دائمًا سنتان.",
+    "proposedFixAr": "استخدم خطًا زمنيًا ثابتًا واضحًا (Moved here: Dec 2024; Now: Dec 2026) أو فصل الأمثلة عن قراءة Ahmed.",
+    "acceptanceCriteriaAr": "المدة والنقطة الزمنية متسقتان حسابيًا؛ لا تتغير صحة المصدر بمرور الزمن.",
+    "sourceCandidates": [
+      "content/curriculum/a2.json",
+      "scripts/curriculum/print.cjs"
+    ],
+    "evidence": [
+      "evidence/a2-p064.jpg",
+      "evidence/a2-p065.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-027",
+    "status": "review_required",
+    "severity": "high",
+    "titleAr": "صورة المحادثة مرتبطة بمثال/سياق آخر — B11-31",
+    "locations": [
+      {
+        "book": "b1-1",
+        "lessonId": "B11-31",
+        "pdfPages": [
+          71
+        ],
+        "element": "model conversation photograph"
+      }
+    ],
+    "current": "I need to drink some water.",
+    "observedEvidenceAr": "رجل يشرب ماءً في موقع جبلي؛ الحوار عن إعلان ورشة والتسجيل والهوية والمفكرة، لا عن شرب الماء.",
+    "proposedFixAr": "إعلان ورشة مع شخصين ينقل أحدهما وقت التسجيل والمتطلبات؛ يمكن إبقاء الصورة الحالية فقط كمثال مستقل لعبارة need to.",
+    "acceptanceCriteriaAr": "يُطابق المشهد مفردات الحدث وأدوار الحوار والشيء والفعل؛ وإلا يعرض في قسم Additional example بعبارة مرجعية واضحة، لا تحت Model conversation بلا تمييز.",
+    "sourceCandidates": [
+      "scripts/curriculum/visuals.cjs",
+      "content/curriculum/series.json",
+      "scripts/curriculum/print.cjs",
+      "public/conversation-scenes.json"
+    ],
+    "evidence": [
+      "evidence/b1-1-p071.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-028",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "صورة المحادثة مرتبطة بمثال/سياق آخر — B12-04",
+    "locations": [
+      {
+        "book": "b1-2",
+        "lessonId": "B12-04",
+        "pdfPages": [
+          10
+        ],
+        "element": "model conversation photograph"
+      }
+    ],
+    "current": "If we had called first",
+    "observedEvidenceAr": "شخصان أمام باب مغلق؛ الحوار عن فقد النسخة الأخيرة من عرض وتمني وجود نسخة احتياطية.",
+    "proposedFixAr": "مستخدم يبحث عن ملف عرض مفقود مع زميل، ولقطة مسار بديل للنسخ الاحتياطي.",
+    "acceptanceCriteriaAr": "يُطابق المشهد مفردات الحدث وأدوار الحوار والشيء والفعل؛ وإلا يعرض في قسم Additional example بعبارة مرجعية واضحة، لا تحت Model conversation بلا تمييز.",
+    "sourceCandidates": [
+      "scripts/curriculum/visuals.cjs",
+      "content/curriculum/series.json",
+      "scripts/curriculum/print.cjs",
+      "public/conversation-scenes.json"
+    ],
+    "evidence": [
+      "evidence/b1-2-p010.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-029",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "صورة المحادثة مرتبطة بمثال/سياق آخر — B12-19",
+    "locations": [
+      {
+        "book": "b1-2",
+        "lessonId": "B12-19",
+        "pdfPages": [
+          44
+        ],
+        "element": "model conversation photograph"
+      }
+    ],
+    "current": "I managed to finish on time.",
+    "observedEvidenceAr": "رجل يحتفل أمام حاسوب؛ الحوار يختبر توصيل طابعة وإعادة تشغيلها وكابلًا بديلًا.",
+    "proposedFixAr": "مشهد طابعة وتوصيل كابل وورقة مطبوعة بنجاح، أو تصنيف الصورة الحالية مثالًا عامًا لـ manage to.",
+    "acceptanceCriteriaAr": "يُطابق المشهد مفردات الحدث وأدوار الحوار والشيء والفعل؛ وإلا يعرض في قسم Additional example بعبارة مرجعية واضحة، لا تحت Model conversation بلا تمييز.",
+    "sourceCandidates": [
+      "scripts/curriculum/visuals.cjs",
+      "content/curriculum/series.json",
+      "scripts/curriculum/print.cjs",
+      "public/conversation-scenes.json"
+    ],
+    "evidence": [
+      "evidence/b1-2-p044.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-030",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "صورة المحادثة مرتبطة بمثال/سياق آخر — B21-08",
+    "locations": [
+      {
+        "book": "b2-1",
+        "lessonId": "B21-08",
+        "pdfPages": [
+          19
+        ],
+        "element": "model conversation photograph"
+      }
+    ],
+    "current": "Testing an assumption",
+    "observedEvidenceAr": "شخصان يفحصان طابعة؛ الحوار عن قائمة مدعوين وثلاث رسائل بريد فاشلة.",
+    "proposedFixAr": "شخصان أمام سجل إرسال/استلام يظهر ثلاث رسائل فاشلة وعناوين قديمة.",
+    "acceptanceCriteriaAr": "يُطابق المشهد مفردات الحدث وأدوار الحوار والشيء والفعل؛ وإلا يعرض في قسم Additional example بعبارة مرجعية واضحة، لا تحت Model conversation بلا تمييز.",
+    "sourceCandidates": [
+      "scripts/curriculum/visuals.cjs",
+      "content/curriculum/series.json",
+      "scripts/curriculum/print.cjs",
+      "public/conversation-scenes.json"
+    ],
+    "evidence": [
+      "evidence/b2-1-p019.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-031",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "صورة المحادثة مرتبطة بمثال/سياق آخر — C11-18",
+    "locations": [
+      {
+        "book": "c1-1",
+        "lessonId": "C11-18",
+        "pdfPages": [
+          42
+        ],
+        "element": "model conversation photograph"
+      }
+    ],
+    "current": "Testing an assumption",
+    "observedEvidenceAr": "صورة فحص طابعة متكررة من B21-08؛ الحوار يقيّم منهجية دراسة أخذت عينة من مكملِي الدورة فقط.",
+    "proposedFixAr": "مخطط عينة يبيّن completers وnon-completers ومحدودية التعميم؛ أو مشهد فريق بحث يراجع مخطط العينة.",
+    "acceptanceCriteriaAr": "يُطابق المشهد مفردات الحدث وأدوار الحوار والشيء والفعل؛ وإلا يعرض في قسم Additional example بعبارة مرجعية واضحة، لا تحت Model conversation بلا تمييز.",
+    "sourceCandidates": [
+      "scripts/curriculum/visuals.cjs",
+      "content/curriculum/series.json",
+      "scripts/curriculum/print.cjs",
+      "public/conversation-scenes.json"
+    ],
+    "evidence": [
+      "evidence/c1-1-p042.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-032",
+    "status": "review_required",
+    "severity": "high",
+    "titleAr": "صورة المحادثة مرتبطة بمثال/سياق آخر — C21-19",
+    "locations": [
+      {
+        "book": "c2-1",
+        "lessonId": "C21-19",
+        "pdfPages": [
+          44
+        ],
+        "element": "model conversation photograph"
+      }
+    ],
+    "current": "If we had called first",
+    "observedEvidenceAr": "الصورة نفسها أمام باب مغلق كما في B12-04؛ الحوار عن إعانة وارتفاع الحضور واحتمال أثر موسمي.",
+    "proposedFixAr": "مخطط يقارن attendance قبل/بعد subsidy مع بديل seasonal increase، ويبين أن الفرض المضاد احتمال لا يقين.",
+    "acceptanceCriteriaAr": "يُطابق المشهد مفردات الحدث وأدوار الحوار والشيء والفعل؛ وإلا يعرض في قسم Additional example بعبارة مرجعية واضحة، لا تحت Model conversation بلا تمييز.",
+    "sourceCandidates": [
+      "scripts/curriculum/visuals.cjs",
+      "content/curriculum/series.json",
+      "scripts/curriculum/print.cjs",
+      "public/conversation-scenes.json"
+    ],
+    "evidence": [
+      "evidence/c2-1-p044.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-033",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "صورة المحادثة مرتبطة بمثال/سياق آخر — C22-17",
+    "locations": [
+      {
+        "book": "c2-2",
+        "lessonId": "C22-17",
+        "pdfPages": [
+          40
+        ],
+        "element": "model conversation photograph"
+      }
+    ],
+    "current": "Supporting a claim with examples",
+    "observedEvidenceAr": "شخص يعرض قائمة مربعات اختيار؛ الحوار ينقل مبدأ iterative testing وfeedback control من الهندسة إلى التعليم.",
+    "proposedFixAr": "رسم حلقتين: اختبار هندسي ↔ تقويم تعلم، مع تمييز human agency وحدود التشبيه.",
+    "acceptanceCriteriaAr": "يُطابق المشهد مفردات الحدث وأدوار الحوار والشيء والفعل؛ وإلا يعرض في قسم Additional example بعبارة مرجعية واضحة، لا تحت Model conversation بلا تمييز.",
+    "sourceCandidates": [
+      "scripts/curriculum/visuals.cjs",
+      "content/curriculum/series.json",
+      "scripts/curriculum/print.cjs",
+      "public/conversation-scenes.json"
+    ],
+    "evidence": [
+      "evidence/c2-2-p040.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-034",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "صورة المحادثة مرتبطة بمثال/سياق آخر — A2-19",
+    "locations": [
+      {
+        "book": "a2",
+        "lessonId": "A2-19",
+        "pdfPages": [
+          44
+        ],
+        "element": "model conversation photograph"
+      }
+    ],
+    "current": "Do you mind if I open the window?",
+    "observedEvidenceAr": "امرأة تشير إلى نافذة؛ الحوار المجاور عن الجلوس وتحريك الحقيبة.",
+    "proposedFixAr": "صورة راكب يستأذن الجلوس قرب النافذة والراكب الآخر يزيح حقيبته؛ أو عنونة الصورة مثالًا إضافيًا لصيغة الإذن.",
+    "acceptanceCriteriaAr": "يُطابق المشهد مفردات الحدث وأدوار الحوار والشيء والفعل؛ وإلا يعرض في قسم Additional example بعبارة مرجعية واضحة، لا تحت Model conversation بلا تمييز.",
+    "sourceCandidates": [
+      "scripts/curriculum/visuals.cjs",
+      "content/curriculum/series.json",
+      "scripts/curriculum/print.cjs",
+      "public/conversation-scenes.json"
+    ],
+    "evidence": [
+      "evidence/a2-p044.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-035",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "صورة المحادثة مرتبطة بمثال/سياق آخر — A2-15",
+    "locations": [
+      {
+        "book": "a2",
+        "lessonId": "A2-15",
+        "pdfPages": [
+          35
+        ],
+        "element": "model conversation photograph"
+      }
+    ],
+    "current": "I have to finish my work.",
+    "observedEvidenceAr": "رجل يراجع أوراقًا أمام حاسوب؛ الحوار يوضح إلزام بطاقة الهوية وعدم ضرورة المفكرة.",
+    "proposedFixAr": "لوحة قواعد واضحة مع بطاقة هوية ومفكرة اختيارية؛ أو فصل الصورة كـ extra example.",
+    "acceptanceCriteriaAr": "يُطابق المشهد مفردات الحدث وأدوار الحوار والشيء والفعل؛ وإلا يعرض في قسم Additional example بعبارة مرجعية واضحة، لا تحت Model conversation بلا تمييز.",
+    "sourceCandidates": [
+      "scripts/curriculum/visuals.cjs",
+      "content/curriculum/series.json",
+      "scripts/curriculum/print.cjs",
+      "public/conversation-scenes.json"
+    ],
+    "evidence": [
+      "evidence/a2-p035.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-036",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "صورة المحادثة مرتبطة بمثال/سياق آخر — B22-22",
+    "locations": [
+      {
+        "book": "b2-2",
+        "lessonId": "B22-22",
+        "pdfPages": [
+          51
+        ],
+        "element": "model conversation photograph"
+      }
+    ],
+    "current": "Supporting a claim with examples",
+    "observedEvidenceAr": "صورة عرض قائمة تحقق واحدة؛ الحوار يقارن تقريرين يقيس أحدهما visits والآخر new users.",
+    "proposedFixAr": "عرض مصدرين مختلفين بمقياسين منفصلين دون دمجهما.",
+    "acceptanceCriteriaAr": "يُطابق المشهد مفردات الحدث وأدوار الحوار والشيء والفعل؛ وإلا يعرض في قسم Additional example بعبارة مرجعية واضحة، لا تحت Model conversation بلا تمييز.",
+    "sourceCandidates": [
+      "scripts/curriculum/visuals.cjs",
+      "content/curriculum/series.json",
+      "scripts/curriculum/print.cjs",
+      "public/conversation-scenes.json"
+    ],
+    "evidence": [
+      "evidence/b2-2-p051.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-037",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "صورة المحادثة مرتبطة بمثال/سياق آخر — B11-04",
+    "locations": [
+      {
+        "book": "b1-1",
+        "lessonId": "B11-04",
+        "pdfPages": [
+          10
+        ],
+        "element": "model conversation photograph"
+      }
+    ],
+    "current": "I managed to finish on time.",
+    "observedEvidenceAr": "احتفال رجل بإتمام عمل مكتبي؛ الحوار يروي فعالية مجتمعية وحل نقص الكراسي.",
+    "proposedFixAr": "مشهد متطوعين يجهزون كراسي الفعالية بعد عائق الوقت؛ أو عنونة الصورة مثالًا آخر للتركيب.",
+    "acceptanceCriteriaAr": "يُطابق المشهد مفردات الحدث وأدوار الحوار والشيء والفعل؛ وإلا يعرض في قسم Additional example بعبارة مرجعية واضحة، لا تحت Model conversation بلا تمييز.",
+    "sourceCandidates": [
+      "scripts/curriculum/visuals.cjs",
+      "content/curriculum/series.json",
+      "scripts/curriculum/print.cjs",
+      "public/conversation-scenes.json"
+    ],
+    "evidence": [
+      "evidence/b1-1-p010.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-038",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "صورة المحادثة مرتبطة بمثال/سياق آخر — A2-03",
+    "locations": [
+      {
+        "book": "a2",
+        "lessonId": "A2-03",
+        "pdfPages": [
+          8
+        ],
+        "element": "model conversation photograph"
+      }
+    ],
+    "current": "After missing the bus",
+    "observedEvidenceAr": "أشخاص في موقف مطر وحافلة، ينسجم مع فوات الحافلة عمومًا. نص القراءة يتناول متحفًا ومكتبة بينما الحوار عن فوات الصف؛ لا يفهم اختلاف النصين من الصورة وحدها.",
+    "proposedFixAr": "لا تستبدل صورة مناسبة بلا حاجة؛ عيّنها لحوار/تمرين محدد وأضف مشهدًا منفصلًا لقراءة المتحف إن لزم.",
+    "acceptanceCriteriaAr": "يُطابق المشهد مفردات الحدث وأدوار الحوار والشيء والفعل؛ وإلا يعرض في قسم Additional example بعبارة مرجعية واضحة، لا تحت Model conversation بلا تمييز.",
+    "sourceCandidates": [
+      "scripts/curriculum/visuals.cjs",
+      "content/curriculum/series.json",
+      "scripts/curriculum/print.cjs",
+      "public/conversation-scenes.json"
+    ],
+    "evidence": [
+      "evidence/a2-p008.jpg"
+    ]
+  },
+  {
+    "id": "QA-02-039",
+    "status": "confirmed",
+    "severity": "high",
+    "titleAr": "سبب جذري: اختيار صورة معتمدة للمصدر دون ضمان تطابقها مع الحوار المطبوع",
+    "locations": [
+      {
+        "book": "b1-1",
+        "lessonId": "B11-31",
+        "pdfPages": [
+          71
+        ],
+        "element": "image selection / placement"
+      },
+      {
+        "book": "b1-2",
+        "lessonId": "B12-04",
+        "pdfPages": [
+          10
+        ],
+        "element": "image selection / placement"
+      },
+      {
+        "book": "b1-2",
+        "lessonId": "B12-19",
+        "pdfPages": [
+          44
+        ],
+        "element": "image selection / placement"
+      },
+      {
+        "book": "b2-1",
+        "lessonId": "B21-08",
+        "pdfPages": [
+          19
+        ],
+        "element": "image selection / placement"
+      },
+      {
+        "book": "c1-1",
+        "lessonId": "C11-18",
+        "pdfPages": [
+          42
+        ],
+        "element": "image selection / placement"
+      },
+      {
+        "book": "c2-1",
+        "lessonId": "C21-19",
+        "pdfPages": [
+          44
+        ],
+        "element": "image selection / placement"
+      },
+      {
+        "book": "c2-2",
+        "lessonId": "C22-17",
+        "pdfPages": [
+          40
+        ],
+        "element": "image selection / placement"
+      },
+      {
+        "book": "a2",
+        "lessonId": "A2-19",
+        "pdfPages": [
+          44
+        ],
+        "element": "image selection / placement"
+      },
+      {
+        "book": "a2",
+        "lessonId": "A2-15",
+        "pdfPages": [
+          35
+        ],
+        "element": "image selection / placement"
+      },
+      {
+        "book": "b2-2",
+        "lessonId": "B22-22",
+        "pdfPages": [
+          51
+        ],
+        "element": "image selection / placement"
+      },
+      {
+        "book": "b1-1",
+        "lessonId": "B11-04",
+        "pdfPages": [
+          10
+        ],
+        "element": "image selection / placement"
+      }
+    ],
+    "current": "visuals.cjs: matches.find(row => row.image.crop && fs.existsSync(...)); fallback dialogueBridge cover; print.cjs: photoBlock in dialogue-layout",
+    "observedEvidenceAr": "الكود يختار أول أصل مرئي معتمد من shortConversations أو media، أو غلاف dialogueBridge. اعتماد الأصل لا يثبت توافقه مع lesson.dialogue، وfigure تظهر تحت Model conversation. تؤكد الصفحات حالات اختلاف السياق الموثقة أعلاه.",
+    "proposedFixAr": "إضافة binding محدد contextRole (vocabulary/model_dialogue/reading/extra_example)، targetSentenceId أو dialogueId وreviewStatus وربط التحقق بالدرس والسياق. لا تستخدم fallback غير معتمد دلاليًا تحت الحوار.",
+    "acceptanceCriteriaAr": "اختبار يرفض اختيار أصل لمراجعة جملة أخرى كصورة للحوار دون binding صالح؛ فراغ أفضل من صورة مضللة؛ لا تُحذف وسائط الموقع الصحيحة في موضعها الأصلي.",
+    "sourceCandidates": [
+      "scripts/curriculum/visuals.cjs",
+      "scripts/curriculum/print.cjs"
+    ],
+    "evidence": [
+      "evidence/b1-1-p071.jpg",
+      "evidence/b1-2-p010.jpg",
+      "evidence/b1-2-p044.jpg",
+      "evidence/b2-1-p019.jpg",
+      "evidence/c1-1-p042.jpg",
+      "evidence/c2-1-p044.jpg",
+      "evidence/c2-2-p040.jpg",
+      "evidence/a2-p044.jpg",
+      "evidence/a2-p035.jpg",
+      "evidence/b2-2-p051.jpg",
+      "evidence/b1-1-p010.jpg"
+    ],
+    "rootCause": true
+  },
+  {
+    "id": "QA-02-040",
+    "status": "review_required",
+    "severity": "medium",
+    "titleAr": "خرائط الوحدة معروضة في الدرس الأول بلا بيان أنها خريطة للوحدة",
+    "locations": [
+      {
+        "book": "c1-1",
+        "lessonId": "C11-05",
+        "pdfPages": [
+          13
+        ],
+        "element": "meaning map"
+      },
+      {
+        "book": "c1-1",
+        "lessonId": "C11-29",
+        "pdfPages": [
+          67
+        ],
+        "element": "meaning map"
+      },
+      {
+        "book": "c1-2",
+        "lessonId": "C12-05",
+        "pdfPages": [
+          13
+        ],
+        "element": "meaning map"
+      },
+      {
+        "book": "c1-2",
+        "lessonId": "C12-29",
+        "pdfPages": [
+          67
+        ],
+        "element": "meaning map"
+      },
+      {
+        "book": "c2-1",
+        "lessonId": "C21-05",
+        "pdfPages": [
+          13
+        ],
+        "element": "meaning map"
+      },
+      {
+        "book": "c2-1",
+        "lessonId": "C21-29",
+        "pdfPages": [
+          67
+        ],
+        "element": "meaning map"
+      },
+      {
+        "book": "c2-2",
+        "lessonId": "C22-05",
+        "pdfPages": [
+          13
+        ],
+        "element": "meaning map"
+      }
+    ],
+    "current": "Meaning in context",
+    "observedEvidenceAr": "الخريطة نفسها للوحدة تظهر في الدرس الأول وفي مراجعة الوحدة. أمثلة C22-05 درس Rhetorical economy يعرض خريطة metaphor؛ C21-05 درس Information structure and focus يعرض modifier attachment؛ C21-29 يعرض خريطة اختيار عينة أداء. هذه موضوعات مرتبطة بالوحدة لا تمثيلًا مباشرًا بالضرورة لدرس البداية.",
+    "proposedFixAr": "غيّر عنوان الخريطة عند ظهورها في أول درس إلى Unit roadmap / خريطة الوحدة، أو أنشئ مخططًا خاصًا بالدرس، وأبقِ خريطة الوحدة في المراجعة.",
+    "acceptanceCriteriaAr": "الطالب يستطيع التمييز بين خريطة الوحدة ومخطط النمط الحالي؛ لا تعتبر كل إعادة للخريطة خطأ.",
+    "sourceCandidates": [
+      "content/curriculum/meaning-maps.json",
+      "scripts/curriculum/print.cjs"
+    ],
+    "evidence": [
+      "evidence/c1-1-p013.jpg",
+      "evidence/c1-1-p067.jpg",
+      "evidence/c1-2-p013.jpg",
+      "evidence/c1-2-p067.jpg",
+      "evidence/c2-1-p013.jpg",
+      "evidence/c2-1-p067.jpg",
+      "evidence/c2-2-p013.jpg"
+    ],
+    "rootCause": true
+  },
+  {
+    "id": "QA-02-041",
+    "status": "enhancement",
+    "severity": "low",
+    "titleAr": "تكرار أغلفة في مستويات غير متقاربة",
+    "locations": [
+      {
+        "book": "a1",
+        "lessonId": "A1-01",
+        "pdfPages": [
+          1
+        ],
+        "element": "cover"
+      },
+      {
+        "book": "a2",
+        "lessonId": "A2-01",
+        "pdfPages": [
+          1
+        ],
+        "element": "cover"
+      },
+      {
+        "book": "b1-1",
+        "lessonId": "B11-01",
+        "pdfPages": [
+          1
+        ],
+        "element": "cover"
+      },
+      {
+        "book": "c1-1",
+        "lessonId": "C11-01",
+        "pdfPages": [
+          1
+        ],
+        "element": "cover"
+      },
+      {
+        "book": "c2-1",
+        "lessonId": "C21-01",
+        "pdfPages": [
+          1
+        ],
+        "element": "cover"
+      },
+      {
+        "book": "c2-2",
+        "lessonId": "C22-01",
+        "pdfPages": [
+          1
+        ],
+        "element": "cover"
+      }
+    ],
+    "current": "A1/C2.2, A2/C2.1, B1.1/C1.1 use identical cover photographs",
+    "observedEvidenceAr": "الصور الأساسية للأغلفة تتكرر حسب coverThemes: dialogues وscene-studio وreferences. العنوان واللون يميزان الكتب؛ التكرار ليس خطأ معرفيًا.",
+    "proposedFixAr": "اختيار أغلفة موضوعية متميزة عند رغبة المنتج؛ لا يعيق الإصلاحات التعليمية الأساسية.",
+    "acceptanceCriteriaAr": "اسم المستوى ظاهر دائمًا؛ يمكن تمييز الكتب بصريًا.",
+    "sourceCandidates": [
+      "scripts/curriculum/visuals.cjs"
+    ],
+    "evidence": [
+      "evidence/a1-p001.jpg",
+      "evidence/a2-p001.jpg",
+      "evidence/b1-1-p001.jpg",
+      "evidence/c1-1-p001.jpg",
+      "evidence/c2-1-p001.jpg",
+      "evidence/c2-2-p001.jpg"
+    ],
+    "coverPages": true
+  }
+]

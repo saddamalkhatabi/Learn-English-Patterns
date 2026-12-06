@@ -1,0 +1,134 @@
+[
+  {
+    "issue_id": "QA-07-SYS-01",
+    "source_locator": "scripts/curriculum/model.cjs:167; content/curriculum/series.json:scales",
+    "evidence": "lesson.scaleCandidates = Object.keys(series.scales); 6 keys for every lesson",
+    "issue_ar": "الواصفات مرشحة عامة وليست ربطاً دلالياً متحققاً؛ لا يمكن حساب نسبة CEFR من وجودها.",
+    "proposed_fix_ar": "إنشاء سجل descriptor family, level, skill, lesson, task, evidence, conditions, review status. إدخال معرفات محلية مستقرة مع رابط مرجع رسمي.",
+    "acceptance_ar": "كل ربط معتمد يملك شاهد أداء وقيد دعم؛ لا يساوي المرشح تحققاً.",
+    "status": "confirmed_design_gap",
+    "severity": "high",
+    "cross_phase": ""
+  },
+  {
+    "issue_id": "QA-07-SYS-02",
+    "source_locator": "scripts/curriculum/model.cjs:120–121",
+    "evidence": "prerequisites previous lesson only; recycle offsets [1,3,7,14]",
+    "issue_ar": "متطلبات خطية وتكرار موضعي لا يمثلان شبكة المفاهيم.",
+    "proposed_fix_ar": "شبكة متطلبات بنوع العلاقة prerequisite/recycle/contrast/transfer؛ فصل الترتيب الخطي عن الاعتماد المعرفي.",
+    "acceptance_ar": "كشف الدورات غير المقصودة؛ روابط صحيحة؛ اختبار انتقال لمسارات شرطية وزمنية وغيرهما.",
+    "status": "confirmed_design_gap",
+    "severity": "high",
+    "cross_phase": "QA-09"
+  },
+  {
+    "issue_id": "QA-07-SYS-03",
+    "source_locator": "scripts/curriculum/model.cjs:126–129,172–187; public/source.json",
+    "evidence": "1034 rows; 532 candidate IDs; 502 without candidate; 5 model exact, 3 encountered exact",
+    "issue_ar": "غياب إثبات دلالي لجميع مدخلات الأرشيف.",
+    "proposed_fix_ar": "مصفوفة 1034 صفاً مع canonical construction/sense, alias, taught/recycled/assessed, lesson/task, justification, exclusion reason.",
+    "acceptance_ar": "لا يوجد مدخل صامت أو مصنف covered لمجرد التطابق/مرجع مرشح؛ تحقق بشري من كل قرار.",
+    "status": "confirmed_design_gap",
+    "severity": "high",
+    "cross_phase": ""
+  },
+  {
+    "issue_id": "QA-07-SYS-04",
+    "source_locator": "scripts/curriculum/model.cjs:134–138",
+    "evidence": "hash(normalized form + meaningAr); 1026 distinct pairs from 1032 positions",
+    "issue_ar": "تغيير ترجمة عربية قد يغير معرف النمط ويكسر سجلات التقدم والوسائط.",
+    "proposed_fix_ar": "معرف دلالي ثابت مستقل عن النص القابل للتحرير، alias migration من المعرفات القديمة مع سجل versions.",
+    "acceptance_ar": "إعادة بناء بعد تصحيح gloss تحفظ تاريخ التقدم والروابط؛ اختبار ترحيل دون فقد.",
+    "status": "confirmed_design_gap",
+    "severity": "high",
+    "cross_phase": "QA-03/04/11"
+  },
+  {
+    "issue_id": "QA-07-SYS-05",
+    "source_locator": "content/curriculum/series.json:patternBridges; model.cjs:140–149",
+    "evidence": "179 explicit mapped positions across 96 lessons; 0 explicit positions in C1.2/C2.1/C2.2",
+    "issue_ar": "ربط صريح غير متوازن؛ exact matching قد يضيف روابط أخرى فلا يجوز اعتبار الصفر غياباً نهائياً.",
+    "proposed_fix_ar": "تحقق form/function/sense لكل رابط واقترح بديلًا أو إنشاء نمط مستقل إن لزم.",
+    "acceptance_ar": "تغطية كل موضع من 1032 بقرار related/exact/new/no match مع rationale، لا إجبار تطابق.",
+    "status": "confirmed_design_gap",
+    "severity": "high",
+    "cross_phase": ""
+  },
+  {
+    "issue_id": "QA-07-SYS-06",
+    "source_locator": "content/curriculum/series.json:grammar",
+    "evidence": "94 lessons have explicit grammar links of 344",
+    "issue_ar": "الربط بمرجع القواعد غير شامل رغم وجود شرح في 320 درساً.",
+    "proposed_fix_ar": "تحديد متى يحتاج درس رابطاً؛ ربط الشروح بمفهوم أو سبب عدم الحاجة.",
+    "acceptance_ar": "كل قاعدة لها مرجع أو توضيح أنها صيغة محفوظة/مهارة؛ لا فرض رابط غير ملائم.",
+    "status": "confirmed_design_gap",
+    "severity": "medium",
+    "cross_phase": ""
+  },
+  {
+    "issue_id": "QA-07-SYS-07",
+    "source_locator": "series.json:scales; model.cjs:167; all books",
+    "evidence": "six families include overall oral interaction and relaying/processing text only",
+    "issue_ar": "التفاعل الكتابي والرقمي والوساطة المفاهيمية والتواصلية والثقافات لا تظهر كعائلات ربط منفصلة.",
+    "proposed_fix_ar": "توسيع مخطط العائلات؛ التحقق من أمثلة المهام الموجودة لا افتراض غيابها؛ تعيين غير منطبق حسب المستوى.",
+    "acceptance_ar": "تغطية مصفوفة واصفات مختارة تشمل التفاعل الرقمي والكتابي والوساطة والملاءمة الثقافية.",
+    "status": "confirmed_design_gap",
+    "severity": "high",
+    "cross_phase": ""
+  },
+  {
+    "issue_id": "QA-07-SYS-08",
+    "source_locator": "all books: practice, readingQuestions, listening, dialogue; QA-05/06",
+    "evidence": "4 practice items per lesson; 1 reading Q at Pre-A1–A2, 2 at B1–C2; listening and dialogue length non-monotonic",
+    "issue_ar": "ثبات حجم بعض المهام لا يثبت تدرج الاستقلال أو العمق.",
+    "proposed_fix_ar": "تنويع المهمة والمصدر والقيود والجمهور والوقت والاستقلال والأسئلة الاستدلالية.",
+    "acceptance_ar": "مقارنة نماذج البداية والنهاية وفق مستويات أداء لا عدد الكلمات؛ اختبارات غير محفوظة.",
+    "status": "enhancement",
+    "severity": "high",
+    "cross_phase": "QA-05/06/08/10"
+  },
+  {
+    "issue_id": "QA-07-SYS-09",
+    "source_locator": "content/curriculum/learning-design.cjs:158–187",
+    "evidence": "3 broad activity bands; rubric four labels",
+    "issue_ar": "أنشطة عامة ومقاييس غير معايرة لكل مستوى، لا تبرهن وحدها على انتقال المهارة.",
+    "proposed_fix_ar": "تخصيص مهمة لكل وحدة ودرس ومعايير متدرجة ومراسي أمثلة مع درجة المساعدة.",
+    "acceptance_ar": "معايير واضحة قابلة للتقييم وإعادة القياس؛ مراجعة عينات من كل مستوى.",
+    "status": "confirmed_design_gap",
+    "severity": "high",
+    "cross_phase": "QA-06/08/09"
+  },
+  {
+    "issue_id": "QA-07-SYS-10",
+    "source_locator": "content/curriculum/series.json:order; all book levels",
+    "evidence": "Pre-A1,A1,A2,B1.1…C2.2",
+    "issue_ar": "التقسيمات الفرعية محلية؛ لا يجوز مساواتها باعتماد مستقل.",
+    "proposed_fix_ar": "تحديد مخرجات مرحلية محلية ومرجع CEFR العام وتوضيح صلاحية القياس.",
+    "acceptance_ar": "لا تسويق لإكمال الكتب كشهادة أو مستوى مثبت دون إجراء تحقق مستقل.",
+    "status": "enhancement",
+    "severity": "high",
+    "cross_phase": "QA-12"
+  },
+  {
+    "issue_id": "QA-07-SYS-11",
+    "source_locator": "C1/C2 extendedReadings; C12/C21/C22 units",
+    "evidence": "16 extended readings (4 per advanced book); professional/academic themes prominent",
+    "issue_ar": "توازن المجالات الشخصية والعامة والتعليمية والمهنية والأدبية يحتاج تحققاً؛ لا تستبدل اللغة بمعرفة الإدارة.",
+    "proposed_fix_ar": "مصفوفة نوع الخطاب × المجال × المستوى × المهمة؛ مسارات بديلة لنفس المخرج.",
+    "acceptance_ar": "أداء معقول دون خبرة تخصصية؛ حفظ التخصص كمسار اختياري.",
+    "status": "review_required",
+    "severity": "medium",
+    "cross_phase": "QA-10"
+  },
+  {
+    "issue_id": "QA-07-SYS-12",
+    "source_locator": "all book sources; build outputs; platform",
+    "evidence": "reviewStatus awaiting_human_review; generated books not rebuilt here",
+    "issue_ar": "لا دليل تجارب متعلمين أو فحص مخرجات يبرر اعتماداً نهائياً.",
+    "proposed_fix_ar": "إغلاق QA-01..12، مراجعة لغوية مستقلة، عينة متعلمين، تقييم متعدد المهارات، مراجعة بناء ووسائط.",
+    "acceptance_ar": "صفر أخطاء مانعة مفتوحة، توثيق الاستثناءات والتحقق البشري، لا ادعاء ضمان صفر خطأ.",
+    "status": "review_required",
+    "severity": "high",
+    "cross_phase": "QA-11/12"
+  }
+]

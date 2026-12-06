@@ -1,0 +1,123 @@
+[
+  {
+    "issue_id": "QA-06-SYS-001",
+    "title_ar": "تدرج المحادثات النموذجية يتوقف عند ست مداخلات",
+    "status": "enhancement",
+    "severity": "High",
+    "evidence": "256/256 من B1.1 إلى C2.2 ست مداخلات؛ متوسط C2.2 = 38.75 كلمة مقابل 42.84 في B2.1. توجد بالفعل أنشطة ومشاريع ومختبر محادثة.",
+    "proposed_action_ar": "احتفظ بالحوار الموجز، وأضف امتدادات متدرجة تشمل الحوار متعدد الأدوار والتفاوض والعودة لمسار الحديث والمواقف الجديدة. لا تعتمد طول النص معياراً وحيداً.",
+    "acceptance_ar": "لكل وحدة متقدمة نموذج ممتد واحد على الأقل واختبار مستقل، مع توثيق الوظيفة وتعقيد المعطيات.",
+    "coordination": "QA-07, QA-08",
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-06-SYS-002",
+    "title_ar": "قوالب الاسترجاع والتفاعل عامة عبر الدروس",
+    "status": "confirmed_design_gap",
+    "severity": "High",
+    "evidence": "content/curriculum/learning-design.cjs:159–180: activities(lesson, level) لا تستخدم lesson داخل جسمها؛ group/transfer/recall/fluency تتفرع بحسب band فقط.",
+    "proposed_action_ar": "احتفظ بالقوالب كخيار احتياطي. أضف task-specific overrides وحقول scenario/roleCards/hiddenFacts/goal/successCriteria/variants.",
+    "acceptance_ar": "لكل درس بطاقة مختلفة جوهرياً حسب الهدف، وتوليد أنشطة دون تكرار حرفي آلي؛ تحقق من توافق الكتب والتطبيق.",
+    "coordination": "QA-09, QA-11",
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-06-SYS-003",
+    "title_ar": "غياب بنية معيارية لبطاقات الأدوار وفجوات المعلومات في المصدر الخام",
+    "status": "enhancement",
+    "severity": "High",
+    "evidence": "جميع 344 pair نصوص عربية حرة؛ أمثلة A1-03 وA1-10 وB11-17 فجوات جيدة لكن التوزيع يعتمد على تحضير المعلم.",
+    "proposed_action_ar": "حوّل المقترحات إلى مواد قابلة للتنفيذ؛ دور A/B/C، ما يعرفه كل دور، معلومة مخفية، نتيجة قابلة للتحقق. لا تستبدل النص الأصلي.",
+    "acceptance_ar": "يمكن لمتعلمين تنفيذ المهمة من بطاقتين دون ابتكار البيانات أو كشف إجابات بعضهما؛ بديل فردي.",
+    "coordination": "QA-11",
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-06-SYS-004",
+    "title_ar": "اختبار انتقال الأنماط ليس مثبتاً على مستوى كل نمط",
+    "status": "requires_review",
+    "severity": "High",
+    "evidence": "scripts/curriculum/model.cjs:138 retrieval وproductiveTransfer = lesson-level؛ assessment=review-pending. 1032 موضع نمط.",
+    "proposed_action_ar": "خريطة evidence لكل نمط: التعرف، الاستعمال المقيد، الاسترجاع، الاستعمال في مهمة جديدة، إعادة اختبار متأخرة. اقبل بدائل طبيعية تحقق الغرض.",
+    "acceptance_ar": "1032/1032 مواقع مصنفة ومربوطة بمهمة أو سبب موثق لعدم اختبارها؛ لا تستخدم التطابق الحرفي وحده.",
+    "coordination": "QA-03, QA-08, QA-09",
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-06-SYS-005",
+    "title_ar": "مختبر المحادثة المولد يحتاج تحققاً مستقلاً",
+    "status": "requires_review",
+    "severity": "High",
+    "evidence": "model.cjs:12,55,160–163,196 يربط public/pattern-conversations.json عبر الأنماط المرتبطة؛ print.cjs:37–42,81,126–131 يعرض محادثات إضافية.",
+    "proposed_action_ar": "جرد public/pattern-conversations.json وconversationIndex وshortConversations وdialogueBridge؛ اختبر المعنى والروابط والصوت وتطابق مستوى الدرس.",
+    "acceptance_ar": "لكل رابط مطابقة وظيفية وسياقية لا مجرد تطابق نمط؛ تقرير تغطية و404/وسائط، وفحص PDF والتطبيق.",
+    "coordination": "QA-02, QA-03, QA-05, QA-11",
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-06-SYS-006",
+    "title_ar": "التفاعل الرقمي والوساطة عبر القنوات",
+    "status": "enhancement",
+    "severity": "Medium",
+    "evidence": "أمثلة رسائل A2-07 وB12-25 وB22-25 موجودة؛ الحوار النموذجي في المصادر الخام غالباً تبادل مباشر A/B؛ لا يثبت ذلك غياب التفاعل الرقمي في التطبيق.",
+    "proposed_action_ar": "أضف سلسلة محادثات كتابية/صوتية متعددة المداخلات تشمل متابعة، توضيح، سوء فهم، إسناد، مواعيد وخصوصية حسب المستوى.",
+    "acceptance_ar": "رسائل مترابطة لا جمل معزولة؛ تقويم مستقل للأداء الرقمي والشفهي حيث يلائم الهدف.",
+    "coordination": "QA-07, QA-08, QA-10",
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-06-SYS-007",
+    "title_ar": "توزيع المبادرة وإدارة الأدوار",
+    "status": "enhancement",
+    "severity": "Medium",
+    "evidence": "الأدوار في جميع الكتب A/B أو Teacher/Learner؛ C1.1 يضم C أيضاً. توجد أنشطة مجموعات جيدة.",
+    "proposed_action_ar": "أضف أدواراً محددة وظيفياً، بدء الحوار وإنهاؤه، مقاطعة مهذبة، طلب دور، إحالة السؤال، إصلاح الفهم؛ تبديل الأدوار.",
+    "acceptance_ar": "لكل وحدة مهام تقيس المبادرة والاستجابة والتعاون؛ في المتقدم طرف ثالث له معلومة أو اعتراض حقيقي.",
+    "coordination": "QA-07, QA-08",
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-06-SYS-008",
+    "title_ar": "السيناريوهات في المستويات المتقدمة تميل إلى العمل والتعليم والتقييم",
+    "status": "enhancement",
+    "severity": "Medium",
+    "evidence": "عينات C11–C22: تقارير ومشروعات وخدمات ومناقشة أدلة؛ يوجد سرد واستعارة ومقابلات.",
+    "proposed_action_ar": "وسع المواقف اليومية والاجتماعية والسفر والحياة الرقمية والفنون والقصص والعلاقات العامة والأكاديمية، مع الحفاظ على العمق والتنوع العمري.",
+    "acceptance_ar": "مصفوفة مجالات CEFR عبر personal/public/educational/occupational وملاءمة العمر، وتكرار الوظائف عبر سياقات جديدة.",
+    "coordination": "QA-07, QA-10",
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-06-SYS-009",
+    "title_ar": "التقييم الحالي يذكر معايير عامة دون إثبات تطبيقها",
+    "status": "requires_review",
+    "severity": "High",
+    "evidence": "learning-design.cjs:182–187: task and meaning, target language, interaction or mediation, independent response to change؛ print.cjs:141–142 يطبعها.",
+    "proposed_action_ar": "عرّف مؤشرات أداء قابلة للملاحظة وسلالم درجات مع أمثلة حدودية، وسجل مقدار المساعدة. فصل التقييم التكويني من اعتماد المستوى.",
+    "acceptance_ar": "تقويم تفاعلي مستقل ومراجعة بشرية وعينات معايرة؛ لا تمنح إتقاناً بمجرد إكمال حوار.",
+    "coordination": "QA-08, QA-12",
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-06-SYS-010",
+    "title_ar": "المحادثة الفردية والخصوصية وإتاحة الوصول",
+    "status": "enhancement",
+    "severity": "Medium",
+    "evidence": "أنشطة pair والمشاريع تفترض شريكاً؛ FND-07 وA1-03 وغيرهما تحفظ الخصوصية؛ C22-16 يتيح الامتناع أو الكتابة.",
+    "proposed_action_ar": "وفّر شريكاً آلياً بخطوات قابلة للتحقق وبطاقات خيالية، اختيار كتابة أو كلام، موافقة قبل التسجيل، عدم إجبار على المعلومات الشخصية.",
+    "acceptance_ar": "بديل مكافئ هدفياً للمتعلمين منفردين، فصل دليل الأداء الشفهي عن النصي، وعدم تسجيل دون إذن.",
+    "coordination": "QA-05, QA-11",
+    "resolution": "open"
+  },
+  {
+    "issue_id": "QA-06-SYS-011",
+    "title_ar": "إغلاق المعاملة وإصلاح سوء الفهم",
+    "status": "enhancement",
+    "severity": "Medium",
+    "evidence": "A1-20 وB12-25 وB11-12 تنتهي قبل الرد الأخير على الطلب/العرض؛ توجد نماذج إصلاح جيدة في B12-26 وC12-12.",
+    "proposed_action_ar": "أضف نتيجتين بديلتين للمهام التي تحتاج إغلاقاً، وموقف تغيير مفاجئ وتأكيد فهم في المهام المناسبة؛ لا تطل كل تبادل قصير.",
+    "acceptance_ar": "ينهي المتعلم الهدف ويستجيب لرفض/بديل، ويطلب التوضيح عند الحاجة لا آلياً.",
+    "coordination": "QA-06, QA-08",
+    "resolution": "open"
+  }
+]

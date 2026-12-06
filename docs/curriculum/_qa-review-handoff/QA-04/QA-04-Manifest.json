@@ -1,0 +1,117 @@
+{
+  "repo": "saddamalkhatabi/Learn-English-Patterns",
+  "source_basis": "live GitHub JSON; prior review identifies PDF 2026.12-rc2; exact PDF-to-source equivalence not verified",
+  "books": [
+    {
+      "level": "pre-a1",
+      "sha": "f00fb45b744628924ba91105546bba97da3a3b73",
+      "lessons": 24,
+      "unit_count": 6,
+      "pattern_labels": 72,
+      "grammar_ar": 0
+    },
+    {
+      "level": "a1",
+      "sha": "3fe4e6d6b2e8f65810639f0f9d24436a7d950027",
+      "lessons": 32,
+      "unit_count": 8,
+      "pattern_labels": 96,
+      "grammar_ar": 32
+    },
+    {
+      "level": "a2",
+      "sha": "026cb6c1858150763e2e1e85decc6d012bd7f6f4",
+      "lessons": 32,
+      "unit_count": 8,
+      "pattern_labels": 96,
+      "grammar_ar": 32
+    },
+    {
+      "level": "b1-1",
+      "sha": "1a301a3580fa262c809d35783c87bc6d4e56d2d8",
+      "lessons": 32,
+      "unit_count": 8,
+      "pattern_labels": 96,
+      "grammar_ar": 32
+    },
+    {
+      "level": "b1-2",
+      "sha": "c2868fc8a95eb0d87bd9c59d48e323a51f884ef8",
+      "lessons": 32,
+      "unit_count": 8,
+      "pattern_labels": 96,
+      "grammar_ar": 32
+    },
+    {
+      "level": "b2-1",
+      "sha": "9c83af69aaf7d3404d9a920c1ce40a5ada32d02e",
+      "lessons": 32,
+      "unit_count": 8,
+      "pattern_labels": 96,
+      "grammar_ar": 32
+    },
+    {
+      "level": "b2-2",
+      "sha": "e858808181a0f7c70050c917928095e7d1496560",
+      "lessons": 32,
+      "unit_count": 8,
+      "pattern_labels": 96,
+      "grammar_ar": 32
+    },
+    {
+      "level": "c1-1",
+      "sha": "a62ef75c7aa33bbf8870c403d1a5b813cc5b8cf3",
+      "lessons": 32,
+      "unit_count": 8,
+      "pattern_labels": 96,
+      "grammar_ar": 32
+    },
+    {
+      "level": "c1-2",
+      "sha": "fe80ce92994e3fd85236b6b18da8a0f9097d7006",
+      "lessons": 32,
+      "unit_count": 8,
+      "pattern_labels": 96,
+      "grammar_ar": 32
+    },
+    {
+      "level": "c2-1",
+      "sha": "7f447c032ac916ead1641aaa98ea92855e07dac4",
+      "lessons": 32,
+      "unit_count": 8,
+      "pattern_labels": 96,
+      "grammar_ar": 32
+    },
+    {
+      "level": "c2-2",
+      "sha": "da3598bb89d8e5b7a51bb47bc9459156a8cef173",
+      "lessons": 32,
+      "unit_count": 8,
+      "pattern_labels": 96,
+      "grammar_ar": 32
+    }
+  ],
+  "coverage": {
+    "lesson_titles_semantic_screen": 344,
+    "grammar_pairs_semantic_screen": 320,
+    "pattern_labels_semantic_screen": 1032,
+    "outcome_pair_sound_presence_only_each": 344,
+    "unit_title_count": 86,
+    "unit_outcome_ar_present": 0,
+    "vocab_excluded_QA01": 2769
+  },
+  "local_findings": 41,
+  "status_counts": {
+    "confirmed_omission": 18,
+    "enhancement": 16,
+    "confirmed_semantic_shift": 7
+  },
+  "severity_counts": {
+    "Medium": 28,
+    "Low": 7,
+    "High": 6
+  },
+  "advanced_translation_drafts": 128,
+  "systemic_issues": 4,
+  "status": "initial linguistic audit; open remaining semantic/visual checks"
+}
