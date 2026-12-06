@@ -62,8 +62,41 @@ function courseSentencePurposeTrack(row){
  if(!prompt)return {...makePurposeTrack(sentencePurpose(row)),recordedOnly:true};
  return {prompt,text:prompt.en,recordedOnly:true,recording:prompt.path?prompt:null};
 }
+function playRecordedSentencePurpose(recording,rate){
+ const audio=new Audio(),options={audio,rate};
+ const controller=typeof AbortController==='function'?new AbortController():null;
+ let sound=playVocabularyClip(recording,options),timeout,stopped=false;
+ const stop=()=>{
+  stopped=true;
+  controller?.abort();
+  sound.stop();
+ };
+ const done=(async()=>{
+  let url;
+  try{
+   // Keep native playback on the click. Retry with the same bytes if the media request stalls.
+   const played=await Promise.race([sound.done,new Promise(resolve=>{
+    timeout=setTimeout(()=>resolve(audio.readyState===0?false:sound.done),3000);
+   })]);
+   if(played||stopped)return played;
+   sound.stop();
+   const response=await fetch(recording.path,{signal:controller?.signal});
+   if(!response.ok)return false;
+   const bytes=await response.blob();
+   if(stopped)return false;
+   url=URL.createObjectURL(bytes);
+   sound=playVocabularyClip({...recording,path:url},options);
+   return await sound.done;
+  }catch{return false}
+  finally{
+   clearTimeout(timeout);
+   if(url)URL.revokeObjectURL(url);
+  }
+ })();
+ return {done,stop};
+}
 function playPurposeTrack({recording,text,recordedOnly},rate){
- if(recording?.path)return playVocabularyClip(recording,{rate});
+ if(recording?.path)return recordedOnly?playRecordedSentencePurpose(recording,rate):playVocabularyClip(recording,{rate});
  if(recordedOnly)return {done:Promise.resolve(false),stop(){}};
  return synthesizeTrainingCue(text,rate);
 }

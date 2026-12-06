@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
 const test=require('node:test');
+const vm=require('node:vm');
 const prompts=require('../public/course-sentence-purposes.json');
 const recordings=require('../public/course-purpose-audio.json');
 const {cueId}=require('../public/reference-study-audio.js');
@@ -36,4 +37,32 @@ test('the purpose recording plan deduplicates exact texts across patterns',()=>{
  const canonical=recordingPlan().flatMap(row=>row.cues);
  assert.equal(new Set(canonical.map(cue=>cue.id)).size,canonical.length);
  assert(canonical.every(cue=>cue.id===cueId('purpose',cue.text,'female')));
+});
+
+test('a stalled contextual cue retries the same recording and preserves its measured range',async()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../public/purpose-experience.js'),'utf8');
+ const helper=source.slice(source.indexOf('function playRecordedSentencePurpose'),source.indexOf('function playPurposeTrack'));
+ const clip={path:'bank.mp3',start_ms:400,end_ms:750};
+ const played=[],fetched=[],revoked=[];
+ let startRetry;
+ const play=vm.runInNewContext(`${helper}\nplayRecordedSentencePurpose`,{
+  Audio:class { readyState=0 },AbortController,
+  setTimeout:callback=>{startRetry=callback},clearTimeout() {},
+  fetch:async file=>{fetched.push(file);return {ok:true,blob:async()=>new Blob(['audio'])}},
+  URL:{createObjectURL:()=> 'blob:purpose',revokeObjectURL:url=>revoked.push(url)},
+  playVocabularyClip(recording,{audio,rate}){
+   played.push({recording,audio,rate});
+   return {done:recording.path===clip.path?new Promise(()=>{}):Promise.resolve(true),stop() {}};
+  }
+ });
+ const attempt=play(clip,0.9);
+ startRetry();
+ assert.equal(await attempt.done,true);
+ assert.deepEqual(fetched,[clip.path]);
+ assert.equal(played[1].audio,played[0].audio);
+ assert.equal(played[1].rate,0.9);
+ assert.equal(played[1].recording.path,'blob:purpose');
+ assert.equal(played[1].recording.start_ms,clip.start_ms);
+ assert.equal(played[1].recording.end_ms,clip.end_ms);
+ assert.deepEqual(revoked,['blob:purpose']);
 });
