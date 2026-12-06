@@ -55,3 +55,8 @@ QA-07 recovered text tables also added. The full original ZIPs and visual eviden
 - [QA-09/QA-09-Lesson-Inventory.csv](QA-09/QA-09-Lesson-Inventory.csv)
 - [QA-09/QA-09-Pattern-Evidence.json](QA-09/QA-09-Pattern-Evidence.json)
 The prior 333-lesson source-screen checkpoint is superseded. QA-09 source screening is complete; individual semantic verification, full browser integration and learner-performance validation remain open. QA-10–12 pending; do not repeat the inventory or call these results academic certification.
+
+## QA-10 — reading, writing and intercultural communication — 2026-12-06
+- [QA-10/QA-10-Report-AR.md](QA-10/QA-10-Report-AR.md): source-level screening, contextual samples from all books, 12 local editorial observations and 9 systemic recommendations (including cross-phase deduplication).
+- [QA-10/QA-10-Reading-Writing-Inventory.json](QA-10/QA-10-Reading-Writing-Inventory.json): 344 lesson texts, 600 questions, 344 writing tasks, 16 extended texts and 64 questions, 11 assessment texts and 49 questions; pinned source blobs.
+QA-10 inventory and preliminary source review complete; item-by-item semantic validation and learner evidence remain open. Next source-review phase QA-11 technical/visual QA, then QA-12 academic acceptance. QA-09 outstanding validation remains explicitly open. No curriculum or application source files modified.
