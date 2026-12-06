@@ -1,0 +1,974 @@
+{
+  "sourceCommit": "9abcf65e23b046ecd9f7b4a0abf91c250a9f0635",
+  "edition": "2026.12-rc2",
+  "manifestBlob": "ba77136d6c85938ab3e2f24900313452bf4611c7",
+  "offlineBlob": "cf43dbb7320ee4d8c14f4f7438d78d2d49a75adb",
+  "previousVerificationBlob": "3e035756af3ea7b4d880a8062e935665da7a8acd",
+  "method": "New metadata/JSON consistency checks, not binary hash recomputation or new visual/browser run. Prior verification values explicitly labeled.",
+  "sums": {
+    "books": 11,
+    "pages": 1005,
+    "lessons": 344,
+    "units": 86,
+    "pdfBytes": 28682399,
+    "priorQR": 1376,
+    "priorNamedLinks": 899,
+    "checks": 122,
+    "pass": 122
+  },
+  "rows": [
+    {
+      "book": "pre-a1",
+      "pages": 66,
+      "lessons": 24,
+      "units": 6,
+      "pdfBytes": 1882976,
+      "priorQR": 96,
+      "priorNamedLinks": 63,
+      "priorOverflow": 0,
+      "files": [
+        {
+          "path": "course-books/pre-a1-0f0e7e068b0a.pdf",
+          "gitBlob": "ab71489cff31d416166e8fc222d0699bc4999cff",
+          "bytes": 1882976,
+          "offlineSHA256": "0f0e7e068b0adbe74b445c949dff094683f4963a8b53382ed62c2b5c5ccb7558"
+        },
+        {
+          "path": "course-books/pre-a1-13bd3c2f0c31.svg",
+          "gitBlob": "bd6e4e47035178f6943fa201945be80a0b1e7f93",
+          "bytes": 104557,
+          "offlineSHA256": "13bd3c2f0c31c38c356ff7c180679932dedabf2f5451bcf17f0eed954321fb08"
+        },
+        {
+          "path": "course-books/pre-a1-de320a7164d4.json",
+          "gitBlob": "a2545e9189e83e28cc2fdec50c989f09d7abd658",
+          "bytes": 156755,
+          "offlineSHA256": "de320a7164d4caa9d500184d90b62471ea0a4cc9727a8b69a82bc9c9eae56af1"
+        }
+      ],
+      "generatedDataBlob": "a2545e9189e83e28cc2fdec50c989f09d7abd658"
+    },
+    {
+      "book": "a1",
+      "pages": 99,
+      "lessons": 32,
+      "units": 8,
+      "pdfBytes": 2936133,
+      "priorQR": 128,
+      "priorNamedLinks": 84,
+      "priorOverflow": 0,
+      "files": [
+        {
+          "path": "course-books/a1-3b677d5762a3.pdf",
+          "gitBlob": "dfe5f74c83362fc335c28c06c2f25eff23a36973",
+          "bytes": 2936133,
+          "offlineSHA256": "3b677d5762a33f68a3ee76afb8b0df9e04983f158e47041e1521603957068054"
+        },
+        {
+          "path": "course-books/a1-33bc465de283.svg",
+          "gitBlob": "641f2ffaae59b6035e73e50a4a7c85c891979943",
+          "bytes": 104458,
+          "offlineSHA256": "33bc465de2837455e7a0e4dd3b2e4f0de9b5a59a455dc241a272a319ad27bbed"
+        },
+        {
+          "path": "course-books/a1-d6e1238cfca9.json",
+          "gitBlob": "913e0e622416bd88b1b832cde23e4da62a80cc53",
+          "bytes": 277147,
+          "offlineSHA256": "d6e1238cfca9cfa91ee3116112068b06dc62fda9938d899102cda94eafaba0e2"
+        }
+      ],
+      "generatedDataBlob": "913e0e622416bd88b1b832cde23e4da62a80cc53"
+    },
+    {
+      "book": "a2",
+      "pages": 103,
+      "lessons": 32,
+      "units": 8,
+      "pdfBytes": 3136428,
+      "priorQR": 128,
+      "priorNamedLinks": 84,
+      "priorOverflow": 0,
+      "files": [
+        {
+          "path": "course-books/a2-e621d0eb3abb.pdf",
+          "gitBlob": "c76be68e9b4052dbaf848bf108ed2e98abf53bb5",
+          "bytes": 3136428,
+          "offlineSHA256": "e621d0eb3abbb70f3cdb594097f26c1c00f51aee588df34918b46b0c6f179c26"
+        },
+        {
+          "path": "course-books/a2-93bcc21f1ded.svg",
+          "gitBlob": "11eb14efd75ee5a31dd987f93e0f17c415ed296b",
+          "bytes": 110520,
+          "offlineSHA256": "93bcc21f1dedcd935efbe33d8c2ed6821943000ae136b41bc40f41e20a51bcb5"
+        },
+        {
+          "path": "course-books/a2-b2ea0273414a.json",
+          "gitBlob": "4632e4896965772e405e8cf6f1df6c1139af2d8d",
+          "bytes": 293589,
+          "offlineSHA256": "b2ea0273414ae02d00371104596c4c9a7fc2cf7d4428cc7efca21f016b95dda4"
+        }
+      ],
+      "generatedDataBlob": "4632e4896965772e405e8cf6f1df6c1139af2d8d"
+    },
+    {
+      "book": "b1-1",
+      "pages": 92,
+      "lessons": 32,
+      "units": 8,
+      "pdfBytes": 2765944,
+      "priorQR": 128,
+      "priorNamedLinks": 84,
+      "priorOverflow": 0,
+      "files": [
+        {
+          "path": "course-books/b1-1-6b0ee76c1b1a.pdf",
+          "gitBlob": "6f28c576d46964dd67ca6527d1f2a882d001ca20",
+          "bytes": 2765944,
+          "offlineSHA256": "6b0ee76c1b1ac2786e718c126bbc1328c1b0f3fdd6552d8924b912d3e9b70da1"
+        },
+        {
+          "path": "course-books/b1-1-6de0a226abf1.svg",
+          "gitBlob": "9687bb4aa23977f667450afdaa09c2a6897db605",
+          "bytes": 87298,
+          "offlineSHA256": "6de0a226abf1f4bf20754d16db01410144d34569c9c3f4f2329103fbb9565a08"
+        },
+        {
+          "path": "course-books/b1-1-a5e4b0f47ae5.json",
+          "gitBlob": "c436c09a35b8b2d2e94d31ee9110c37f2ec23a55",
+          "bytes": 282380,
+          "offlineSHA256": "a5e4b0f47ae5c91dbf7d1cd6b651f232e48cf0f9803800d4dff7253b1c7280ba"
+        }
+      ],
+      "generatedDataBlob": "c436c09a35b8b2d2e94d31ee9110c37f2ec23a55"
+    },
+    {
+      "book": "b1-2",
+      "pages": 92,
+      "lessons": 32,
+      "units": 8,
+      "pdfBytes": 2639961,
+      "priorQR": 128,
+      "priorNamedLinks": 84,
+      "priorOverflow": 0,
+      "files": [
+        {
+          "path": "course-books/b1-2-0fa2f20452e2.pdf",
+          "gitBlob": "a3bcf9bb47072e06efa742fed947c67d23287ce3",
+          "bytes": 2639961,
+          "offlineSHA256": "0fa2f20452e2a5a9e4dca35d98c517ef376af9dde978c023eed99e291754250b"
+        },
+        {
+          "path": "course-books/b1-2-b820896a1274.svg",
+          "gitBlob": "65bedadae30e1aedcfa54babdc20e7261b2b80d3",
+          "bytes": 91518,
+          "offlineSHA256": "b820896a1274a70193be02c25916e5c8d8c5a02433c00cbfe26a44ed6a4f5bbb"
+        },
+        {
+          "path": "course-books/b1-2-e3d625e6a383.json",
+          "gitBlob": "1528901a652c6da2bafc9c95aefd5a64188d1295",
+          "bytes": 224265,
+          "offlineSHA256": "e3d625e6a38356db098ec10e539876f3b712456081144394b8a5e6413510e982"
+        }
+      ],
+      "generatedDataBlob": "1528901a652c6da2bafc9c95aefd5a64188d1295"
+    },
+    {
+      "book": "b2-1",
+      "pages": 89,
+      "lessons": 32,
+      "units": 8,
+      "pdfBytes": 2530480,
+      "priorQR": 128,
+      "priorNamedLinks": 84,
+      "priorOverflow": 0,
+      "files": [
+        {
+          "path": "course-books/b2-1-d92cf8f1a1be.pdf",
+          "gitBlob": "981b47bc2cab80c14851a38a1e44c6ce89dd1dda",
+          "bytes": 2530480,
+          "offlineSHA256": "d92cf8f1a1beb98e3340eb99c72aa46c1fba3d23af7119938ee602d2fac87fc0"
+        },
+        {
+          "path": "course-books/b2-1-3778746c3b04.svg",
+          "gitBlob": "e5d49c02db6c686b77c12674768b2cf92cfca7e7",
+          "bytes": 96152,
+          "offlineSHA256": "3778746c3b04cbf6cc1986f32b9b9bcf64c1edc9cda9894c1af7cd1e61d0a1ad"
+        },
+        {
+          "path": "course-books/b2-1-7fe7d3d95f72.json",
+          "gitBlob": "4677cbdccb98846f2833cc3540be4098e63c2096",
+          "bytes": 187668,
+          "offlineSHA256": "7fe7d3d95f7204d2f33345e040e78e5c2051d709551ae32e54d398eb7ef799ae"
+        }
+      ],
+      "generatedDataBlob": "4677cbdccb98846f2833cc3540be4098e63c2096"
+    },
+    {
+      "book": "b2-2",
+      "pages": 88,
+      "lessons": 32,
+      "units": 8,
+      "pdfBytes": 2510544,
+      "priorQR": 128,
+      "priorNamedLinks": 84,
+      "priorOverflow": 0,
+      "files": [
+        {
+          "path": "course-books/b2-2-d46438a16669.pdf",
+          "gitBlob": "cf7743757e4a8842f96cf7938441d42e5eede02b",
+          "bytes": 2510544,
+          "offlineSHA256": "d46438a16669ed99756e8a577cd4b9708a2ca4b0887a6e73cee7a9f368a1b4d4"
+        },
+        {
+          "path": "course-books/b2-2-116f34810a64.svg",
+          "gitBlob": "0e9531e671cae08a42a1be3952088d3b70e9012e",
+          "bytes": 84093,
+          "offlineSHA256": "116f34810a6484d71dc54b59061796193f8fff4e3eb5d8bb73b2daf4d4b9403f"
+        },
+        {
+          "path": "course-books/b2-2-715d72dc9510.json",
+          "gitBlob": "a642b0de2a24d01d0870cb1713097117a0ce7fa7",
+          "bytes": 171601,
+          "offlineSHA256": "715d72dc9510242020a005f8ee4c73fb407db5a95a5d0966e5facfa648e468bc"
+        }
+      ],
+      "generatedDataBlob": "a642b0de2a24d01d0870cb1713097117a0ce7fa7"
+    },
+    {
+      "book": "c1-1",
+      "pages": 94,
+      "lessons": 32,
+      "units": 8,
+      "pdfBytes": 2561139,
+      "priorQR": 128,
+      "priorNamedLinks": 83,
+      "priorOverflow": 0,
+      "files": [
+        {
+          "path": "course-books/c1-1-96a043353c97.pdf",
+          "gitBlob": "fb04e1cf3e05d581fc5105a06d5248988851abb0",
+          "bytes": 2561139,
+          "offlineSHA256": "96a043353c97d9b3d4f04638cf902f17bc66055675506f1d2c96871fde77043e"
+        },
+        {
+          "path": "course-books/c1-1-f60675cb1a14.svg",
+          "gitBlob": "0a743e3e5c1494ecff0877b5949b0f6a9992204a",
+          "bytes": 87302,
+          "offlineSHA256": "f60675cb1a148f3b7a156d8d4eff179f2699fe1a34e3d3a04563d3872bb52973"
+        },
+        {
+          "path": "course-books/c1-1-9629fa8a6585.json",
+          "gitBlob": "1fadbe50834e388e4e9a15c83ee9864f1ab4613d",
+          "bytes": 171716,
+          "offlineSHA256": "9629fa8a65859b0d0355153c911a93f88e03dfc734085fe8fd5972e22cc9b57b"
+        }
+      ],
+      "generatedDataBlob": "1fadbe50834e388e4e9a15c83ee9864f1ab4613d"
+    },
+    {
+      "book": "c1-2",
+      "pages": 94,
+      "lessons": 32,
+      "units": 8,
+      "pdfBytes": 2560097,
+      "priorQR": 128,
+      "priorNamedLinks": 83,
+      "priorOverflow": 0,
+      "files": [
+        {
+          "path": "course-books/c1-2-eb406cc2971c.pdf",
+          "gitBlob": "791cc5b0a76f9f08e892879c7fc12e67e76e3f7d",
+          "bytes": 2560097,
+          "offlineSHA256": "eb406cc2971c82d1bf346f8aa94a71bbc99a00507110c1358c46a82a1d4d48fc"
+        },
+        {
+          "path": "course-books/c1-2-8da3fcb8bb63.svg",
+          "gitBlob": "f4b4fdaf8e29f243aa59a261c1035a025648d3ae",
+          "bytes": 106445,
+          "offlineSHA256": "8da3fcb8bb63b217989b6d4a031315260d0b65eac6a9c0ce6437c4c9d58a41fe"
+        },
+        {
+          "path": "course-books/c1-2-8b42f85b8bed.json",
+          "gitBlob": "97a6fa082eed3a129cfb1b6ce6db7bcd1c13ab89",
+          "bytes": 161312,
+          "offlineSHA256": "8b42f85b8bed8bef1e38430f83adcba063c925f2b33be4725e631e0e9130841a"
+        }
+      ],
+      "generatedDataBlob": "97a6fa082eed3a129cfb1b6ce6db7bcd1c13ab89"
+    },
+    {
+      "book": "c2-1",
+      "pages": 94,
+      "lessons": 32,
+      "units": 8,
+      "pdfBytes": 2594959,
+      "priorQR": 128,
+      "priorNamedLinks": 83,
+      "priorOverflow": 0,
+      "files": [
+        {
+          "path": "course-books/c2-1-a670380208cc.pdf",
+          "gitBlob": "714507f6c669ae8b1514f2bd783a41e47d502d6f",
+          "bytes": 2594959,
+          "offlineSHA256": "a670380208cc335d195a211cab945796e980ee9726494ac1393c0877daf951f5"
+        },
+        {
+          "path": "course-books/c2-1-2474ba29ede2.svg",
+          "gitBlob": "d30029fde623a5206b178c59898e1e567af2900e",
+          "bytes": 110532,
+          "offlineSHA256": "2474ba29ede2459d1ab158dac14bbb468209bf10d0bee9d74dabce041f943392"
+        },
+        {
+          "path": "course-books/c2-1-4e0177275cc6.json",
+          "gitBlob": "5c2287bfc9d2750e21288985c26b0efbdcf6d9f3",
+          "bytes": 173658,
+          "offlineSHA256": "4e0177275cc6876bfca52bc03782716395820dffa3da51e114e4eb2759ad3f93"
+        }
+      ],
+      "generatedDataBlob": "5c2287bfc9d2750e21288985c26b0efbdcf6d9f3"
+    },
+    {
+      "book": "c2-2",
+      "pages": 94,
+      "lessons": 32,
+      "units": 8,
+      "pdfBytes": 2563738,
+      "priorQR": 128,
+      "priorNamedLinks": 83,
+      "priorOverflow": 0,
+      "files": [
+        {
+          "path": "course-books/c2-2-3c88417f7700.pdf",
+          "gitBlob": "5c9b607cd9524802b6cdb6fe03b7bb58de8d872b",
+          "bytes": 2563738,
+          "offlineSHA256": "3c88417f7700077d45fbcb2f4eecfebc39c30d45eafc159fc9d254257755c976"
+        },
+        {
+          "path": "course-books/c2-2-d82985af37be.svg",
+          "gitBlob": "164b6bb189ffb352e39484c9d71390bb3146301d",
+          "bytes": 104468,
+          "offlineSHA256": "d82985af37be83e0d134a1c09bed464061f80221125dd0402530e6031fb56f40"
+        },
+        {
+          "path": "course-books/c2-2-0959c4527a40.json",
+          "gitBlob": "17f0e6de6800b98f34116154976a70ba464c3666",
+          "bytes": 163586,
+          "offlineSHA256": "0959c4527a402da5a90f7fd33c741eb41b939e85b18d84d78b36324a9c5d91d1"
+        }
+      ],
+      "generatedDataBlob": "17f0e6de6800b98f34116154976a70ba464c3666"
+    }
+  ],
+  "checks": [
+    {
+      "name": "book identity and lesson order",
+      "pass": true,
+      "where": "pre-a1"
+    },
+    {
+      "name": "pages valid",
+      "pass": true,
+      "where": "pre-a1"
+    },
+    {
+      "name": "previous verification metadata matches",
+      "pass": true,
+      "where": "pre-a1"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/pre-a1-0f0e7e068b0a.pdf"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/pre-a1-0f0e7e068b0a.pdf"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/pre-a1-13bd3c2f0c31.svg"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/pre-a1-13bd3c2f0c31.svg"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/pre-a1-de320a7164d4.json"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/pre-a1-de320a7164d4.json"
+    },
+    {
+      "name": "PDF manifest size/hash agrees with offline metadata",
+      "pass": true,
+      "where": "pre-a1"
+    },
+    {
+      "name": "unique lesson page pairs",
+      "pass": true,
+      "where": "pre-a1"
+    },
+    {
+      "name": "book identity and lesson order",
+      "pass": true,
+      "where": "a1"
+    },
+    {
+      "name": "pages valid",
+      "pass": true,
+      "where": "a1"
+    },
+    {
+      "name": "previous verification metadata matches",
+      "pass": true,
+      "where": "a1"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/a1-3b677d5762a3.pdf"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/a1-3b677d5762a3.pdf"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/a1-33bc465de283.svg"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/a1-33bc465de283.svg"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/a1-d6e1238cfca9.json"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/a1-d6e1238cfca9.json"
+    },
+    {
+      "name": "PDF manifest size/hash agrees with offline metadata",
+      "pass": true,
+      "where": "a1"
+    },
+    {
+      "name": "unique lesson page pairs",
+      "pass": true,
+      "where": "a1"
+    },
+    {
+      "name": "book identity and lesson order",
+      "pass": true,
+      "where": "a2"
+    },
+    {
+      "name": "pages valid",
+      "pass": true,
+      "where": "a2"
+    },
+    {
+      "name": "previous verification metadata matches",
+      "pass": true,
+      "where": "a2"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/a2-e621d0eb3abb.pdf"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/a2-e621d0eb3abb.pdf"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/a2-93bcc21f1ded.svg"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/a2-93bcc21f1ded.svg"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/a2-b2ea0273414a.json"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/a2-b2ea0273414a.json"
+    },
+    {
+      "name": "PDF manifest size/hash agrees with offline metadata",
+      "pass": true,
+      "where": "a2"
+    },
+    {
+      "name": "unique lesson page pairs",
+      "pass": true,
+      "where": "a2"
+    },
+    {
+      "name": "book identity and lesson order",
+      "pass": true,
+      "where": "b1-1"
+    },
+    {
+      "name": "pages valid",
+      "pass": true,
+      "where": "b1-1"
+    },
+    {
+      "name": "previous verification metadata matches",
+      "pass": true,
+      "where": "b1-1"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/b1-1-6b0ee76c1b1a.pdf"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/b1-1-6b0ee76c1b1a.pdf"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/b1-1-6de0a226abf1.svg"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/b1-1-6de0a226abf1.svg"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/b1-1-a5e4b0f47ae5.json"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/b1-1-a5e4b0f47ae5.json"
+    },
+    {
+      "name": "PDF manifest size/hash agrees with offline metadata",
+      "pass": true,
+      "where": "b1-1"
+    },
+    {
+      "name": "unique lesson page pairs",
+      "pass": true,
+      "where": "b1-1"
+    },
+    {
+      "name": "book identity and lesson order",
+      "pass": true,
+      "where": "b1-2"
+    },
+    {
+      "name": "pages valid",
+      "pass": true,
+      "where": "b1-2"
+    },
+    {
+      "name": "previous verification metadata matches",
+      "pass": true,
+      "where": "b1-2"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/b1-2-0fa2f20452e2.pdf"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/b1-2-0fa2f20452e2.pdf"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/b1-2-b820896a1274.svg"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/b1-2-b820896a1274.svg"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/b1-2-e3d625e6a383.json"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/b1-2-e3d625e6a383.json"
+    },
+    {
+      "name": "PDF manifest size/hash agrees with offline metadata",
+      "pass": true,
+      "where": "b1-2"
+    },
+    {
+      "name": "unique lesson page pairs",
+      "pass": true,
+      "where": "b1-2"
+    },
+    {
+      "name": "book identity and lesson order",
+      "pass": true,
+      "where": "b2-1"
+    },
+    {
+      "name": "pages valid",
+      "pass": true,
+      "where": "b2-1"
+    },
+    {
+      "name": "previous verification metadata matches",
+      "pass": true,
+      "where": "b2-1"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/b2-1-d92cf8f1a1be.pdf"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/b2-1-d92cf8f1a1be.pdf"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/b2-1-3778746c3b04.svg"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/b2-1-3778746c3b04.svg"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/b2-1-7fe7d3d95f72.json"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/b2-1-7fe7d3d95f72.json"
+    },
+    {
+      "name": "PDF manifest size/hash agrees with offline metadata",
+      "pass": true,
+      "where": "b2-1"
+    },
+    {
+      "name": "unique lesson page pairs",
+      "pass": true,
+      "where": "b2-1"
+    },
+    {
+      "name": "book identity and lesson order",
+      "pass": true,
+      "where": "b2-2"
+    },
+    {
+      "name": "pages valid",
+      "pass": true,
+      "where": "b2-2"
+    },
+    {
+      "name": "previous verification metadata matches",
+      "pass": true,
+      "where": "b2-2"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/b2-2-d46438a16669.pdf"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/b2-2-d46438a16669.pdf"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/b2-2-116f34810a64.svg"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/b2-2-116f34810a64.svg"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/b2-2-715d72dc9510.json"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/b2-2-715d72dc9510.json"
+    },
+    {
+      "name": "PDF manifest size/hash agrees with offline metadata",
+      "pass": true,
+      "where": "b2-2"
+    },
+    {
+      "name": "unique lesson page pairs",
+      "pass": true,
+      "where": "b2-2"
+    },
+    {
+      "name": "book identity and lesson order",
+      "pass": true,
+      "where": "c1-1"
+    },
+    {
+      "name": "pages valid",
+      "pass": true,
+      "where": "c1-1"
+    },
+    {
+      "name": "previous verification metadata matches",
+      "pass": true,
+      "where": "c1-1"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/c1-1-96a043353c97.pdf"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/c1-1-96a043353c97.pdf"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/c1-1-f60675cb1a14.svg"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/c1-1-f60675cb1a14.svg"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/c1-1-9629fa8a6585.json"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/c1-1-9629fa8a6585.json"
+    },
+    {
+      "name": "PDF manifest size/hash agrees with offline metadata",
+      "pass": true,
+      "where": "c1-1"
+    },
+    {
+      "name": "unique lesson page pairs",
+      "pass": true,
+      "where": "c1-1"
+    },
+    {
+      "name": "book identity and lesson order",
+      "pass": true,
+      "where": "c1-2"
+    },
+    {
+      "name": "pages valid",
+      "pass": true,
+      "where": "c1-2"
+    },
+    {
+      "name": "previous verification metadata matches",
+      "pass": true,
+      "where": "c1-2"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/c1-2-eb406cc2971c.pdf"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/c1-2-eb406cc2971c.pdf"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/c1-2-8da3fcb8bb63.svg"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/c1-2-8da3fcb8bb63.svg"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/c1-2-8b42f85b8bed.json"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/c1-2-8b42f85b8bed.json"
+    },
+    {
+      "name": "PDF manifest size/hash agrees with offline metadata",
+      "pass": true,
+      "where": "c1-2"
+    },
+    {
+      "name": "unique lesson page pairs",
+      "pass": true,
+      "where": "c1-2"
+    },
+    {
+      "name": "book identity and lesson order",
+      "pass": true,
+      "where": "c2-1"
+    },
+    {
+      "name": "pages valid",
+      "pass": true,
+      "where": "c2-1"
+    },
+    {
+      "name": "previous verification metadata matches",
+      "pass": true,
+      "where": "c2-1"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/c2-1-a670380208cc.pdf"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/c2-1-a670380208cc.pdf"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/c2-1-2474ba29ede2.svg"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/c2-1-2474ba29ede2.svg"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/c2-1-4e0177275cc6.json"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/c2-1-4e0177275cc6.json"
+    },
+    {
+      "name": "PDF manifest size/hash agrees with offline metadata",
+      "pass": true,
+      "where": "c2-1"
+    },
+    {
+      "name": "unique lesson page pairs",
+      "pass": true,
+      "where": "c2-1"
+    },
+    {
+      "name": "book identity and lesson order",
+      "pass": true,
+      "where": "c2-2"
+    },
+    {
+      "name": "pages valid",
+      "pass": true,
+      "where": "c2-2"
+    },
+    {
+      "name": "previous verification metadata matches",
+      "pass": true,
+      "where": "c2-2"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/c2-2-3c88417f7700.pdf"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/c2-2-3c88417f7700.pdf"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/c2-2-d82985af37be.svg"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/c2-2-d82985af37be.svg"
+    },
+    {
+      "name": "file exists and offline metadata size matches",
+      "pass": true,
+      "where": "course-books/c2-2-0959c4527a40.json"
+    },
+    {
+      "name": "filename hash prefix agrees with offline metadata",
+      "pass": true,
+      "where": "course-books/c2-2-0959c4527a40.json"
+    },
+    {
+      "name": "PDF manifest size/hash agrees with offline metadata",
+      "pass": true,
+      "where": "c2-2"
+    },
+    {
+      "name": "unique lesson page pairs",
+      "pass": true,
+      "where": "c2-2"
+    },
+    {
+      "name": "all 344 lesson IDs unique",
+      "pass": true,
+      "where": "series"
+    }
+  ]
+}
