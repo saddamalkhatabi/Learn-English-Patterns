@@ -60,3 +60,10 @@ The prior 333-lesson source-screen checkpoint is superseded. QA-09 source screen
 - [QA-10/QA-10-Report-AR.md](QA-10/QA-10-Report-AR.md): source-level screening, contextual samples from all books, 12 local editorial observations and 9 systemic recommendations (including cross-phase deduplication).
 - [QA-10/QA-10-Reading-Writing-Inventory.json](QA-10/QA-10-Reading-Writing-Inventory.json): 344 lesson texts, 600 questions, 344 writing tasks, 16 extended texts and 64 questions, 11 assessment texts and 49 questions; pinned source blobs.
 QA-10 inventory and preliminary source review complete; item-by-item semantic validation and learner evidence remain open. Next source-review phase QA-11 technical/visual QA, then QA-12 academic acceptance. QA-09 outstanding validation remains explicitly open. No curriculum or application source files modified.
+
+## QA-11 and QA-12 — preliminary review handoff complete
+- [QA-11 report](QA-11/QA-11-Report-AR.md), [artifact checks](QA-11/QA-11-Artifact-Inventory.json), [online content checks](QA-11/QA-11-Online-Data-Consistency.json).
+- [QA-12 report](QA-12/QA-12-Report-AR.md), [cross-phase issue index](QA-12/QA-12-Cross-Phase-Index.json).
+- **[START-HERE-CODEX.md](START-HERE-CODEX.md)** — unified implementation order and safeguards.
+- [HANDOFF-MANIFEST.json](HANDOFF-MANIFEST.json) — verified snapshot paths and blob IDs, all 12 phase reports present.
+All 12 phases have preliminary reports on main. No curriculum or application changes; all unresolved editorial, semantic, runtime, visual/audio and learner-validation gates remain open. Original ZIPs, visual evidence and some ancillary inventories have not been fully transferred. Earlier checkpoint statements are historical; the QA-12 report supersedes them for status. Do not delete before owner authorizes after implementation and verified acceptance.
