@@ -145,7 +145,7 @@ const assessments = {
  a2: {
   listening: [
    ['The usual bus is late. Let’s take the train at ten past four.', '4:10', 'When is the train?'],
-   ['I’ve booked a room, but I haven’t bought the tickets yet.', 'bought the tickets', 'What is still to do?'],
+   ['I’ve booked a room, but I haven’t bought the tickets yet.', 'Buy the tickets. Also accept: purchase the tickets.', 'What does the speaker still need to do?'],
    ['I walked to the station because my bike had a flat tire.', 'the bike had a flat tire', 'Why did the speaker walk?']
   ],
   reading: 'Nabil booked a morning tour for Monday. The museum will close for repairs that day. His ticket is valid on Wednesday or Thursday.',
