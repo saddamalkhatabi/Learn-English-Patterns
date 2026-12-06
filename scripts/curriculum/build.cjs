@@ -28,10 +28,21 @@ function run(command, arguments_, options = {}) {
 function writeJson(file, body) {
  fs.writeFileSync(file, JSON.stringify(body) + '\n');
 }
+function currentSourceCommit() {
+ const sources = ['content/curriculum','scripts/curriculum','public/source.json','public/source-corpus.json',
+  'public/pattern-catalog.json','public/grammar-study.json','public/pattern-conversations.json','public/dialogues.json',
+  'public/dialogue-audio.json','public/conversation-scenes.json','public/pilot.json','public/expansion-media.json',
+  'public/supplement.json','public/share-model.js','public/assets',':(exclude)scripts/curriculum/browser-qa.cjs'];
+ const status = spawnSync('git',['status','--porcelain','--',...sources],{cwd:top,encoding:'utf8'});
+ if (status.status !== 0 || status.stdout.trim()) return null;
+ const revision = spawnSync('git',['rev-parse','HEAD'],{cwd:top,encoding:'utf8'});
+ return revision.status === 0 ? revision.stdout.trim() : null;
+}
 const {books, corpus, patterns} = collect();
 const chosen = books.filter(book => selected.includes(book.id));
 const stages = ['', 'practice', 'listen', 'talk'];
 async function build() {
+ const startedAt = !sample ? currentSourceCommit() : null;
  const urls = chosen.flatMap(book => book.lessons.flatMap(lesson => stages.map(stage => route(lesson.id, stage))));
  const qrs = new Map(JSON.parse(run(python, [pdfTools, 'qr'], {input: JSON.stringify(urls)})).map((row, index) => [urls[index], row]));
  const manifest = {schema: 1, edition: series.edition, editionDate: series.editionDate, review: series.status, books: []};
@@ -154,11 +165,7 @@ async function build() {
   writeJson(path.join(docs,'progression.json'), progression);
   writeJson(path.join(docs,'corpus-coverage.json'), corpus);
   writeJson(path.join(docs,'target-forms.json'), patterns);
-  const cleanSources = !run('git',['status','--porcelain','--','content/curriculum','scripts/curriculum','public/source.json',
-   'public/source-corpus.json','public/pattern-catalog.json','public/grammar-study.json','public/pattern-conversations.json',
-   'public/dialogues.json','public/dialogue-audio.json','public/conversation-scenes.json','public/pilot.json',
-   'public/expansion-media.json','public/supplement.json','public/share-model.js','public/assets'],{cwd:top}).trim();
-  const sourceCommit = cleanSources ? run('git',['rev-parse','HEAD'],{cwd:top}).trim() : null;
+  const sourceCommit = startedAt === currentSourceCommit() ? startedAt : null;
   const notebookIndex = path.join(docs,'notebooklm-index.json');
   const provenance = {schema:1,edition:series.edition,editionDate:series.editionDate,review:series.status,sourceCommit};
   writeJson(notebookIndex,{...provenance,pageNumbering:'1-based physical PDF pages',books:notebookBooks});

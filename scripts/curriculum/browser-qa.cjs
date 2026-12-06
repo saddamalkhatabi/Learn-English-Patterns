@@ -15,8 +15,13 @@ const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
 async function until(check, label) {
  const until = Date.now()+25000;
  while (Date.now()<until) {
-  const condition = await check();
-  if (condition) return condition;
+  try {
+   const condition = await check();
+   if (condition) return condition;
+  } catch (error) {
+   // Chrome can replace the runtime while a navigation or offline reload is in progress.
+   if (!/Inspected target navigated or closed|Cannot find context with specified id|Execution context was destroyed/.test(error.message)) throw error;
+  }
   await wait(150);
  }
  throw Error('Timed out: '+label);
@@ -281,11 +286,11 @@ async function main() {
   await evaluate('openPatternLesson(113,document.activeElement,7)');
   await ready('[data-pattern-dialogue-shortcut="113"]');
   await click('[data-pattern-dialogue-shortcut="113"]');
-  await ready('.pattern-dialogue-recall[open]');
-  assert.equal(await evaluate('$("[data-drill-dialogue]").querySelectorAll("optgroup").length'),2);
-  assert.ok(await evaluate('document.querySelector(".pattern-dialogue-recall").getBoundingClientRect().width<=innerWidth'));
-  await screenshot('conversation-recall-mobile');
-  await click('.pattern-dialogue-recall form button');
+  await ready('.conversation-practice-dialog[open] [data-conversation-choice] optgroup');
+  assert.equal(await evaluate('document.querySelectorAll(".conversation-practice-dialog [data-conversation-choice] optgroup").length'),2);
+  assert.ok(await evaluate('document.querySelector(".conversation-practice-dialog").getBoundingClientRect().width<=innerWidth'));
+  await screenshot('conversation-practice-mobile');
+  await click('.conversation-practice-dialog form button');
   await evaluate('closeLesson()');
   await switchTo('#advanced/books/pre-a1');
   await waitForPage('#advanced/books/pre-a1','.course-book-toc');
