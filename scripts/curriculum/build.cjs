@@ -155,12 +155,6 @@ async function build() {
   const previous = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath,'utf8')) : null;
   const names = manifest.books.flatMap(book => [book.pdf,book.cover,book.data].map(file=>path.basename(file)));
   for (const file of names) fs.copyFileSync(path.join(scratch,file),path.join(output,file));
-  writeJson(manifestPath, manifest);
-  for (const url of previous?.books.flatMap(book=>[book.pdf,book.cover,book.data]) || []) {
-   if (/^course-books\/[a-z0-9.-]+\.(?:pdf|json|svg)$/.test(url) && !names.includes(path.basename(url))) {
-    fs.rmSync(path.join(output,path.basename(url)), {force:true});
-   }
-  }
   fs.mkdirSync(docs,{recursive:true});
   writeJson(path.join(docs,'progression.json'), progression);
   writeJson(path.join(docs,'corpus-coverage.json'), corpus);
@@ -176,6 +170,21 @@ async function build() {
    files:notebookBooks.map(({id,pdf,pages,bytes,sha256}) => ({bookId:id,path:pdf,pages,bytes,sha256})),
    notebookIndex:{path:'docs/curriculum/notebooklm-index.json',sha256:hash(fs.readFileSync(notebookIndex))},
   });
+  const retired = new Set([...(previous?.retiredFiles || []), ...(previous?.books || []).flatMap(book=>[book.pdf,book.cover,book.data])]);
+  manifest.retiredFiles = [...retired].filter(url=>/^course-books\/[a-z0-9.-]+\.(?:pdf|json|svg)$/.test(url) && !names.includes(path.basename(url)));
+  writeJson(manifestPath, manifest);
+  manifest.retiredFiles = manifest.retiredFiles.filter(url => {
+   try {
+    fs.rmSync(path.join(output,path.basename(url)), {force:true});
+    return false;
+   } catch (error) {
+    if (!['EBUSY','EPERM'].includes(error.code)) throw error;
+    console.warn('Retained older file in use: '+url);
+    return true;
+   }
+  });
+  if (!manifest.retiredFiles.length) delete manifest.retiredFiles;
+  writeJson(manifestPath, manifest);
  }
  console.log(JSON.stringify({sample, books:manifest.books.map(({id,pages,bytes})=>({id,pages,bytes}))}));
 }
