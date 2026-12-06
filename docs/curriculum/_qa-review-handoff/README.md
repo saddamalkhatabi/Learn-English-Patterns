@@ -49,3 +49,9 @@ QA-07 recovered text tables also added. The full original ZIPs and visual eviden
 
 ## QA-09 started — 2026-12-06
 - [QA-09/QA-09-Report-AR.md](QA-09/QA-09-Report-AR.md) — full source inventory, systemic memory/retrieval audit, 11-lesson sample and independent schedule arithmetic test. Phase remains open; resume the remaining 333 lesson-level reviews and runtime verification. QA-01–08 remain archived; no curriculum source changes. QA-10–12 pending. Do not count this as completion of QA-09.
+
+## QA-09 continuation — 2026-12-06
+- [QA-09/QA-09-Continuation-AR.md](QA-09/QA-09-Continuation-AR.md) — all 344 lessons screened at source level, 1032 pattern positions mapped for candidate recall cues, 1376 guided items classified, 20 isolated tests of source-matched review-state functions completed.
+- [QA-09/QA-09-Lesson-Inventory.csv](QA-09/QA-09-Lesson-Inventory.csv)
+- [QA-09/QA-09-Pattern-Evidence.json](QA-09/QA-09-Pattern-Evidence.json)
+The prior 333-lesson source-screen checkpoint is superseded. QA-09 source screening is complete; individual semantic verification, full browser integration and learner-performance validation remain open. QA-10–12 pending; do not repeat the inventory or call these results academic certification.
