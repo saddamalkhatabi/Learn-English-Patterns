@@ -223,6 +223,11 @@ async function main() {
    await waitForPage(route,'.course-book-toc');
    await until(()=>evaluate('document.querySelector("#course-books-heading")?.textContent.includes('+JSON.stringify(book.level)+')'),book.level);
    assert.equal(await evaluate('document.querySelectorAll(".course-book-toc details").length'),book.units.length);
+   for (const section of [{page:book.assessmentPage},...book.extendedReadings]) {
+    const href = `${book.pdf}#page=${section.page}`;
+    const selector = `#course-books-host a[href="${href}"]`;
+    assert.ok(await evaluate(`Boolean(document.querySelector(${JSON.stringify(selector)}))`),href);
+   }
    await click(`a[href="${route}/talk"]`);
    await waitForPage(route+'/talk','.course-dialogue-qr');
    assert.equal(await evaluate('$("#course-books-host ol").children.length'),book.units.reduce((n,u)=>n+u.lessons.length,0));

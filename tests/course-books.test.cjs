@@ -4,6 +4,8 @@ const test = require('node:test');
 const {series, collect, bookRoute, hash} = require('../scripts/curriculum/model.cjs');
 const manifest = require('../public/course-books.json');
 const offline = require('../public/offline-manifest.json');
+const notebook = require('../docs/curriculum/notebooklm-index.json');
+const release = require('../docs/curriculum/release-manifest.json');
 
 test('books expose every original lesson and their exact versioned download bytes', () => {
  const {books} = collect();
@@ -14,6 +16,13 @@ test('books expose every original lesson and their exact versioned download byte
   const data = require('../public/'+book.data);
   assert.deepEqual(data.lessons.map(lesson=>lesson.id),canonical.lessons.map(lesson=>lesson.id));
   assert.ok(data.lessons.every(lesson=>!Object.hasOwn(lesson,'candidateRefs')&&!Object.hasOwn(lesson,'corpusCandidates')));
+  for (const [lessonIndex, digital] of data.lessons.entries()) {
+   const original = canonical.lessons[lessonIndex];
+   for (const field of ['targetPatterns','vocab','grammar_en','grammar_ar','learningNoteAr','dialogue',
+    'reading','readingQuestions','listening','practice','pair','write','sound']) {
+    assert.deepEqual(digital[field],original[field],`${digital.id}/${field}`);
+   }
+  }
   for (const lesson of book.units.flatMap(unit=>unit.lessons)) {
    assert.ok(!identifiers.has(lesson.id),lesson.id);
    assert.equal(lesson.practicePage,lesson.page+1);
@@ -35,6 +44,33 @@ test('books expose every original lesson and their exact versioned download byte
   }
  }
  assert.equal(identifiers.size,344);
+});
+
+test('NotebookLM index and release manifest agree with versioned PDF downloads', () => {
+ assert.equal(notebook.edition,manifest.edition);
+ assert.equal(release.edition,manifest.edition);
+ assert.equal(release.sourceCommit,notebook.sourceCommit);
+ assert.equal(release.bookCount,11);
+ assert.equal(release.unitCount,86);
+ assert.equal(release.lessonCount,344);
+ assert.equal(release.pageCount,manifest.books.reduce((pages,book)=>pages+book.pages,0));
+ assert.equal(hash(fs.readFileSync(require.resolve('../docs/curriculum/notebooklm-index.json'))),release.notebookIndex.sha256);
+ for (const [index, book] of manifest.books.entries()) {
+  const entry = notebook.books[index];
+  const file = release.files[index];
+  assert.equal(entry.id,book.id);
+  assert.equal(entry.pdf,'public/'+book.pdf);
+  assert.equal(file.path,entry.pdf);
+  assert.equal(entry.sha256,book.sha256);
+  assert.equal(file.sha256,entry.sha256);
+  assert.equal(entry.assessmentPage,book.assessmentPage);
+  assert.deepEqual(entry.extendedReadings,book.extendedReadings);
+  for (const [unitIndex, unit] of book.units.entries()) {
+   const indexedUnit = entry.units[unitIndex];
+   assert.equal(indexedUnit.reviewPage,unit.reviewPage);
+   assert.deepEqual(indexedUnit.lessons.map(l=>[l.id,l.startPage,l.endPage]),unit.lessons.map(l=>[l.id,l.page,l.practicePage]));
+  }
+ }
 });
 
 test('coverage records preserve entries and distinguish citation from observed material', () => {

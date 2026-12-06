@@ -1,0 +1,215 @@
+{
+  "schema": 1,
+  "edition": "2026.12-rc3",
+  "sourceCommit": "da418a5268286730b6a2eb8dcba3567e1597d409",
+  "status": "internal_candidate_not_approved",
+  "environment": {
+    "node": "v22.18.0",
+    "chrome": "157.0.8103.80",
+    "pypdf": "6.21.4",
+    "poppler": "26.11.0",
+    "zxing": "3.2.1"
+  },
+  "handoff": {
+    "snapshot": "13c397a03d145b592e522652991b42703062395e",
+    "matchingSnapshotFiles": 49,
+    "baseline": "7ba7138c",
+    "originalZipAndSomeVisualInventoriesAvailable": false
+  },
+  "content": {
+    "books": 11,
+    "units": 86,
+    "lessons": 344,
+    "patternPositions": 1032,
+    "patternPositionsRetainingIds": 1032,
+    "archiveEntries": 1034,
+    "archiveSemanticStatuses": {
+      "unreviewed": 1017,
+      "equivalent": 2,
+      "direct": 8,
+      "needs_decision": 7
+    },
+    "guidedItems": 1376,
+    "advancedArabicExplanations": 128,
+    "checkedDigitalLessonFieldsAgainstSources": true
+  },
+  "pdf": {
+    "pages": 1005,
+    "hashMatches": 11,
+    "blankTextPages": 0,
+    "replacementCharacters": 0,
+    "extractedLessonTitlePages": 688,
+    "verifiedAssessmentPagePairs": 11,
+    "verifiedExtendedReadingPagePairs": 16,
+    "decodedQR": 1376,
+    "qrFailures": 0,
+    "internalLinks": 1407,
+    "browserLayoutOverflowPages": 0,
+    "visualSample": [
+      "A1-27 model",
+      "A2-17 model",
+      "B11-14 model",
+      "B12-07 model",
+      "B21-24 model",
+      "B22-30 practice",
+      "C1.1 contents",
+      "C11-05 model",
+      "C12-17 practice",
+      "C21-21 model",
+      "C22-05 model",
+      "FND-03 model",
+      "FND-04 model"
+    ],
+    "books": [
+      {
+        "id": "pre-a1",
+        "pages": 66,
+        "decodedQR": 96,
+        "internalLinks": 93,
+        "sha256": "5a1190d65a7695f6be9559bb5530b4366ed7f281d9ebdaf59bad185bfaa48215",
+        "layoutOverflow": 0
+      },
+      {
+        "id": "a1",
+        "pages": 99,
+        "decodedQR": 128,
+        "internalLinks": 137,
+        "sha256": "e1074b1c368bafee81dcb5ebfc747ab256cdbabcb51cf1f1398f20c5a62bab33",
+        "layoutOverflow": 0
+      },
+      {
+        "id": "a2",
+        "pages": 103,
+        "decodedQR": 128,
+        "internalLinks": 140,
+        "sha256": "8b3b093b959d022927ed2f4333be0216b45109a71ecee72200497775a6847b09",
+        "layoutOverflow": 0
+      },
+      {
+        "id": "b1-1",
+        "pages": 92,
+        "decodedQR": 128,
+        "internalLinks": 129,
+        "sha256": "8d91a1bb829f1abfb3c30c2541ef1681a55b8165661c627894860e42c38e88ae",
+        "layoutOverflow": 0
+      },
+      {
+        "id": "b1-2",
+        "pages": 92,
+        "decodedQR": 128,
+        "internalLinks": 129,
+        "sha256": "b036571aa54f2924715831680351cc4826245df47bb0bcbcbd90aaebf8f8f1d6",
+        "layoutOverflow": 0
+      },
+      {
+        "id": "b2-1",
+        "pages": 89,
+        "decodedQR": 128,
+        "internalLinks": 126,
+        "sha256": "acbfc16663cc6e81882b69b4ae711bf1ff93ff1e7f40a0a2c3ca26e45ac3f277",
+        "layoutOverflow": 0
+      },
+      {
+        "id": "b2-2",
+        "pages": 88,
+        "decodedQR": 128,
+        "internalLinks": 125,
+        "sha256": "8e80d60bada11f67d9800aa6e620e2a4990948d5ad1ea6404cc76415e85993d1",
+        "layoutOverflow": 0
+      },
+      {
+        "id": "c1-1",
+        "pages": 94,
+        "decodedQR": 128,
+        "internalLinks": 132,
+        "sha256": "d33e08f9a0670d55db2b6eab1039754119075bd2dc1790739f1c8bb2ccb4c0e6",
+        "layoutOverflow": 0
+      },
+      {
+        "id": "c1-2",
+        "pages": 94,
+        "decodedQR": 128,
+        "internalLinks": 132,
+        "sha256": "9df680d70c0fb1de06f2dbce4738db842278a316ff5e8118743d943bc3eeb2dd",
+        "layoutOverflow": 0
+      },
+      {
+        "id": "c2-1",
+        "pages": 94,
+        "decodedQR": 128,
+        "internalLinks": 132,
+        "sha256": "71f2e52c22b61877450c5f7582391b59f069ac82ffa62033dae342eec07397ab",
+        "layoutOverflow": 0
+      },
+      {
+        "id": "c2-2",
+        "pages": 94,
+        "decodedQR": 128,
+        "internalLinks": 132,
+        "sha256": "8cf7ae679f7ea5008a14151c9790811990315a44cceeb576869b5f38786c5df2",
+        "layoutOverflow": 0
+      }
+    ]
+  },
+  "app": {
+    "build": "passed",
+    "testPassed": 170,
+    "testFailed": 0,
+    "mediaChecks": "passed",
+    "sceneZipTestsPassed": 6,
+    "isolatedSQLiteSync": "passed",
+    "browser": {
+      "status": "passed",
+      "viewports": [
+        1440,
+        390
+      ],
+      "bookRangeRequests": 11,
+      "pdfAssessmentLinks": 11,
+      "pdfExtendedReadingLinks": 16,
+      "recallSession": "reveal, supported result, premature duplicate rejected, reload, and independent advancement",
+      "offline": "saved PDF, 206 range, lesson data, navigation, reload and removal",
+      "realMobileDevices": "not_executed",
+      "screenReader": "not_executed"
+    }
+  },
+  "audio": {
+    "everyBookConversationCheckedWithRequiredAudio": true,
+    "updated": [
+      {
+        "id": "book-b22-06",
+        "path": "assets/audio/dialogue-book-b22-06-c08c53561e01.mp3",
+        "sha256": "c08c53561e01cc2e1f9cbfa4dc10ce14403d77c4fa1716ea4255ea37ba1f60d4",
+        "automatedRevisedUtteranceTranscript": "matched",
+        "timingAndSignatureCheck": "passed",
+        "listeningReview": "pending"
+      },
+      {
+        "id": "book-c12-12",
+        "path": "assets/audio/dialogue-book-c12-12-de63742b33dc.mp3",
+        "sha256": "de63742b33dc9fc665dca53d398a0cf22eb110a0f3aaaf4c632424ad9a924260",
+        "automatedRevisedUtteranceTranscript": "matched",
+        "timingAndSignatureCheck": "passed",
+        "listeningReview": "pending"
+      },
+      {
+        "id": "book-c22-02",
+        "path": "assets/audio/dialogue-book-c22-02-a0361bf4c7a7.mp3",
+        "sha256": "a0361bf4c7a7ee33976145ded6cf62a4d7bda1e4a371486d99d83e8d897edeae",
+        "automatedRevisedUtteranceTranscript": "matched",
+        "timingAndSignatureCheck": "passed",
+        "listeningReview": "pending"
+      }
+    ]
+  },
+  "gates": {
+    "G0": "partial",
+    "G1": "open",
+    "G2": "open",
+    "G3": "open",
+    "G4": "open",
+    "G5": "open",
+    "G6": "partial",
+    "G7": "blocked"
+  }
+}
