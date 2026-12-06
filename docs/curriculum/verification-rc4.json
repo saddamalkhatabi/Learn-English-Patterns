@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "edition": "2026.12-rc4",
-  "sourceCommit": "73a98b482d2e9b6f2a4c7943260df8c936caf714",
+  "sourceCommit": "9aa545ea4e0d7d54304817c4f5e0fd1ef6a6ee76",
   "status": "internal_candidate",
   "previousGeneralVerification": "verification-rc3.json",
   "gates": {
@@ -1100,7 +1100,12 @@
     "nodeTestsPassed": 170,
     "nodeTestsFailed": 0,
     "browser": "passed",
-    "mediaCheck": "passed"
+    "mediaCheck": "passed",
+    "renderedConversationArtwork": {
+      "lesson": "FND-07",
+      "label": "Yemen",
+      "sourceMatchesPrintedCard": true
+    }
   },
   "retiredFilesHeldOpen": [
     "course-books/pre-a1-5a1190d65a76.pdf"
