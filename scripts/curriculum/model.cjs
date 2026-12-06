@@ -11,6 +11,7 @@ const {units: rules} = require('../../public/grammar-study.json');
 const {dialogues} = require('../../public/dialogues.json');
 const {dialogues: shortConversations} = require('../../public/pattern-conversations.json');
 const illustrations = require('../../content/curriculum/illustrations.json');
+const archiveCoverage = require('../../content/curriculum/archive-coverage.json');
 const dialogueAudio = require('../../public/dialogue-audio.json');
 const publicDir = path.resolve(__dirname, '../../public');
 const core = ['pilot', 'supplement', 'expansion-media'].flatMap(name => require('../../public/' + name + '.json').sentences);
@@ -131,8 +132,15 @@ function collect() {
   }
   const texts = [];
   lesson.targetPatterns = lesson.patterns.map(([form, meaningAr, example], index) => {
-   const id = 'lep-form-' + hash(normalize(form) + '\n' + normalize(meaningAr)).slice(0, 16);
+   const signature = normalize(form) + '\n' + normalize(meaningAr);
+   const retainedId = series.formIds?.[lesson.id]?.[index];
+   if (retainedId && !/^lep-form-[a-f0-9]{16}$/.test(retainedId)) throw Error('Invalid retained form ID: ' + retainedId);
+   const id = retainedId || 'lep-form-' + hash(signature).slice(0, 16);
    if (!patternDefinitions.has(id)) patternDefinitions.set(id, {id, form, meaningAr, lessons: []});
+   const definition = patternDefinitions.get(id);
+   if (normalize(definition.form) + '\n' + normalize(definition.meaningAr) !== signature) {
+    throw Error('Form ID identifies different definitions: ' + id);
+   }
    patternDefinitions.get(id).lessons.push({id: lesson.id, model: index + 1,
     gloss: Boolean(meaningAr), exactGuidedItems: practiceEvidence(lesson, example),
     retrieval: 'lesson-level', productiveTransfer: 'lesson-level', assessment: 'review-pending'});
@@ -169,10 +177,21 @@ function collect() {
  }
  const archiveById = new Map(archive.flatMap(row => row.source_ids.map(id => [id, row])));
  const catalogById = new Map(catalog.map(row => [row.id,row]));
+ const lessonsById = new Map(allLessons.map(lesson => [lesson.id,lesson]));
+ const coverageStates = new Set(['direct','equivalent','related','needs_content','needs_decision']);
+ for (const [id, decision] of Object.entries(archiveCoverage)) {
+  const lesson = lessonsById.get(decision.lessonId);
+  if (!archiveById.has(Number(id)) || !lesson || !coverageStates.has(decision.status) || !decision.reason?.trim() ||
+   (decision.slot !== undefined && !lesson.targetPatterns[decision.slot-1])) throw Error('Invalid archive coverage decision: ' + id);
+ }
  const corpus = source.map(({id, text, rule}) => {
   const ref = archiveById.get(id);
   if (!ref || normalize(text) !== normalize(ref.en) || !ref.original_rules.includes(rule)) throw Error('Original source mismatch ' + id);
   const exact = evidenceByText.get(sentenceKey(text)) || [];
+  const decision = archiveCoverage[id];
+  const teachingEvidence = decision?.slot ? lessonsById.get(decision.lessonId).targetPatterns[decision.slot-1] : null;
+  if (decision?.status === 'direct' && !exact.some(row => row.lessonId === decision.lessonId &&
+   (!teachingEvidence || row.pattern === teachingEvidence.id))) throw Error('Archive direct coverage evidence changed: ' + id);
   return {
    sourceEntryId: id, canonicalSentenceId: ref.id, duplicateOf: ref.source_ids[0] === id ? null : ref.source_ids[0],
    originalRule: rule, proposedCorrection: series.sourceCorrections[id] || null, text,
@@ -180,6 +199,8 @@ function collect() {
    duplicateRuleVariants: ref.original_rules.length,
    repositoryPatternCandidates: ref.pattern_ids.map(id => ({id, form:catalogById.get(id)?.form || null})),
    coverage: classify(id, exact), exact,
+   semanticCoverage: decision ? {...decision, ...(teachingEvidence ? {patternId:teachingEvidence.id} : {})} :
+    {status:'unreviewed', ...(ref.source_ids[0] !== id ? {aliasCandidate:ref.source_ids[0]} : {})},
    pilotCandidateLessonIds: references.get(id) || [],
    editorialReview: series.sourceCorrections[id] ? 'correction-proposed' : 'pending',
    nextReview: ref.source_ids[0] !== id ? 'retain-alias-and-compare-rule' :

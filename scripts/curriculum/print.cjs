@@ -77,7 +77,7 @@ function pagesFor(book, qrs, index, visuals) {
    const dialogue='<dl class="dialogue">'+lesson.dialogue.map(([speaker, text])=>
     '<dt>'+escape(speaker)+'</dt><dd>'+escape(text)+'</dd>').join('')+'</dl>';
    const photoBlock=photo?'<figure class="lesson-photo"><img src="'+photo.src+'" alt="'+escape(photo.ar||photo.caption)+
-    '"><figcaption>'+escape(photo.caption)+'</figcaption></figure>':'';
+    '"><figcaption>'+(photo.context === 'additional' ? '<b>Additional example</b> · ' : '')+escape(photo.caption)+'</figcaption></figure>':'';
    const practice=lesson.shortConversations.slice(0,2).map(item=>
     link(new URL(item.href,series.origin).href,item.tier===1?'Quick exchange':'Follow-up exchange'));
    lesson.page = put(lesson.title,
@@ -91,11 +91,13 @@ function pagesFor(book, qrs, index, visuals) {
     '<div class="patterns">' + lesson.targetPatterns.map(({form, meaningAr, example}) =>
      '<div><strong>'+escape(form)+'</strong> '+ar(meaningAr)+' <p>'+escape(example)+'</p></div>').join('') + '</div>' +
     (lesson.grammar_en ? heading('Build and compare', 'التركيب والمقارنة') + p(lesson.grammar_en) + '<p>'+ar(lesson.grammar_ar)+'</p>' + p(lesson.contrast) : '') +
-    heading('Model conversation', 'محادثة نموذجية') +
-    '<div class="dialogue-layout">'+(photoBlock||'')+dialogue+'</div>'+
+    (lesson.learningNoteAr ? '<p class="meta">'+ar(lesson.learningNoteAr)+'</p>' : '')+
+    '<div class="dialogue-layout">'+photoBlock+
+    '<section>'+heading('Model conversation', 'محادثة نموذجية')+dialogue+'</section></div>'+
     '<p class="sound">'+ar(lesson.sound)+'</p>' +
     (practice.length?'<p class="platform-links"><b>Same pattern online</b> '+practice.join(' · ')+'</p>':'')+
-    '<div class="qrrow">'+qr('', 'Interactive lesson')+ qr('practice', 'Practice')+qr('listen', 'Listening')+qr('talk','Conversation')+'</div>',
+    '<div class="qrrow">'+qr('', 'Interactive lesson')+ qr('practice', 'Practice')+qr('listen', 'Listening')+qr('talk','Conversation')+'</div>'+
+    '<p class="meta">'+link('#'+lesson.id+'-practice','Practice on the next page')+'</p>',
     'compact lesson-model', lesson.id);
    lesson.practicePage = put(lesson.title,
     heading('Read for meaning', 'اقرأ للفهم') + '<div class="text">'+p(lesson.reading)+'</div>' + numbered(lesson.readingQuestions.map(([question]) => question)) +
@@ -103,7 +105,8 @@ function pagesFor(book, qrs, index, visuals) {
     '<p>' + link(route(lesson.id,'listen'), 'Open listening and script') + '</p>' +
     (lesson.dialogueBridge ? '<p><b>Platform conversation</b> '+link(new URL(lesson.dialogueBridge.href,series.origin).href,lesson.dialogueBridge.en)+' · '+escape(lesson.dialogueBridge.task)+'</p>' : '') +
     heading('Guided practice', 'تدريب موجّه') + numbered(lesson.practice.map(([question]) => question)) +
-    heading('Speak and write', 'تحدث واكتب') + '<div class="taskbox"><p>'+ar(lesson.pair)+'</p>' + p(lesson.write)+'</div>'+ lines(2) +
+    heading('Speak and write', 'تحدث واكتب') + '<div class="taskbox"><p>'+ar(lesson.pair)+'</p>' + p(lesson.write)+
+    (index >= 5 ? p('Write your response in a notebook or a separate file.') : '')+'</div>'+ (index < 5 ? lines(2) : '') +
     heading('Recall and transfer', 'الاسترجاع والتطبيق') +
     Object.entries({Recall:'recall', Fluency:'fluency', Group:'group', Transfer:'transfer'}).map(([label, key]) =>
      '<p><b>'+label+'</b> '+escape(lesson.activities[key][0])+'</p>').join('') +
@@ -117,11 +120,12 @@ function pagesFor(book, qrs, index, visuals) {
    (unit.review ? heading('Listen for meaning', 'استمع للفهم') + p(unit.review[1]) + heading('Apply', 'طبّق') + p(unit.review[3]) :
     heading('Apply', 'طبّق') + '<p>'+ar(members.at(-1).pair)+'</p>') +
    p('Choose a new place, time or audience. Complete the task again with fewer prompts; explain the change to a partner.') +
-   lines(6), 'review', unit.id);
+   lines(6) + '<p>'+link('#key-'+unit.id,'Unit answers and scripts')+'</p>', 'review', unit.id);
  }
  for (const [index, item] of (book.extendedReadings || []).entries()) {
   put(item.title, '<p>'+ar(item.ar)+'</p>'+p(item.type)+p(item.text)+heading('Read and respond', 'اقرأ وأجب')+
-   numbered(item.questions.map(question => Array.isArray(question) ? question[0] : question))+p(item.task), 'extended', 'reading-'+(index+1));
+   numbered(item.questions.map(question => Array.isArray(question) ? question[0] : question))+p(item.task)+
+   '<p>'+link('#reading-key-'+(index+1),'Reading answer key')+'</p>', 'extended', 'reading-'+(index+1));
  }
  for(let start=0;start<book.conversationIndex.length;start+=4){
   const page=put('Conversation lab',
@@ -149,10 +153,10 @@ function pagesFor(book, qrs, index, visuals) {
     '<p><b>Listening answer</b> '+escape(lesson.listening.answer)+'</p>'+
     '<p><b>Reading</b> '+lesson.readingQuestions.map((item,i) => escape((i+1)+'. '+item[1])).join(' · ')+'</p>'+
     '<p><b>Guided practice</b> '+lesson.practice.map((item,i) => escape((i+1)+'. '+item[1])).join(' · ')+'</p></section>').join('')+
-    (unit.review ? '<p><b>Unit review script and answer</b> '+escape(unit.review[0]+' → '+unit.review[2])+'</p>' : ''), 'compact');
+    (unit.review ? '<p><b>Unit review script and answer</b> '+escape(unit.review[0]+' → '+unit.review[2])+'</p>' : ''), 'compact', 'key-'+unit.id);
  }
- for (const item of book.extendedReadings || []) {
-  put('Reading key · '+item.title, '<p>'+ar(item.ar)+'</p>'+answers(item.questions), 'compact');
+ for (const [index, item] of (book.extendedReadings || []).entries()) {
+  put('Reading key · '+item.title, '<p>'+ar(item.ar)+'</p>'+answers(item.questions), 'compact', 'reading-key-'+(index+1));
  }
  put('Performance check keys', heading('Reading', 'القراءة')+answers(assessment.reading_questions)+
   heading('Language', 'اللغة')+answers(assessment.language)+
@@ -164,7 +168,10 @@ function pagesFor(book, qrs, index, visuals) {
   '<section><h2>'+link('#'+unit.id,unit.title)+' <small>'+ar(unit.titleAr)+'</small></h2><ul>'+
   book.lessons.filter(lesson => lesson.unit === i+1).map(lesson => '<li>'+link('#'+lesson.id,lesson.title)+' <span>'+lesson.page+'</span></li>').join('')+
   '<li>'+link('#'+unit.id,'Unit review')+' <span>'+unit.reviewPage+'</span></li></ul></section>').join('')+
-  '</div><p>'+(book.conversationPage?link('#conversation-lab-1','Conversation lab')+' · ':'')+link('#assessment','Performance check')+' · '+link('#capstone','Independent performance')+' · '+
+  '</div><p>'+Array.from({length:Math.ceil(book.conversationIndex.length/4)}, (_,index) =>
+   link('#conversation-lab-'+(index+1),index === 0 ? 'Conversation lab' : String(index+1))).join(' · ')+
+  (book.conversationPage?' · ':'')+link('#assessment','Performance check')+' · '+link('#capstone','Independent performance')+' · '+
+  ((book.extendedReadings || []).map((_,index) => link('#reading-'+(index+1),'Extended reading '+(index+1))+' · ').join(''))+
   link('#assessment-keys','Assessment key')+' · Lesson keys start on page '+book.keysPage+'.</p>';
  return {pages, palette};
 }
@@ -198,6 +205,7 @@ h2 small{font-size:9.8pt;font-weight:normal;margin-inline-start:2mm}
 .patterns div{padding:2mm;border:.25mm solid #e0d6bc;border-top:1mm solid #bd7948;background:#fff2dc;border-radius:1mm}
 .patterns strong{display:block;color:#733919}
 .dialogue-layout{display:flex;align-items:start;gap:3mm}
+.dialogue-layout section{flex:1;min-width:0}
 .dialogue{display:grid;grid-template-columns:auto 1fr;gap:.85mm 3mm;background:#f5effa;padding:2mm 3mm;border-inline-start:1mm solid #88649d;border-radius:1.2mm;flex:1}
 .dialogue dt{font-weight:bold;color:#5a3675}
 .dialogue dd{margin:0}

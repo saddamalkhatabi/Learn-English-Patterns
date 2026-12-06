@@ -20,7 +20,7 @@ function courseBooksRoute() {
  if (location.hash === courseBooksRoot) return {id:'', part:''};
  if (!location.hash.startsWith(prefix)) return null;
  const [id, part = '', ...extra] = location.hash.slice(prefix.length).split('/');
- return {id, part, invalid: !id || extra.length > 0 || !['', 'practice', 'listen', 'talk'].includes(part)};
+ return {id, part, invalid: !id || extra.length > 0 || !['', 'practice', 'listen', 'talk', 'recall'].includes(part)};
 }
 
 function courseBooksManifest() {
@@ -49,17 +49,25 @@ function courseBooksProgress() {
  } catch { return {}; }
 }
 
-function courseBookRecord(id, field) {
+function courseBookRecord(id, field, outcome) {
  const progress = courseBooksProgress();
- progress[id] = {...progress[id], [field]: Date.now()};
- if(field==='reviewed') {
-  progress[id].reviewStep = Math.min((progress[id].reviewStep || 0)+1,courseBooksReviewDays.length);
+ const now = Date.now();
+ const prior = progress[id];
+ if (field === 'reviewed') {
+  const due = courseBookReviewDue(prior);
+  if (!due || due > now || !['independent','supported','needs-practice'].includes(outcome)) return false;
  }
+ const record = {...prior, [field]: now};
+ if (field === 'reviewed') {
+  record.reviewOutcome = outcome;
+  if (outcome === 'independent') record.reviewStep = (prior.reviewStep || 0) + 1;
+ }
+ progress[id] = record;
  try { localStorage.setItem(courseBooksProgressKey, JSON.stringify(progress)); return true; }
  catch { return false; }
 }
 function courseBookReviewDue(record) {
- const day = courseBooksReviewDays[record?.reviewStep || 0];
+ const day = courseBooksReviewDays[record?.reviewStep ?? 0];
  return day && record?.completed ? Math.max(record.completed+day*86400000,(record.reviewed || 0)+86400000) : null;
 }
 
@@ -183,6 +191,26 @@ function courseBookQuestions(title, pairs) {
  return `<h3>${title}</h3><ol lang="en" dir="ltr">${pairs.map(([question]) => '<li>'+H(question)+'</li>').join('')}</ol>
   <details><summary>${T('اظهر نموذج الإجابة','Reveal sample answers')}</summary><ol lang="en" dir="ltr">${pairs.map(([,answer]) => '<li>'+H(answer)+'</li>').join('')}</ol></details>`;
 }
+
+function courseBookRecall(lesson, due) {
+ const guidance = T('أجب شفهيًا أو في دفتر. حاول التعبير بالإنجليزية عن كل معنى في موقف مناسب، ثم قارن إجابتك بالمثال.',
+  'Answer aloud or in a notebook. Express each meaning in English in a suitable situation, then compare your answer with the example.');
+ return `<section class="panel" data-course-recall-panel><h2>${T('استرجاع من الذاكرة','Recall from memory')}</h2>
+  <p>${guidance}</p>
+  <ol>${lesson.targetPatterns.map(({meaningAr}) => `<li lang="ar" dir="rtl">${H(meaningAr)}</li>`).join('')}</ol>
+  <button type="button" class="secondary" data-course-reveal>${T('حاولت. اعرض الأمثلة.','I tried. Show examples.')}</button>
+  <div hidden data-course-recall-examples>
+   <h3 tabindex="-1">${T('أمثلة للمقارنة','Examples for comparison')}</h3>
+   <ol lang="en" dir="ltr">${lesson.targetPatterns.map(({form,example}) =>
+    `<li><strong>${H(form)}</strong>${ltr(example)}</li>`).join('')}</ol>
+   ${due && due <= Date.now() ? `<p>${T('قيّم محاولتك قبل كشف الأمثلة.','Rate your attempt before you revealed the examples.')}</p>
+   <div class="buttonrow">${[
+    ['independent','استرجعت دون مساعدة','Recalled without help'],
+    ['supported','احتجت إلى مساعدة','Needed help'],
+    ['needs-practice','أحتاج إلى تدريب','Need more practice'],
+   ].map(([outcome,ar,en]) => `<button type="button" class="secondary" data-course-review="${H(lesson.id)}" data-course-outcome="${outcome}">${T(ar,en)}</button>`).join('')}</div>` : ''}
+  </div></section>`;
+}
 function courseBookTalk(lesson) {
  const rows=lesson.shortConversations||[];
  const linkedPatterns = [...new Map(lesson.targetPatterns.flatMap(target => target.related.map(row=>[row.id,target.form]))).entries()];
@@ -244,7 +272,7 @@ function courseBooksLesson(book, lesson, all, part) {
   <a class="secondary" href="${target}/talk">${T('المحادثة','Conversation')}</a>
   ${courseBookPDFLink(book,part==='practice'?metadata.practicePage:metadata.page,`PDF · ${part==='practice'?metadata.practicePage:metadata.page}`)}
  </div>
- ${part==='talk'?courseBookTalk(lesson):part==='listen' ? `<section class="panel"><h2>${T('الاستماع','Listening')}</h2>${ltr(lesson.listening.question)}
+  ${part==='recall'?courseBookRecall(lesson,reviewDue):part==='talk'?courseBookTalk(lesson):part==='listen' ? `<section class="panel"><h2>${T('الاستماع','Listening')}</h2>${ltr(lesson.listening.question)}
   ${listening ? courseBookAudio(listening) : `<p>${T('لا يوجد تسجيل مطابق. اطلب من شريك قراءة النص قبل أن تفتحه.','No matching recording yet. Ask a partner to read the script before opening it.')}</p>`}
   <details><summary>${T('النص والإجابة','Transcript and answer')}</summary>${ltr(lesson.listening.script)}${ltr(lesson.listening.answer)}</details>
   ${lesson.dialogueBridge ? `<h3>${T('استماع إضافي من الموقع','Additional platform listening')}</h3>
@@ -257,6 +285,7 @@ function courseBooksLesson(book, lesson, all, part) {
   ${Object.entries({recall:['الاسترجاع','Recall'],fluency:['الطلاقة','Fluency'],group:['نشاط جماعي','Group task'],transfer:['التطبيق في موقف جديد','Transfer to a new situation']}).map(([key,label])=>
    `<h3>${T(...label)}</h3><p>${H(T(lesson.activities[key][1],lesson.activities[key][0]))}</p>`).join('')}
   <p>${T('استرجع بعد يوم ثم بعد 3 و7 و14 يومًا.','Recall after 1, 3, 7 and 14 days.')}</p>
+  <p><a href="${target}/recall">${reviewDue && reviewDue<=Date.now() ? T('ابدأ المراجعة المستحقة','Start the due review') : T('جرّب الاسترجاع دون النموذج','Try recall without the model')}</a></p>
   ${lesson.recycle.length ? `<p>${T('دروس سابقة للمراجعة','Earlier lessons to review')} · ${lesson.recycle.map(id=>courseBookLink(id,id)).join(' · ')}</p>` : ''}
   ${lesson.coachHref ? `<p><a href="${H(lesson.coachHref)}">${T('تدرّب على الأنماط المرتبطة مع المدرب','Practise linked patterns with the coach')}</a></p>` : ''}
   </section>` : `<section class="panel"><h2>${T('الأنماط المستهدفة','Target patterns')}</h2>
@@ -269,6 +298,7 @@ function courseBooksLesson(book, lesson, all, part) {
    ${pattern.related.map(row=>'<a href="'+H(row.href)+'">'+T('درس النمط التفاعلي','Interactive pattern lesson')+'</a>').join(' ')}</li>`;
   }).join('')}</ul>
   ${lesson.grammar_en ? `<h3>${T('القاعدة والمقارنة','Grammar and contrast')}</h3>${ltr(lesson.grammar_en)}<p lang="ar" dir="rtl">${H(lesson.grammar_ar)}</p>${ltr(lesson.contrast)}` : ''}
+  ${lesson.learningNoteAr ? `<p lang="ar" dir="rtl">${H(lesson.learningNoteAr)}</p>` : ''}
   ${lesson.grammar.length ? `<ul>${lesson.grammar.map(row=>`<li><a href="${H(row.href)}">${H(row.title)}</a></li>`).join('')}</ul>
   <p>${T(`أُجيب عن تدريبي ${grammarProgress} من ${lesson.grammar.length} في مكتبة القواعد`,
   `Both grammar questions answered correctly for ${grammarProgress} of ${lesson.grammar.length} linked rules`)}</p>` : ''}
@@ -283,8 +313,6 @@ function courseBooksLesson(book, lesson, all, part) {
   ${all[index+1] ? courseBookLink(all[index+1].id,T('التالي','Next lesson')) : ''}
   <button type="button" class="secondary" data-course-complete="${H(lesson.id)}" ${progress[lesson.id]?.completed ? 'disabled' : ''}>
   ${progress[lesson.id]?.completed ? T('أُكمل بالتقييم الذاتي','Self-reported complete') : T('سجّل إكمال الدرس ذاتيًا','Mark lesson complete')}</button>
-  ${part==='practice' && reviewDue && reviewDue<=Date.now() ?
-   `<button type="button" class="secondary" data-course-review="${H(lesson.id)}">${T('سجّل جلسة الاسترجاع','Record recall session')}</button>` : ''}
  </div><p role="status" data-course-status>${T('تحقّق من الأداء في موقف جديد لقياس الإتقان.','Check performance in a new situation to assess mastery.')}</p>`;
 }
 
@@ -357,9 +385,19 @@ document.addEventListener('click',event=>{
  if (!button) return;
  if (button.hasAttribute('data-course-offline') || button.hasAttribute('data-course-remove')) manageCourseBookOffline(button);
  if (button.hasAttribute('data-course-retry')) paintCourseBooks($('#course-books-host'),courseBooksRoute() || {});
- if (button.hasAttribute('data-course-review') && courseBookRecord(button.dataset.courseReview,'reviewed')) {
-  button.textContent = T('سُجِّلت المراجعة','Review recorded');
-  button.disabled = true;
+ if (button.hasAttribute('data-course-reveal')) {
+  const examples = button.closest('[data-course-recall-panel]').querySelector('[data-course-recall-examples]');
+  examples.hidden = false;
+  button.hidden = true;
+  examples.querySelector('h3').focus();
+ }
+ if (button.hasAttribute('data-course-review')) {
+  const panel = button.closest('[data-course-recall-examples]');
+  if (!panel || panel.hidden) return;
+  const saved = courseBookRecord(button.dataset.courseReview,'reviewed',button.dataset.courseOutcome);
+  document.querySelector('[data-course-status]').textContent = saved ? T('سُجِّلت المراجعة','Review recorded') :
+   T('تعذّر تسجيل المراجعة. تحقّق من موعدها أو من التخزين على الجهاز.','Could not record the review. Check its due date or device storage.');
+  if (saved) panel.querySelectorAll('[data-course-review]').forEach(choice => { choice.disabled = true; });
  }
  if (button.hasAttribute('data-course-complete')) {
   if (courseBookRecord(button.dataset.courseComplete,'completed')) {

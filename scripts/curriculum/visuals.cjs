@@ -29,12 +29,15 @@ async function bookVisuals(book,index){
   const sentence=matches.find(row=>row.image.crop&&fs.existsSync('public/'+row.image.atlas));
   if(sentence){
    const image=sentence.image;
-   lessons.set(lesson.id,{src:await jpeg(image.atlas,image.crop,235,173),caption:sentence.en,ar:sentence.ar});
+   const dialogueMatch = lesson.dialogue.some(([,line]) => line === sentence.en);
+   lessons.set(lesson.id,{src:await jpeg(image.atlas,image.crop,235,173),caption:sentence.en,ar:sentence.ar,
+    context:dialogueMatch ? 'dialogue' : 'additional'});
    continue;
   }
   const bridge=lesson.dialogueBridge&&scenes[lesson.dialogueBridge.id]?.cover;
   if(bridge&&fs.existsSync('public/'+bridge.path)){
-   lessons.set(lesson.id,{src:await jpeg(bridge.path,null,235,173),caption:lesson.dialogueBridge.en,ar:lesson.dialogueBridge.ar});
+   lessons.set(lesson.id,{src:await jpeg(bridge.path,null,235,173),caption:lesson.dialogueBridge.en,
+    ar:lesson.dialogueBridge.ar,context:'additional'});
   }
  }
  return {cover,lessons};

@@ -16,8 +16,12 @@ def qr_rows(urls):
 
 def pdf_report(path):
     reader = PdfReader(path)
+    anchors = {}
+    for name, destination in reader.named_destinations.items():
+        page_index = reader.get_destination_page_number(destination)
+        anchors.setdefault(page_index, []).append(name.removeprefix("/"))
     result = []
-    for page in reader.pages:
+    for index, page in enumerate(reader.pages):
         links = []
         for ref in page.get("/Annots", []):
             annot = ref.get_object()
@@ -26,7 +30,7 @@ def pdf_report(path):
                 links.append(str(action["/URI"]))
         text = page.extract_text()
         result.append({"chars": len(text.strip()), "arabic": any("\u0600" <= c <= "\u06ff" for c in text),
-                       "replacement": text.count("\ufffd"), "uris": links})
+                       "replacement": text.count("\ufffd"), "uris": links, "anchors": anchors.get(index, [])})
     return result
 
 

@@ -35,6 +35,7 @@ async function build() {
  const urls = chosen.flatMap(book => book.lessons.flatMap(lesson => stages.map(stage => route(lesson.id, stage))));
  const qrs = new Map(JSON.parse(run(python, [pdfTools, 'qr'], {input: JSON.stringify(urls)})).map((row, index) => [urls[index], row]));
  const manifest = {schema: 1, edition: series.edition, editionDate: series.editionDate, review: series.status, books: []};
+ const notebookBooks = [];
  const progression = [];
  for (const book of chosen) {
   console.log('Rendering ' + book.id);
@@ -53,6 +54,12 @@ async function build() {
     prefix + series.editionDate.replace(/-/g, '') + '000000' + suffix);
   fs.writeFileSync(pdf, Buffer.from(printed, 'latin1'));
   const pageReport = JSON.parse(run(python, [pdfTools, 'inspect', pdf]))[pdf];
+  const anchorPages = new Map(pageReport.flatMap((page, index) => page.anchors.map(id => [id, index + 1])));
+  const pageOf = (id, expected) => {
+   const actual = anchorPages.get(id);
+   if (!actual || (expected !== undefined && expected !== actual)) throw Error(`Invalid PDF destination ${book.id}/${id}`);
+   return actual;
+  };
   const actualLinks = new Set(pageReport.flatMap(row => row.uris));
   const expectedLinks = book.lessons.flatMap(lesson => stages.map(stage => route(lesson.id, stage)));
   if (pageReport.length !== pageCount || pageReport.some(page => !page.chars || page.replacement > 0) ||
@@ -73,9 +80,9 @@ async function build() {
    id:book.id, capstone:book.capstone, conversationIndex:book.conversationIndex.map(({form,patternId,dialogues})=>({
     form,patternId,dialogues:dialogues.map(({id,tier,href,practiceHref})=>({id,tier,href,practiceHref}))
    })),
-   lessons:book.lessons.map(({id,title,titleAr,outcomeAr,vocab,targetPatterns,grammar_en,grammar_ar,contrast,grammar,
+   lessons:book.lessons.map(({id,title,titleAr,outcomeAr,vocab,targetPatterns,grammar_en,grammar_ar,learningNoteAr,contrast,grammar,
     dialogue,dialogueEvidence,dialogueBridge,shortConversations,reading,readingQuestions,listening,practice,pair,write,sound,activities,recycle,media,coachHref}) => ({
-    id,title,titleAr,outcomeAr,vocab,targetPatterns,grammar_en,grammar_ar,contrast,grammar,dialogue,dialogueEvidence,dialogueBridge,
+    id,title,titleAr,outcomeAr,vocab,targetPatterns,grammar_en,grammar_ar,learningNoteAr,contrast,grammar,dialogue,dialogueEvidence,dialogueBridge,
     reading,readingQuestions,listening,practice,pair,write,sound,activities,recycle,coachHref,shortConversations,
     media:media.filter(row=>row.role==='model'||row.role==='listening')
    }))
@@ -102,6 +109,26 @@ async function build() {
   manifest.books.push({id:book.id, level:book.level, title:book.title, titleAr:book.titleAr, pages:pageCount, units,
    edition:series.edition, bytes:bytes.length, sha256, cover:'course-books/'+coverName, pdf:'course-books/'+pdfName,
    data:'course-books/'+detailName, keysPage:book.keysPage, conversationPage:book.conversationPage||null});
+  notebookBooks.push({
+   id:book.id, level:book.level, title:book.title, titleAr:book.titleAr, pdf:`public/course-books/${pdfName}`, sha256,
+   pages:pageReport.length, bytes:bytes.length,
+   units:book.units.map((unit,index) => ({
+    id:unit.id, title:unit.title, titleAr:unit.titleAr, outcome:unit.outcome,
+    reviewPage:pageOf(unit.id, unit.reviewPage), keysPage:pageOf('key-'+unit.id),
+    lessons:book.lessons.filter(lesson => lesson.unit === index+1).map(lesson => ({
+     id:lesson.id, title:lesson.title, titleAr:lesson.titleAr,
+     startPage:pageOf(lesson.id, lesson.page), endPage:pageOf(lesson.id+'-practice', lesson.practicePage),
+     outcomeAr:lesson.outcomeAr, skills:lesson.scaleCandidates, prerequisites:lesson.prerequisites,
+     reviewLessons:lesson.recycle, patterns:lesson.targetPatterns.map(({id,form,meaningAr,example}) => ({id,form,meaningAr,example})),
+     grammar:lesson.grammar, vocabulary:lesson.vocab.map(([en]) => en),
+    })),
+   })),
+   assessmentPage:pageOf('assessment'), capstonePage:pageOf('capstone'), assessmentKeysPage:pageOf('assessment-keys'),
+   conversationLabPages:[...anchorPages].filter(([id]) => /^conversation-lab-\d+$/.test(id)).map(([, page]) => page),
+   extendedReadings:(book.extendedReadings || []).map(({title,ar}, index) => ({
+    title,titleAr:ar,page:pageOf('reading-'+(index+1)),keysPage:pageOf('reading-key-'+(index+1)),
+   })),
+  });
   fs.copyFileSync(pdf, path.join(scratch, pdfName));
   fs.writeFileSync(path.join(scratch, coverName), coverSvg);
   fs.writeFileSync(path.join(scratch, detailName), detailBody);
@@ -122,6 +149,21 @@ async function build() {
   writeJson(path.join(docs,'progression.json'), progression);
   writeJson(path.join(docs,'corpus-coverage.json'), corpus);
   writeJson(path.join(docs,'target-forms.json'), patterns);
+  const cleanSources = !run('git',['status','--porcelain','--','content/curriculum','scripts/curriculum','public/source.json',
+   'public/source-corpus.json','public/pattern-catalog.json','public/grammar-study.json','public/pattern-conversations.json',
+   'public/dialogues.json','public/dialogue-audio.json','public/conversation-scenes.json','public/pilot.json',
+   'public/expansion-media.json','public/supplement.json','public/share-model.js','public/assets'],{cwd:top}).trim();
+  const sourceCommit = cleanSources ? run('git',['rev-parse','HEAD'],{cwd:top}).trim() : null;
+  const notebookIndex = path.join(docs,'notebooklm-index.json');
+  const provenance = {schema:1,edition:series.edition,editionDate:series.editionDate,review:series.status,sourceCommit};
+  writeJson(notebookIndex,{...provenance,pageNumbering:'1-based physical PDF pages',books:notebookBooks});
+  writeJson(path.join(docs,'release-manifest.json'),{
+   ...provenance, bookCount:notebookBooks.length, lessonCount:progression.length,
+   unitCount:notebookBooks.reduce((count,book) => count+book.units.length,0),
+   pageCount:notebookBooks.reduce((count,book) => count+book.pages,0),
+   files:notebookBooks.map(({id,pdf,pages,bytes,sha256}) => ({bookId:id,path:pdf,pages,bytes,sha256})),
+   notebookIndex:{path:'docs/curriculum/notebooklm-index.json',sha256:hash(fs.readFileSync(notebookIndex))},
+  });
  }
  console.log(JSON.stringify({sample, books:manifest.books.map(({id,pages,bytes})=>({id,pages,bytes}))}));
 }

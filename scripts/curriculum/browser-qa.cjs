@@ -226,7 +226,36 @@ async function main() {
   await waitForPage(lesson+'/practice','#course-books-host details');
   await click('[data-course-complete]');
   assert.ok(await evaluate('JSON.parse(localStorage.getItem("patterns-course-books-progress-v1"))["A1-01"].completed'));
-  await evaluate('history.back()');
+  const recall = lesson+'/recall';
+  await evaluate(`{
+   const progress = JSON.parse(localStorage.getItem('patterns-course-books-progress-v1'));
+   progress['A1-01'].completed = Date.now()-86400000;
+   localStorage.setItem('patterns-course-books-progress-v1',JSON.stringify(progress));
+  }`);
+  await click(`a[href="${recall}"]`);
+  await waitForPage(recall,'[data-course-reveal]');
+  assert.equal(await evaluate('$("[data-course-recall-examples]").hidden'),true);
+  await click('[data-course-reveal]');
+  await click('[data-course-outcome="supported"]');
+  const reviewRecord = 'JSON.parse(localStorage.getItem("patterns-course-books-progress-v1"))["A1-01"]';
+  assert.equal(await evaluate(`${reviewRecord}.reviewOutcome`),'supported');
+  assert.equal(await evaluate(`${reviewRecord}.reviewStep ?? 0`),0);
+  assert.equal(await evaluate('courseBookRecord("A1-01","reviewed","independent")'),false);
+  await call('Page.reload');
+  await waitForPage(recall,'[data-course-reveal]');
+  assert.equal(await evaluate(`${reviewRecord}.reviewOutcome`),'supported');
+  assert.equal(await evaluate('document.querySelectorAll("[data-course-review]").length'),0);
+  await evaluate(`{
+   const progress = JSON.parse(localStorage.getItem('patterns-course-books-progress-v1'));
+   progress['A1-01'].reviewed = Date.now()-86400000;
+   localStorage.setItem('patterns-course-books-progress-v1',JSON.stringify(progress));
+  }`);
+  await call('Page.reload');
+  await waitForPage(recall,'[data-course-reveal]');
+  await click('[data-course-reveal]');
+  await click('[data-course-outcome="independent"]');
+  assert.equal(await evaluate(`${reviewRecord}.reviewStep`),1);
+  await switchTo(lesson);
   await waitForPage(lesson,'.course-book-patterns');
   await click('a[href*="target=be"][href*="section=grammar"]');
   await ready('dialog.advanced-dialog [data-course-rule-links] a[href="./#advanced/books/A1-01"]');
