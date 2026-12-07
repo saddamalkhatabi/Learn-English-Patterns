@@ -33,13 +33,16 @@ function referenceRule(s){
    T('أمثلة ومفردات','Examples and vocabulary')}</summary>
   ${guide.form?EP.pair(guide.rule_ar,guide.rule_en):''}<div class="reference-study-content"></div></details>`;
 }
-const legacyReferenceStrategy=EP.prefs.referenceGuided?'study':'basic';
 const referenceDefaults={query:'',grammar:'',domain:'',purpose:'',level:'',sort:'source',view:'cards',size:24,section:'sentences',patternScope:'',patternLevel:'',
- sentenceStrategy:legacyReferenceStrategy,patternStrategy:legacyReferenceStrategy};
+ sentenceStrategy:'direct',patternStrategy:'direct',directExamples:false};
 let epReference={...referenceDefaults};
 try{
  const saved=JSON.parse(localStorage.getItem('patterns-reference-view')||'{}');
  for(const key of Object.keys(referenceDefaults))if(Object.hasOwn(saved,key))epReference[key]=saved[key];
+ if(!Object.hasOwn(saved,'directExamples')){
+  for(const key of ['sentenceStrategy','patternStrategy'])if(epReference[key]==='basic')epReference[key]='direct';
+ }
+ epReference.directExamples=epReference.directExamples===true;
 }catch{}
 function saveReferenceView(){if(document.body.dataset.sharedPlan==='reference-plan')return;try{localStorage.setItem('patterns-reference-view',JSON.stringify(epReference))}catch{}}
 function epReferenceSet(key,value,paint=true){epReference[key]=key==='size'?Number(value):value;referencePage=0;saveReferenceView();if(paint)renderReferenceRows()}
@@ -51,6 +54,9 @@ function epReferenceReset(){
 }
 let referenceIndicatorStudy,referenceIndicatorsLoading=false;
 const referenceStrategyOptions={
+ direct:{icon:'▷',title:['الجملة الأساسية أولًا','Main sentence first'],
+  help:['استمع إلى الجمل المرجعية بالترتيب المعروض. يمكنك سماع أمثلة النمط المطابق بعد كل جملة مرتبطة.','Hear the reference sentences in the displayed order. You can hear examples of the matching pattern after each linked sentence.'],
+  patternHelp:['استمع إلى أول جملة من كل نمط بالترتيب المعروض. يمكنك إضافة بقية أمثلة كل نمط.','Hear the first sentence of each pattern in the displayed order. You can add the rest of each pattern’s examples.']},
  basic:{icon:'▶',title:['جمل الأنماط الأساسية بالتتابع','Core pattern sentences in sequence'],
   help:['استمع إلى جمل الأنماط الأساسية وأمثلتها بالتتابع. عند تصفية الجمل المرجعية، يشغّل المسار الأنماط المرتبطة بالنتائج.',
    'Hear the core pattern sentences and their examples in sequence. When you filter reference sentences, the playlist uses the core patterns linked to those results.'],
@@ -63,10 +69,10 @@ const referenceStrategyOptions={
   help:['ابدأ بالجملة، ثم استمع إلى شرح البناء وأمثلة متنوعة ومفردات في سياقها. اختر هذه الطريقة لتفهم النمط وتستخدمه في جمل جديدة.',
    'Hear the sentence, its structure explained, varied examples and vocabulary in context. Choose this to understand the pattern and use it in new sentences.']}
 };
-const referenceStrategyKeys=['basic','purpose','study'];
+const referenceStrategyKeys=Object.keys(referenceStrategyOptions);
 function referenceStrategy(patternMode){
  const key=epReference[patternMode?'patternStrategy':'sentenceStrategy'];
- return referenceStrategyKeys.includes(key)?key:'basic';
+ return referenceStrategyKeys.includes(key)?key:'direct';
 }
 function referenceStrategyControls(){
  return `<section class="reference-strategies panel" aria-labelledby="reference-strategy-title">
@@ -81,8 +87,15 @@ function referenceStrategyControls(){
    }).join('')}
   </div>
   <p id="reference-strategy-help" role="status"></p>
+  <div id="reference-direct-options" hidden>
+   <label class="reference-direct-check"><input type="checkbox" aria-describedby="reference-direct-status"
+    ${epReference.directExamples?'checked':''} onchange="setReferenceDirectExamples(this.checked)">
+    ${T('شغّل أمثلة الأنماط الـ180 بعد الجملة الأساسية','Play examples from the 180 patterns after the main sentence')}</label>
+   <p id="reference-direct-status" role="status"></p>
+  </div>
   <details class="reference-purpose-help"><summary>${T('شرح طرق الاستماع بأمثلة','Explain the listening strategies with examples')}</summary>
    <ul>
+    <li>${T('الجملة الأساسية أولًا تشغّل الجملة مباشرة. مع تفعيل الأمثلة، تتبعها جمل النمط المطابق.','Main sentence first plays the sentence immediately. With examples enabled, sentences from the matching pattern follow.')} <bdi lang="en">This is my house. → This is my book.</bdi></li>
     <li>${T('جمل الأنماط الأساسية بالتتابع يشغّل الأمثلة مباشرة للمراجعة.','Core pattern sentences in sequence plays the examples directly for review.')} <bdi lang="en">This is my house. This is my book.</bdi></li>
     <li>${T('الغرض ثم الجملة يقدّم الموقف في سؤال أو توجيه، ثم تسمع المثال.','Purpose then sentence gives you a question or a situation, followed by the example.')} <bdi lang="en">Whose home are you pointing out? This is my house.</bdi></li>
     <li>${T('الشرح مع الأمثلة يوضّح القاعدة ويعرض استخدامات إضافية ومفردات.','Explanation with examples teaches the rule, additional uses and vocabulary.')} <bdi lang="en">Use this for something nearby. This is my house. This is my book.</bdi></li>
@@ -109,27 +122,36 @@ function refreshReferenceResume(){
  const resume=$('#reference-resume-results');
  if(!resume)return;
  const patterns=epReference.section==='patterns',key=referenceStrategy(patterns);
- resume.hidden=!referenceListeningCheckpoint(key,patterns);
- resume.textContent=key==='purpose'?T('استكمل الغرض ثم الجملة','Resume purpose then sentence'):
+ const includeExamples=key==='direct'&&epReference.directExamples;
+ resume.hidden=(includeExamples&&referenceDirectExamplesStatus(patterns)!=='ready')||!referenceListeningCheckpoint(key,patterns,includeExamples);
+ resume.textContent=key==='direct'?T('استكمل الجمل الأساسية','Resume main sentences'):
+  key==='purpose'?T('استكمل الغرض ثم الجملة','Resume purpose then sentence'):
   key==='study'?T('استكمل الشرح مع أمثلة إضافية','Resume explanation with additional examples'):
    T('استكمل جمل الأنماط الأساسية','Resume core pattern sentences');
 }
 function resumeReferenceStrategy(){
  const patterns=epReference.section==='patterns',strategy=referenceStrategy(patterns);
- const checkpoint=referenceListeningCheckpoint(strategy,patterns);
- if(checkpoint)openReferenceGuided(checkpoint.ids,{strategy,checkpoint});
+ const includeExamples=strategy==='direct'&&epReference.directExamples;
+ if(includeExamples&&referenceDirectExamplesStatus(patterns)!=='ready')return;
+ const checkpoint=referenceListeningCheckpoint(strategy,patterns,includeExamples);
+ if(checkpoint)openReferenceGuided(checkpoint.ids,{strategy,checkpoint,includeExamples});
 }
 function paintReferenceStrategy(all,patternMode){
  const key=referenceStrategy(patternMode), option=referenceStrategyOptions[key];
  document.querySelectorAll('[data-reference-strategy]').forEach(button=>
   button.setAttribute('aria-pressed',String(button.dataset.referenceStrategy===key)));
  $('#reference-strategy-help').textContent=T(...(patternMode&&option.patternHelp||option.help));
+ $('#reference-direct-options').hidden=key!=='direct';
+ const status=key==='direct'&&epReference.directExamples?referenceDirectExamplesStatus(patternMode):'';
+ $('#reference-direct-status').textContent=status==='loading'?T('جارٍ تجهيز أمثلة الأنماط…','Loading pattern examples…'):
+  status==='failed'?T('تعذّر تحميل الأمثلة. ألغِ تفعيل الخيار ثم فعّله للمحاولة مجددًا.','Could not load examples. Turn the option off and on to retry.'):'';
  const play=$('#reference-play-results');
- play.textContent=key==='purpose'?T('▷ ابدأ بالغرض ثم الجملة','▷ Start with purpose then sentence'):
+ play.textContent=key==='direct'?T('▷ شغّل الجمل الأساسية','▷ Play main sentences'):
+  key==='purpose'?T('▷ ابدأ بالغرض ثم الجملة','▷ Start with purpose then sentence'):
   key==='study'?T('▷ ابدأ الشرح مع أمثلة إضافية','▷ Start explanation with additional examples'):
    T('▷ شغّل جمل الأنماط الأساسية','▷ Play core pattern sentences');
  const basic=key==='basic'?referenceBasicPatterns(all,patternMode):null;
- play.disabled=!(basic||all).length;
+ play.disabled=status==='loading'||status==='failed'||!(basic||all).length;
  refreshReferenceResume();
  referenceResultSummary(all,patternMode,basic);
 }
@@ -137,12 +159,34 @@ function selectReferenceStrategy(button){
  const patterns=epReference.section==='patterns';
  epReference[patterns?'patternStrategy':'sentenceStrategy']=button.dataset.referenceStrategy;
  saveReferenceView();
- paintReferenceStrategy(patterns?referencePatterns():referenceRows(),patterns);
+ renderReferenceRows();
+}
+function setReferenceDirectExamples(enabled){
+ referenceDirectLinksFailed=false;
+ epReference.directExamples=enabled;
+ saveReferenceView();
+ renderReferenceRows();
+}
+function referenceDirectBadge(count){
+ return count?`<span class="reference-foundation reference-direct-badge">${T('جملة أساسية مرتبطة بنمط · تليها أمثلة','Linked main sentence · Examples follow')} · ${count}</span>`:'';
+}
+function referenceVisibleDirectBadge(base,pattern){
+ const patternMode=Boolean(pattern);
+ if(referenceStrategy(patternMode)!=='direct'||!epReference.directExamples||referenceDirectExamplesStatus(patternMode)!=='ready')return '';
+ return referenceDirectBadge(referenceDirectFollowups(base,pattern||referenceDirectLinks?.get(base.id)).length);
 }
 function startReferenceStrategy(){
  const patterns=epReference.section==='patterns', key=referenceStrategy(patterns);
  if(key==='purpose')return playReferencePurposes();
  const all=patterns?referencePatterns():referenceRows();
+ if(key==='direct'){
+  const includeExamples=epReference.directExamples;
+  if(includeExamples&&referenceDirectExamplesStatus(patterns)!=='ready')return;
+  const ids=patterns?all.filter(pattern=>referencePlayer.ready(referenceCourseExamples(pattern)[0])).map(referencePatternId):
+   all.filter(row=>referencePlayer.ready(row)).map(row=>row.id);
+  if(ids.length)openReferenceGuided(ids,{strategy:key,includeExamples});
+  return;
+ }
  const ids=key==='basic'?referenceBasicPatterns(all,patterns).map(referencePatternId):
   patterns?all.map(referencePatternId):all.map(row=>row.id);
  if(ids.length)openReferenceGuided(ids,{strategy:key});
@@ -178,6 +222,13 @@ function referenceResultSummary(all,patternMode,basic){
   const scenes=playable.filter(row=>['assistant-reviewed','visually_reviewed','imported-unreviewed'].includes(row.image?.status)).length;
   counts.push([basic.length,T('نمطًا للاستماع','patterns to listen to')],[playable.length,T('جملة من الأنماط الأساسية','core pattern sentences')],
    [recordings,T('تسجيلًا للجمل','sentence recordings')],[scenes,T('مشهدًا','scenes')]);
+ }else if(strategy==='direct'){
+  if(epReference.directExamples&&referenceDirectExamplesStatus(patternMode)==='ready'){
+   const examples=all.reduce((total,row)=>total+(patternMode?
+    referenceDirectFollowups(referenceCourseExamples(row)[0],row).length:
+    referenceDirectFollowups(row,referenceDirectLinks?.get(row.id)).length),0);
+   counts.push([examples,T('مثالًا يتبع الجمل الأساسية','examples after the main sentences')]);
+  }
  }else if(strategy==='purpose'){
   const lessons=(patternMode?all.map(referencePatternId):rows.map(row=>row.id)).map(referenceGuidedLesson).filter(Boolean);
   const totals=new Map();
@@ -339,18 +390,25 @@ function referenceCard(s){
   ${['assistant-reviewed','imported-unreviewed'].includes(s.image.status)?`<div class="reference-photo">${pilotScene({...s,context:s.ar})}</div>`:
    `<span class="pending-scene">${T('الصورة بانتظار المراجعة','Scene awaiting review')}</span>`}
   <div class="reference-card-content">
-   <div class="reference-card-meta"><span>${String(s.ordinal).padStart(4,'0')}</span><span>${s.level}</span></div>
+   <div class="reference-card-meta"><span>${String(s.ordinal).padStart(4,'0')}</span><span>${s.level}</span>${referenceVisibleDirectBadge(s)}</div>
    <h2 lang="en" dir="ltr">${referenceWords(s)}</h2>
    ${referenceAnnotations(s)}${referenceRule(s)}<div id="practice-${s.id}"></div>
   </div>
   <div class="reference-card-actions buttonrow">
-   <button class="secondary" onclick="playReference('${s.id}','male')">▷ Adam</button>
-   <button class="secondary" onclick="playReference('${s.id}','female')">▷ Bella</button>
+   <button class="secondary" onclick="playReferenceCard('${s.id}','male')">▷ Adam</button>
+   <button class="secondary" onclick="playReferenceCard('${s.id}','female')">▷ Bella</button>
    <button class="secondary" type="button" onclick="openReferenceGuided(['${H(s.id)}'])">${T('شرح مع أمثلة إضافية','Explanation with additional examples')}</button>
    <button class="secondary" type="button" onclick="playReferencePurposes('${H(s.id)}')">${T('الغرض ثم الجملة','Purpose then sentence')}</button>
    <button class="secondary" type="button" data-share="service" data-share-id="references" data-share-action="sentence" data-share-item="${H(s.id)}">${T('شارك الجملة','Share sentence')}</button>
    <button class="textlink" onclick="practiceReference('${s.id}')">${T('تدرّب','Practise')} ←</button>
   </div></article>`;
+}
+function playReferenceCard(id,voice){
+ if(referenceStrategy(false)==='direct'&&epReference.directExamples&&referenceDirectExamplesStatus(false)==='ready'){
+  const ids=referenceRows().filter(row=>referencePlayer.ready(row)).map(row=>row.id);
+  const index=ids.indexOf(id);
+  openReferenceGuided(index>=0?ids.slice(index):[id],{strategy:'direct',includeExamples:true,voice});
+ }else playReference(id,voice);
 }
 setReferenceDomain=function(id){epReferenceSet('domain',id,false);render()};
 function paintReferenceWordCue(player,bar){

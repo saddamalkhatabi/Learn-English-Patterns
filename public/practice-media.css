@@ -444,6 +444,28 @@ html body .idea-picture-frame>.scene-frame>.scene-photo{width:100%!important;max
  margin: .65rem 0;
 }
 
+.reference-direct-check {
+ display: flex;
+ align-items: center;
+ gap: .5rem;
+ width: fit-content;
+ max-width: 100%;
+ margin-block: .65rem;
+}
+
+#reference-direct-status:empty {
+ display: none;
+}
+
+.reference-direct-badge {
+ display: inline-block;
+}
+
+.reference-card .reference-card-meta {
+ flex-wrap: wrap;
+ gap: .25rem .5rem;
+}
+
 .reference-strategies .buttonrow {
  margin-block-end: 0;
 }

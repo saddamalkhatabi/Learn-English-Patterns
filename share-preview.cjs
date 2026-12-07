@@ -37,7 +37,8 @@ function details(descriptor){
  if(kind==='reference-plan'){
   const area=plan.section==='patterns'?'الأنماط':'الجمل';
   const strategy=plan.section==='patterns'?plan.patternStrategy:plan.sentenceStrategy;
-  const method={basic:'استماع متتابع',study:'شرح مع أمثلة إضافية',purpose:'الغرض ثم الجملة'}[strategy];
+  const method={direct:plan.directExamples?'الجملة الأساسية أولًا مع أمثلة النمط':'الجملة الأساسية أولًا',
+   basic:'استماع متتابع',study:'شرح مع أمثلة إضافية',purpose:'الغرض ثم الجملة'}[strategy];
   return ['خطة مشتركة · الألف جملة (نمط)',`تدرّب على ${area} باستراتيجية «${method}» وإعدادات البحث والعرض المشتركة.`,'references'];
  }
  return target==='advanced'&&model.advancedTabs[section]||model.sections[target];

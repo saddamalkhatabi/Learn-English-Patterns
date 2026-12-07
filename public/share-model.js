@@ -130,7 +130,7 @@ function coachPlan(source){
  };
 }
 function referencePlan(source){
- const strategy=value=>list(value,['basic','study','purpose'],'basic');
+ const strategy=value=>list(value,['direct','basic','study','purpose'],'direct');
  return {version:1,
   query:typeof source.query==='string'?source.query.trim().slice(0,180):'',
   section:list(source.section,['sentences','patterns'],'sentences'),grammar:key(source.grammar),domain:key(source.domain),
@@ -138,6 +138,7 @@ function referencePlan(source){
   patternLevel:level(source.patternLevel),sort:list(source.sort,['source','az','level','grammar'],'source'),
   view:list(source.view,['cards','rows','compact'],'cards'),size:list(source.size,[12,24,48,100],24),
   sentenceStrategy:strategy(source.sentenceStrategy),patternStrategy:strategy(source.patternStrategy),
+  directExamples:flag(source.directExamples,false),
   voice:list(source.voice,['male','female'],'male'),guideVoice:list(source.guideVoice,['pattern','stage','male','female'],'pattern'),
   rate:speed(source.rate),auto:flag(source.auto,true),imageMode:imageMode(source.imageMode),
   purposeSteps:Object.fromEntries(purposeSteps.map(step=>[step,flag(source.purposeSteps?.[step],step==='example-purpose')]))

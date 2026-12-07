@@ -62,6 +62,43 @@ test('guided listening stores separate positions and the core sequence plays onl
  assert.equal(reopened.referenceListeningCheckpoint('purpose',false).index,1);
 });
 
+test('direct listening keeps reference order and inserts only the matching course examples when enabled',()=>{
+ const guide=vm.createContext({
+  EPReferenceStudyAudio:require('../public/reference-study-audio.js'),
+  EPVocabulary:require('../public/vocabulary-core.js'),
+  referenceStudySentenceTrack:(row,voice)=>({text:row.en,recording:row.recordings[voice]}),
+  referencePlayer:{rows:new Map(corpus.map(row=>[row.id,row])),
+   ready:row=>['male','female'].every(voice=>row?.recordings?.[voice]?.path)},
+  englishDisplay:text=>text,
+  PILOT:{sentences:course.flatMap(part=>part.sentences)},
+  COURSE_CATALOG:require('../public/pattern-catalog.json'),
+  trainingAudioReady:{then(){}},pilotReady:{then(){}},
+  window:{addEventListener(){}},stopSpeech(){},corpus,study
+ });
+ vm.runInContext(fs.readFileSync(require.resolve('../public/reference-guided.js'),'utf8'),guide);
+ vm.runInContext('referenceDirectLinks=buildReferenceDirectLinks(corpus,COURSE_CATALOG.patterns,study)',guide);
+ const ids=['ref-0001','ref-0002','ref-0007'];
+ const tracks=(id,enabled)=>Array.from(guide.referenceGuidedTrackList({
+  lesson:guide.referenceDirectLesson(id,enabled),voice:'male',full:false
+ },6));
+ assert.deepEqual(ids.flatMap(id=>tracks(id,false).map(track=>track.row.id)),ids);
+ const first=tracks(ids[0],true),second=tracks(ids[1],true);
+ assert.deepEqual(first.map(track=>track.row.id),['ref-0001',...course[0].sentences.filter(row=>row.pattern_id===5).slice(1).map(row=>row.id)]);
+ assert.equal(second[0].row.id,'ref-0002');
+ assert(second.slice(1).every(track=>track.row.pattern_id===105));
+ assert.deepEqual(tracks(ids[2],true).map(track=>track.row.id),[ids[2]]);
+ assert([...first,...second].every(track=>track.kind==='sentence'&&track.recording.path));
+ assert.deepEqual(tracks(5,false).map(track=>track.row.id),['this-01']);
+ assert.equal(tracks(5,true).length,12);
+ assert.notEqual(guide.referenceListeningSlot('direct',false),guide.referenceListeningSlot('direct',false,true));
+ assert.notEqual(guide.referenceListeningSlot('direct',true,true),guide.referenceListeningSlot('direct',false,true));
+ const share=require('../public/share-model.js');
+ const plan=share.normalize('reference-plan',{plan:{version:1,directExamples:true}}).plan;
+ assert.equal(plan.sentenceStrategy,'direct');
+ assert.equal(plan.patternStrategy,'direct');
+ assert.equal(plan.directExamples,true);
+});
+
 test('reference expansions reuse a matching course pattern and separate easily confused constructions',()=>{
  const hasExamples=ids=>ids.every(id=>Object.hasOwn(study.examples,id));
  assert.equal(study.rows['ref-0004'].lessonId,2);
