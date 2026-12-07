@@ -267,7 +267,7 @@ def deploy(client, site, mode, reconnect=None):
     directories = {parent.as_posix() for path in updates for parent in PurePosixPath(path).parents
                    if parent != PurePosixPath('.')}
     ensure_directories(client, directories)
-    tail = ('public/app-client.js', 'public/sw.js', MANIFEST, *PUBLISH_LAST)
+    tail = ('public/app-client.js', MANIFEST, *PUBLISH_LAST, 'public/sw.js')
     ordered = sorted((path for path in updates if path not in tail), key=lambda path: (path not in local_media, path))
     ordered.extend(path for path in tail if path in updates)
     activation_start = next((path for path in tail if path in updates), None)

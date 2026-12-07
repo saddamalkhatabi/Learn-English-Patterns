@@ -96,7 +96,14 @@ for(const book of require('../public/course-books.json').books){
  }
 }
 for(const p of ['icon-192.png','icon-512.png'])if(fs.existsSync(path.join(root,p)))shell.push(p);
-const version=crypto.createHash('sha256').update(JSON.stringify({shell:shell.sort().map(p=>[p,sha(p)]),media,worker:sha('sw.js')})).digest('hex').slice(0,16),build={version,label:'2026.11 · Learn, notice, create'};
+const workerPath=path.join(root,'sw.js');
+const workerSource=fs.readFileSync(workerPath,'utf8');
+const workerBuildLine=/^const BUILD = '[0-9a-f]{16}';$/m;
+if(!workerBuildLine.test(workerSource))throw Error('Missing service worker build identifier');
+// Hash the worker with a placeholder so generating the identifier never changes the next build hash.
+const worker=crypto.createHash('sha256').update(workerSource.replace(workerBuildLine,"const BUILD = '0000000000000000';")).digest('hex');
+const version=crypto.createHash('sha256').update(JSON.stringify({shell:shell.sort().map(p=>[p,sha(p)]),media,worker})).digest('hex').slice(0,16),build={version,label:'2026.11 · Learn, notice, create'};
+fs.writeFileSync(workerPath,workerSource.replace(workerBuildLine,`const BUILD = '${version}';`));
 fs.writeFileSync(path.join(root,'app-version.js'),'self.EP_BUILD='+JSON.stringify(build)+';\n');fs.writeFileSync(path.join(root,'app-version.json'),JSON.stringify(build,null,2)+'\n');
 shell.push('app-version.js','app-version.json');
 fs.writeFileSync(path.join(root,'offline-manifest.json'),JSON.stringify({schema:1,version,shell,media},null,2)+'\n');console.log(JSON.stringify({version,shell:shell.length,media:media.length,bytes:media.reduce((n,x)=>n+x.bytes,0)}));

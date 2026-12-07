@@ -9,12 +9,14 @@ test('service worker stores complete audio, serves ranges offline and preserves 
  const song='assets/audio/songs/test.mp3';
  const books=['course-books/a1-new.pdf','course-books/a1-new.json','course-books/a1-new.svg'];
  const oldBook='course-books/a1-old.pdf';
- const manifest={shell:['index.html','offline-core.js'],media:[
+ const version=require('../public/app-version.json').version;
+ const manifest={version:'previous-build',shell:['index.html','offline-core.js'],media:[
   ...['assets/audio/test.mp3',song].map(path=>({path,sha256:hash,bytes:200,groups:['all']})),
   ...books.map(path=>({path,sha256:hash,bytes:200,groups:[],book:'a1'}))
  ]};
  const caches={open:async name=>cacheFor(name),keys:async()=>[...stored.keys()],delete:async name=>stored.delete(name)};
- const self={EP_BUILD:{version:'new'},location:{href:'https://app.example/learn/sw.js'},addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:async()=>{},clients:{claim:async()=>{},matchAll:async()=>[]}};
+ let skippedWaiting=0;
+ const self={location:{href:'https://app.example/learn/sw.js'},addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:async()=>{skippedWaiting++},clients:{claim:async()=>{},matchAll:async()=>[]}};
  const fetch=async url=>{
   fetches++;
   if(!online)throw Error('offline');
@@ -23,7 +25,15 @@ test('service worker stores complete audio, serves ranges offline and preserves 
   return url instanceof Request?ranged(media,url.headers.get('Range')):media;
  };
  const context=vm.createContext({self,caches,fetch,URL,Request,Response,Headers,Map,Set,Promise,Array,Uint8Array,crypto:crypto.webcrypto,EPOfflineCore:{ranged},importScripts:()=>{}});vm.runInContext(fs.readFileSync('public/sw.js','utf8'),context);
- let operation;handlers.install({waitUntil:p=>operation=p});await operation;
+ let operation;
+ stored.set('ep-shell-old',new Map());
+ handlers.install({waitUntil:p=>operation=p});
+ await assert.rejects(operation,/offline manifest does not match/);
+ assert.equal(skippedWaiting,0);
+ assert.deepEqual(await caches.keys(),['ep-shell-old']);
+ manifest.version=version;
+ handlers.install({waitUntil:p=>operation=p});await operation;
+ assert.equal(skippedWaiting,1);
  const request=(range,path='assets/audio/test.mp3')=>{let result;handlers.fetch({request:new Request('https://app.example/learn/'+path,{headers:range?{Range:range}:{}}),respondWith:p=>result=p});return result};
  quotaFull=true;
  let response=await request('bytes=10-109');assert.equal(response.status,206);assert.deepEqual(new Uint8Array(await response.arrayBuffer()),audio.slice(10,110));
@@ -34,6 +44,7 @@ test('service worker stores complete audio, serves ranges offline and preserves 
   await operation;
   return messages.at(-1);
  };
+ assert.equal((await bookMessage({type:'EP_STATUS'})).version,version);
  assert.equal((await bookMessage({type:'EP_BOOK_DOWNLOAD',paths:books})).saved,false);
  handlers.message({data:{type:'EP_DOWNLOAD',paths:['assets/audio/test.mp3']},ports:[{postMessage:message=>messages.push(message)}],waitUntil:p=>operation=p});
  await operation;

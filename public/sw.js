@@ -1,7 +1,8 @@
 /* The build identifier changes on each shipped application/content revision. */
+const BUILD = '61de6991f2aea230';
 if(typeof globalThis==='undefined')self.globalThis=self;
-importScripts('./app-version.js','./offline-core.js');
-const SHELL='ep-shell-'+self.EP_BUILD.version,MEDIA='ep-media-v2',BASE=new URL('./',self.location.href),inflight=new Map();
+importScripts('./offline-core.js');
+const SHELL='ep-shell-'+BUILD,MEDIA='ep-media-v2',BASE=new URL('./',self.location.href),inflight=new Map();
 let manifestPromise,mediaIndex,downloadCancelled=false,downloading=false;
 const absolute=p=>new URL(p,BASE).href;
 function manifest(){
@@ -21,8 +22,17 @@ async function listedMedia(url){
  }
  return mediaIndex.get(url);
 }
-self.addEventListener('install',event=>event.waitUntil((async()=>{const r=await fetch(absolute('offline-manifest.json'),{cache:'no-store'});if(!r.ok)throw Error('offline manifest unavailable');const m=await r.clone().json(),cache=await caches.open(SHELL);await cache.addAll(m.shell.map(p=>new Request(absolute(p),{cache:'reload'})));await cache.put(absolute('offline-manifest.json'),r);await self.skipWaiting()})()));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith('ep-shell-')&&name!==SHELL)await caches.delete(name);await self.clients.claim();for(const client of await self.clients.matchAll({type:'window'}))client.postMessage({type:'EP_VERSION',version:self.EP_BUILD.version})})()));
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const response=await fetch(absolute('offline-manifest.json'),{cache:'no-store'});
+ if(!response.ok)throw Error('offline manifest unavailable');
+ const release=await response.clone().json();
+ if(release.version!==BUILD)throw Error('offline manifest does not match the service worker build');
+ const cache=await caches.open(SHELL);
+ await cache.addAll(release.shell.map(p=>new Request(absolute(p),{cache:'reload'})));
+ await cache.put(absolute('offline-manifest.json'),response);
+ await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith('ep-shell-')&&name!==SHELL)await caches.delete(name);await self.clients.claim();for(const client of await self.clients.matchAll({type:'window'}))client.postMessage({type:'EP_VERSION',version:BUILD})})()));
 async function verifiedMedia(url){
  const entry=await listedMedia(url);
  if(!entry)throw Error('Unlisted media');
@@ -102,6 +112,6 @@ self.addEventListener('message',event=>{const data=event.data||{},port=event.por
   for(const entry of files)await cache.delete(absolute(entry.path));
   send({removed:true});
  })().catch(()=>send({removed:false})));return}
- if(data.type==='EP_STATUS'){event.waitUntil((async()=>{const m=await manifest(),cache=await caches.open(MEDIA),keys=await cache.keys(),available=new Map();for(const key of keys){const r=await cache.match(key);available.set(key.url,r.headers.get('X-EP-Hash'))}const ready=m.media.filter(x=>available.get(absolute(x.path))===x.sha256);send({version:self.EP_BUILD.version,files:ready.length,bytes:ready.reduce((n,x)=>n+x.bytes,0),total:m.media.length,paths:ready.map(x=>x.path)})})().catch(error=>send({error:String(error)})));return}
+ if(data.type==='EP_STATUS'){event.waitUntil((async()=>{const m=await manifest(),cache=await caches.open(MEDIA),keys=await cache.keys(),available=new Map();for(const key of keys){const r=await cache.match(key);available.set(key.url,r.headers.get('X-EP-Hash'))}const ready=m.media.filter(x=>available.get(absolute(x.path))===x.sha256);send({version:BUILD,files:ready.length,bytes:ready.reduce((n,x)=>n+x.bytes,0),total:m.media.length,paths:ready.map(x=>x.path)})})().catch(error=>send({error:String(error)})));return}
  if(data.type==='EP_DOWNLOAD'){event.waitUntil((async()=>{if(downloading){send({type:'error',message:'A download is already running'});return}downloading=true;downloadCancelled=false;let cursor=0,done=0,bytes=0;const failed=[];try{const m=await manifest(),requested=new Set(data.paths||[]),items=m.media.filter(x=>requested.has(x.path));send({type:'progress',done,total:items.length,bytes});await Promise.all(Array.from({length:4},async()=>{while(cursor<items.length&&!downloadCancelled){const entry=items[cursor++];try{await fullMedia(absolute(entry.path),true);done++;bytes+=entry.bytes}catch(error){failed.push(entry.path)}send({type:'progress',done,total:items.length,bytes,failed:failed.length})}}));send({type:'complete',done,total:items.length,bytes,cancelled:downloadCancelled,failed})}finally{downloading=false}})().catch(error=>{downloading=false;send({type:'error',message:String(error)})}));return}
 });

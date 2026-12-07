@@ -19,7 +19,10 @@ test('the shipped shell and media hashes match the update identifier',()=>{
  const manifest=require('../public/offline-manifest.json'),sha=file=>crypto.createHash('sha256').update(fs.readFileSync('public/'+file)).digest('hex');
  for(const item of manifest.media)assert.equal(sha(item.path),item.sha256,item.path);
  const shell=manifest.shell.filter(p=>!['app-version.js','app-version.json'].includes(p)).sort().map(p=>[p,sha(p)]);
- const expected=crypto.createHash('sha256').update(JSON.stringify({shell,media:manifest.media,worker:sha('sw.js')})).digest('hex').slice(0,16);
+ const workerSource=fs.readFileSync('public/sw.js','utf8'),buildLine=/^const BUILD = '[0-9a-f]{16}';$/m;
+ const worker=crypto.createHash('sha256').update(workerSource.replace(buildLine,"const BUILD = '0000000000000000';")).digest('hex');
+ const expected=crypto.createHash('sha256').update(JSON.stringify({shell,media:manifest.media,worker})).digest('hex').slice(0,16);
+ assert.equal(workerSource.match(buildLine)?.[0],`const BUILD = '${expected}';`);
  assert.equal(manifest.version,expected,'Run npm run build after application or content edits');
  assert.equal(require('../public/app-version.json').version,expected);
 });
