@@ -26,6 +26,7 @@ function ideaPracticeButton(id){
  return `<button class="secondary idea-practice-link" onclick="openLinkedLearning('pattern-photos',${Number(id)})">✦ ${T('مارس النمط بالصور','Practise with original scenes')}</button>`;
 }
 function pageFromHash(){
+ if(/^#scene-studio\/curriculum\/pre-a1(?:\/[A-Z0-9-]+)?$/.test(location.hash))return 'scene-studio';
  if(location.hash==='#lab')history.replaceState(history.state,'','#scene-studio');
  if(courseBooksRoute()||location.hash===courseGrammarRoot)return 'advanced';
  const key=location.hash.slice(1);

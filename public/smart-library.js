@@ -139,6 +139,7 @@ async function openSmartScene(id,focus=true){
 }
 ideaLibraryReady.then(()=>{if(page==='scene-studio')paintSceneStudio()});
 function stepStudioScene(delta){
+ if(studioMode==='curriculum')return stepCurriculumPhoto(delta);
  const list=studioMatches(),index=list.findIndex(entry=>entry.row.id===studioActiveId);
  if(!list.length)return;
  const next=index<0?(delta>0?0:list.length-1):(index+delta+list.length)%list.length;

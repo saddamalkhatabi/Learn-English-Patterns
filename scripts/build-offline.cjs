@@ -20,6 +20,7 @@ const lessonPurposeCues=Object.values(require('../public/course-purpose-prompts.
 fs.writeFileSync(path.join(root,'coach-cues.json'),JSON.stringify(coachCues)+'\n');
 const bundled=new Set([...require('./browser-sources.cjs'),'browser-compat.js']);
 const shell=fs.readdirSync(root).filter(p=>/\.(?:html|css|js|json|svg)$/.test(p)&&!bundled.has(p)&&!['sw.js','app-version.js','app-version.json','offline-manifest.json','course-purpose-audio.json','generation-index.json','release-volumes.json','qa-report.json','qa-report-v4.json'].includes(p));
+shell.push(...fs.readdirSync(path.join(root,'curriculum-scenes')).filter(name=>name.endsWith('.svg')).map(name=>'curriculum-scenes/'+name));
 shell.push(...fs.readdirSync(path.join(root,'vendor')).filter(name=>/\.css$/.test(name)).map(name=>'vendor/'+name));
 const pdfViewerDir=fs.readdirSync(path.join(root,'vendor')).find(name=>/^pdfjs-\d+\.\d+\.\d+$/.test(name));
 if(!pdfViewerDir)throw Error('Missing PDF.js viewer');

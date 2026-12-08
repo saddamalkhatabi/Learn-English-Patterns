@@ -1,0 +1,7 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.resolve(__dirname,'..');
+const source=require('../content/curriculum/pre-a1.json');
+const code=fs.readFileSync(path.join(root,'public/curriculum-photo-practice.js'),'utf8');
+const ctx=vm.createContext({});vm.runInContext(code+';globalThis.scenes=curriculumPhotoScenes;',ctx);const scenes=ctx.scenes;
+test('Pre-A1 has every lesson, every unit review, and one final review',()=>{assert.equal(scenes.filter(s=>s.type==='lesson').length,24);assert.equal(scenes.filter(s=>s.type==='review').length,6);assert.equal(scenes.filter(s=>s.type==='final').length,1);for(const lesson of source.lessons){const s=scenes.find(x=>x.code===lesson.id);assert.ok(s,lesson.id);assert.equal(s.curriculumPatterns.length,lesson.patterns.length);assert.equal(s.questions.length,lesson.practice.length);assert.ok(s.words.some(w=>Number.isFinite(w.x)&&Number.isFinite(w.y)),lesson.id);for(const [en] of lesson.vocab)assert.ok(s.words.some(w=>w.en===en||en.endsWith(' — '+w.en)),lesson.id+': '+en)}});
+test('unique scene IDs, actual SVG files, bounded markers',()=>{assert.equal(new Set(scenes.map(s=>s.id)).size,scenes.length);for(const s of scenes){const svg=fs.readFileSync(path.join(root,'public',s.path),'utf8');assert.match(svg,/^<svg /);assert.ok(s.width>0&&s.height>0);for(const w of s.words)if(w.x!==undefined||w.y!==undefined)assert.ok(w.x>=0&&w.x<=100&&w.y>=0&&w.y<=100,s.id+': '+w.en)}});

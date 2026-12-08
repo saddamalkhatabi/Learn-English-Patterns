@@ -273,6 +273,7 @@ function courseBooksLesson(book, lesson, all, part) {
   <a class="secondary" href="${target}/practice">${T('التمارين','Practice')}</a>
   <a class="secondary" href="${target}/listen">${T('الاستماع','Listening')}</a>
   <a class="secondary" href="${target}/talk">${T('المحادثة','Conversation')}</a>
+  ${book.id==='pre-a1'?`<a class="primary" href="#scene-studio/curriculum/pre-a1/${H(lesson.id)}">${T('الممارسة بالصور','Picture practice')} ↗</a>`:''}
   ${courseBookPDFLink(book,part==='practice'?metadata.practicePage:metadata.page,`PDF · ${part==='practice'?metadata.practicePage:metadata.page}`)}
  </div>
   ${part==='recall'?courseBookRecall(lesson,reviewDue):part==='talk'?courseBookTalk(lesson):part==='listen' ? `<section class="panel"><h2>${T('الاستماع','Listening')}</h2>${ltr(lesson.listening.question)}

@@ -331,6 +331,7 @@ async function speakSceneAssistantQuestion(kind){
 }
 
 function sceneAssistantLink(scene,index){
+ if(scene.book==='pre-a1')return new URL(curriculumPhotoHref(scene.id),location.href).href;
  const action=scene.journey?'journey':'photo';
  const item=scene.journey?.dialogue.id||sceneAssistantKey(scene);
  const filters=scene.practicePatternId?{'photo-library':{pattern:String(scene.practicePatternId)}}:{};

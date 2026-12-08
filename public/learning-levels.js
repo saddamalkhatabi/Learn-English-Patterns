@@ -30,6 +30,7 @@ function sentenceLearningLevel(row){
  return learningLevels.sentences[row.id]||row.difficulty?.cefr||row.level?.split('–')[0]||'A2';
 }
 function sceneLearningLevel(scene){
+ if(scene.learningLevel)return scene.learningLevel;
  const id=scene.id.replace(/^studio:/,'');
  return learningLevels.scenes[id]||learningLevels.sentences[scene.sentenceId||id]||'A2';
 }

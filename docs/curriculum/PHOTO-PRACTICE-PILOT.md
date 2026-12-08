@@ -1,0 +1,5 @@
+# Pre-A1 curriculum picture practice
+
+31 illustrated learning boards: 24 lesson boards, six unit reviews, one cumulative review. Existing reviewed textbook SVG illustrations are reused and composed into new boards; numbers, colors and several comparison concepts are drawn as vectors. This is an illustrated pilot, not newly generated realistic contextual photography. Words without a reliable visual representation are listed as context only, with no false hotspot. Lesson patterns and exercise pairs come directly from pre-a1.json. The normal smart photo gallery remains separate.
+
+Stable URLs: /#scene-studio/curriculum/pre-a1 and /#scene-studio/curriculum/pre-a1/FND-01 (through FND-24); review URLs REV-01 through REV-06 and REV-ALL. Book PDFs are unchanged. The existing viewer and screen-sharing question coach are reused; recording fallback uses device speech where existing audio is unavailable. Full browser QA and richer contextual photography remain follow-up tasks. Do not label the illustrated pilot as verified live until build, CI, and deployment complete.

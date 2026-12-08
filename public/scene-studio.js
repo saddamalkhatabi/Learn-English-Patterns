@@ -18,6 +18,7 @@ const scenePrompts={
  everyday:['What could be happening here?','I think the people are getting ready to do something.','What should we do next?','Let’s talk about our options.']
 };
 function sceneStudioPage(){
+ if(curriculumPhotoRoute())studioMode='curriculum';
  const topics=new Map([...(sceneArchive?.topics||[]),...(ideaLibrary?.topics||[])].map(topic=>[topic.id,topic]));
  return head(T('مكتبة الصور الذكية','Smart photo library'),T(
   'تعلّم من صورة واحدة، أو تأمّل تسلسل محادثة وابتكر حوارك.',
@@ -25,7 +26,8 @@ function sceneStudioPage(){
   `<nav class="studio-tabs" aria-label="${T('أقسام مكتبة الصور','Photo library sections')}">
    <button type="button" class="secondary" data-studio-mode="photos" aria-pressed="${studioMode==='photos'}" onclick="setStudioMode(this.dataset.studioMode)">${T('تصفّح الصور','Browse photos')}</button>
    <button type="button" class="secondary" data-studio-mode="journeys" aria-pressed="${studioMode==='journeys'}" onclick="setStudioMode(this.dataset.studioMode)">${T('مشاهد المحادثات','Conversation scenes')}</button>
-  </nav>`+(studioMode==='journeys'?studioJourneysPage():
+   <button type="button" class="secondary" data-studio-mode="curriculum" aria-pressed="${studioMode==='curriculum'}" onclick="setStudioMode(this.dataset.studioMode)">${T('صور الممارسة المنهجية','Curriculum picture practice')}</button>
+  </nav>`+(studioMode==='curriculum'?curriculumPhotoPage():studioMode==='journeys'?studioJourneysPage():
   `<section class="scene-detail" id="scene-studio-active" hidden></section>
   <dialog id="idea-zoom" aria-labelledby="idea-zoom-title" onclose="restoreIdeaZoom()"><div class="idea-zoom-header"><h2 id="idea-zoom-title"></h2><form method="dialog"><button class="secondary" aria-label="${T('إغلاق عرض المشهد','Close scene view')}">×</button></form></div><div class="idea-zoom-content"></div></dialog>
   <section class="scene-gallery" id="scene-studio-gallery">
@@ -64,12 +66,16 @@ function returnToSceneGallery(gallery,detail,id,fallback='input'){
 }
 function setStudioMode(mode){
  if(mode===studioMode)return;
+ if(mode==='curriculum')history.replaceState(history.state,'',curriculumPhotoHref());
+ else if(curriculumPhotoRoute())history.replaceState(history.state,'','#scene-studio');
+ studioActiveId=null;studioWordScene=null;
  studioMode=mode;studioOpenEpoch++;
  clearIdeaFlash();
  render();
  $(`[data-studio-mode="${mode}"]`)?.focus();
 }
 function studioMatches({all=false}={}){
+ if(studioMode==='curriculum')return curriculumPhotoMatches();
  const tokens=normalizeSceneQuery(all?'':$('#scene-studio-query')?.value||'').trim().split(/\s+/).filter(Boolean);
  const topic=!all&&$('#scene-studio-topic')?.value, topics=new Map(sceneArchive?.topics.map(t=>[t.id,t])||[]);
  const collection=all?'':studioCollection;
@@ -193,6 +199,7 @@ function refreshSavedPhotoResults(){
  if(page==='scene-studio'&&studioMode==='photos'&&studioCollection==='saved')paintSceneStudio();
 }
 function paintSceneStudio(){
+ if(studioMode==='curriculum'){paintCurriculumPhotoGallery();return}
  if(studioMode==='journeys'){paintStudioJourneys();return}
  if(!$('#scene-studio-results'))return;
  const query=$('#scene-studio-query');

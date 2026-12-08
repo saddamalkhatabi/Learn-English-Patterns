@@ -42,6 +42,7 @@ module.exports=[
  "speaking-dialogues.js",
  "dialogue-experience.js",
  "studio-journeys.js",
+ "curriculum-photo-practice.js",
  "scene-studio.js",
  "idea-dialogue.js",
  "idea-roleplay.js",
