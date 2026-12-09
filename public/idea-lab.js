@@ -21,15 +21,50 @@ window.addEventListener('storage',event=>{
   refreshSavedPhotoResults();
  }catch{}
 });
-const ideaLibraryReady=epFetchJSON('api/idea-scenes',3500)
- .then(data=>data.schema===2&&Array.isArray(data.scenes)?data:null)
- .catch(()=>null)
- .then(data=>data||epFetchJSON('idea-scenes.json').catch(()=>null))
- .then(data=>{ideaLibrary=data;return data});
+let ideaLibraryRequest,curriculumPhotoRequest,curriculumPhotos=null;
+const validPhotoLibrary=data=>data?.schema===2&&Array.isArray(data.scenes);
+function loadIdeaLibrary(){
+ if(!ideaLibraryRequest)ideaLibraryRequest=epFetchJSON('api/idea-scenes',3500)
+  .then(data=>validPhotoLibrary(data)?data:null).catch(()=>null)
+  .then(data=>data||epFetchJSON('idea-scenes.json').catch(()=>null))
+  .then(data=>{
+   if(validPhotoLibrary(data))ideaLibrary=data;
+   else ideaLibraryRequest=null;
+   if(page==='scene-studio'&&studioMode==='photos'&&$('#scene-studio-results'))render();
+   return ideaLibrary;
+  });
+ return ideaLibraryRequest;
+}
+function loadCurriculumPhotos(){
+ if(!curriculumPhotoRequest)curriculumPhotoRequest=epFetchJSON('curriculum-photo-scenes.json',18000,'high')
+  .then(data=>{
+   if(!validPhotoLibrary(data))throw Error('Invalid coursebook photo catalogue');
+   curriculumPhotos=data.scenes;
+   if(page==='scene-studio'&&studioMode==='curriculum'&&$('#scene-studio-results'))render();
+   return curriculumPhotos;
+  }).catch(()=>{
+   curriculumPhotoRequest=null;
+   if(page==='scene-studio'&&studioMode==='curriculum')paintSceneStudio();
+   return null;
+  });
+ return curriculumPhotoRequest;
+}
+function findIdeaScene(id){
+ return curriculumPhotos?.find(scene=>scene.id===id)||ideaLibrary?.scenes.find(scene=>scene.id===id);
+}
+function loadPhotoLibraryFor(id){
+ return id?.startsWith('curriculum-')?loadCurriculumPhotos():loadIdeaLibrary();
+}
+if(location.hash==='#scene-studio'||location.hash==='#lab')loadCurriculumPhotos();
+else loadIdeaLibrary();
 function currentIdeaScene(){return page==='scene-studio'?studioWordScene:null}
 function scenePhotoKey(id){return id?.replace(/^studio:/,'')||''}
-function ideaPicture(scene){
+function ideaPicture(scene,thumbnail=false,first=false){
  if(scene.sentenceId)return studioPicture(dialogueScene(scene.sentenceId),scene.sentenceAr,scene.sentenceEn);
+ const preview=thumbnail&&scene.thumbnail;
+ if(preview)return `<img src="${H(preview.path+'?v='+preview.sha256.slice(0,12))}" data-full-image="${H(scene.path)}"
+  width="${scene.width}" height="${scene.height}" loading="${first?'eager':'lazy'}" fetchpriority="${first?'high':'auto'}" decoding="async"
+  onerror="this.onerror=null;this.src=this.dataset.fullImage" alt="${H(T(scene.sentenceAr,scene.sentenceEn))}">`;
  return `<img src="${H(scene.path)}" width="${scene.width}" height="${scene.height}" loading="lazy" alt="${H(T(scene.sentenceAr,scene.sentenceEn))}">`;
 }
 function setIdeaAction(value,focus=false){

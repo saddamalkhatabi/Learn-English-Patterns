@@ -10,7 +10,7 @@ test('service worker stores complete audio, serves ranges offline and preserves 
  const books=['course-books/a1-new.pdf','course-books/a1-new.json','course-books/a1-new.svg'];
  const oldBook='course-books/a1-old.pdf';
  const version=require('../public/app-version.json').version;
- const manifest={version:'previous-build',shell:['index.html','offline-core.js'],media:[
+ const manifest={version:'previous-build',shell:['index.html','offline-core.js','curriculum-photo-scenes.json','vocabulary-index.json'],media:[
   ...['assets/audio/test.mp3',song].map(path=>({path,sha256:hash,bytes:200,groups:['all']})),
   ...books.map(path=>({path,sha256:hash,bytes:200,groups:[],book:'a1'}))
  ]};
@@ -20,7 +20,7 @@ test('service worker stores complete audio, serves ranges offline and preserves 
  const fetch=async url=>{
   fetches++;
   if(!online)throw Error('offline');
-  if(String(url).endsWith('offline-manifest.json'))return new Response(JSON.stringify(manifest));
+  if(/(?:app-version|offline-manifest)\.json$/.test(String(url)))return new Response(JSON.stringify(manifest));
   const media=new Response(audio,{headers:{'Content-Type':'audio/mpeg'}});
   return url instanceof Request?ranged(media,url.headers.get('Range')):media;
  };
@@ -28,12 +28,15 @@ test('service worker stores complete audio, serves ranges offline and preserves 
  let operation;
  stored.set('ep-shell-old',new Map());
  handlers.install({waitUntil:p=>operation=p});
- await assert.rejects(operation,/offline manifest does not match/);
+ await assert.rejects(operation,/application version does not match/);
  assert.equal(skippedWaiting,0);
  assert.deepEqual(await caches.keys(),['ep-shell-old']);
  manifest.version=version;
  handlers.install({waitUntil:p=>operation=p});await operation;
  assert.equal(skippedWaiting,1);
+ const shell=cacheFor('ep-shell-'+version);
+ assert(await shell.match('https://app.example/learn/curriculum-photo-scenes.json'));
+ assert.equal(await shell.match('https://app.example/learn/vocabulary-index.json'),undefined);
  const request=(range,path='assets/audio/test.mp3')=>{let result;handlers.fetch({request:new Request('https://app.example/learn/'+path,{headers:range?{Range:range}:{}}),respondWith:p=>result=p});return result};
  quotaFull=true;
  let response=await request('bytes=10-109');assert.equal(response.status,206);assert.deepEqual(new Uint8Array(await response.arrayBuffer()),audio.slice(10,110));
@@ -59,6 +62,7 @@ test('service worker stores complete audio, serves ranges offline and preserves 
  assert.equal(await cacheFor('ep-media-v2').match('https://app.example/learn/'+song),undefined);
  handlers.message({data:{type:'EP_DOWNLOAD',paths:[song]},ports:[],waitUntil:p=>operation=p});
  await operation;
+ assert(await shell.match('https://app.example/learn/vocabulary-index.json'));
  assert.equal((await request('bytes=0-7',books[0])).status,206);
  assert.equal(await cacheFor('ep-media-v2').match('https://app.example/learn/'+books[0]),undefined);
  assert.equal((await bookMessage({type:'EP_BOOK_DOWNLOAD',paths:books.slice(1)})).saved,false);
@@ -66,7 +70,9 @@ test('service worker stores complete audio, serves ranges offline and preserves 
  await cacheFor('ep-media-v2').put('https://app.example/learn/'+oldBook,new Response(audio,{headers:{'X-EP-Hash':hash}}));
  online=false;const count=fetches;response=await request('bytes=-37');assert.equal(response.status,206);assert.equal(fetches,count);assert.deepEqual(new Uint8Array(await response.arrayBuffer()),audio.slice(-37));
  response=await request('bytes=-25',song);assert.equal(response.status,206);assert.equal(fetches,count);assert.deepEqual(new Uint8Array(await response.arrayBuffer()),audio.slice(-25));
- stored.set('ep-shell-old',new Map());stored.set('unrelated-app',new Map());handlers.activate({waitUntil:p=>operation=p});await operation;assert(!stored.has('ep-shell-old'));assert(stored.has('ep-media-v2'));assert(stored.has('unrelated-app'));
+ stored.set('ep-shell-previous',new Map());stored.set('unrelated-app',new Map());
+ handlers.activate({waitUntil:p=>operation=p});await operation;
+ assert(!stored.has('ep-shell-old'));assert(stored.has('ep-shell-previous'));assert(stored.has('ep-media-v2'));assert(stored.has('unrelated-app'));
  assert.equal((await request('bytes=0-7',books[0])).status,206);
  assert.equal((await request('bytes=0-7',oldBook)).status,206);
  assert.equal((await bookMessage({type:'EP_BOOK_REMOVE',id:'a1'})).removed,true);

@@ -51,7 +51,7 @@ function sceneStudioPage(){
   ${studioMode==='curriculum'?studioPicturePracticeControls():''}</section>`);
 }
 function curriculumPhotoFilters(){
- const practices=(ideaLibrary?.scenes||[]).flatMap(scene=>scene.curriculum?[scene.curriculum]:[]);
+ const practices=(curriculumPhotos||[]).map(scene=>scene.curriculum);
  const books=new Map(practices.map(row=>[row.bookId,row]));
  const units=new Map(practices.map(row=>[row.unitId,row]));
  return `<div class="toolbar"><input type="search" id="scene-studio-query" oninput="studioPage=0;paintSceneStudio()"
@@ -73,7 +73,7 @@ function curriculumPhotoLabel(practice){
 }
 function matchingCurriculumPhotos(tokens,{all=false,type=$('#curriculum-photo-type')?.value}={}){
  const book=!all&&$('#curriculum-photo-book')?.value,unit=!all&&$('#curriculum-photo-unit')?.value;
- return (ideaLibrary?.scenes||[]).filter(scene=>{
+ return (curriculumPhotos||[]).filter(scene=>{
   const practice=scene.curriculum;
   if(!practice||book&&book!==practice.bookId||unit&&unit!==practice.unitId||!all&&type&&type!==practice.type)return false;
   const text=normalizeSceneQuery([scene.id,scene.ar,scene.en,practice.level,practice.unit.en,practice.unit.ar,
@@ -232,7 +232,8 @@ function openStudioPicturePractice(trigger,startId,{direct=false}={}){
  return openStudioPractice('pictures',trigger,startId,{direct});
 }
 async function openStudioPractice(kind,trigger,startId,{direct=false}={}){
- await Promise.allSettled([archiveReady,pilotReady,ideaLibraryReady,referenceDataReady,supplementReady,dialogueArchiveReady]);
+ await Promise.allSettled(studioMode==='curriculum'?[loadCurriculumPhotos()]:
+  [archiveReady,pilotReady,loadIdeaLibrary(),referenceDataReady,supplementReady,dialogueArchiveReady]);
  if(page!=='scene-studio'||studioMode==='journeys'||!direct&&startId&&studioActiveId!==startId)return false;
  if(!trigger?.isConnected)trigger=$(!direct&&startId?'[data-studio-practice-scene]':'[data-studio-picture-practice]');
  const prefs=EPFilters.read('studio-picture-practice',studioPracticeDefaults);
@@ -283,16 +284,19 @@ function paintSceneStudio(){
  $('#scene-studio-count').textContent=matches.length
   ?studioMode==='curriculum'&&total===1?T(`${matches.length} مشهد`,`${matches.length} scenes`):
    T(`${matches.length} مشهد · صفحة ${studioPage+1} من ${total}`,`${matches.length} scenes · Page ${studioPage+1} of ${total}`)
-  :T('لا توجد صور مطابقة.','No matching photos.');
+  :studioMode!=='curriculum'||curriculumPhotos?T('لا توجد صور مطابقة.','No matching photos.'):
+   curriculumPhotoRequest?T('جارٍ تحميل صور الدروس…','Loading coursebook photos…'):
+    T('تعذّر تحميل الصور.','The coursebook photos could not load.');
  $('#scene-studio-pagination').hidden=studioMode==='curriculum'&&total===1;
  $('#scene-studio-prev').disabled=studioPage===0;
  $('#scene-studio-next').disabled=studioPage+1>=total;
  const topics=new Map(sceneArchive?.topics.map(t=>[t.id,t])||[]);
- $('#scene-studio-results').innerHTML=matches.slice(studioPage*24,studioPage*24+24).map(({item,row,scene,level})=>{
+ $('#scene-studio-results').innerHTML=matches.slice(studioPage*24,studioPage*24+24).map(({item,row,scene,level},index)=>{
   const {ar,en}=scene||topics.get(item.topics[0]);
   const subtitle=scene?.curriculum?curriculumPhotoLabel(scene.curriculum):learningLevelLabel(level);
-  return sceneGalleryCard(item.id,scene?ideaPicture(scene):studioPicture(row,ar,en),T(ar,en),subtitle,'openStudioScene');
- }).join('');
+  return sceneGalleryCard(item.id,scene?ideaPicture(scene,Boolean(scene.curriculum),index===0):studioPicture(row,ar,en),T(ar,en),subtitle,'openStudioScene');
+ }).join('')+(studioMode==='curriculum'&&!curriculumPhotos&&!curriculumPhotoRequest?
+  `<button type="button" class="secondary" onclick="loadCurriculumPhotos();paintSceneStudio()">${T('أعد محاولة التحميل','Retry loading photos')}</button>`:'');
  prepareSmartSelection();
 }
 function studioPicture(row,ar,en){
@@ -306,7 +310,7 @@ async function copySceneAiPrompt(button,success=T('نُسخ الطلب. الصق
 async function surpriseScene(){
  const gallery=$('#scene-studio-gallery'),epoch=studioOpenEpoch;
  if(!gallery||gallery.hidden)return;
- await loadStudioVocabulary();
+ if(studioMode!=='curriculum')await loadStudioVocabulary();
  if(!gallery.isConnected||gallery.hidden||epoch!==studioOpenEpoch)return;
  const matches=studioMatches();
  const withWords=matches.map(entry=>({id:entry.item.id,words:entry.scene?.words||studioVocabulary?.[entry.item.id]?.words||[]}))
@@ -374,16 +378,18 @@ const renderBeforeSceneStudio=render;
 render=function(){
  studioAudio?.pause();
  if(typeof clearIdeaFlash==='function'){clearIdeaFlash();ideaFrameObserver?.disconnect()}
- if(page!=='scene-studio'){renderBeforeSceneStudio();return}
+ if(page!=='scene-studio'){loadIdeaLibrary();renderBeforeSceneStudio();return}
  releaseDialoguePlayer();stopSpeech();nav();
+ if(studioMode==='curriculum')loadCurriculumPhotos();
+ else if(studioMode==='photos')loadIdeaLibrary();
  $('#app').innerHTML=sceneStudioPage();paintSceneStudio();EP.decorate();
  if(studioMode==='photos'&&!studioVocabulary)loadStudioVocabulary().then(()=>{
   if(page==='scene-studio'&&$('#scene-studio-query')?.value)paintSceneStudio();
  });
 };
-archiveReady.then(data=>{sceneArchive=data;if(page==='scene-studio')render()});
-pilotReady.then(()=>{if(page==='scene-studio')paintSceneStudio()});
-Promise.all([dialogueArchiveReady,pilotReady,dialoguePlanReady]).then(()=>{if(page==='scene-studio')paintSceneStudio()});
+archiveReady.then(data=>{sceneArchive=data;if(page==='scene-studio'&&studioMode!=='curriculum')render()});
+pilotReady.then(()=>{if(page==='scene-studio'&&studioMode!=='curriculum')paintSceneStudio()});
+Promise.all([dialogueArchiveReady,pilotReady,dialoguePlanReady]).then(()=>{if(page==='scene-studio'&&studioMode!=='curriculum')paintSceneStudio()});
 function playStudioDialogueTurn(id){
  const location=dialogueSceneLocations.get(id);
  const dialogue=PILOT?.dialogues.find(row=>row.id===location?.id);

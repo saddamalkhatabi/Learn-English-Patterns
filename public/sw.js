@@ -1,17 +1,21 @@
 /* The build identifier changes on each shipped application/content revision. */
-const BUILD = 'cecf9d0c73b9dfb7';
+const BUILD = '0b19261f85a648c9';
 if(typeof globalThis==='undefined')self.globalThis=self;
 importScripts('./offline-core.js');
 const SHELL='ep-shell-'+BUILD,MEDIA='ep-media-v2',BASE=new URL('./',self.location.href),inflight=new Map();
-let manifestPromise,mediaIndex,downloadCancelled=false,downloading=false;
+let manifestPromise,mediaIndex,shellFiles,downloadCancelled=false,downloading=false;
 const absolute=p=>new URL(p,BASE).href;
 function manifest(){
  if(!manifestPromise)manifestPromise=(async()=>{
   const cache=await caches.open(SHELL).catch(()=>null);
   let response=cache&&await cache.match(absolute('offline-manifest.json')).catch(()=>null);
-  if(!response)response=await fetch(absolute('offline-manifest.json'),{cache:'no-store'});
+  if(response)return response.json();
+  response=await fetch(absolute('offline-manifest.json'),{cache:'no-store'});
   if(!response.ok)throw Error('manifest unavailable');
-  return response.json();
+  const release=await response.clone().json();
+  if(release.version!==BUILD)throw Error('offline manifest does not match the service worker build');
+  if(cache)await cache.put(absolute('offline-manifest.json'),response).catch(()=>{});
+  return release;
  })().catch(error=>{manifestPromise=null;throw error});
  return manifestPromise;
 }
@@ -23,16 +27,57 @@ async function listedMedia(url){
  return mediaIndex.get(url);
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
- const response=await fetch(absolute('offline-manifest.json'),{cache:'no-store'});
- if(!response.ok)throw Error('offline manifest unavailable');
+ const response=await fetch(absolute('app-version.json'),{cache:'no-store'});
+ if(!response.ok)throw Error('application version unavailable');
  const release=await response.clone().json();
- if(release.version!==BUILD)throw Error('offline manifest does not match the service worker build');
+ if(release.version!==BUILD||!Array.isArray(release.shell))throw Error('application version does not match the service worker build');
  const cache=await caches.open(SHELL);
- await cache.addAll(release.shell.map(p=>new Request(absolute(p),{cache:'reload'})));
- await cache.put(absolute('offline-manifest.json'),response);
+ const startup=release.shell.filter(path=>path.endsWith('.css')||
+  ['index.html','app-client.js','app-version.js','curriculum-photo-scenes.json'].includes(path));
+ await cache.addAll(startup.map(p=>new Request(absolute(p),{cache:'reload'})));
+ await cache.put(absolute('app-version.json'),response);
  await self.skipWaiting();
 })()));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith('ep-shell-')&&name!==SHELL)await caches.delete(name);await self.clients.claim();for(const client of await self.clients.matchAll({type:'window'}))client.postMessage({type:'EP_VERSION',version:BUILD})})()));
+async function previousShells(){
+ return (await caches.keys()).filter(name=>name.startsWith('ep-shell-')&&name!==SHELL);
+}
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ // Keep the last shell available offline while supporting data is cached on demand.
+ const older=await previousShells();
+ await Promise.all(older.slice(0,-1).map(name=>caches.delete(name)));
+ await self.clients.claim();
+ for(const client of await self.clients.matchAll({type:'window'}))client.postMessage({type:'EP_VERSION',version:BUILD});
+})()));
+async function releasedShellFiles(cache){
+ if(!shellFiles){
+  const response=await cache.match(absolute('app-version.json'));
+  const release=response&&await response.json();
+  shellFiles=new Set((release&&release.shell||[]).map(absolute));
+ }
+ return shellFiles;
+}
+async function saveOfflineShell(paths,cancelled=()=>false){
+ const cache=await caches.open(SHELL);
+ let cursor=0;
+ await Promise.all(Array.from({length:4},async()=>{
+  while(cursor<paths.length&&!cancelled()){
+   const url=absolute(paths[cursor++]);
+   if(!await cache.match(url))await cache.addAll([new Request(url,{cache:'reload'})]);
+  }
+ }));
+}
+async function coursebookThumbnail(request,url){
+ const shell=await caches.open(SHELL).catch(()=>null);
+ const cached=shell&&await shell.match(request).catch(()=>null);
+ if(cached)return cached;
+ const media=await caches.open(MEDIA).catch(()=>null);
+ const saved=media&&await media.match(url.origin+url.pathname).catch(()=>null);
+ const revision=url.searchParams.get('v');
+ if(revision&&saved&&(saved.headers.get('X-EP-Hash')||'').startsWith(revision))return saved;
+ const response=await fetch(request);
+ if(response.ok&&shell)await shell.put(request,response.clone()).catch(()=>{});
+ return response;
+}
 async function verifiedMedia(url){
  const entry=await listedMedia(url);
  if(!entry)throw Error('Unlisted media');
@@ -79,6 +124,9 @@ self.addEventListener('fetch',event=>{const request=event.request,url=new URL(re
   event.respondWith(courseBookFile(request,url.href));return;
  }
  if(url.pathname.endsWith('.webp')&&url.searchParams.get('format')==='jpeg')return;
+ if(url.href.startsWith(absolute('assets/scenes/curriculum/'))&&url.pathname.endsWith('-thumb.webp')){
+  event.respondWith(coursebookThumbnail(request,url));return;
+ }
  if(url.href.startsWith(absolute('assets/audio/songs/'))&&url.pathname.endsWith('.mp3')){
   event.respondWith(streamSong(request,url.href));return;
  }
@@ -95,7 +143,20 @@ self.addEventListener('fetch',event=>{const request=event.request,url=new URL(re
   const viewerEntry=request.mode==='navigate'&&/^vendor\/pdfjs-\d+\.\d+\.\d+\/web\/viewer\.html$/.test(url.pathname.slice(BASE.pathname.length));
   const cacheKey=appEntry?absolute('index.html'):viewerEntry?url.origin+url.pathname:request;
   const cached=cache&&await cache.match(cacheKey).catch(()=>null);
-  return cached||fetch(request);
+  if(cached)return cached;
+  try{
+   const response=await fetch(request);
+   if(cache&&response.ok&&!url.search&&/\.(?:html|js|json|css|svg|ftl|wasm)$/.test(url.pathname)&&
+    (await releasedShellFiles(cache)).has(url.href))await cache.put(cacheKey,response.clone()).catch(()=>{});
+   return response;
+  }catch(error){
+   const older=await previousShells().catch(()=>[]);
+   if(older.length){
+    const fallback=await (await caches.open(older[older.length-1])).match(cacheKey).catch(()=>null);
+    if(fallback)return fallback;
+   }
+   throw error;
+  }
  })());
 });
 self.addEventListener('message',event=>{const data=event.data||{},port=event.ports&&event.ports[0],send=message=>{if(port)port.postMessage(message)};if(data.type==='EP_CANCEL'){downloadCancelled=true;send({cancelled:true});return}
@@ -103,6 +164,7 @@ self.addEventListener('message',event=>{const data=event.data||{},port=event.por
   const m=await manifest(),requested=new Set(data.paths||[]);
   const files=m.media.filter(entry=>entry.book&&requested.has(entry.path));
   if(files.length!==3||requested.size!==3||new Set(files.map(entry=>entry.book)).size!==1)throw Error('Unknown book files');
+  await saveOfflineShell(m.shell.filter(path=>path.startsWith('vendor/pdfjs-')||path==='course-books.json'));
   for(const entry of files)await fullMedia(absolute(entry.path),true);
   send({saved:true});
  })().catch(()=>send({saved:false})));return}
@@ -113,5 +175,5 @@ self.addEventListener('message',event=>{const data=event.data||{},port=event.por
   send({removed:true});
  })().catch(()=>send({removed:false})));return}
  if(data.type==='EP_STATUS'){event.waitUntil((async()=>{const m=await manifest(),cache=await caches.open(MEDIA),keys=await cache.keys(),available=new Map();for(const key of keys){const r=await cache.match(key);available.set(key.url,r.headers.get('X-EP-Hash'))}const ready=m.media.filter(x=>available.get(absolute(x.path))===x.sha256);send({version:BUILD,files:ready.length,bytes:ready.reduce((n,x)=>n+x.bytes,0),total:m.media.length,paths:ready.map(x=>x.path)})})().catch(error=>send({error:String(error)})));return}
- if(data.type==='EP_DOWNLOAD'){event.waitUntil((async()=>{if(downloading){send({type:'error',message:'A download is already running'});return}downloading=true;downloadCancelled=false;let cursor=0,done=0,bytes=0;const failed=[];try{const m=await manifest(),requested=new Set(data.paths||[]),items=m.media.filter(x=>requested.has(x.path));send({type:'progress',done,total:items.length,bytes});await Promise.all(Array.from({length:4},async()=>{while(cursor<items.length&&!downloadCancelled){const entry=items[cursor++];try{await fullMedia(absolute(entry.path),true);done++;bytes+=entry.bytes}catch(error){failed.push(entry.path)}send({type:'progress',done,total:items.length,bytes,failed:failed.length})}}));send({type:'complete',done,total:items.length,bytes,cancelled:downloadCancelled,failed})}finally{downloading=false}})().catch(error=>{downloading=false;send({type:'error',message:String(error)})}));return}
+ if(data.type==='EP_DOWNLOAD'){event.waitUntil((async()=>{if(downloading){send({type:'error',message:'A download is already running'});return}downloading=true;downloadCancelled=false;let cursor=0,done=0,bytes=0;const failed=[];try{const m=await manifest(),requested=new Set(data.paths||[]),items=m.media.filter(x=>requested.has(x.path));send({type:'progress',done,total:items.length,bytes});await saveOfflineShell(m.shell,()=>downloadCancelled);await Promise.all(Array.from({length:4},async()=>{while(cursor<items.length&&!downloadCancelled){const entry=items[cursor++];try{await fullMedia(absolute(entry.path),true);done++;bytes+=entry.bytes}catch(error){failed.push(entry.path)}send({type:'progress',done,total:items.length,bytes,failed:failed.length})}}));send({type:'complete',done,total:items.length,bytes,cancelled:downloadCancelled,failed})}finally{downloading=false}})().catch(error=>{downloading=false;send({type:'error',message:String(error)})}));return}
 });

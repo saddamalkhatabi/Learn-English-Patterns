@@ -68,7 +68,7 @@ function backToStudioGallery(){
  studioWordScene=null;
 }
 async function openSmartScene(id,focus=true){
- const practice=ideaLibrary?.scenes.find(scene=>scene.id===id);
+ const practice=findIdeaScene(id);
  const item=sceneArchive?.scenes.find(scene=>scene.id===id),row=dialogueScene(id);
  if(page!=='scene-studio'||(!row&&!practice))return;
  const mode=practice?.curriculum?'curriculum':'photos';
@@ -87,7 +87,7 @@ async function openSmartScene(id,focus=true){
  $('#idea-zoom .idea-zoom-content')?.replaceChildren();
  const back=sceneGalleryReturnButton('backToStudioGallery');
  host.innerHTML=back+`<p role="status">${T('جارٍ تجهيز مفردات الصورة…','Preparing scene vocabulary…')}</p>`;
- await Promise.all([loadStudioVocabulary(),loadVocabulary()]);
+ if(!practice?.curriculum)await Promise.all([loadStudioVocabulary(),loadVocabulary()]);
  if(!host.isConnected||page!=='scene-studio'||studioMode!==mode||epoch!==studioOpenEpoch)return;
  const data=studioVocabulary?.[id]||{words:[]},crop=row?.image?.crop;
  studioWordScene=practice?{...practice}:{id:'studio:'+id,sentenceId:id,en:item?.description||row.en,ar:item?.descriptionAr||row.ar,
@@ -112,7 +112,7 @@ async function openSmartScene(id,focus=true){
  studioWordScene.practiceWords=diversifyStudioWords(studioWordScene);
  studioWordScene.showAllPhotoWords=false;
  const same=studioPattern?PILOT.sentences.filter(sentence=>sentence.pattern_id===studioPattern):[];
- const related=practice?.curriculum?.relatedPhotoIds?.map(id=>ideaLibrary.scenes.find(scene=>scene.id===id)).filter(Boolean)||[];
+ const related=practice?.curriculum?.relatedPhotoIds?.map(findIdeaScene).filter(Boolean)||[];
  host.innerHTML=`<div class="studio-detail-toolbar"><h2 tabindex="-1">${practice?H(T(practice.ar,practice.en)):T('ممارسة بالصورة','Practise with the photo')}</h2>
   ${practice?.curriculum?`<p class="lesson-hint">${H(curriculumPhotoLabel(practice.curriculum))}</p>`:''}
   <div class="buttonrow" data-no-instant-lookup>${back}${EPPractice.actions('openStudioCreativePractice',{attributes:`data-studio-practice-scene="${H(id)}"`,scope:T('ابدأ من المشهد المفتوح ثم تابع صور الاختيار','Start with the open scene, then practise the selected photos')})}
@@ -144,12 +144,15 @@ async function openSmartScene(id,focus=true){
   host.querySelector('h2').focus({preventScroll:true});
   host.scrollIntoView({block:'start'});
  }
+ if(practice?.curriculum){
+  const refreshVocabulary=()=>loadVocabulary().then(()=>{
+   if(host.isConnected&&epoch===studioOpenEpoch&&ideaAction==='observe')paintIdeaTask(studioWordScene);
+  });
+  const image=host.querySelector('.idea-picture-frame img');
+  if(image?.complete)refreshVocabulary();
+  else image?.addEventListener('load',refreshVocabulary,{once:true});
+ }
 }
-ideaLibraryReady.then(()=>{
- if(page!=='scene-studio')return;
- if(studioMode==='curriculum'&&$('#curriculum-photo-book')?.options.length===1)render();
- else paintSceneStudio();
-});
 function stepStudioScene(delta){
  const list=studioMatches(),index=list.findIndex(entry=>entry.row.id===studioActiveId);
  if(!list.length)return;

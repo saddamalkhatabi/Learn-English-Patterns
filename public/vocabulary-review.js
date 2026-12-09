@@ -230,7 +230,7 @@ async function fillVocabularyReviewUsage(details,row){
  details.dataset.loaded='pending';
  const host=details.lastElementChild;
  host.innerHTML=`<p role="status">${T('جارٍ تحميل الاستعمالات…','Loading usage…')}</p>`;
- const [indexed,course]=await Promise.all([loadInstantIndex(),loadAdvancedReference(),pilotReady,ideaLibraryReady,referenceDataReady]);
+ const [indexed,course]=await Promise.all([loadInstantIndex(),loadAdvancedReference(),pilotReady,loadIdeaLibrary(),referenceDataReady]);
  if(!details.isConnected)return;
  const entry=vocabularyById.get(row.entryId)||vocabularyEntriesByKey.get(vocabularyKey(row.en,row.pos))||
   vocabularyAllEntries.find(item=>EPVocabulary.normalize(item.en)===EPVocabulary.normalize(row.en)&&

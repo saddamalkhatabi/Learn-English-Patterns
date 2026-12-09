@@ -23,14 +23,14 @@ if(typeof document.createElement('dialog').showModal!=='function'){
  document.documentElement.classList.add('dialog-fallback');
 }
 
-function epFetchJSON(path,timeout=18000){
+function epFetchJSON(path,timeout=18000,priority='auto'){
  return new Promise((resolve,reject)=>{
   const controller=typeof AbortController==='function'?new AbortController():null;
   const timer=setTimeout(()=>{
    if(controller)controller.abort();
    reject(Error('Timed out loading '+path));
   },timeout);
-  fetch(path,controller?{signal:controller.signal}:undefined).then(response=>{
+  fetch(path,{priority,...(controller?{signal:controller.signal}:{})}).then(response=>{
    if(!response.ok)throw Error(path+' returned '+response.status);
    return response.json();
   }).then(data=>{clearTimeout(timer);resolve(data)},error=>{clearTimeout(timer);reject(error)});

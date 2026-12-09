@@ -57,6 +57,17 @@ test('coursebook photos use real lesson links and authored questions in the shar
  const levels=require('../public/learning-levels.json').scenes;
  const guide=require('../public/scene-guide.js');
  const preA1=scenes.filter(scene=>scene.curriculum?.bookId===book.id);
+ const fastLibrary=require('../public/curriculum-photo-scenes.json');
+ const {asset,sha,webpSize}=require('../scripts/media-validation.cjs');
+ const fs=require('node:fs');
+ const fastPreA1=fastLibrary.scenes.filter(scene=>scene.curriculum.bookId===book.id);
+ assert.deepEqual(fastPreA1.map(({thumbnail,...scene})=>scene),preA1);
+ for(const {thumbnail,path} of fastPreA1){
+  const file=asset(process.cwd(),thumbnail.path);
+  assert.equal(sha(file),thumbnail.sha256);
+  assert(webpSize(fs.readFileSync(file))[0]<=360);
+  assert(fs.statSync(file).size<fs.statSync(asset(process.cwd(),path)).size);
+ }
  assert.equal(preA1.length,24);
  assert.equal(preA1.filter(scene=>scene.curriculum.type==='review').length,2);
  const lessonPhotos=preA1.filter(scene=>scene.curriculum.type==='lesson');

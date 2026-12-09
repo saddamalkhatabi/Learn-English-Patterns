@@ -15,7 +15,7 @@ const EPSearch=(()=>{
  const scenesForSearch=()=>[
   ...entries(PILOT?.sentences||[],row=>({value:row.en,ar:row.ar,extra:row.context,open:()=>openLinkedLearning('photo',row.id)})),
   ...entries(REFERENCE_CORPUS?.sentences||[],row=>({value:row.en,ar:row.ar,extra:row.keywords.join(' '),open:()=>openLinkedLearning('photo',row.id)})),
-  ...entries(ideaLibrary?.scenes||[],scene=>({value:scene.en,ar:scene.ar,extra:[scene.sentenceEn,scene.sentenceAr].join(' '),
+  ...entries([...(curriculumPhotos||[]),...(ideaLibrary?.scenes||[]).filter(scene=>!curriculumPhotos||!scene.curriculum)],scene=>({value:scene.en,ar:scene.ar,extra:[scene.sentenceEn,scene.sentenceAr].join(' '),
    open:()=>openLinkedLearning('scene',scene.id)}))
  ];
  const dialoguesForSearch=(rows=dialogueEntries())=>entries(rows,entry=>({value:entry.en,ar:entry.ar,

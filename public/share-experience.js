@@ -301,7 +301,9 @@ function openSharedReferenceExercise(kind,startId){
 async function launchSharedService(target,action,item,view={}){
  if(target==='songs')return renderSongLibrary.openShared(view,action,item);
  if(target==='scene-studio'){
-  await Promise.allSettled([pilotReady,archiveReady,ideaLibraryReady,referenceDataReady,dialogueArchiveReady]);
+  const coursebook=item?item.startsWith('curriculum-'):view.mode==='curriculum';
+  await Promise.allSettled(coursebook?[loadCurriculumPhotos()]:
+   [pilotReady,archiveReady,loadIdeaLibrary(),referenceDataReady,dialogueArchiveReady]);
   if(page!==target)return true;
   if(action==='pattern-set'){
    if(!PILOT?.patterns.some(pattern=>pattern.id===Number(item)))return false;
@@ -310,7 +312,7 @@ async function launchSharedService(target,action,item,view={}){
    });return true;
   }
   if(['pictures','words','photos','photo'].includes(action)){
-   const curriculum=item?ideaLibrary?.scenes.find(scene=>scene.id===item)?.curriculum:view.mode==='curriculum';
+   const curriculum=item?findIdeaScene(item)?.curriculum:view.mode==='curriculum';
    setStudioMode(curriculum?'curriculum':'photos');
   }
   if(action==='journeys'||action==='journey')setStudioMode('journeys');
@@ -326,7 +328,7 @@ async function launchSharedService(target,action,item,view={}){
   if(action==='pictures')return openStudioPicturePractice($('[data-studio-picture-practice]'),item,{direct:true});
   if(action==='words')return openStudioPractice(action,$('[data-studio-picture-practice]'),item,{direct:true});
   if(action==='photo'){
-   if(!dialogueScene(item)&&!ideaLibrary?.scenes.some(row=>row.id===item))return false;
+   if(!dialogueScene(item)&&!findIdeaScene(item))return false;
    if(view.guide)studioPattern=Number(view.filters?.['photo-library']?.pattern)||null;
    await openSmartScene(item);return true;
   }

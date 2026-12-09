@@ -1,5 +1,6 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const {asset,webpSize}=require('./media-validation.cjs');
+const sharp=require('sharp');
 const text=file=>fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'').trim().split(/\r?\n/);
 const annotationRows=new Map();
 let group;
@@ -121,6 +122,20 @@ for(const [id,life] of Object.entries(dialogueStages)){
  }
 }
 assert.equal(sceneLabels.size,0,'Picture labels must reference archived conversation scenes');
-scenes.push(...require('./curriculum/photo-scenes.cjs')(topics,patternIds,scenes.map(scene=>scene.id)));
-fs.writeFileSync('public/idea-scenes.json',JSON.stringify({schema:2,topics,scenes},null,2)+'\n');
-console.log(`Indexed ${scenes.length} scenes for visual practice`);
+const curriculum=require('./curriculum/photo-scenes.cjs')(topics,patternIds,scenes.map(scene=>scene.id));
+async function writeLibraries(){
+ const photos=[];
+ for(const scene of curriculum){
+  const path=scene.path.replace(/\.webp$/,'-thumb.webp');
+  const bytes=await sharp(asset(process.cwd(),scene.path)).resize({width:360,withoutEnlargement:true})
+   .webp({quality:72}).toBuffer();
+  fs.writeFileSync(asset(process.cwd(),path),bytes);
+  const sha256=crypto.createHash('sha256').update(bytes).digest('hex');
+  photos.push({...scene,thumbnail:{path,sha256}});
+ }
+ fs.writeFileSync('public/curriculum-photo-scenes.json',JSON.stringify({schema:2,scenes:photos})+'\n');
+ scenes.push(...curriculum);
+ fs.writeFileSync('public/idea-scenes.json',JSON.stringify({schema:2,topics,scenes},null,2)+'\n');
+ console.log(`Indexed ${scenes.length} scenes for visual practice and ${photos.length} coursebook thumbnails`);
+}
+writeLibraries().catch(error=>{console.error(error);process.exitCode=1});

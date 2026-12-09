@@ -100,8 +100,9 @@ if(linkedType&&window.frameElement){
    returnFromLinkedLearning();
   }
  });
- const contentReady=linkedType==='listen'?[pilotReady,learningReady]:
-  [pilotReady,learningReady,learningLevelsReady,archiveReady,ideaLibraryReady,referenceDataReady,dialogueArchiveReady,
+ const coursebook=['photo','scene'].includes(linkedType)&&id?.startsWith('curriculum-');
+ const contentReady=coursebook?[loadCurriculumPhotos()]:linkedType==='listen'?[pilotReady,learningReady]:
+  [pilotReady,learningReady,learningLevelsReady,archiveReady,loadIdeaLibrary(),referenceDataReady,dialogueArchiveReady,
    linkedType==='story'?supplementReady:null];
  Promise.all(contentReady).then(async()=>{
   const archive=linkedParams.get('archive');
@@ -119,12 +120,12 @@ if(linkedType&&window.frameElement){
   if(targetPage){
    page=targetPage;
    if(linkedType==='photo'||linkedType==='scene'){
-    studioMode=ideaLibrary?.scenes.some(scene=>scene.id===id&&scene.curriculum)?'curriculum':'photos';
+    studioMode=findIdeaScene(id)?.curriculum?'curriculum':'photos';
    }
    if(!['pattern-photos','dialogue-practice'].includes(linkedType))renderLinkedContent();
   }
   if(linkedType==='photo'||linkedType==='scene'){
-   if(dialogueScene(id)||ideaLibrary?.scenes.some(scene=>scene.id===id)){
+   if(dialogueScene(id)||findIdeaScene(id)){
     await openSmartScene(id);
     if(archive)setIdeaAction('roleplay');
     return revealArchive();
