@@ -31,7 +31,7 @@ function sentenceLearningLevel(row){
 }
 function sceneLearningLevel(scene){
  const id=scene.id.replace(/^studio:/,'');
- return learningLevels.scenes[id]||learningLevels.sentences[scene.sentenceId||id]||'A2';
+ return scene.curriculum?.level||learningLevels.scenes[id]||learningLevels.sentences[scene.sentenceId||id]||'A2';
 }
 function orderLearningPatterns(ids){
  const requested=new Set(ids);

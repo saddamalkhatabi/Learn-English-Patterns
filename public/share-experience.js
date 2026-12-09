@@ -309,7 +309,10 @@ async function launchSharedService(target,action,item,view={}){
     photos:view.photoSet.join(','),goal:view.setGoal,audience:view.setAudience,present:view.present?'1':undefined
    });return true;
   }
-  if(['pictures','words','photos','photo'].includes(action))setStudioMode('photos');
+  if(['pictures','words','photos','photo'].includes(action)){
+   const curriculum=item?ideaLibrary?.scenes.find(scene=>scene.id===item)?.curriculum:view.mode==='curriculum';
+   setStudioMode(curriculum?'curriculum':'photos');
+  }
   if(action==='journeys'||action==='journey')setStudioMode('journeys');
   if(view.guide&&(action==='photo'||action==='journey')){
    const guideKey=action==='journey'?'journey:'+item:item;

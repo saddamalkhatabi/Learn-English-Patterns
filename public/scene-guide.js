@@ -208,6 +208,7 @@
   return options[variant%options.length];
  }
  function make(scene,patternForm=()=>null,level='B2',{focus,preferred=[],focusExample}={}){
+  if(level==='Pre-A1')level='A1';
   const words=[...new Set([focus,...preferred,...(scene.words||[])])].filter(word=>
    word?.en&&word.ar&&(word===focus||!genericPerson(word,scene.sentenceEn)));
   const annotated=words.filter(word=>point(word)&&object(word));
@@ -287,7 +288,16 @@
    second?`كيف تعرف موضع «${first.ar}» بالنسبة إلى «${second.ar}»؟ اطلب منّي أن أشرح.`:
     `كيف تعرف ما يحدث في «${scene.ar||clean(context[1])}»؟ اطلب منّي ذكر سبب واحد.`,
    'how can you tell',{terms:visible.slice(0,2),answer:second?relation(first,second):context,turn:modelLine});
-  const questions=level==='A1'?[detail,variant%2?apply:echo,role,variant%2?echo:apply,next]:
+  const authored=scene.curriculum&&[...scene.curriculum.questions,...(scene.curriculum.reviewQuestions||[])].map(question=>{
+   const terms=question.focusWords.map(name=>words.find(word=>word.en===name)).filter(Boolean);
+   const example=models.find(model=>clean(model.en).toLowerCase()===clean(question.answerEn).toLowerCase());
+   return step(question.kind,question.en,question.ar,clean(question.en).toLowerCase(),{
+    authored:true,terms,answer:pair(question.answerEn,question.answerAr),
+    ...(example?{model:{...example,form:patternForm(example.id)}}:{}),
+    ...(question.goalEn?{goal:pair(question.goalEn,question.goalAr),label:['مراجعة الوحدة','Unit review']}:{})
+   });
+  });
+  const questions=authored?.length?authored:level==='A1'?[detail,variant%2?apply:echo,role,variant%2?echo:apply,next]:
    level==='A2'?[detail,variant%2?role:apply,variant%2?apply:role,echo,next,change]:
    [detail,variant%2?apply:compare,role,variant%2?compare:apply,next,change,...(level==='B2'?[recall,echo]:[])];
   const focusedExample=focusExample||([modelLine,context].find(([en])=>focus&&includesTerm(en,focus)));

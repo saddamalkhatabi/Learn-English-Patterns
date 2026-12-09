@@ -59,7 +59,7 @@ function patternSetPrompt(pattern,entries,goal,audience,link){
 async function startPatternPractice(id,{next,example,photos=[],goal,audience,present}={}){
  const pattern=PILOT?.patterns.find(row=>row.id===id);
  if(!pattern)return false;
- const catalog=studioMatches({all:true});
+ const catalog=studioMatches({all:true,curriculum:false});
  const exact=catalog.filter(({row})=>smartSentencePatterns(row).includes(id));
  const courseDialogues=new Map(PILOT.dialogues.map(dialogue=>[dialogue.id,dialogue]));
  const dialogues=PILOT.dialogues.flatMap(dialogue=>{

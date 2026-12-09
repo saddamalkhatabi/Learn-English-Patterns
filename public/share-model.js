@@ -60,6 +60,7 @@ const viewFilters={
  purposes:{'purpose-tree-search':['query']},
  songs:{'song-library':['query','collection','level']},
  'scene-studio':{'photo-library':['query','topic','level','collection','pattern','purpose'],
+  'curriculum-photos':['query','book','unit','type'],
   'studio-journeys':['query','level'],'studio-picture-practice':['scope','difficulty','order'],'photo-vocabulary':['type']},
  dialogues:{conversations:['query','level','purpose','category','visual','status','pattern','tier']},
  comparisons:{comparisons:['query','level','type','size','purpose']},
@@ -81,7 +82,7 @@ function serviceView(target,s={}){
   view.songEstimates=flag(s.songEstimates,true);view.transcript=flag(s.transcript,false);
  }
  if(target==='scene-studio'){
-  view.mode=list(s.mode,['photos','journeys'],'photos');
+  view.mode=list(s.mode,['photos','journeys','curriculum'],'photos');
   if(s.guide&&typeof s.guide==='object')view.guide={
    round:Number.isInteger(s.guide.round)?Math.max(0,Math.min(99,s.guide.round)):0,
    mode:list(s.guide.mode,['listen','exchange'],'listen'),

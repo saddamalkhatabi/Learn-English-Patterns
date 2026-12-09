@@ -68,6 +68,10 @@ const priorityScenes = new Set(editorial.starterScenes);
 const familiar = new Set(['home', 'food', 'social', 'daily', 'shopping', 'study', 'travel', 'market', 'objects']);
 const scenes = {};
 for (const scene of read('idea-scenes').scenes) {
+ if (scene.curriculum) {
+  scenes[scene.id] = scene.curriculum.level;
+  continue;
+ }
  const owner = photoOwners.get(scene.id);
  const targets = (scene.patterns || []).map(pattern => patterns[pattern.id]).filter(Boolean);
  const simplest = levels.find(level => targets.includes(level));

@@ -118,6 +118,9 @@ if(linkedType&&window.frameElement){
   }
   if(targetPage){
    page=targetPage;
+   if(linkedType==='photo'||linkedType==='scene'){
+    studioMode=ideaLibrary?.scenes.some(scene=>scene.id===id&&scene.curriculum)?'curriculum':'photos';
+   }
    if(!['pattern-photos','dialogue-practice'].includes(linkedType))renderLinkedContent();
   }
   if(linkedType==='photo'||linkedType==='scene'){

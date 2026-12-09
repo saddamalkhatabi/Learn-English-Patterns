@@ -123,7 +123,7 @@ function paintIdeaTask(scene,keepVocabulary=false){
   return;
  }
  host.innerHTML=`${heading('ماذا ترى؟','What can you see?')}
-  <p>${sceneLearningLevel(scene)==='A1'?T('اختر شيئًا واحدًا، واسمع اسمه ثم كرّره. استمع إلى سؤال وردّ قصير في مساعد المشهد.','Choose one thing, hear its name, and repeat it. Listen to a short question and reply in the scene coach.'):T('سمِّ شيئين تراهما، ثم صف فعلًا يجري في المشهد. اكشف الكلمات لتراجع ما تذكّرته.','Name two things you see, then describe one action. Reveal the words to check what you remembered.')}</p>
+  <p>${['Pre-A1','A1'].includes(sceneLearningLevel(scene))?T('اختر شيئًا واحدًا، واسمع اسمه ثم كرّره. استمع إلى سؤال وردّ قصير في مساعد المشهد.','Choose one thing, hear its name, and repeat it. Listen to a short question and reply in the scene coach.'):T('سمِّ شيئين تراهما، ثم صف فعلًا يجري في المشهد. اكشف الكلمات لتراجع ما تذكّرته.','Name two things you see, then describe one action. Reveal the words to check what you remembered.')}</p>
   ${ideaVocabulary(scene,keepVocabulary||host.querySelector('.idea-vocabulary')?.open)}`;
 }
 function ideaPracticeKey(scene){return scene?.id||''}

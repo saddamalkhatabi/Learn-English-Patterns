@@ -5,6 +5,7 @@ function diversifyStudioWords(scene){
  const key=scene.id+':'+scene.practicePatternId;
  const shared=sceneAssistantSharedWords.get(sceneAssistantKey(scene));
  if(shared)return shared.filter(index=>scene.words[index]);
+ if(scene.curriculum)return scene.curriculum.focusWords.map(name=>scene.words.findIndex(word=>word.en===name)).filter(index=>index>=0);
  if(studioTermChoices.has(key))return studioTermChoices.get(key);
  let recent=[];
  try{recent=JSON.parse(sessionStorage.getItem(studioTermsKey)||'[]')}catch{}
@@ -67,10 +68,13 @@ function backToStudioGallery(){
  studioWordScene=null;
 }
 async function openSmartScene(id,focus=true){
- const host=$('#scene-studio-active');
  const practice=ideaLibrary?.scenes.find(scene=>scene.id===id);
  const item=sceneArchive?.scenes.find(scene=>scene.id===id),row=dialogueScene(id);
- if(!host||(!row&&!practice))return;
+ if(page!=='scene-studio'||(!row&&!practice))return;
+ const mode=practice?.curriculum?'curriculum':'photos';
+ if(studioMode!==mode)setStudioMode(mode);
+ const host=$('#scene-studio-active');
+ if(!host)return;
  const epoch=++studioOpenEpoch;
  stopSpeech();clearIdeaFlash();
  if(studioActiveId!==id){
@@ -84,7 +88,7 @@ async function openSmartScene(id,focus=true){
  const back=sceneGalleryReturnButton('backToStudioGallery');
  host.innerHTML=back+`<p role="status">${T('جارٍ تجهيز مفردات الصورة…','Preparing scene vocabulary…')}</p>`;
  await Promise.all([loadStudioVocabulary(),loadVocabulary()]);
- if(!host.isConnected||page!=='scene-studio'||studioMode!=='photos'||epoch!==studioOpenEpoch)return;
+ if(!host.isConnected||page!=='scene-studio'||studioMode!==mode||epoch!==studioOpenEpoch)return;
  const data=studioVocabulary?.[id]||{words:[]},crop=row?.image?.crop;
  studioWordScene=practice?{...practice}:{id:'studio:'+id,sentenceId:id,en:item?.description||row.en,ar:item?.descriptionAr||row.ar,
   topic:item?.topics[0],
@@ -108,7 +112,9 @@ async function openSmartScene(id,focus=true){
  studioWordScene.practiceWords=diversifyStudioWords(studioWordScene);
  studioWordScene.showAllPhotoWords=false;
  const same=studioPattern?PILOT.sentences.filter(sentence=>sentence.pattern_id===studioPattern):[];
+ const related=practice?.curriculum?.relatedPhotoIds?.map(id=>ideaLibrary.scenes.find(scene=>scene.id===id)).filter(Boolean)||[];
  host.innerHTML=`<div class="studio-detail-toolbar"><h2 tabindex="-1">${practice?H(T(practice.ar,practice.en)):T('ممارسة بالصورة','Practise with the photo')}</h2>
+  ${practice?.curriculum?`<p class="lesson-hint">${H(curriculumPhotoLabel(practice.curriculum))}</p>`:''}
   <div class="buttonrow" data-no-instant-lookup>${back}${EPPractice.actions('openStudioCreativePractice',{attributes:`data-studio-practice-scene="${H(id)}"`,scope:T('ابدأ من المشهد المفتوح ثم تابع صور الاختيار','Start with the open scene, then practise the selected photos')})}
   <button type="button" class="secondary studio-picture-practice-current" data-share="service" data-share-id="scene-studio" data-share-action="photo" data-share-item="${H(id)}">${T('شارك المشهد','Share scene')}</button></div></div><article class="panel studio-exercise studio-practice-layout">
   <div id="idea-viewer-home">${crop||practice?ideaViewer(studioWordScene):`<p>${T('لم تُضف صورة لهذه الجملة بعد.','This sentence has no scene yet.')}</p>`}</div>
@@ -122,6 +128,8 @@ async function openSmartScene(id,focus=true){
    <div class="buttonrow"><button class="primary" onclick="playStudioSentence('${H(id)}','male')">▶ Adam</button><button class="secondary" onclick="playStudioSentence('${H(id)}','female')">▶ Bella</button></div>`}
   ${dialogue?dialoguePurposeMarkup(EPPurposes.forDialogue(dialogue)):row?sentencePurposeMarkup(row):''}
   <p class="lesson-hint">${learningLevelLabel(sceneLearningLevel(studioWordScene))}</p>${practice?'':EP.rule(row,{compact:true})}</section></details>
+  ${related.length?`<details class="idea-disclosure"><summary>${T('ممارسة إضافية بصورة مرتبطة','Extra practice with a related photo')}</summary>
+   ${related.map(scene=>`<button type="button" class="secondary" data-related-photo="${H(scene.id)}" onclick="openStudioScene(this.dataset.relatedPhoto)">${H(T(scene.ar,scene.en))}</button>`).join('')}</details>`:''}
   <details class="idea-disclosure"><summary data-no-instant-lookup>${T('المفردات والتطبيق الحر','Vocabulary and free practice')}</summary>
    ${ideaPracticeControls()}<div id="idea-lab-task"></div></details>
   ${same.length?`<details class="idea-disclosure"><summary>${T('جمل وصور النمط نفسه','More scenes using this pattern')} · ${same.length}</summary>
@@ -137,7 +145,11 @@ async function openSmartScene(id,focus=true){
   host.scrollIntoView({block:'start'});
  }
 }
-ideaLibraryReady.then(()=>{if(page==='scene-studio')paintSceneStudio()});
+ideaLibraryReady.then(()=>{
+ if(page!=='scene-studio')return;
+ if(studioMode==='curriculum'&&$('#curriculum-photo-book')?.options.length===1)render();
+ else paintSceneStudio();
+});
 function stepStudioScene(delta){
  const list=studioMatches(),index=list.findIndex(entry=>entry.row.id===studioActiveId);
  if(!list.length)return;

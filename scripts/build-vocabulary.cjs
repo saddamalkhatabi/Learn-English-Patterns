@@ -6,7 +6,8 @@ const sceneGuide=require('../public/scene-guide.js');
 const english=require('../public/english-usage.js');
 const read=name=>require('../public/'+name+'.json');
 const {makeReferenceStudy}=require('./reference-study.cjs');
-const ideas=read('idea-scenes'),dialogues=[...read('dialogues').dialogues,...read('english-practice').dialogues],art=read('conversation-scenes').scenes;
+const ideas=read('idea-scenes').scenes.filter(scene=>!scene.curriculum);
+const dialogues=[...read('dialogues').dialogues,...read('english-practice').dialogues],art=read('conversation-scenes').scenes;
 const learningLevels=read('learning-levels');
 const referenceRows=read('source-corpus').sentences;
 const referenceStudy=makeReferenceStudy(referenceRows,[read('pilot'),read('expansion-media')],learningLevels.sentences);
@@ -20,7 +21,7 @@ const glossary=new Map(fs.readFileSync('production/vocabulary-glosses.tsv','utf8
 const senses=new Map(fs.readFileSync('production/vocabulary-senses.tsv','utf8').trim().split(/\r?\n/).map(line=>{
  const [word,pos,ar]=line.split('|');assert(word&&pos&&ar,line);return [normalize(word)+'|'+pos,ar];
 }));
-for(const scene of ideas.scenes)for(const word of scene.words)if(!glossary.has(normalize(word.en)))glossary.set(normalize(word.en),word.ar);
+for(const scene of ideas)for(const word of scene.words)if(!glossary.has(normalize(word.en)))glossary.set(normalize(word.en),word.ar);
 for(const words of Object.values(imageWords))for(const word of words)if(!glossary.has(normalize(word.en)))glossary.set(normalize(word.en),word.ar);
 for(const words of Object.values(detectedWords))for(const word of words)if(!glossary.has(normalize(word.en)))glossary.set(normalize(word.en),word.ar);
 const contractions={
@@ -144,7 +145,7 @@ for(const dialogue of dialogues){
    patternIds:line.patterns,sceneIds},recordings);
  });
 }
-for(const scene of ideas.scenes){
+for(const scene of ideas){
  const patternIds=scene.patterns.map(pattern=>pattern.id);
  addSource({type:'idea',id:scene.id,en:scene.sentenceEn,ar:scene.sentenceAr,patternIds,sceneIds:[scene.id]});
  for(const word of scene.words){
@@ -162,14 +163,14 @@ const guideFor=scene=>sceneGuide.make(scene,id=>guidePatternForms.get(id),learni
 const guideScenes=new Map();
 const expressionScenes=new Map();
 const priority=new Set(learningLevels.starterScenes);
-for(const scene of [...ideas.scenes].sort((a,b)=>Number(priority.has(b.id))-Number(priority.has(a.id)))){
+for(const scene of [...ideas].sort((a,b)=>Number(priority.has(b.id))-Number(priority.has(a.id)))){
  const key=scene.topic+'|'+learningLevels.scenes[scene.id];
  if(!guideScenes.has(key))guideScenes.set(key,scene);
  for(const question of guideFor(scene).questions){
   if(!expressionScenes.has(question.phrase))expressionScenes.set(question.phrase,scene);
  }
 }
-const extraGuideScenes=ideas.scenes.filter(scene=>priority.has(scene.id)||scene.id==='conv-life-l3-200-1');
+const extraGuideScenes=ideas.filter(scene=>priority.has(scene.id)||scene.id==='conv-life-l3-200-1');
 for(const scene of new Set([...extraGuideScenes,...guideScenes.values(),...expressionScenes.values()])){
  guideFor(scene).questions.forEach((question,step)=>{
   const context={id:scene.id,step,title:scene.ar,patternIds:question.model?.id?[question.model.id]:[],sceneIds:[scene.id]};

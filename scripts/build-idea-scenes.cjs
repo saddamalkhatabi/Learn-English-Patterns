@@ -121,5 +121,6 @@ for(const [id,life] of Object.entries(dialogueStages)){
  }
 }
 assert.equal(sceneLabels.size,0,'Picture labels must reference archived conversation scenes');
+scenes.push(...require('./curriculum/photo-scenes.cjs')(topics,patternIds,scenes.map(scene=>scene.id)));
 fs.writeFileSync('public/idea-scenes.json',JSON.stringify({schema:2,topics,scenes},null,2)+'\n');
 console.log(`Indexed ${scenes.length} scenes for visual practice`);

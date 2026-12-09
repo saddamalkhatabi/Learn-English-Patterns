@@ -12,12 +12,12 @@ test('Scene practice covers every lesson with bilingual examples and positioned 
  assert.equal(new Set(scenes.map(s=>s.taskEn)).size,scenes.length);
  const patternIds=new Set([...require('../public/pilot.json').patterns,...require('../public/expansion-media.json').patterns].map(p=>p.id));
  assert.deepEqual(new Set(scenes.flatMap(scene=>scene.patterns.filter(pattern=>pattern.en&&pattern.ar).map(pattern=>pattern.id))),patternIds);
- const morning=scenes.filter(scene=>scene.topic==='morning');
+ const morning=scenes.filter(scene=>scene.topic==='morning'&&!scene.curriculum);
  assert.equal(morning.length,6);
  assert(morning.every(scene=>scene.words.length>=8&&scene.words.filter(word=>Number.isFinite(word.x)).length>=7));
  assert(scenes.reduce((n,scene)=>n+scene.words.filter(w=>w.x!==undefined).length,0)>=970);
  for(const topic of ['routine','market','journey','classroom','team','civic','field','care','workshop','gathering']){
-  const advanced=scenes.filter(scene=>scene.topic===topic);
+  const advanced=scenes.filter(scene=>scene.topic===topic&&!scene.curriculum);
   assert(advanced.length>=10,topic);
   for(const scene of advanced.slice(0,10)){
    assert(scene.patterns[0]?.en&&scene.patterns[0]?.ar,scene.id);
@@ -39,7 +39,7 @@ test('Scene practice covers every lesson with bilingual examples and positioned 
   for(const word of scene.words){
    assert((word.x===undefined&&word.y===undefined)||[word.x,word.y].every(n=>Number.isFinite(n)&&n>=0&&n<=100),scene.id);
   }
-  assert((conversation||scene.patterns.length>=2)&&scene.patterns.every(pattern=>patternIds.has(pattern.id)),scene.id);
+  assert((conversation||scene.curriculum||scene.patterns.length>=2)&&scene.patterns.every(pattern=>patternIds.has(pattern.id)),scene.id);
  }
  const dialogues=new Map([...require('../public/dialogues.json').dialogues,...require('../public/english-practice.json').dialogues].map(d=>[d.id,d]));
  for(const [id,entry] of Object.entries(require('../public/conversation-scenes.json').scenes)){
@@ -49,6 +49,28 @@ test('Scene practice covers every lesson with bilingual examples and positioned 
    assert(+turn>0&&+turn<=dialogues.get(id).lines.length,id);
    verify(image);
   }
+ }
+});
+test('coursebook photos use real lesson links and authored questions in the shared guide',()=>{
+ const book=require('../content/curriculum/pre-a1.json');
+ const {scenes}=require('../public/idea-scenes.json');
+ const levels=require('../public/learning-levels.json').scenes;
+ const guide=require('../public/scene-guide.js');
+ const preA1=scenes.filter(scene=>scene.curriculum?.bookId===book.id);
+ assert.equal(preA1.length,24);
+ assert.equal(preA1.filter(scene=>scene.curriculum.type==='review').length,2);
+ const lessonPhotos=preA1.filter(scene=>scene.curriculum.type==='lesson');
+ assert.deepEqual([...new Set(lessonPhotos.flatMap(scene=>scene.curriculum.lessonIds))].sort(),book.lessons.map(lesson=>lesson.id));
+ assert.deepEqual([...new Set(preA1.filter(scene=>scene.curriculum.reviewQuestions?.length)
+  .map(scene=>scene.curriculum.unitId))],book.units.map(unit=>unit.id));
+ for(const scene of preA1){
+  const {unitId,lessonIds,questions,reviewQuestions=[]}=scene.curriculum;
+  assert(book.units.some(unit=>unit.id===unitId),scene.id);
+  assert(lessonIds.every(id=>book.lessons.some(lesson=>lesson.id===id)),scene.id);
+  assert.equal(levels[scene.id],book.level);
+  const rounds=guide.make(scene,undefined,book.level).questions;
+  assert.deepEqual(rounds.map(({en})=>en),[...questions,...reviewQuestions].map(({en})=>en));
+  assert(rounds.slice(questions.length).every(round=>round.goal?.every(Boolean)),scene.id);
  }
 });
 test('scene archive covers every displayable binding with bilingual search topics and retained briefs',()=>{

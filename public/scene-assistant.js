@@ -20,11 +20,11 @@ const sceneAssistantKey=scene=>scene.id.replace(/^studio:/,'');
 const sceneAssistantLevel=scene=>(scene.practicePatternId&&learningLevels.patterns[scene.practicePatternId])||scene.learningLevel||sceneLearningLevel(scene);
 
 function sceneAssistantIsOpen(scene){
- return sceneAssistantVisibility.get(sceneAssistantKey(scene))??(Boolean(scene.practicePatternId)||['A1','A2'].includes(sceneAssistantLevel(scene)));
+ return sceneAssistantVisibility.get(sceneAssistantKey(scene))??(Boolean(scene.practicePatternId)||['Pre-A1','A1','A2'].includes(sceneAssistantLevel(scene)));
 }
 
 function sceneAssistantMode(scene){
- return sceneAssistantModes.get(sceneAssistantKey(scene))||(['A1','A2'].includes(sceneAssistantLevel(scene))?'listen':'exchange');
+ return sceneAssistantModes.get(sceneAssistantKey(scene))||(['Pre-A1','A1','A2'].includes(sceneAssistantLevel(scene))?'listen':'exchange');
 }
 
 function sceneAssistantButton(scene){
@@ -337,15 +337,18 @@ function sceneAssistantLink(scene,index){
  const key=sceneAssistantKey(scene);
  const guide={round:index,mode:sceneAssistantMode(scene),focus:sceneAssistantFocusWords.get(key),words:scene.practiceWords,
   goal:sceneAssistantGoals.get(key)};
- const descriptor=EPShare.normalize('service',{target:'scene-studio',action,item,view:{mode:scene.journey?'journeys':'photos',filters,guide}});
+ const mode=scene.journey?'journeys':scene.curriculum?'curriculum':'photos';
+ const descriptor=EPShare.normalize('service',{target:'scene-studio',action,item,view:{mode,filters,guide}});
  return EPShare.link(new URL('index.html',location.href),descriptor).href;
 }
-function sceneAssistantPace(level,mode,goal){
+function sceneAssistantPace(level,mode,goal,authored=false){
  const followsCue=goal==='round';
- const beginnerOpening=goal==='free'||mode==='exchange'&&followsCue?
+ const beginnerOpening=authored&&followsCue&&mode==='exchange'?
+  'Say the page cue exactly once. Wait for my answer before offering the model reply. Accept suitable alternatives for open questions.':
+  goal==='free'||mode==='exchange'&&followsCue?
   'Start with one easy yes/no or two-choice question. Wait for my reply.':followsCue?
   'Answer my question first. Ask one question only when I ask you to.':'Follow the practice goal below. Keep the opening turn easy.';
- if(level==='A1'||level==='A2'){
+ if(['Pre-A1','A1','A2'].includes(level)){
   const short=level==='A1'?6:9;
   return [
    'Use familiar English. Speak slowly and use at most '+short+' words per turn. Wait after each turn.',
@@ -417,13 +420,13 @@ function sceneAssistantPrompt({guide,question,scene,link,level,mode,goal='round'
  const english=line=>englishDisplay(line[0],{ar:line[1]});
  const free=goal==='free';
  const [, , goalLabel,goalInstruction]=sceneCoachGoals.find(([id])=>id===goal)||sceneCoachGoals[0];
- const model=question.model?.id?question.model:guide.pattern?.id?guide.pattern:null;
+ const model=question.model?.id?question.model:!question.authored&&guide.pattern?.id?guide.pattern:null;
  const terms=[...new Set([...question.terms,...(guide.terms||[])].map(word=>englishDisplay(word.en,word)))].slice(0,3);
  const first=scene.sentenceEn||guide.context[0];
  return [
   'Practice link: '+link,
   'Help me practise spoken English at '+level+'. I speak Arabic. '+englishSessionInstruction(),
-  ...sceneAssistantPace(level,mode,goal),
+  ...sceneAssistantPace(level,mode,goal,question.authored),
   'My practice goal: '+goalLabel+'. '+goalInstruction,
   'Follow the photo and English text I point to. When I say “Next photo” or “Next question”, wait for me to read the new cue or send its link. If you cannot see the screen or open the link, use the context below and ask me for the new cue when I move.',
   'When I say “Say it again”, repeat exactly the same wording slowly. When I say “My turn”, pause until I speak.',

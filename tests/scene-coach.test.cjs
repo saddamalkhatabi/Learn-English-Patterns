@@ -95,9 +95,11 @@ test('photo vocabulary prefers unfamiliar scene terms and share links keep the c
 test('photo guides have distinct bilingual rounds with playable lines and real anchors',()=>{
  const all=scenes.map(scene=>{
   const guide=make(scene,patternForm,levels.scenes[scene.id]);
-  assert(guide.questions.some(question=>question.model?.form),scene.id);
-  assert(guide.questions.some(question=>question.kind==='role'&&question.turn?.[0]),scene.id);
-  assert(guide.questions.some(question=>question.kind==='followup'),scene.id);
+  if(!scene.curriculum){
+   assert(guide.questions.some(question=>question.model?.form),scene.id);
+   assert(guide.questions.some(question=>question.kind==='role'&&question.turn?.[0]),scene.id);
+   assert(guide.questions.some(question=>question.kind==='followup'),scene.id);
+  }
   for(const question of guide.questions){
    assert(question.en&&question.ar&&question.label.every(Boolean)&&question.answer.every(Boolean),scene.id);
    assert(question.en.toLowerCase().includes(question.phrase),scene.id);

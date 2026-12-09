@@ -22,9 +22,11 @@ async function readIdeaLibrary(db) {
       .join('scene_descriptions as d', 'd.scene_id', 'i.scene_id')
       .select('i.scene_id as id', 'i.topic_id as topic', 'i.title_en as en', 'i.title_ar as ar',
         'd.description_en as sentenceEn', 'd.description_ar as sentenceAr',
-        'i.task_en as taskEn', 'i.task_ar as taskAr', 'm.path', 'm.sha256', 's.width', 's.height')
+        'i.task_en as taskEn', 'i.task_ar as taskAr', 'm.path', 'm.sha256', 's.width', 's.height', 'i.curriculum_json')
       .orderBy('i.position');
-    const scenes = new Map(records.map(row => [row.id, { ...row, words: [], patterns: [] }]));
+    const scenes = new Map(records.map(({curriculum_json, ...row}) => [row.id, {
+      ...row, words: [], patterns: [], ...(curriculum_json ? {curriculum:JSON.parse(curriculum_json)} : {})
+    }]));
     for (const { scene_id, en, ar, kind, x, y } of await trx('idea_scene_words').orderBy('position')) {
       scenes.get(scene_id).words.push({ en, ar, kind, ...(x===null?{}:{ x, y }) });
     }

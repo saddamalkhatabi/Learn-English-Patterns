@@ -1,5 +1,5 @@
 /* Archive labels are derived from the original brief, sentence and course tags. */
-let sceneArchive, studioPage=0, studioAudio=null, studioMode='photos', studioLearningLevel='',studioCollection='';
+let sceneArchive, studioPage=0, studioAudio=null, studioMode='curriculum', studioLearningLevel='',studioCollection='';
 const archiveReady=Promise.all([fetch('scene-archive.json').then(r=>r.ok?r.json():null).catch(()=>null),courseScriptsReady,learningLevelsReady]).then(([data])=>data);
 const normalizeSceneQuery=value=>String(value).normalize('NFKD').toLowerCase()
  .replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا');
@@ -19,30 +19,93 @@ const scenePrompts={
 };
 function sceneStudioPage(){
  const topics=new Map([...(sceneArchive?.topics||[]),...(ideaLibrary?.topics||[])].map(topic=>[topic.id,topic]));
- return head(T('مكتبة الصور الذكية','Smart photo library'),T(
+ const subtitle=studioMode==='curriculum'?T('اختر درسًا أو مراجعة وتدرّب بالصورة.','Choose a lesson or review to practise with its photo.'):T(
   'تعلّم من صورة واحدة، أو تأمّل تسلسل محادثة وابتكر حوارك.',
-  'Learn from a single photo or explore a conversation sequence and write your own dialogue.'))+
+  'Learn from a single photo or explore a conversation sequence and write your own dialogue.');
+ return head(T('مكتبة الصور الذكية','Smart photo library'),subtitle)+
   `<nav class="studio-tabs" aria-label="${T('أقسام مكتبة الصور','Photo library sections')}">
+   <button type="button" class="secondary" data-studio-mode="curriculum" aria-pressed="${studioMode==='curriculum'}" onclick="setStudioMode('curriculum')">${T('صور الممارسة المنهجية','Coursebook practice photos')}</button>
+   <button type="button" class="secondary" data-studio-section="site" aria-pressed="${studioMode!=='curriculum'}" onclick="setStudioMode('photos',this)">${T('صور مكتبة الموقع','Site photo library')}</button>
+  </nav>`+(studioMode==='curriculum'?'':`<nav class="studio-tabs" aria-label="${T('تصفّح مكتبة الموقع','Browse the site library')}">
    <button type="button" class="secondary" data-studio-mode="photos" aria-pressed="${studioMode==='photos'}" onclick="setStudioMode(this.dataset.studioMode)">${T('تصفّح الصور','Browse photos')}</button>
    <button type="button" class="secondary" data-studio-mode="journeys" aria-pressed="${studioMode==='journeys'}" onclick="setStudioMode(this.dataset.studioMode)">${T('مشاهد المحادثات','Conversation scenes')}</button>
-  </nav>`+(studioMode==='journeys'?studioJourneysPage():
+  </nav>`)+(studioMode==='journeys'?studioJourneysPage():
   `<section class="scene-detail" id="scene-studio-active" hidden></section>
   <dialog id="idea-zoom" aria-labelledby="idea-zoom-title" onclose="restoreIdeaZoom()"><div class="idea-zoom-header"><h2 id="idea-zoom-title"></h2><form method="dialog"><button class="secondary" aria-label="${T('إغلاق عرض المشهد','Close scene view')}">×</button></form></div><div class="idea-zoom-content"></div></dialog>
   <section class="scene-gallery" id="scene-studio-gallery">
-  ${epSectionLinks(['creative','references'])}
+  ${studioMode==='curriculum'?curriculumPhotoFilters():epSectionLinks(['creative','references'])+`
   <div class="toolbar"><input type="search" id="scene-studio-query" oninput="studioPage=0;paintSceneStudio()" placeholder="${T('مسبح، مكتبة، train…','Pool, library, قطار…')}" aria-label="${T('بحث المشاهد','Search scenes')}">
   <select id="scene-studio-topic" onchange="studioPage=0;paintSceneStudio()" aria-label="${T('موضوع المشهد','Scene topic')}"><option value="">${T('كل الموضوعات','All topics')}</option><option value="conversation">${T('مشاهد المحادثات','Conversation scenes')}</option>${[...topics.values()].map(t=>`<option value="${t.id}">${H(T(t.ar,t.en))}</option>`).join('')}</select>
   <label>${T('مستوى التعلّم','Learning level')}<select id="scene-studio-level" onchange="setStudioLearningLevel(this.value)">${learningLevelOptions(studioLearningLevel)}</select></label>
   <label>${T('المجموعة','Collection')}<select id="scene-studio-collection" onchange="studioCollection=this.value;studioPage=0;paintSceneStudio()">
    ${[['','كل الصور','All photos'],['speaking','مشاهد ممارسة التحدث','Speaking practice scenes'],['saved','صور لها حوارات محفوظة','Photos with saved dialogues']].map(([id,ar,en])=>
     `<option value="${id}" ${studioCollection===id?'selected':''}>${T(ar,en)}</option>`).join('')}</select></label>
-  ${smartLibraryFilters()}<button type="button" class="secondary" id="scene-studio-suggest" onclick="surpriseScene()">${T('اقترح مشهدًا','Suggest a scene')}</button></div>
-  ${studioPicturePracticeControls()}
+  ${smartLibraryFilters()}<button type="button" class="secondary" id="scene-studio-suggest" onclick="surpriseScene()">${T('اقترح مشهدًا','Suggest a scene')}</button></div>`}
+  ${studioMode==='curriculum'?'':studioPicturePracticeControls()}
   <section id="studio-pattern-context"></section>
+  ${studioMode==='curriculum'?'<section id="curriculum-unit-reviews" hidden></section>':''}
   <p id="scene-studio-count" role="status"></p>
-  <div id="scene-studio-results" class="scene-studio-grid"></div><div class="buttonrow">
+  <div id="scene-studio-results" class="scene-studio-grid"></div><div class="buttonrow" id="scene-studio-pagination">
    <button class="secondary" id="scene-studio-prev" onclick="studioPage--;paintSceneStudio()">${T('السابق','Previous')}</button>
-   <button class="secondary" id="scene-studio-next" onclick="studioPage++;paintSceneStudio()">${T('التالي','Next')}</button></div></section>`);
+   <button class="secondary" id="scene-studio-next" onclick="studioPage++;paintSceneStudio()">${T('التالي','Next')}</button></div>
+  ${studioMode==='curriculum'?studioPicturePracticeControls():''}</section>`);
+}
+function curriculumPhotoFilters(){
+ const practices=(ideaLibrary?.scenes||[]).flatMap(scene=>scene.curriculum?[scene.curriculum]:[]);
+ const books=new Map(practices.map(row=>[row.bookId,row]));
+ const units=new Map(practices.map(row=>[row.unitId,row]));
+ return `<div class="toolbar"><input type="search" id="scene-studio-query" oninput="studioPage=0;paintSceneStudio()"
+  placeholder="${T('ابحث في دروس الكتب','Search coursebook lessons')}" aria-label="${T('بحث المشاهد','Search scenes')}">
+  <label>${T('المستوى والكتاب','Level and book')}<select id="curriculum-photo-book" onchange="$('#curriculum-photo-unit').value='';studioPage=0;paintSceneStudio()">
+   <option value="">${T('جميع الكتب','All books')}</option>
+   ${[...books].map(([id,row])=>`<option value="${H(id)}">${H(row.level+' · '+T(row.book.ar,row.book.en))}</option>`).join('')}</select></label>
+  <label>${T('الوحدة','Unit')}<select id="curriculum-photo-unit" onchange="studioPage=0;paintSceneStudio()">
+   <option value="">${T('جميع الوحدات','All units')}</option>
+   ${[...units].map(([id,row])=>`<option value="${H(id)}">${books.size>1?H(row.level+' · '):''}${H(T(row.unit.ar,row.unit.en))}</option>`).join('')}</select></label>
+  <label>${T('نوع الممارسة','Practice type')}<select id="curriculum-photo-type" onchange="studioPage=0;paintSceneStudio()">
+   <option value="">${T('الدروس والمراجعة','Lessons and review')}</option>
+   <option value="lesson">${T('دروس','Lessons')}</option><option value="review">${T('مراجعة','Review')}</option></select></label>
+  <button type="button" class="secondary" id="scene-studio-suggest" onclick="surpriseScene()">${T('اقترح مشهدًا','Suggest a scene')}</button></div>`;
+}
+function curriculumPhotoLabel(practice){
+ const title=practice.type==='review'?T('مراجعة','Review'):practice.lessons.map(lesson=>lesson.id).join(', ');
+ return [practice.level,T(practice.unit.ar,practice.unit.en),title].join(' · ');
+}
+function matchingCurriculumPhotos(tokens,{all=false,type=$('#curriculum-photo-type')?.value}={}){
+ const book=!all&&$('#curriculum-photo-book')?.value,unit=!all&&$('#curriculum-photo-unit')?.value;
+ return (ideaLibrary?.scenes||[]).filter(scene=>{
+  const practice=scene.curriculum;
+  if(!practice||book&&book!==practice.bookId||unit&&unit!==practice.unitId||!all&&type&&type!==practice.type)return false;
+  const text=normalizeSceneQuery([scene.id,scene.ar,scene.en,practice.level,practice.unit.en,practice.unit.ar,
+   ...practice.lessons.flatMap(lesson=>[lesson.id,lesson.en,lesson.ar]),...scene.words.flatMap(word=>[word.en,word.ar])].join(' '));
+  return tokens.every(token=>text.includes(token));
+ });
+}
+function paintCurriculumReviews(query){
+ const host=$('#curriculum-unit-reviews');
+ const units=new Map();
+ if($('#curriculum-photo-type').value==='review'){
+  const tokens=normalizeSceneQuery(query).trim().split(/\s+/).filter(Boolean);
+  for(const scene of matchingCurriculumPhotos(tokens,{type:''})){
+   const {unitId,unit,reviewQuestions,questions}=scene.curriculum;
+   if(!reviewQuestions?.length)continue;
+   if(!units.has(unitId))units.set(unitId,{unit,turns:[]});
+   reviewQuestions.forEach((question,index)=>units.get(unitId).turns.push({scene,question,step:questions.length+index}));
+  }
+ }
+ host.hidden=!units.size;
+ host.innerHTML=[...units.values()].map(({unit,turns})=>`<details class="panel">
+  <summary>${H(T('مراجعة '+unit.ar,unit.en+' review'))}</summary>
+  <div class="buttonrow">${turns.map(({scene,question,step})=>`<button type="button" class="secondary"
+   data-review-scene="${H(scene.id)}" data-review-step="${step}" onclick="openCurriculumReviewTurn(this)">${H(T(question.ar,question.en))}</button>`).join('')}</div></details>`).join('');
+}
+async function openCurriculumReviewTurn(button){
+ const {reviewScene,reviewStep}=button.dataset;
+ sceneAssistantVisibility.set(reviewScene,true);
+ sceneAssistantSteps.set(reviewScene,Number(reviewStep));
+ sceneAssistantFocusWords.delete(reviewScene);
+ await openSmartScene(reviewScene);
+ if(studioActiveId===reviewScene)showSceneAssistantQuestions();
 }
 function sceneGalleryCard(id,picture,title,level,open){
  return `<article class="panel"><button type="button" class="scene-gallery-card" data-scene-card="${H(id)}" onclick="${open}(this.dataset.sceneCard)">
@@ -62,15 +125,19 @@ function returnToSceneGallery(gallery,detail,id,fallback='input'){
  gallery.hidden=false;
  (gallery.querySelector(`[data-scene-card="${CSS.escape(id)}"]`)||gallery.querySelector(fallback))?.focus();
 }
-function setStudioMode(mode){
+function setStudioMode(mode,section){
  if(mode===studioMode)return;
- studioMode=mode;studioOpenEpoch++;
+ studioMode=mode;studioPage=0;studioActiveId=null;studioWordScene=null;studioOpenEpoch++;
+ if(mode==='curriculum'){studioPattern=null;studioPurpose=''}
  clearIdeaFlash();
  render();
- $(`[data-studio-mode="${mode}"]`)?.focus();
+ $(section?'[data-studio-section="site"]':`[data-studio-mode="${mode}"]`)?.focus();
 }
-function studioMatches({all=false}={}){
+function studioMatches({all=false,curriculum=studioMode==='curriculum'}={}){
  const tokens=normalizeSceneQuery(all?'':$('#scene-studio-query')?.value||'').trim().split(/\s+/).filter(Boolean);
+ if(curriculum)return matchingCurriculumPhotos(tokens,{all}).map(scene=>({
+  item:scene,row:{id:scene.id,pattern_ids:scene.patterns.map(pattern=>pattern.id)},scene,level:scene.curriculum.level
+ }));
  const topic=!all&&$('#scene-studio-topic')?.value, topics=new Map(sceneArchive?.topics.map(t=>[t.id,t])||[]);
  const collection=all?'':studioCollection;
  const sentences=new Map([...(PILOT?.sentences||[]),...(REFERENCE_CORPUS?.sentences||[]),...(SUPPLEMENT?.sentences||[])].map(s=>[s.id,s]));
@@ -88,6 +155,7 @@ function studioMatches({all=false}={}){
   return tokens.every(word=>text.includes(word))?[{item,row,level:sentenceLearningLevel(row)}]:[];
  });
  const visualPractice=(ideaLibrary?.scenes||[]).flatMap(scene=>{
+  if(scene.curriculum)return [];
   const location=dialogueSceneLocations.get(scene.id);
   if(!inCollection(scene.id)||topic&&(topic==='conversation'?!location:scene.topic!==topic))return [];
   const dialogue=dialogues.get(location?.id);
@@ -126,7 +194,7 @@ function studioPicturePracticeControls(){
  return `<div class="studio-picture-practice" id="studio-picture-practice" onchange="saveStudioPicturePractice()">
   ${EPPractice.actions('openStudioCreativePractice',{attributes:'data-studio-picture-practice',scope:T('جمل صور مكتبة الصور الذكية','Sentences from the smart photo library')})}
   ${field('scope','مجموعة التمرين','Photo set',[
-   ['filtered','الصور المطابقة للفلاتر','Photos matching the filters'],['all','كل صور المكتبة','All library photos']])}
+   ['filtered','الصور المطابقة للفلاتر','Photos matching the filters'],['all',studioMode==='curriculum'?'كل صور الممارسة المنهجية':'كل صور المكتبة',studioMode==='curriculum'?'All coursebook practice photos':'All library photos']])}
   ${field('difficulty','الصعوبة','Difficulty',[
    ['study','أساسي · عبارات متمايزة','Standard · Distinct sentences'],['challenge','تحدٍّ · عبارات متقاربة','Challenge · Similar sentences']])}
   ${field('order','ترتيب الصور','Photo order',[
@@ -165,7 +233,7 @@ function openStudioPicturePractice(trigger,startId,{direct=false}={}){
 }
 async function openStudioPractice(kind,trigger,startId,{direct=false}={}){
  await Promise.allSettled([archiveReady,pilotReady,ideaLibraryReady,referenceDataReady,supplementReady,dialogueArchiveReady]);
- if(page!=='scene-studio'||studioMode!=='photos'||!direct&&startId&&studioActiveId!==startId)return false;
+ if(page!=='scene-studio'||studioMode==='journeys'||!direct&&startId&&studioActiveId!==startId)return false;
  if(!trigger?.isConnected)trigger=$(!direct&&startId?'[data-studio-practice-scene]':'[data-studio-picture-practice]');
  const prefs=EPFilters.read('studio-picture-practice',studioPracticeDefaults);
  const dialogues=new Map((PILOT?.dialogues||[]).map(dialogue=>[dialogue.id,dialogue]));
@@ -196,6 +264,12 @@ function paintSceneStudio(){
  if(studioMode==='journeys'){paintStudioJourneys();return}
  if(!$('#scene-studio-results'))return;
  const query=$('#scene-studio-query');
+ if(studioMode==='curriculum'){
+  EPFilters.controls('curriculum-photos',query.closest('.toolbar'),{
+   query,book:$('#curriculum-photo-book'),unit:$('#curriculum-photo-unit'),type:$('#curriculum-photo-type')
+  },()=>{studioPage=0;paintSceneStudio()});
+  paintCurriculumReviews(query.value);
+ }else{
  const filters=EPFilters.controls('photo-library',query.closest('.toolbar'),{
   query,topic:$('#scene-studio-topic'),level:$('#scene-studio-level'),collection:$('#scene-studio-collection'),
   pattern:$('#studio-pattern'),purpose:$('#studio-purpose')
@@ -203,15 +277,21 @@ function paintSceneStudio(){
  studioLearningLevel=filters.level;studioCollection=filters.collection;
  if(!document.body.dataset.linkedLearning||$('#studio-pattern').options.length>1)studioPattern=Number(filters.pattern)||null;
  studioPurpose=filters.purpose;
+ }
  const matches=studioMatches(), total=Math.max(1,Math.ceil(matches.length/24));
  studioPage=Math.max(0,Math.min(studioPage,total-1));
- $('#scene-studio-count').textContent=T(`${matches.length} مشهد · صفحة ${studioPage+1} من ${total}`,`${matches.length} scenes · Page ${studioPage+1} of ${total}`);
+ $('#scene-studio-count').textContent=matches.length
+  ?studioMode==='curriculum'&&total===1?T(`${matches.length} مشهد`,`${matches.length} scenes`):
+   T(`${matches.length} مشهد · صفحة ${studioPage+1} من ${total}`,`${matches.length} scenes · Page ${studioPage+1} of ${total}`)
+  :T('لا توجد صور مطابقة.','No matching photos.');
+ $('#scene-studio-pagination').hidden=studioMode==='curriculum'&&total===1;
  $('#scene-studio-prev').disabled=studioPage===0;
  $('#scene-studio-next').disabled=studioPage+1>=total;
  const topics=new Map(sceneArchive?.topics.map(t=>[t.id,t])||[]);
  $('#scene-studio-results').innerHTML=matches.slice(studioPage*24,studioPage*24+24).map(({item,row,scene,level})=>{
   const {ar,en}=scene||topics.get(item.topics[0]);
-  return sceneGalleryCard(item.id,scene?ideaPicture(scene):studioPicture(row,ar,en),T(ar,en),learningLevelLabel(level),'openStudioScene');
+  const subtitle=scene?.curriculum?curriculumPhotoLabel(scene.curriculum):learningLevelLabel(level);
+  return sceneGalleryCard(item.id,scene?ideaPicture(scene):studioPicture(row,ar,en),T(ar,en),subtitle,'openStudioScene');
  }).join('');
  prepareSmartSelection();
 }
