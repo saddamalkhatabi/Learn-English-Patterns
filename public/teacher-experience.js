@@ -173,7 +173,8 @@ function teacherRouteOptions(field=$){
  return {patternIds,routeId,stage:+field('#route-stage').value,learningLevel:field('#route-level').value,
   sample:+field('#route-sample').value,mode:field('#route-mode').value,voiceMode:field('#route-voice').value,
   purposeId:field('#route-purpose').value,ruleIntro:field('#route-rule-intro').value,
-  showSentencePurposes:field('#route-show-sentence-purposes').checked,expandVocabulary:field('#route-expand-vocabulary').checked,
+  showSentencePurposes:field('#route-show-sentence-purposes').checked,showRecallQuestions:field('#route-show-recall-questions').checked,
+  expandVocabulary:field('#route-expand-vocabulary').checked,
   autoNextPattern:field('#route-auto-next').checked,dialogueOrder:randomDialogue?'random':'ordered',
   dialogueTier:field('#route-dialogue-tier')?.value||'all',
   dialoguesPerPattern:Number(randomDialogue?dialogueChoice.slice(7):dialogueChoice),
@@ -213,7 +214,7 @@ coachNext=function(){
  else{route.running=true;route.advance()}
 };
 function epReadingProgress(){if(!route||route.session.phase!=='comparison'||!$('#reading-progress'))return;const remaining=route.comparisonRemaining,total=route.comparisonDuration;$('#reading-progress').value=Math.max(0,100*(1-remaining/total));$('#reading-seconds').textContent=remaining>0?T(`${Math.ceil(remaining/1000)} ثانية للقراءة`,`${Math.ceil(remaining/1000)} seconds to read`):T('انتهى وقت القراءة؛ يمكنك المتابعة.','Reading time complete; you can continue.');$('#reading-state').textContent=route.running?T('انتظر وتعلّم قبل الانتقال.','Wait and learn before moving on.'):T('مؤقت القراءة متوقف. اضغط استكمال.','Reading timer paused. Press Resume.');$('#reading-continue').disabled=remaining>0;$('#coach-next').disabled=remaining>0}
-updateCoach=function(){if(page!=='coach'||!$('#coach-body')||!route)return;const s=route.sentence,p=route.pattern,r=route.recording;if(!s){$('#coach-body').innerHTML=`<div class="empty">${T('اختر أنماطًا لبدء المسار.','Choose patterns to start a route.')}</div>`;return}const original=PILOT.sentences.filter(x=>x.pattern_id===s.pattern_id),position=original.findIndex(x=>x.id===s.id)+1,order=teacherOrder(),key=[s.id,route.session.phase,route.session.dialogueId,route.session.voice,route.session.showSentencePurposes,route.activeVocabulary?.index,route.activeVocabulary?.step,EP.prefs.language,EP.prefs.englishUsage,EP.prefs.arabic,Boolean(EP.teaching)].join('/'),duration=(r?.duration_ms||0)/1000;
+updateCoach=function(){if(page!=='coach'||!$('#coach-body')||!route)return;const s=route.sentence,p=route.pattern,r=route.recording;if(!s){$('#coach-body').innerHTML=`<div class="empty">${T('اختر أنماطًا لبدء المسار.','Choose patterns to start a route.')}</div>`;return}const original=PILOT.sentences.filter(x=>x.pattern_id===s.pattern_id),position=original.findIndex(x=>x.id===s.id)+1,order=teacherOrder(),key=[s.id,route.session.phase,route.session.dialogueId,route.session.voice,route.session.showSentencePurposes,route.recallStep,route.activeVocabulary?.index,route.activeVocabulary?.step,EP.prefs.language,EP.prefs.englishUsage,EP.prefs.arabic,Boolean(EP.teaching)].join('/'),duration=(r?.duration_ms||0)/1000;
  const review=$('#coach-review-actions');
  if(review)review.hidden=route.session.phase==='finished';
  const practice=$('#coach-idea-practice');
@@ -224,6 +225,7 @@ updateCoach=function(){if(page!=='coach'||!$('#coach-body')||!route)return;const
  $('#coach-meta').innerHTML=`<span>${learningLevelLabel(learningLevels.patterns[s.pattern_id]||'')}</span><span>${T('النمط','Pattern')} ${order.indexOf(s.pattern_id)+1} / ${order.length}</span><span>${T('المثال','Example')} ${position>0?position:T('حوار','Dialogue')} / ${original.length}</span><b>${route.progress.toFixed(1)}% ${T('من المسار','of route')}</b>`;$('#coach-progress').style.width=route.progress+'%';document.querySelector('.progress-track[role=progressbar]')?.setAttribute('aria-valuenow',route.progress.toFixed(1));
  if(coachPaintKey!==key){coachPaintKey=key;if(route.session.phase==='comparison')$('#coach-body').innerHTML=`<section class="comparison-view"><span class="eyebrow">${T('١ · شرح القاعدة','1 · RULE EXPLANATION')}</span><h2>${T('راجع القاعدة التي سمعتها','Review the rule you just heard')}</h2>${EP.rule(s)}<div class="reading-meter"><div class="reading-status"><b id="reading-seconds"></b><button onclick="route.extendComparison(10000)">＋ ${T('10 ثوانٍ للقراءة','10 seconds to read')}</button></div><progress id="reading-progress" max="100" value="0" aria-label="${T('تقدم وقت القراءة','Reading time progress')}"></progress><p id="reading-state"></p></div><button class="primary" id="reading-continue" onclick="coachNext()" disabled>${T('تابع إلى الأمثلة','Continue to examples')} →</button></section>`;
  else if(route.isPurposeCue)$('#coach-body').innerHTML=coachPurposePhase(route);
+ else if(route.session.phase==='recall')$('#coach-body').innerHTML=coachRecallPhase(route);
  else if(route.session.phase==='vocabulary')$('#coach-body').innerHTML=coachVocabularyPhase(route,!hideCoachText);
  else if(route.isCue){
  const phase=route.session.phase,labels=trainingCueLabels[phase],step={'pattern-intro':1,'explanation-intro':2,'dialogue-intro':3}[phase];
@@ -259,6 +261,8 @@ renderLesson=function(){
    const layout=document.createElement('div');
    layout.className='lesson-active-example';
    image.before(layout);
+   const recall=body.querySelector('#lesson-recall');
+   if(recall)layout.after(recall);
    layout.append(image);
    const text=document.createElement('div');
    text.className='lesson-active-text';

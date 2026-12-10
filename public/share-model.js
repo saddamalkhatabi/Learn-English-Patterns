@@ -124,6 +124,7 @@ function coachPlan(source){
   autoNextPattern:flag(source.autoNextPattern,true),
   ruleIntro:list(source.ruleIntro,['rule-and-purpose','rule','none'],flag(source.speakPurpose,true)?'rule-and-purpose':'rule'),
   showSentencePurposes:flag(source.showSentencePurposes,false),
+  showRecallQuestions:flag(source.showRecallQuestions,false),
   expandVocabulary:flag(source.expandVocabulary,false),showEnglish:flag(source.showEnglish,true),
   dialoguesPerPattern,dialogueOrder:source.dialogueOrder==='random'&&[1,2].includes(dialoguesPerPattern)?'random':'ordered',
   dialogueTier:list(source.dialogueTier,['all','graded','core','advanced','1','2','3'],'all'),

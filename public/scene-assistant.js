@@ -125,10 +125,23 @@ function sceneAssistantTerms(scene,question){
  return `<ul class="scene-assistant-terms">${items.join('')}</ul>`;
 }
 
+function sceneClockMarkup({hour,minute}){
+ const ticks=Array.from({length:12},(_,index)=>`<line x1="50" y1="7" x2="50" y2="13" transform="rotate(${index*30} 50 50)"/>`).join('');
+ return `<svg class="scene-practice-clock" viewBox="0 0 100 100" role="img" aria-label="${T('ساعة تدريبية بعقربين','Analogue practice clock')}">
+  <circle cx="50" cy="50" r="47" fill="white" stroke="currentColor" stroke-width="2"/>
+  <g stroke="currentColor" stroke-width="1.6">${ticks}</g>
+  <line class="scene-clock-hour" x1="50" y1="50" x2="50" y2="26" transform="rotate(${hour%12*30+minute/2} 50 50)" stroke="currentColor" stroke-width="4"/>
+  <line class="scene-clock-minute" x1="50" y1="50" x2="50" y2="15" transform="rotate(${minute*6} 50 50)" stroke="currentColor" stroke-width="2.5"/>
+  <circle cx="50" cy="50" r="3" fill="currentColor"/></svg>`;
+}
 function sceneAssistantStep(scene,modelsOpen=false,optionsOpen=false){
  const guide=sceneAssistantGuide(scene),{questions}=guide;
  const index=sceneAssistantIndex(scene,questions.length),question=questions[index],mode=sceneAssistantMode(scene);
  const model=question.model;
+ const stimulus=scene.curriculum?.publicStimulus;
+ const labStart=questions.findIndex(item=>item.labId);
+ const options=questions.map((item,i)=>`<option value="${i}" ${i===index?'selected':''}>${i+1} · ${item.labId?
+  H(item.labId+' · '+item.patternId):T(...item.label)}</option>`);
  return `<div class="scene-assistant-nav buttonrow" data-no-instant-lookup>
    <button type="button" data-scene-guide-step="-1" class="secondary" onclick="stepSceneAssistant(-1)" ${index===0?'disabled':''}>${T('السابق','Previous')}</button>
    <strong>${T(...question.label)} <small><bdi>${index+1}/${questions.length}</bdi></small></strong>
@@ -136,13 +149,17 @@ function sceneAssistantStep(scene,modelsOpen=false,optionsOpen=false){
   </div>
   <label class="scene-assistant-focus" data-no-instant-lookup>${T('انتقل إلى سؤال','Jump to a question')}
    <select data-scene-guide-round data-native-select onchange="selectSceneAssistantStep(Number(this.value),'[data-scene-guide-round]')">
-    ${questions.map((item,i)=>`<option value="${i}" ${i===index?'selected':''}>${i+1} · ${T(...item.label)}</option>`).join('')}
+    ${labStart<0?options.join(''):options.slice(0,labStart).join('')+
+     `<optgroup label="${T('تدريب المحادثة','Conversation labs')}">${options.slice(labStart).join('')}</optgroup>`}
    </select></label>
   ${scene.words?.length?`<label class="scene-assistant-focus" for="scene-assistant-focus" data-no-instant-lookup>${T('اختر كلمة لهذه الجولة','Choose a word for this round')}
    <select id="scene-assistant-focus" data-native-select onchange="setSceneAssistantFocus(this.value)">
     <option value="">${T('من تفاصيل المشهد','From the scene')}</option>
     ${scene.words.map((word,index)=>`<option value="${index}" ${index===sceneAssistantFocusWords.get(sceneAssistantKey(scene))?'selected':''}>${H(englishDisplay(word.en,word))}</option>`).join('')}
    </select></label>`:''}
+  ${stimulus?`<div class="bilingual" data-scene-stimulus>
+   <p lang="en" dir="ltr">${H(stimulus.en)}</p>${EP.ar(stimulus.ar)}</div>`:''}
+  ${question.clock?sceneClockMarkup(question.clock):''}
   <p class="scene-assistant-cue-label">${T('قل للمساعد','Say to your assistant')}</p>
   <p class="scene-assistant-question" lang="en" dir="ltr">${englishIndexedMarkup(question.en,question,
    text=>sceneAssistantQuestionMarkup(question,text))}</p>
@@ -433,6 +450,8 @@ function sceneAssistantPrompt({guide,question,scene,link,level,mode,goal='round'
   guide.frames&&!free?'I play speaker '+(guide.role===guide.firstVoice?'1':'2')+'. You take the other role. If I say “Swap roles”, switch at the current photo.':'',
   'Situation: '+english(guide.context),
   'Sentence on the page: '+englishDisplay(first),
+  question.clock?`The practice clock shows ${question.clock.hour}:${String(question.clock.minute).padStart(2,'0')}. Let me read it before giving the answer.`:'',
+  scene.curriculum?.publicStimulus?'Use this public card in the role-play. '+englishDisplay(scene.curriculum.publicStimulus.en):'',
   !free?'Aim of the scene: '+english(question.goal||guide.task):'',
   model&&!free?'Target pattern: '+englishDisplay(model.form)+'. Model: '+english([model.en,model.ar]):'Use everyday English for the scene.',
   terms.length?'Useful words: '+terms.join(', '):'',

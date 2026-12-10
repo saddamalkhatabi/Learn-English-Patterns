@@ -1,9 +1,19 @@
 var teacherSimulation=null;
 function teacherNarrationOptions(){
  return {
-  narrate:narrateTrainingCue,narratePurpose:narrateCoachPurpose,narrateVocabulary:playCoachVocabulary,
+  narrate:narrateTrainingCue,narratePurpose:narrateCoachPurpose,narrateRecall:narrateCoachRecall,narrateVocabulary:playCoachVocabulary,
   matchesPurpose:(selection,id)=>EPPurposes.matches(selection,EPPurposes.forPattern(id))
  };
+}
+function narrateCoachRecall(player){
+ return playCourseRecall(player.sentence,player.session.rate,player.session.voice,(step,question)=>{
+  player.recallStep=step;
+  player.emit();
+ });
+}
+function coachRecallPhase(player){
+ const row=player.sentence,question=PILOT.sentencePurposes[row.id]?.question;
+ return question?courseRecallMarkup(row,player.recallStep,question):'';
 }
 function playCoachVocabulary(player){
  let stopped=false,sound;
@@ -52,7 +62,7 @@ function coachPurposePhase(player){
  const title=beforeRule?T('غرض النمط قبل شرح القاعدة','Pattern purpose before the rule'):T('غرض الجملة','Sentence purpose');
  const {prompt}=beforeRule?makePurposeTrack(id):courseSentencePurposeTrack(player.sentence);
  return `<section class="comparison-view"><h2>${title}</h2>
-  ${purposeTag(id)}${EP.pair(prompt.ar,prompt.en)}</section>`;
+  ${beforeRule?purposeTag(id):''}${EP.pair(prompt.ar,prompt.en)}</section>`;
 }
 function coachExamplePurposeMarkup(player,replay=false){
  if(!player.session.showSentencePurposes||player.session.phase==='interlude')return '';
@@ -76,6 +86,7 @@ function vocabularyLine(row,term){
 function teacherPurposeSettings(){
  return `<label class="field">${T('تصفية الأنماط بحسب غرض التعبير','Filter patterns by communicative purpose')}<select id="route-purpose">${purposeOptions(route.session.filters?.purposeId)}</select></label>
   <label class="setting-toggle"><input id="route-show-sentence-purposes" type="checkbox" aria-describedby="route-sentence-purpose-help" ${route.session.showSentencePurposes?'checked':''}>${T('عرض ونطق غرض كل جملة','Show and play every sentence purpose')}<small id="route-sentence-purpose-help">${T('يُعرض الغرض ويُسمع قبل كل جملة تختارها للمسار.','See and hear the purpose before each selected sentence.')}</small></label>
+  <label class="setting-toggle"><input id="route-show-recall-questions" type="checkbox" ${route.session.showRecallQuestions?'checked':''}>${T('سؤال التثبيت بعد كل جملة','Recall question after every sentence')}<small>${T('استمع إلى السؤال، أجب بصوتك، ثم اسمع الجملة مجددًا.','Hear the question, answer aloud, then hear the sentence again.')}</small></label>
   <label class="setting-toggle"><input id="route-expand-vocabulary" type="checkbox" ${route.session.expandVocabulary?'checked':''}>${T('وسّع مفردات النمط بعد الأمثلة','Expand pattern vocabulary after the examples')}</label>`;
 }
 function teacherRuleSettings(){
@@ -218,7 +229,7 @@ function paintTeacherSimulation(player){
  const wait=phase==='comparison'?Math.ceil(player.comparisonRemaining/1000):0;
  next.disabled=!row||player.isCue||phase==='finished'||wait>0;
  const host=dialog.querySelector('[data-sim-content]');
- const key=[row?.id,phase,wait,english,player.session.dialogueId,player.session.voice,player.session.showSentencePurposes,player.activeVocabulary?.index,
+ const key=[row?.id,phase,wait,english,player.session.dialogueId,player.session.voice,player.session.showSentencePurposes,player.recallStep,player.activeVocabulary?.index,
   player.activeVocabulary?.step,player.error].join('/');
  if(host.dataset.key===key)return;
  host.dataset.key=key;
@@ -228,6 +239,7 @@ function paintTeacherSimulation(player){
   case 'pattern-intro':case 'explanation-intro':host.innerHTML=`<h4>${T(...trainingCueLabels[phase])}</h4>${EP.rule(row)}`;break;
   case 'comparison':host.innerHTML=`<h4>${T('مراجعة القاعدة','Rule review')} · ${wait}s</h4>${EP.rule(row)}`;break;
   case 'purpose-rule-intro':case 'purpose-intro':host.innerHTML=coachPurposePhase(player);break;
+  case 'recall':host.innerHTML=coachRecallPhase(player);break;
   case 'vocabulary':host.innerHTML=coachVocabularyPhase(player,english);break;
   case 'exercise':
    host.innerHTML=`<label>${T('جرّب كتابة فكرة جديدة بنفس النمط.','Try writing a new idea using the pattern.')}

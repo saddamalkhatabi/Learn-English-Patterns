@@ -183,6 +183,8 @@ body:has(#reference-player:not([hidden])) .reference-guided[data-mini="true"]{in
 .scene-assistant button,.scene-assistant summary,.scene-assistant select,.scene-assistant-toggle{touch-action:manipulation}
 .scene-assistant-modes button[aria-pressed="true"],.scene-assistant-journey [data-scene-guide-frame][aria-pressed="true"]{background:#17614e;color:#fff}
 .scene-assistant-question{padding:.55rem .7rem;border-inline-start:3px solid #267b67;background:white;border-radius:7px;overflow-wrap:anywhere}
+.scene-practice-clock{display:block;width:min(100%,8rem);height:auto;margin-block:.45rem;color:#23483c}
+.studio-assessment-cover img{display:block;max-width:100%;height:auto;border-radius:8px}
 .scene-assistant-cue-label{font-weight:700;color:#285546}
 .scene-assistant-focus{display:grid;gap:.3rem;margin-block:.55rem;font-size:.85rem}
 .scene-assistant-focus select{min-width:0;width:100%;min-height:2.75rem}
@@ -983,3 +985,7 @@ html body :is(.coaching-thumbnail,.pattern-board-photo)>.scene-frame>.scene-phot
  .pattern-practice[data-board-presentation] .pattern-board-scenes{grid-template-columns:repeat(2,minmax(0,1fr))}
  .pattern-practice[data-board-presentation] .pattern-board-brief{gap:.35rem;padding:.6rem;font-size:.9rem}
 }
+.recall-answer-hidden .lesson-active-example .sentence,
+.recall-answer-hidden .lesson-active-example .translation,
+.recall-answer-hidden .lesson-active-example .bilingual,
+.recall-answer-hidden .lesson-sentence-purposes > details { visibility: hidden; }

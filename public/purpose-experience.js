@@ -59,8 +59,8 @@ function picturePracticePurpose(row){
 }
 function courseSentencePurposeTrack(row){
  const prompt=PILOT?.sentencePurposes?.[row.id];
- if(!prompt)return {...makePurposeTrack(sentencePurpose(row)),recordedOnly:true};
- return {prompt,text:prompt.en,recordedOnly:true,recording:prompt.path?prompt:null};
+ if(!prompt)return makePurposeTrack(sentencePurpose(row));
+ return {prompt,text:prompt.en,recordedOnly:Boolean(prompt.path),recording:prompt.path?prompt:null};
 }
 function playRecordedSentencePurpose(recording,rate){
  const audio=new Audio(),options={audio,rate};
@@ -145,8 +145,23 @@ function hearLessonSentencePurpose(index){
  purposeSpeech=playPurposeTrack(courseSentencePurposeTrack(row),state.rate||1);
 }
 function playPurposeBeforeLessonExample(done){
- const play=()=>speak(current.examples[example][0],state.voice,done);
- const row=lessonScene(),all=lessonSentencePurposes&&row;
+ const row=lessonScene();
+ const play=()=>speak(current.examples[example][0],state.voice,()=>{
+  const cue=lessonRecallQuestions&&PILOT.sentencePurposes[row?.id]?.question;
+  const host=$('#lesson-recall');
+  if(!cue||!host){done?.();return}
+  const sound=purposeSpeech=playCourseRecall(row,state.rate||1,state.voice===1?'female':'male',(step,question)=>{
+   host.innerHTML=courseRecallMarkup(row,step,question);
+   host.closest('.lesson-body')?.classList.toggle('recall-answer-hidden',step!=='answer');
+   EP.apply();
+  });
+  sound.done.then(()=>{
+   if(purposeSpeech!==sound)return;
+   purposeSpeech=null;
+   done?.();
+  });
+ });
+ const all=lessonSentencePurposes&&row;
  const track=all?courseSentencePurposeTrack(row):example===0&&mainLessonPurpose();
  if(!track||!all&&(route?.session.ruleIntro??'rule-and-purpose')!=='rule-and-purpose'){play();return}
  stopSpeech();
@@ -155,6 +170,92 @@ function playPurposeBeforeLessonExample(done){
   if(purposeSpeech!==sound)return;
   purposeSpeech=null;
   play();
+ });
+}
+function courseRecallMarkup(row,step,question){
+ const answered=step==='answer';
+ return `<section class="comparison-view course-recall">
+  <h3>${T('سؤال التثبيت','Recall question')}</h3>
+  ${EP.pair(question.ar,question.en)}
+  <p role="status">${answered?T('استمع إلى الإجابة','Listen to the answer'):T('أجب بصوتك بجملة كاملة','Answer aloud in a full sentence')}</p>
+  ${answered?EP.pair(row.ar,englishDisplay(row.en,row)):''}</section>`;
+}
+function runCourseSpeakingSequence(run){
+ let active,stopped=false;
+ const play=async start=>{
+  if(stopped)return false;
+  active=start();
+  return active.done;
+ };
+ const wait=ms=>play(()=>{
+  let finish;
+  const done=new Promise(resolve=>{finish=resolve});
+  const timer=setTimeout(()=>finish(true),ms);
+  return {done,stop(){clearTimeout(timer);finish(false)}};
+ });
+ const done=run({play,wait,stopped:()=>stopped}).catch(()=>false);
+ return {done,stop(){stopped=true;active?.stop()}};
+}
+function playCourseRecall(row,rate,voice,onstep){
+ const question=PILOT?.sentencePurposes?.[row.id]?.question;
+ return runCourseSpeakingSequence(async({play,wait,stopped})=>{
+  if(!question)return;
+  onstep('question',question);
+  const heard=await play(()=>synthesizeTrainingCue(question.en,rate));
+  if(!await wait(heard?4000:6500)||stopped())return;
+  onstep('answer',question);
+  const track=referenceStudySentenceTrack(row,voice);
+  await play(()=>track.recording?.path?playVocabularyClip(track.recording,{rate}):synthesizeTrainingCue(track.text,rate,voice));
+ });
+}
+function lessonStoryMarkup(id){
+ const story=PILOT?.recallStories?.[id];
+ if(!story)return '';
+ return `<details class="lesson-examples" ontoggle="if(!this.open)stopLessonStory(this)">
+  <summary>${T('قصة قصيرة · استمع وأجب','Mini-story · listen and answer')}</summary>
+  <p>${T('استمع إلى كل مقطع، ثم أجب قبل سماع الإجابة.','Listen to each part, then answer before you hear the reply.')}</p>
+  <button type="button" class="secondary" onclick="toggleLessonStory(${id},this)">▷ ${T('ابدأ القصة','Start story')}</button>
+  <div class="lesson-story-cue"></div></details>`;
+}
+let activeLessonStory;
+function stopLessonStory(host){
+ if(activeLessonStory?.host!==host)return;
+ stopSpeech();
+}
+function toggleLessonStory(id,button){
+ const host=button.closest('details'),status=host.querySelector('.lesson-story-cue');
+ if(activeLessonStory?.host===host){stopSpeech();return}
+ stopSpeech();auto=false;
+ const playlistButton=$('#auto-btn');
+ if(playlistButton)playlistButton.textContent='▷ '+T('تشغيل كل أمثلة النمط من البداية','Play all examples from the start');
+ const rate=state.rate||1;
+ const say=(line,voice)=>synthesizeTrainingCue(line,rate,voice);
+ const paint=(kind,ar,en)=>{
+  status.innerHTML=`<p role="status">${kind}</p>${EP.pair(ar,en)}`;
+  EP.apply();
+ };
+ button.textContent='■ '+T('أوقف القصة','Stop story');
+ const sound=purposeSpeech=runCourseSpeakingSequence(async({play,wait,stopped})=>{
+  for(const turn of PILOT.recallStories[id]){
+   if(stopped())return;
+   paint(T('استمع','Listen'),turn.ar,turn.en);
+   const narration=await play(()=>say(turn.en,'female'));
+   if((!narration&&!await wait(3800))||stopped())return;
+   if(!turn.question)continue;
+   paint(T('أجب بصوتك','Answer aloud'),turn.questionAr,turn.question);
+   const asked=await play(()=>say(turn.question,'male'));
+   if(!await wait(asked?4000:6500)||stopped())return;
+   paint(T('الإجابة','Answer'),turn.ar,turn.en);
+   const answered=await play(()=>say(turn.en,'female'));
+   if(!answered&&!await wait(2800))return;
+  }
+ });
+ activeLessonStory={host,button};
+ sound.done.then(()=>{
+  if(purposeSpeech!==sound)return;
+  purposeSpeech=null;
+  activeLessonStory=null;
+  button.textContent='▷ '+T('أعد القصة','Replay story');
  });
 }
 let selectedPurpose=EPFilters.read('purpose-tree',{purpose:''}).purpose,purposePracticeIndex=0;
@@ -279,6 +380,11 @@ document.addEventListener('DOMContentLoaded',()=>{
  stopSpeech=function(options){
   purposeSpeech?.stop();
   purposeSpeech=null;
+  $('.lesson-body.recall-answer-hidden')?.classList.remove('recall-answer-hidden');
+  if(activeLessonStory){
+   activeLessonStory.button.textContent='▷ '+T('ابدأ القصة','Start story');
+   activeLessonStory=null;
+  }
   if(teacherSimulation?.player.running)teacherSimulation.player.pause();
   stopBeforePurposeSpeech(options);
  };

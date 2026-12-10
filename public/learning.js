@@ -2,8 +2,9 @@
    Personal production is explicitly heuristic/self-assessed, never fake AI grading. */
 let CURRICULUM=null,examCursor=0,examTimer=null,lessonDrafts={},examResults={},lessonOpener;
 const lessonStageOrder=[0,1,2,3,4,5,6,7];
-let lessonSentencePurposes=false;
+let lessonSentencePurposes=false,lessonRecallQuestions=false;
 try{lessonSentencePurposes=localStorage.getItem('patterns-lesson-sentence-purposes')==='on'}catch{}
+try{lessonRecallQuestions=localStorage.getItem('patterns-lesson-recall-questions')==='on'}catch{}
 try{examResults=JSON.parse(localStorage.getItem('nasaq-exams-v1')||'{}');lessonDrafts=JSON.parse(localStorage.getItem('nasaq-drafts-v1')||'{}')}catch{}
 window.addEventListener('storage',event=>{
  if(!event.newValue)return;
@@ -50,12 +51,20 @@ function lessonPurposeControls(rows){
  return `<div class="lesson-sentence-purposes">
   <label class="setting-toggle"><input id="lesson-sentence-purposes" type="checkbox" ${lessonSentencePurposes?'checked':''}
    onchange="changeLessonSentencePurposes(this.checked)"> ${T('عرض ونطق غرض كل جملة','Show and play every sentence purpose')}</label>
+  <label class="setting-toggle"><input id="lesson-recall-questions" type="checkbox" ${lessonRecallQuestions?'checked':''}
+   onchange="changeLessonRecallQuestions(this.checked)"> ${T('سؤال التثبيت بعد كل جملة','Recall question after every sentence')}</label>
   ${lessonSentencePurposes?`<details class="lesson-examples" open><summary>${T('أغراض جمل النمط','Purposes of the pattern sentences')} · ${rows.length}</summary>
    <ol>${rows.map((row,index)=>{
     const {prompt}=courseSentencePurposeTrack(row);
     return `<li><bdi lang="en">${H(englishDisplay(row.en,row))}</bdi>${EP.pair(prompt.ar,prompt.en)}
      <button class="secondary" type="button" onclick="hearLessonSentencePurpose(${index})">▷ ${T('اسمع الغرض','Hear purpose')}</button></li>`;
    }).join('')}</ol></details>`:''}</div>`;
+}
+function changeLessonRecallQuestions(checked){
+ lessonRecallQuestions=checked;
+ try{localStorage.setItem('patterns-lesson-recall-questions',checked?'on':'off')}catch{}
+ stopSpeech();auto=false;renderLesson();
+ $('#lesson-recall-questions')?.focus({preventScroll:true});
 }
 function changeLessonSentencePurposes(checked){
  lessonSentencePurposes=checked;
@@ -100,9 +109,10 @@ function renderLesson(){const p=current,rows=sentenceRows(),s=lessonScene(),meta
   <p>${T('اختر تمرينًا على أمثلة هذا النمط. يمكنك التدريب بالصورة أو إعادة بناء الجملة أو التدرب بصوتك.','Choose an exercise for this pattern. Match a picture, rebuild the sentence, or practise aloud.')}</p>
   <div class="pattern-practice-actions">${patternConversationShortcut(p.id)}${patternCreativeButton(p.id)}${ideaPracticeButton(p.id)}</div></div>`}
  else{content=lessonConversationPanel(p.id)}
- if(stage===0)content+=lessonPurposeControls(rows);
+ if(stage===0)content+=`<div id="lesson-recall" aria-live="polite"></div>`+lessonPurposeControls(rows);
  if(stage!==6&&stage!==7)content+=`<div class="buttonrow">${patternConversationShortcut(p.id)}</div>`;
- if(stage===0||stage===4)content+=questionWorkshop({patternId:p.id,context:s?.en||p.examples[example][0],level:learningLevels.patterns[p.id]||p.level});
+ if(stage===4)content+=questionWorkshop({patternId:p.id,context:s?.en||p.examples[example][0],level:learningLevels.patterns[p.id]||p.level});
+ if(stage===0)content+=lessonStoryMarkup(p.id);
  $('#lesson-content').innerHTML=`<div class="lesson-top"><b>${esc(p.ar)} · ${learningLevelLabel(learningLevels.patterns[p.id]||p.level)} · ${p.examples.length} جملة</b><button class="secondary lesson-share" type="button" data-share="pattern" data-share-id="${Number(p.id)}">${T('شارك النمط','Share pattern')}</button><button onclick="closeLesson()" aria-label="إغلاق الدرس">×</button></div><div class="lesson-body" data-lesson-stage="${stage}"><div class="lesson-stage-heading"><div><small>${T("المرحلة","Stage")} <bdi>${position+1} / ${lessonStageOrder.length}</bdi></small><h2 class="stage-label" tabindex="-1">${names[stage]}</h2></div><progress max="${lessonStageOrder.length}" value="${position+1}" aria-label="${T("تقدّم مراحل الدرس","Lesson stage progress")}"></progress></div>${content}</div><p id="lesson-step-feedback" class="lesson-step-feedback" role="status"></p><div class="lesson-bottom"><button class="secondary" onclick="previousStage()">${stage?'→ السابق':'إغلاق'}</button><button class="primary" id="next-stage" onclick="nextStage()">${['انتقل إلى فهم البناء ←',T('انتقل إلى المقارنة ←','Continue to usage comparison →'),'انتقل إلى ترتيب الكلمات ←','انتقل إلى تطبيق النمط ←','انتقل إلى الاختبار ←','انتقل إلى المحادثة ←',T('الممارسات الإبداعية ←','Creative practice →'),T('أنهِ الدرس','Finish the lesson')][stage]}</button></div>`;
  if(stage===0&&s?.teaching_note)$('#lesson .translation').insertAdjacentHTML('afterend',bilingual(s.teaching_note.ar,s.teaching_note.en));if(stage===1)markPatternStructure();if(stage===3)updateWords();if(stage===4&&lessonDrafts[p.id])checkProduction();if(stage===5)showSavedExam();
 }

@@ -86,6 +86,17 @@ async function openSmartScene(id,focus=true){
  host.hidden=false;
  $('#idea-zoom .idea-zoom-content')?.replaceChildren();
  const back=sceneGalleryReturnButton('backToStudioGallery');
+ if(practice?.curriculum?.type==='assessment'){
+  studioWordScene=practice;
+  const {bookId,book,assessment}=practice.curriculum;
+  const source={id:bookId,title:book.en,titleAr:book.ar,pdf:assessment.pdf};
+  host.innerHTML=`<div class="studio-detail-toolbar"><h2 tabindex="-1">${H(T(practice.ar,practice.en))}</h2>${back}</div>
+   <article class="panel"><div class="studio-assessment-cover">${ideaPicture(practice)}</div>
+   <p>${H(T(practice.taskAr,practice.taskEn))}</p>
+   <div class="buttonrow">${courseBookPDFLink(source,assessment.page,T('افتح صفحة التقييم','Open the assessment page'))}</div></article>`;
+  if(focus)host.querySelector('h2').focus();
+  return;
+ }
  host.innerHTML=back+`<p role="status">${T('جارٍ تجهيز مفردات الصورة…','Preparing scene vocabulary…')}</p>`;
  if(!practice?.curriculum)await Promise.all([loadStudioVocabulary(),loadVocabulary()]);
  if(!host.isConnected||page!=='scene-studio'||studioMode!==mode||epoch!==studioOpenEpoch)return;

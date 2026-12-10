@@ -100,6 +100,32 @@ test('older saved routes map the general purpose setting without resetting posit
  assert.equal(p.session.offset,1.2);
  assert.equal(p.sentence.id,'want-02');
 });
+test('recall waits on the current sentence, can be paused, and precedes interactive work',async()=>{
+ const prompts=require('../public/course-sentence-purposes.json');
+ let finish,stops=0,calls=0;
+ const data={...source,sentencePurposes:{'want-01':prompts['want-01']}};
+ const {p,audio}=make(data,null,{narrateRecall:player=>{
+  assert.equal(player.sentence.id,'want-01');
+  calls++;
+  return {done:new Promise(resolve=>{finish=resolve}),stop(){stops++;finish(false)}};
+ }});
+ p.configure({patternIds:[1],showRecallQuestions:true,mode:'interactive'});
+ await p.play();
+ audio.fire('ended');
+ assert.equal(p.session.phase,'recall');
+ assert.equal(p.progress,100/p.session.ids.length);
+ assert.deepEqual(p.session.completed,[]);
+ p.pause();
+ await Promise.resolve();
+ assert.equal(stops,1);
+ assert.equal(p.session.phase,'recall');
+ const resumed=p.play();
+ finish(true);
+ await resumed;
+ assert.equal(calls,2);
+ assert.equal(p.session.phase,'exercise');
+ assert.deepEqual(p.session.completed,['want-01']);
+});
 test('manual advance waits for the configured reading break and then requires a click',async()=>{
  const {p,audio,timer}=make();
  p.configure({patternIds:[1,13],autoNextPattern:false,readingSeconds:5});

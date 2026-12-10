@@ -8,6 +8,27 @@ const prompts=require('../public/course-sentence-purposes.json');
 const recordings=require('../public/course-purpose-audio.json');
 const {cueId}=require('../public/reference-study-audio.js');
 const recordingPlan=require('../scripts/course-purpose-recording-plan.cjs');
+const stories=require('../public/course-recall-stories.json');
+
+test('each course sentence has a concise purpose and a separate question, with a story for each pattern',()=>{
+ const rows=['pilot','expansion-media'].flatMap(file=>require('../public/'+file+'.json').sentences);
+ const patterns=new Set(rows.map(row=>row.pattern_id));
+ assert.equal(Object.keys(prompts).length,2160);
+ assert.equal(Object.keys(stories).length,180);
+ for(const row of rows){
+  const {ar,en,question}=prompts[row.id];
+  assert(ar.trim()&&en.trim()&&en.split(/\s+/).length<=15,row.id);
+  assert(!en.includes('Use this situation:'),row.id);
+  assert(question.en.endsWith('?')&&question.ar.endsWith('؟'),row.id);
+  assert.notEqual(question.en,en,row.id);
+  assert.notEqual(question.en,row.en,row.id);
+ }
+ for(const id of patterns){
+  const story=stories[id];
+  assert.equal(story.length,3);
+  assert.equal(story.filter(turn=>turn.question?.endsWith('?')).length,2);
+ }
+});
 
 test('every contextual purpose has its exact Bella recording in a full release',()=>{
  const required=process.env.COURSE_PURPOSE_AUDIO_REQUIRED==='1';

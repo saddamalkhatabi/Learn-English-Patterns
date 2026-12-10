@@ -1,0 +1,4126 @@
+{
+  "schema": 1,
+  "scenes": [
+    {
+      "id": "curriculum-a1-a1-01-02",
+      "topic": "study",
+      "en": "Meeting people",
+      "ar": "التعارف والمهن",
+      "sentenceEn": "I’m a student. He is an engineer.",
+      "sentenceAr": "أنا طالب. هو مهندس.",
+      "taskEn": "Greet the visitor and introduce yourself. Ask about one person in the role-play.",
+      "taskAr": "حيِّ الزائر وعرّف بنفسك، ثم اسأل عن أحد الأشخاص في التمثيل.",
+      "words": [
+        {
+          "en": "student",
+          "ar": "طالب",
+          "kind": "object",
+          "x": 19,
+          "y": 38
+        },
+        {
+          "en": "engineer",
+          "ar": "مهندس",
+          "kind": "object",
+          "x": 37,
+          "y": 30
+        },
+        {
+          "en": "teacher",
+          "ar": "معلمة",
+          "kind": "object",
+          "x": 65,
+          "y": 32
+        },
+        {
+          "en": "nurse",
+          "ar": "ممرضة",
+          "kind": "object",
+          "x": 92,
+          "y": 40
+        },
+        {
+          "en": "notebook",
+          "ar": "دفتر",
+          "kind": "object",
+          "x": 27,
+          "y": 56
+        },
+        {
+          "en": "helmet",
+          "ar": "خوذة",
+          "kind": "object",
+          "x": 34,
+          "y": 12
+        },
+        {
+          "en": "stethoscope",
+          "ar": "سماعة طبية",
+          "kind": "object",
+          "x": 88,
+          "y": 47
+        },
+        {
+          "en": "backpack",
+          "ar": "حقيبة ظهر",
+          "kind": "object",
+          "x": 8,
+          "y": 65
+        }
+      ],
+      "patterns": [
+        {
+          "id": 103,
+          "en": "I’m a student.",
+          "ar": "أنا طالب."
+        },
+        {
+          "id": 9055,
+          "en": "Who is he?",
+          "ar": "من هو؟"
+        },
+        {
+          "id": 9058,
+          "en": "How is your teacher?",
+          "ar": "كيف حال معلمك؟"
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "e22f21f1d7c9b763ef009a124a0477aa82017d0d04250721c84132670bc50eb3",
+      "path": "assets/scenes/curriculum/a1/a1-u01/a1-01-02.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u01",
+        "lessonIds": [
+          "A1-01",
+          "A1-02"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "student",
+          "engineer",
+          "teacher"
+        ],
+        "questions": [
+          {
+            "kind": "role",
+            "en": "In this role-play, what is the job of the man with the helmet?",
+            "ar": "في هذا التمثيل، ما وظيفة الرجل الذي يرتدي الخوذة؟",
+            "answerEn": "He is an engineer.",
+            "answerAr": "هو مهندس.",
+            "focusWords": [
+              "engineer"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Are you a student? Answer as the visitor.",
+            "ar": "هل أنت طالب؟ أجب بدور الزائر.",
+            "answerEn": "Yes, I am.",
+            "answerAr": "نعم، أنا طالب.",
+            "focusWords": [
+              "student"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Ask the visitor’s name.",
+            "ar": "اسأل عن اسم الزائر.",
+            "answerEn": "What’s your name?",
+            "answerAr": "ما اسمك؟",
+            "focusWords": [
+              "student"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Introduce yourself and your country.",
+            "ar": "عرّف بنفسك وبلدك.",
+            "answerEn": "I’m from Yemen.",
+            "answerAr": "أنا من اليمن.",
+            "focusWords": [
+              "student"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "recall",
+            "en": "Introduce yourself and your country.",
+            "ar": "عرّف بنفسك وبلدك.",
+            "answerEn": "I’m from Yemen.",
+            "answerAr": "أنا من اليمن.",
+            "focusWords": [
+              "student"
+            ],
+            "goalEn": "Unit retrieval and oral transfer",
+            "goalAr": "استرجاع الوحدة والتطبيق الشفهي"
+          }
+        ],
+        "relatedPhotoIds": [
+          "curriculum-a1-a1-03-04"
+        ],
+        "labQuestions": [
+          {
+            "kind": "pattern",
+            "en": "Introduce yourself as the student.",
+            "ar": "عرّف بنفسك بدور الطالب.",
+            "answerEn": "I’m a student.",
+            "answerAr": "أنا طالب.",
+            "focusWords": [
+              "student"
+            ],
+            "labId": "A1-LAB02-P3-4",
+            "sequence": 20,
+            "patternId": 103
+          },
+          {
+            "kind": "pattern",
+            "en": "Ask who the man with the helmet is.",
+            "ar": "اسأل من الرجل ذو الخوذة.",
+            "answerEn": "Who is he?",
+            "answerAr": "من هو؟",
+            "focusWords": [
+              "engineer"
+            ],
+            "labId": "A1-LAB11-P3-4",
+            "sequence": 38,
+            "patternId": 9055
+          },
+          {
+            "kind": "pattern",
+            "en": "Ask about the teacher in the role-play.",
+            "ar": "اسأل عن حال المعلمة في التمثيل.",
+            "answerEn": "How is your teacher?",
+            "answerAr": "كيف حال معلمك؟",
+            "focusWords": [
+              "teacher"
+            ],
+            "labId": "A1-LAB12-P1-2",
+            "sequence": 39,
+            "patternId": 9058
+          }
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-a1-03-04",
+      "topic": "classroom",
+      "en": "Classroom registration",
+      "ar": "التسجيل في الصف",
+      "sentenceEn": "Please open your book.",
+      "sentenceAr": "افتح كتابك من فضلك.",
+      "taskEn": "Find the open book, then ask a classmate to say and spell their name.",
+      "taskAr": "حدّد الكتاب المفتوح، ثم اطلب من زميل أن يقول اسمه ويتهجّاه.",
+      "words": [
+        {
+          "en": "student",
+          "ar": "طالب",
+          "kind": "object",
+          "x": 28,
+          "y": 35
+        },
+        {
+          "en": "teacher",
+          "ar": "معلمة",
+          "kind": "object",
+          "x": 77,
+          "y": 35
+        },
+        {
+          "en": "form",
+          "ar": "استمارة",
+          "kind": "object",
+          "x": 35,
+          "y": 76
+        },
+        {
+          "en": "open book",
+          "ar": "كتاب مفتوح",
+          "kind": "object",
+          "x": 60,
+          "y": 75
+        },
+        {
+          "en": "closed book",
+          "ar": "كتاب مغلق",
+          "kind": "object",
+          "x": 32,
+          "y": 88
+        },
+        {
+          "en": "notebook",
+          "ar": "دفتر",
+          "kind": "object",
+          "x": 85,
+          "y": 79
+        },
+        {
+          "en": "pen",
+          "ar": "قلم",
+          "kind": "object",
+          "x": 81,
+          "y": 87
+        },
+        {
+          "en": "globe",
+          "ar": "كرة أرضية",
+          "kind": "object",
+          "x": 46,
+          "y": 28
+        }
+      ],
+      "patterns": [
+        {
+          "id": 113,
+          "en": "My name is Ali.",
+          "ar": "اسمي علي."
+        },
+        {
+          "id": 114,
+          "en": "What’s your name?",
+          "ar": "ما اسمك؟"
+        },
+        {
+          "id": 9050,
+          "en": "Please open your book.",
+          "ar": "افتح كتابك من فضلك."
+        },
+        {
+          "id": 9037,
+          "en": "Can you repeat that?",
+          "ar": "هل يمكنك تكرار ذلك؟"
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "b993fd03b03656d36a0e5184141131c4abf347e157dcfa9204af469f3e34ff56",
+      "path": "assets/scenes/curriculum/a1/a1-u01/a1-03-04.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u01",
+        "lessonIds": [
+          "A1-03",
+          "A1-04"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "student",
+          "teacher",
+          "form"
+        ],
+        "questions": [
+          {
+            "kind": "locate",
+            "en": "Point to the open book.",
+            "ar": "أشر إلى الكتاب المفتوح.",
+            "answerEn": "Here it is.",
+            "answerAr": "ها هو.",
+            "focusWords": [
+              "open book"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Ask the teacher to repeat.",
+            "ar": "اطلب من المعلمة التكرار.",
+            "answerEn": "Can you repeat that, please?",
+            "answerAr": "هل يمكنك تكرار ذلك من فضلك؟",
+            "focusWords": [
+              "teacher"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Ask a learner how to spell their name.",
+            "ar": "اسأل متعلماً كيف يتهجى اسمه.",
+            "answerEn": "How do you spell your name?",
+            "answerAr": "كيف تتهجى اسمك؟",
+            "focusWords": [
+              "student"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Ask a fictional student where they are from.",
+            "ar": "اسأل طالباً خيالياً من أين هو.",
+            "answerEn": "Where are you from?",
+            "answerAr": "من أين أنت؟",
+            "focusWords": [
+              "student"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "recall",
+            "en": "Ask a fictional student where they are from.",
+            "ar": "اسأل طالباً خيالياً من أين هو.",
+            "answerEn": "Where are you from?",
+            "answerAr": "من أين أنت؟",
+            "focusWords": [
+              "student"
+            ],
+            "goalEn": "Unit retrieval and oral transfer",
+            "goalAr": "استرجاع الوحدة والتطبيق الشفهي"
+          }
+        ],
+        "relatedPhotoIds": [
+          "curriculum-a1-a1-01-02"
+        ],
+        "labQuestions": [
+          {
+            "kind": "pattern",
+            "en": "Introduce yourself with an imaginary name.",
+            "ar": "عرّف بنفسك باسم خيالي.",
+            "answerEn": "My name is Ali.",
+            "answerAr": "اسمي علي.",
+            "focusWords": [
+              "student"
+            ],
+            "labId": "A1-LAB04-P1-2",
+            "sequence": 23,
+            "patternId": 113
+          },
+          {
+            "kind": "pattern",
+            "en": "Ask your partner’s name.",
+            "ar": "اسأل شريكك عن اسمه.",
+            "answerEn": "What’s your name?",
+            "answerAr": "ما اسمك؟",
+            "focusWords": [
+              "student"
+            ],
+            "labId": "A1-LAB04-P3-4",
+            "sequence": 24,
+            "patternId": 114
+          },
+          {
+            "kind": "pattern",
+            "en": "Give a polite instruction.",
+            "ar": "أعطِ تعليمة مهذبة.",
+            "answerEn": "Please open your book.",
+            "answerAr": "افتح كتابك من فضلك.",
+            "focusWords": [
+              "open book"
+            ],
+            "labId": "A1-LAB10-P3-4",
+            "sequence": 36,
+            "patternId": 9050
+          }
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-a1-05-06",
+      "topic": "home",
+      "en": "Family and belongings",
+      "ar": "العائلة والأغراض",
+      "sentenceEn": "I have a sister. This is my notebook.",
+      "sentenceAr": "لدي أخت. هذا دفتري.",
+      "taskEn": "Introduce someone in the family, then ask who owns one object.",
+      "taskAr": "عرّف بأحد أفراد الأسرة، ثم اسأل عمّن يملك شيئاً من الصورة.",
+      "words": [
+        {
+          "en": "father",
+          "ar": "أب",
+          "kind": "object",
+          "x": 20,
+          "y": 26
+        },
+        {
+          "en": "mother",
+          "ar": "أم",
+          "kind": "object",
+          "x": 66,
+          "y": 28
+        },
+        {
+          "en": "brother",
+          "ar": "أخ",
+          "kind": "object",
+          "x": 47,
+          "y": 31
+        },
+        {
+          "en": "sister",
+          "ar": "أخت",
+          "kind": "object",
+          "x": 88,
+          "y": 33
+        },
+        {
+          "en": "bag",
+          "ar": "حقيبة",
+          "kind": "object",
+          "x": 17,
+          "y": 80
+        },
+        {
+          "en": "phone",
+          "ar": "هاتف",
+          "kind": "object",
+          "x": 39,
+          "y": 80
+        },
+        {
+          "en": "keys",
+          "ar": "مفاتيح",
+          "kind": "object",
+          "x": 48,
+          "y": 83
+        },
+        {
+          "en": "watch",
+          "ar": "ساعة يد",
+          "kind": "object",
+          "x": 57,
+          "y": 80
+        },
+        {
+          "en": "notebook",
+          "ar": "دفتر",
+          "kind": "object",
+          "x": 75,
+          "y": 83
+        }
+      ],
+      "patterns": [
+        {
+          "id": 5,
+          "en": "This is my bag.",
+          "ar": "هذه حقيبتي."
+        },
+        {
+          "id": 105,
+          "en": "I have a phone.",
+          "ar": "لدي هاتف."
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "07f9df267c192bcc46294d2d40e0867dd32bc39bcb600bd48ebaa915b7f61632",
+      "path": "assets/scenes/curriculum/a1/a1-u02/a1-05-06.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u02",
+        "lessonIds": [
+          "A1-05",
+          "A1-06"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "father",
+          "mother",
+          "brother"
+        ],
+        "questions": [
+          {
+            "kind": "role",
+            "en": "Who is the boy’s sister?",
+            "ar": "أين أخت الصبي؟",
+            "answerEn": "She is on the right.",
+            "answerAr": "إنها على اليمين.",
+            "focusWords": [
+              "sister"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "How many children are there?",
+            "ar": "كم عدد الأطفال؟",
+            "answerEn": "There are two children.",
+            "answerAr": "يوجد طفلان.",
+            "focusWords": [
+              "brother",
+              "sister"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Ask who owns the bag.",
+            "ar": "اسأل عن صاحب الحقيبة.",
+            "answerEn": "Whose bag is this?",
+            "answerAr": "لمن هذه الحقيبة؟",
+            "focusWords": [
+              "bag"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Imagine the notebook belongs to you. What do you say?",
+            "ar": "تخيل أن الدفتر ملكك. ماذا تقول؟",
+            "answerEn": "It’s mine.",
+            "answerAr": "إنه ملكي.",
+            "focusWords": [
+              "notebook"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "recall",
+            "en": "Imagine the notebook belongs to you. What do you say?",
+            "ar": "تخيل أن الدفتر ملكك. ماذا تقول؟",
+            "answerEn": "It’s mine.",
+            "answerAr": "إنه ملكي.",
+            "focusWords": [
+              "notebook"
+            ],
+            "goalEn": "Unit retrieval and oral transfer",
+            "goalAr": "استرجاع الوحدة والتطبيق الشفهي"
+          }
+        ],
+        "relatedPhotoIds": [
+          "curriculum-a1-a1-07-08"
+        ],
+        "labQuestions": [
+          {
+            "kind": "pattern",
+            "en": "Imagine the bag is yours; introduce it.",
+            "ar": "تخيل أن الحقيبة لك وعرّف بها.",
+            "answerEn": "This is my bag.",
+            "answerAr": "هذه حقيبتي.",
+            "focusWords": [
+              "bag"
+            ],
+            "labId": "A1-LAB01-P3-4",
+            "sequence": 18,
+            "patternId": 5
+          },
+          {
+            "kind": "pattern",
+            "en": "Say what you have in the role-play.",
+            "ar": "قل ماذا لديك في التمثيل.",
+            "answerEn": "I have a phone.",
+            "answerAr": "لدي هاتف.",
+            "focusWords": [
+              "phone"
+            ],
+            "labId": "A1-LAB03-P1-2",
+            "sequence": 21,
+            "patternId": 105
+          }
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-a1-07-08",
+      "topic": "study",
+      "en": "Books and helpful friends",
+      "ar": "الكتب والأصدقاء المتعاونون",
+      "sentenceEn": "These are books. She is helpful.",
+      "sentenceAr": "هذه كتب. إنها متعاونة.",
+      "taskEn": "Name the stack of books and count the boxes on the shelf.",
+      "taskAr": "سمِّ مجموعة الكتب وعدّ الصناديق على الرف.",
+      "words": [
+        {
+          "en": "book",
+          "ar": "كتاب",
+          "kind": "object",
+          "x": 25,
+          "y": 49
+        },
+        {
+          "en": "books",
+          "ar": "كتب",
+          "kind": "object",
+          "x": 28,
+          "y": 84
+        },
+        {
+          "en": "boxes",
+          "ar": "صناديق",
+          "kind": "object",
+          "x": 86,
+          "y": 18
+        },
+        {
+          "en": "friend",
+          "ar": "صديقة",
+          "kind": "object",
+          "x": 69,
+          "y": 46
+        },
+        {
+          "en": "pen",
+          "ar": "قلم",
+          "kind": "object",
+          "x": 56,
+          "y": 73
+        },
+        {
+          "en": "open book",
+          "ar": "كتاب مفتوح",
+          "kind": "object",
+          "x": 58,
+          "y": 82
+        },
+        {
+          "en": "help",
+          "ar": "يساعد",
+          "kind": "action",
+          "x": 47,
+          "y": 75
+        }
+      ],
+      "patterns": [
+        {
+          "id": 116,
+          "en": "These are books.",
+          "ar": "هذه كتب."
+        },
+        {
+          "id": 118,
+          "en": "There are three boxes.",
+          "ar": "توجد ثلاثة صناديق."
+        },
+        {
+          "id": 9067,
+          "en": "Are there any boxes?",
+          "ar": "هل توجد صناديق؟"
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "d9142bdade2e51f895177d7a1ce25c8a8dba360babdd1b70a6a74667d8b00a64",
+      "path": "assets/scenes/curriculum/a1/a1-u02/a1-07-08.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u02",
+        "lessonIds": [
+          "A1-07",
+          "A1-08"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "book",
+          "books",
+          "boxes"
+        ],
+        "questions": [
+          {
+            "kind": "role",
+            "en": "How many boxes are on the top shelf?",
+            "ar": "كم صندوقاً على الرف العلوي؟",
+            "answerEn": "Three boxes.",
+            "answerAr": "ثلاثة صناديق.",
+            "focusWords": [
+              "boxes"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "What are these? (the stack)",
+            "ar": "ما هذه؟ (الكومة)",
+            "answerEn": "These are books.",
+            "answerAr": "هذه كتب.",
+            "focusWords": [
+              "books"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Describe the woman helping her friend.",
+            "ar": "صف المرأة التي تساعد صديقتها.",
+            "answerEn": "She is helpful.",
+            "answerAr": "إنها متعاونة.",
+            "focusWords": [
+              "help"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Say one sentence about a kind friend.",
+            "ar": "قل جملة عن صديق لطيف.",
+            "answerEn": "I like my kind friend.",
+            "answerAr": "أحب صديقي اللطيف.",
+            "focusWords": [
+              "friend"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "recall",
+            "en": "Say one sentence about a kind friend.",
+            "ar": "قل جملة عن صديق لطيف.",
+            "answerEn": "I like my kind friend.",
+            "answerAr": "أحب صديقي اللطيف.",
+            "focusWords": [
+              "friend"
+            ],
+            "goalEn": "Unit retrieval and oral transfer",
+            "goalAr": "استرجاع الوحدة والتطبيق الشفهي"
+          }
+        ],
+        "relatedPhotoIds": [
+          "curriculum-a1-a1-05-06"
+        ],
+        "labQuestions": [
+          {
+            "kind": "pattern",
+            "en": "Describe the nearby stack.",
+            "ar": "صف كومة الكتب القريبة.",
+            "answerEn": "These are books.",
+            "answerAr": "هذه كتب.",
+            "focusWords": [
+              "books"
+            ],
+            "labId": "A1-LAB04-P3-4",
+            "sequence": 24,
+            "patternId": 116
+          },
+          {
+            "kind": "pattern",
+            "en": "Describe the boxes on the shelf.",
+            "ar": "صف الصناديق على الرف.",
+            "answerEn": "There are three boxes.",
+            "answerAr": "توجد ثلاثة صناديق.",
+            "focusWords": [
+              "boxes"
+            ],
+            "labId": "A1-LAB05-P1-2",
+            "sequence": 25,
+            "patternId": 118
+          },
+          {
+            "kind": "pattern",
+            "en": "Ask if there are boxes.",
+            "ar": "اسأل هل توجد صناديق.",
+            "answerEn": "Are there any boxes?",
+            "answerAr": "هل توجد صناديق؟",
+            "focusWords": [
+              "boxes"
+            ],
+            "labId": "A1-LAB12-P3-4",
+            "sequence": 40,
+            "patternId": 9067
+          }
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-a1-09-10",
+      "topic": "home",
+      "en": "Where are the keys?",
+      "ar": "أين المفاتيح؟",
+      "sentenceEn": "There is a kitchen. The keys are on the table.",
+      "sentenceAr": "يوجد مطبخ. المفاتيح على الطاولة.",
+      "taskEn": "Name a room in the home, then ask where someone left the keys.",
+      "taskAr": "سمِّ غرفة في المنزل ثم اسأل أين تُركت المفاتيح.",
+      "words": [
+        {
+          "en": "kitchen",
+          "ar": "مطبخ",
+          "kind": "object",
+          "x": 13,
+          "y": 23
+        },
+        {
+          "en": "living room",
+          "ar": "غرفة جلوس",
+          "kind": "object",
+          "x": 39,
+          "y": 31
+        },
+        {
+          "en": "garden",
+          "ar": "حديقة",
+          "kind": "object",
+          "x": 90,
+          "y": 26
+        },
+        {
+          "en": "window",
+          "ar": "نافذة",
+          "kind": "object",
+          "x": 84,
+          "y": 15
+        },
+        {
+          "en": "chair",
+          "ar": "كرسي",
+          "kind": "object",
+          "x": 76,
+          "y": 79
+        },
+        {
+          "en": "table",
+          "ar": "طاولة",
+          "kind": "object",
+          "x": 53,
+          "y": 73
+        },
+        {
+          "en": "keys",
+          "ar": "مفاتيح",
+          "kind": "object",
+          "x": 64,
+          "y": 63
+        },
+        {
+          "en": "book",
+          "ar": "كتاب",
+          "kind": "object",
+          "x": 35,
+          "y": 70
+        },
+        {
+          "en": "bag",
+          "ar": "حقيبة",
+          "kind": "object",
+          "x": 12,
+          "y": 85
+        },
+        {
+          "en": "box",
+          "ar": "صندوق",
+          "kind": "object",
+          "x": 91,
+          "y": 44
+        }
+      ],
+      "patterns": [
+        {
+          "id": 117,
+          "en": "There is a kitchen.",
+          "ar": "يوجد مطبخ."
+        },
+        {
+          "id": 9066,
+          "en": "Is there a kitchen?",
+          "ar": "هل يوجد مطبخ؟"
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "1aea978fc022315d9932ae5b0c2bbb021f8dcdeaac826735926540ea5be49cfa",
+      "path": "assets/scenes/curriculum/a1/a1-u03/a1-09-10.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u03",
+        "lessonIds": [
+          "A1-09",
+          "A1-10"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "kitchen",
+          "living room",
+          "garden"
+        ],
+        "questions": [
+          {
+            "kind": "role",
+            "en": "Where are the keys?",
+            "ar": "أين المفاتيح؟",
+            "answerEn": "They’re on the table.",
+            "answerAr": "إنها على الطاولة.",
+            "focusWords": [
+              "keys",
+              "table"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Is there a kitchen?",
+            "ar": "هل يوجد مطبخ؟",
+            "answerEn": "Yes, there is.",
+            "answerAr": "نعم، يوجد.",
+            "focusWords": [
+              "kitchen"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Where is the bag?",
+            "ar": "أين الحقيبة؟",
+            "answerEn": "It’s next to the chair on the left.",
+            "answerAr": "إنها بجوار الكرسي على اليسار.",
+            "focusWords": [
+              "bag"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Name two things you can see in the home.",
+            "ar": "سمّ شيئين تراهما في المنزل.",
+            "answerEn": "A chair and a table.",
+            "answerAr": "كرسي وطاولة.",
+            "focusWords": [
+              "chair",
+              "table"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "recall",
+            "en": "Name two things you can see in the home.",
+            "ar": "سمّ شيئين تراهما في المنزل.",
+            "answerEn": "A chair and a table.",
+            "answerAr": "كرسي وطاولة.",
+            "focusWords": [
+              "chair",
+              "table"
+            ],
+            "goalEn": "Unit retrieval and oral transfer",
+            "goalAr": "استرجاع الوحدة والتطبيق الشفهي"
+          }
+        ],
+        "relatedPhotoIds": [
+          "curriculum-a1-a1-11-12"
+        ],
+        "labQuestions": [
+          {
+            "kind": "pattern",
+            "en": "Describe one room.",
+            "ar": "صف غرفة واحدة.",
+            "answerEn": "There is a kitchen.",
+            "answerAr": "يوجد مطبخ.",
+            "focusWords": [
+              "kitchen"
+            ],
+            "labId": "A1-LAB05-P1-2",
+            "sequence": 25,
+            "patternId": 117
+          },
+          {
+            "kind": "pattern",
+            "en": "Ask if the home has a kitchen.",
+            "ar": "اسأل هل يوجد مطبخ في المنزل.",
+            "answerEn": "Is there a kitchen?",
+            "answerAr": "هل يوجد مطبخ؟",
+            "focusWords": [
+              "kitchen"
+            ],
+            "labId": "A1-LAB12-P3-4",
+            "sequence": 40,
+            "patternId": 9066
+          }
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-a1-11-12",
+      "topic": "neighborhood",
+      "en": "Finding the way",
+      "ar": "إيجاد الطريق",
+      "sentenceEn": "Where is the library? Go straight.",
+      "sentenceAr": "أين المكتبة؟ اذهب مباشرة.",
+      "taskEn": "Ask how to get to the library or park, then give one direction.",
+      "taskAr": "اسأل كيف تصل إلى المكتبة أو الحديقة، ثم أعطِ توجيهاً واحداً.",
+      "words": [
+        {
+          "en": "library",
+          "ar": "مكتبة",
+          "kind": "object",
+          "x": 17,
+          "y": 27
+        },
+        {
+          "en": "park",
+          "ar": "حديقة عامة",
+          "kind": "object",
+          "x": 88,
+          "y": 36
+        },
+        {
+          "en": "street",
+          "ar": "شارع",
+          "kind": "object",
+          "x": 67,
+          "y": 76
+        },
+        {
+          "en": "crossing",
+          "ar": "ممر عبور",
+          "kind": "object",
+          "x": 69,
+          "y": 68
+        },
+        {
+          "en": "entrance",
+          "ar": "مدخل",
+          "kind": "object",
+          "x": 58,
+          "y": 30
+        },
+        {
+          "en": "map",
+          "ar": "خريطة",
+          "kind": "object",
+          "x": 28,
+          "y": 70
+        },
+        {
+          "en": "corner",
+          "ar": "زاوية",
+          "kind": "object",
+          "x": 80,
+          "y": 48
+        }
+      ],
+      "patterns": [
+        {
+          "id": 102,
+          "en": "That is the library.",
+          "ar": "تلك المكتبة."
+        },
+        {
+          "id": 9054,
+          "en": "Where is the library?",
+          "ar": "أين المكتبة؟"
+        },
+        {
+          "id": 9125,
+          "en": "Excuse me, where is the library?",
+          "ar": "عفواً، أين المكتبة؟"
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "3e44bcf26d3fcf9a2e0be1aecfda20ac75c36292ad475c383982a278844f0b2b",
+      "path": "assets/scenes/curriculum/a1/a1-u03/a1-11-12.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u03",
+        "lessonIds": [
+          "A1-11",
+          "A1-12"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "library",
+          "park",
+          "street"
+        ],
+        "questions": [
+          {
+            "kind": "role",
+            "en": "Where is the library?",
+            "ar": "أين المكتبة؟",
+            "answerEn": "It’s on the left.",
+            "answerAr": "إنها على اليسار.",
+            "focusWords": [
+              "library"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Is there a park nearby?",
+            "ar": "هل توجد حديقة قريبة؟",
+            "answerEn": "Yes, there is.",
+            "answerAr": "نعم، توجد.",
+            "focusWords": [
+              "park"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Give a direction toward the building ahead.",
+            "ar": "أعطِ اتجاهاً نحو المبنى أمامك.",
+            "answerEn": "Go straight.",
+            "answerAr": "اذهب مباشرة.",
+            "focusWords": [
+              "street"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Ask how to get to the park.",
+            "ar": "اسأل كيف تصل إلى الحديقة.",
+            "answerEn": "How do I get to the park?",
+            "answerAr": "كيف أصل إلى الحديقة؟",
+            "focusWords": [
+              "park"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "recall",
+            "en": "Ask how to get to the park.",
+            "ar": "اسأل كيف تصل إلى الحديقة.",
+            "answerEn": "How do I get to the park?",
+            "answerAr": "كيف أصل إلى الحديقة؟",
+            "focusWords": [
+              "park"
+            ],
+            "goalEn": "Unit retrieval and oral transfer",
+            "goalAr": "استرجاع الوحدة والتطبيق الشفهي"
+          }
+        ],
+        "relatedPhotoIds": [
+          "curriculum-a1-a1-09-10"
+        ],
+        "labQuestions": [
+          {
+            "kind": "pattern",
+            "en": "Imagine pointing to the distant library.",
+            "ar": "تخيل أنك تشير إلى المكتبة من بعيد.",
+            "answerEn": "That is the library.",
+            "answerAr": "تلك المكتبة.",
+            "focusWords": [
+              "library"
+            ],
+            "labId": "A1-LAB02-P1-2",
+            "sequence": 19,
+            "patternId": 102
+          },
+          {
+            "kind": "pattern",
+            "en": "Ask for the library’s location.",
+            "ar": "اسأل عن موقع المكتبة.",
+            "answerEn": "Where is the library?",
+            "answerAr": "أين المكتبة؟",
+            "focusWords": [
+              "library"
+            ],
+            "labId": "A1-LAB11-P1-2",
+            "sequence": 37,
+            "patternId": 9054
+          },
+          {
+            "kind": "pattern",
+            "en": "Politely ask for directions.",
+            "ar": "اطلب الاتجاهات بأدب.",
+            "answerEn": "Excuse me, where is the library?",
+            "answerAr": "عفواً، أين المكتبة؟",
+            "focusWords": [
+              "library"
+            ],
+            "labId": "A1-LAB13-P3-4",
+            "sequence": 42,
+            "patternId": 9125
+          }
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-a1-13-14",
+      "topic": "routine",
+      "en": "Morning routines",
+      "ar": "روتين الصباح",
+      "sentenceEn": "I study every day. My father goes to work.",
+      "sentenceAr": "أدرس كل يوم. يذهب أبي إلى العمل.",
+      "taskEn": "Imagine the family’s morning routine, then ask about a usual activity.",
+      "taskAr": "تخيّل روتين الأسرة الصباحي، ثم اسأل عن نشاط معتاد.",
+      "words": [
+        {
+          "en": "father",
+          "ar": "أب",
+          "kind": "object",
+          "x": 28,
+          "y": 25
+        },
+        {
+          "en": "student",
+          "ar": "طالب",
+          "kind": "object",
+          "x": 77,
+          "y": 44
+        },
+        {
+          "en": "study",
+          "ar": "يدرس",
+          "kind": "action",
+          "x": 66,
+          "y": 75
+        },
+        {
+          "en": "bag",
+          "ar": "حقيبة",
+          "kind": "object",
+          "x": 37,
+          "y": 64
+        },
+        {
+          "en": "door",
+          "ar": "باب",
+          "kind": "object",
+          "x": 6,
+          "y": 42
+        },
+        {
+          "en": "breakfast",
+          "ar": "إفطار",
+          "kind": "object",
+          "x": 60,
+          "y": 87
+        },
+        {
+          "en": "juice",
+          "ar": "عصير",
+          "kind": "object",
+          "x": 52,
+          "y": 76
+        },
+        {
+          "en": "book",
+          "ar": "كتاب",
+          "kind": "object",
+          "x": 79,
+          "y": 82
+        },
+        {
+          "en": "clock",
+          "ar": "ساعة",
+          "kind": "object",
+          "x": 82,
+          "y": 13
+        }
+      ],
+      "patterns": [
+        {
+          "id": 9019,
+          "en": "I study in the morning.",
+          "ar": "أدرس في الصباح."
+        },
+        {
+          "id": 9021,
+          "en": "I have breakfast at home.",
+          "ar": "أتناول الإفطار في المنزل."
+        },
+        {
+          "id": 9022,
+          "en": "I go to work.",
+          "ar": "أذهب إلى العمل."
+        },
+        {
+          "id": 9023,
+          "en": "I usually study in the morning.",
+          "ar": "عادةً أدرس صباحاً."
+        },
+        {
+          "id": 9024,
+          "en": "I always have breakfast.",
+          "ar": "أتناول الإفطار دائماً."
+        },
+        {
+          "id": 9031,
+          "en": "I study every day.",
+          "ar": "أدرس كل يوم."
+        },
+        {
+          "id": 9065,
+          "en": "Does he study every day?",
+          "ar": "هل يدرس كل يوم؟"
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "4250d2aa9b8b81bb90bf06e88096f7d0203ab554f2932ed5ce269ad747518585",
+      "path": "assets/scenes/curriculum/a1/a1-u04/a1-13-14.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u04",
+        "lessonIds": [
+          "A1-13",
+          "A1-14"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "father",
+          "student",
+          "study"
+        ],
+        "questions": [
+          {
+            "kind": "role",
+            "en": "What does the boy do every day? Imagine his routine.",
+            "ar": "ماذا يفعل الصبي كل يوم؟ تخيل روتينه.",
+            "answerEn": "He studies every day.",
+            "answerAr": "يدرس كل يوم.",
+            "focusWords": [
+              "study"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Where does his father go? Imagine he is leaving for work.",
+            "ar": "إلى أين يذهب الأب؟ تخيل أنه يغادر للعمل.",
+            "answerEn": "He goes to work.",
+            "answerAr": "يذهب إلى العمل.",
+            "focusWords": [
+              "father"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Do you work on Friday?",
+            "ar": "هل تعمل يوم الجمعة؟",
+            "answerEn": "No, I don’t.",
+            "answerAr": "لا، لا أعمل.",
+            "focusWords": [
+              "father"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Does the boy study every day? Answer in the role-play.",
+            "ar": "هل يدرس الصبي كل يوم؟ أجب في التمثيل.",
+            "answerEn": "Yes, he does.",
+            "answerAr": "نعم، يدرس.",
+            "focusWords": [
+              "student"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "recall",
+            "en": "Does the boy study every day? Answer in the role-play.",
+            "ar": "هل يدرس الصبي كل يوم؟ أجب في التمثيل.",
+            "answerEn": "Yes, he does.",
+            "answerAr": "نعم، يدرس.",
+            "focusWords": [
+              "student"
+            ],
+            "goalEn": "Unit retrieval and oral transfer",
+            "goalAr": "استرجاع الوحدة والتطبيق الشفهي"
+          }
+        ],
+        "relatedPhotoIds": [
+          "curriculum-a1-wake-and-get-up"
+        ],
+        "labQuestions": [
+          {
+            "kind": "pattern",
+            "en": "Imagine this is your morning routine.",
+            "ar": "تخيل أن هذا روتينك الصباحي.",
+            "answerEn": "I study in the morning.",
+            "answerAr": "أدرس في الصباح.",
+            "focusWords": [
+              "study"
+            ],
+            "labId": "A1-LAB06-P1-2",
+            "sequence": 27,
+            "patternId": 9019
+          },
+          {
+            "kind": "pattern",
+            "en": "Say where you have breakfast.",
+            "ar": "قل أين تتناول إفطارك.",
+            "answerEn": "I have breakfast at home.",
+            "answerAr": "أتناول الإفطار في المنزل.",
+            "focusWords": [
+              "breakfast"
+            ],
+            "labId": "A1-LAB06-P3-4",
+            "sequence": 28,
+            "patternId": 9021
+          },
+          {
+            "kind": "pattern",
+            "en": "Take the father’s role.",
+            "ar": "قم بدور الأب.",
+            "answerEn": "I go to work.",
+            "answerAr": "أذهب إلى العمل.",
+            "focusWords": [
+              "father"
+            ],
+            "labId": "A1-LAB06-P3-4",
+            "sequence": 28,
+            "patternId": 9022
+          },
+          {
+            "kind": "pattern",
+            "en": "Say a typical habit.",
+            "ar": "اذكر عادة معتادة.",
+            "answerEn": "I usually study in the morning.",
+            "answerAr": "عادةً أدرس صباحاً.",
+            "focusWords": [
+              "study"
+            ],
+            "labId": "A1-LAB07-P1-2",
+            "sequence": 29,
+            "patternId": 9023
+          },
+          {
+            "kind": "pattern",
+            "en": "Say an activity you always do.",
+            "ar": "اذكر نشاطاً تفعله دائماً.",
+            "answerEn": "I always have breakfast.",
+            "answerAr": "أتناول الإفطار دائماً.",
+            "focusWords": [
+              "breakfast"
+            ],
+            "labId": "A1-LAB07-P1-2",
+            "sequence": 29,
+            "patternId": 9024
+          },
+          {
+            "kind": "pattern",
+            "en": "Say an everyday activity.",
+            "ar": "اذكر نشاطاً يومياً.",
+            "answerEn": "I study every day.",
+            "answerAr": "أدرس كل يوم.",
+            "focusWords": [
+              "study"
+            ],
+            "labId": "A1-LAB08-P3-4",
+            "sequence": 32,
+            "patternId": 9031
+          }
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-a1-15-16",
+      "topic": "routine",
+      "en": "How often? What time?",
+      "ar": "كم مرة؟ وفي أي وقت؟",
+      "sentenceEn": "We make an appointment at the desk.",
+      "sentenceAr": "نحدّد موعدًا عند مكتب الاستقبال.",
+      "taskEn": "Use the practice clocks to ask the time, then arrange a class and talk about habits.",
+      "taskAr": "استخدم ساعات التدريب للسؤال عن الوقت، ثم حدّد موعد درس وتحدّث عن العادات.",
+      "words": [
+        {
+          "en": "appointment card",
+          "ar": "بطاقة موعد",
+          "kind": "object",
+          "x": 55,
+          "y": 75
+        },
+        {
+          "en": "notebook",
+          "ar": "دفتر",
+          "kind": "object",
+          "x": 35,
+          "y": 76
+        },
+        {
+          "en": "desk",
+          "ar": "مكتب",
+          "kind": "object",
+          "x": 68,
+          "y": 85
+        },
+        {
+          "en": "pen",
+          "ar": "قلم",
+          "kind": "object",
+          "x": 41,
+          "y": 86
+        },
+        {
+          "en": "appointment",
+          "ar": "موعد",
+          "kind": "phrase"
+        },
+        {
+          "en": "lesson",
+          "ar": "درس",
+          "kind": "phrase"
+        },
+        {
+          "en": "date",
+          "ar": "تاريخ",
+          "kind": "phrase"
+        },
+        {
+          "en": "morning",
+          "ar": "صباح",
+          "kind": "phrase"
+        },
+        {
+          "en": "evening",
+          "ar": "مساء",
+          "kind": "phrase"
+        },
+        {
+          "en": "half past",
+          "ar": "والنصف",
+          "kind": "phrase"
+        },
+        {
+          "en": "quarter past",
+          "ar": "والربع",
+          "kind": "phrase"
+        },
+        {
+          "en": "quarter to",
+          "ar": "إلا ربعًا",
+          "kind": "phrase"
+        },
+        {
+          "en": "always",
+          "ar": "دائمًا",
+          "kind": "phrase"
+        },
+        {
+          "en": "usually",
+          "ar": "عادةً",
+          "kind": "phrase"
+        },
+        {
+          "en": "often",
+          "ar": "غالبًا",
+          "kind": "phrase"
+        },
+        {
+          "en": "sometimes",
+          "ar": "أحيانًا",
+          "kind": "phrase"
+        },
+        {
+          "en": "never",
+          "ar": "أبدًا",
+          "kind": "phrase"
+        },
+        {
+          "en": "every day",
+          "ar": "كل يوم",
+          "kind": "phrase"
+        },
+        {
+          "en": "once",
+          "ar": "مرة",
+          "kind": "phrase"
+        },
+        {
+          "en": "twice",
+          "ar": "مرتين",
+          "kind": "phrase"
+        }
+      ],
+      "patterns": [
+        {
+          "id": 9023,
+          "en": "I usually read in the morning.",
+          "ar": "أقرأ عادةً في الصباح."
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "1cbbf7f8b58b40d9a306d3c74014d9c1321098460e0eea1e6fabda03dfa634f2",
+      "path": "assets/scenes/curriculum/a1/a1-u04/a1-15-16.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u04",
+        "lessonIds": [
+          "A1-15",
+          "A1-16"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "appointment card",
+          "notebook",
+          "desk"
+        ],
+        "questions": [
+          {
+            "kind": "pattern",
+            "en": "What time does class start? Read the clock.",
+            "ar": "في أي وقت يبدأ الدرس؟ اقرأ الساعة.",
+            "answerEn": "It starts at half past eight.",
+            "answerAr": "يبدأ في الثامنة والنصف.",
+            "focusWords": [],
+            "clock": {
+              "hour": 8,
+              "minute": 30
+            }
+          },
+          {
+            "kind": "pattern",
+            "en": "What time does the lesson start now?",
+            "ar": "في أي وقت يبدأ الدرس الآن؟",
+            "answerEn": "It starts at quarter past ten.",
+            "answerAr": "يبدأ في العاشرة والربع.",
+            "focusWords": [],
+            "clock": {
+              "hour": 10,
+              "minute": 15
+            }
+          },
+          {
+            "kind": "pattern",
+            "en": "What time is the appointment?",
+            "ar": "في أي وقت الموعد؟",
+            "answerEn": "It is at quarter to ten.",
+            "answerAr": "الموعد في العاشرة إلا ربعًا.",
+            "focusWords": [],
+            "clock": {
+              "hour": 9,
+              "minute": 45
+            }
+          },
+          {
+            "kind": "role",
+            "en": "Make an appointment for Monday morning. What day and part of the day work for you?",
+            "ar": "حدّد موعدًا صباح الاثنين. ما اليوم والفترة المناسبان لك؟",
+            "answerEn": "On Monday, in the morning.",
+            "answerAr": "يوم الاثنين، في الصباح.",
+            "focusWords": [
+              "appointment card",
+              "morning"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "role",
+            "en": "How often do you read? Use once or twice and say how often.",
+            "ar": "كم مرة تقرأ؟ اذكر عدد المرات مستخدمًا «مرة» أو «مرتين».",
+            "answerEn": "I read twice a week.",
+            "answerAr": "أقرأ مرتين في الأسبوع.",
+            "focusWords": [
+              "notebook",
+              "once",
+              "twice"
+            ],
+            "goalEn": "Ask about frequency",
+            "goalAr": "السؤال عن التكرار"
+          },
+          {
+            "kind": "pattern",
+            "en": "When do you usually read?",
+            "ar": "متى تقرأ عادةً؟",
+            "answerEn": "I usually read in the morning.",
+            "answerAr": "أقرأ عادةً في الصباح.",
+            "focusWords": [
+              "usually",
+              "morning"
+            ],
+            "goalEn": "Describe a regular habit",
+            "goalAr": "وصف عادة متكررة"
+          },
+          {
+            "kind": "pattern",
+            "en": "Imagine the desk is busy on most days. Describe it using often.",
+            "ar": "تخيل أن مكتب الاستقبال مشغول معظم الأيام. صفه مستخدمًا «غالبًا».",
+            "answerEn": "The desk is often busy.",
+            "answerAr": "غالبًا ما يكون مكتب الاستقبال مشغولًا.",
+            "focusWords": [
+              "desk",
+              "often"
+            ],
+            "goalEn": "Use a frequency adverb after be",
+            "goalAr": "وضع ظرف التكرار بعد فعل الكينونة"
+          }
+        ],
+        "relatedPhotoIds": [
+          "curriculum-a1-a1-13-14",
+          "curriculum-a1-wake-and-get-up"
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-wake-and-get-up",
+      "topic": "routine",
+      "en": "Waking up in the morning",
+      "ar": "الاستيقاظ والنهوض صباحًا",
+      "sentenceEn": "I wake up early. I get up at seven.",
+      "sentenceAr": "أستيقظ مبكرًا. أنهض في السابعة.",
+      "taskEn": "Locate the clock and the bed. Practise the difference between waking up and getting up; imagine seven as your time.",
+      "taskAr": "حدّد المنبّه والسرير. تدرّب على الفرق بين الاستيقاظ والنهوض، وتخيّل أن موعد نهوضك السابعة.",
+      "words": [
+        {
+          "en": "bed",
+          "ar": "سرير",
+          "kind": "object",
+          "x": 44,
+          "y": 73
+        },
+        {
+          "en": "alarm clock",
+          "ar": "ساعة منبّه",
+          "kind": "object",
+          "x": 25.8,
+          "y": 50.6
+        },
+        {
+          "en": "window",
+          "ar": "نافذة",
+          "kind": "object",
+          "x": 31.5,
+          "y": 23
+        },
+        {
+          "en": "sunrise",
+          "ar": "شروق الشمس",
+          "kind": "object",
+          "x": 18.1,
+          "y": 23
+        },
+        {
+          "en": "lamp",
+          "ar": "مصباح",
+          "kind": "object",
+          "x": 7.7,
+          "y": 36
+        },
+        {
+          "en": "blanket",
+          "ar": "بطانية",
+          "kind": "object",
+          "x": 84,
+          "y": 83
+        },
+        {
+          "en": "slippers",
+          "ar": "شبشب",
+          "kind": "object",
+          "x": 41,
+          "y": 90
+        },
+        {
+          "en": "stretch",
+          "ar": "يتمطّى",
+          "kind": "action",
+          "x": 50,
+          "y": 13
+        },
+        {
+          "en": "wake up",
+          "ar": "يستيقظ",
+          "kind": "action"
+        },
+        {
+          "en": "get up",
+          "ar": "ينهض من السرير",
+          "kind": "action"
+        },
+        {
+          "en": "early",
+          "ar": "مبكرًا",
+          "kind": "description"
+        }
+      ],
+      "patterns": [
+        {
+          "id": 9017,
+          "en": "I wake up early.",
+          "ar": "أستيقظ مبكرًا."
+        },
+        {
+          "id": 9018,
+          "en": "I get up at seven.",
+          "ar": "أنهض في السابعة."
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "22cbd1c106eb77f7c518327bd22328ffc09e981473f60a3994fe6a6a5e1cf5c0",
+      "path": "assets/scenes/curriculum/a1/a1-u04/wake-and-get-up.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u04",
+        "lessonIds": [
+          "A1-13"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "bed",
+          "alarm clock",
+          "wake up"
+        ],
+        "questions": [
+          {
+            "kind": "locate",
+            "en": "Where is the alarm clock?",
+            "ar": "أين الساعة المنبّهة؟",
+            "answerEn": "It is next to the bed.",
+            "answerAr": "إنها بجوار السرير.",
+            "focusWords": [
+              "alarm clock"
+            ]
+          },
+          {
+            "kind": "pattern",
+            "en": "Imagine you are the man. Say when you wake up.",
+            "ar": "تخيل أنك الرجل. قل متى تستيقظ.",
+            "answerEn": "I wake up early.",
+            "answerAr": "أستيقظ مبكرًا.",
+            "focusWords": [
+              "wake up",
+              "sunrise"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Your feet are on the floor. Say what time you get up in this role-play.",
+            "ar": "قدماك على الأرض. قل متى تنهض في هذا التمثيل.",
+            "answerEn": "I get up at seven.",
+            "answerAr": "أنهض في السابعة.",
+            "focusWords": [
+              "get up",
+              "bed"
+            ]
+          },
+          {
+            "kind": "recall",
+            "en": "Which comes first: waking up or getting up?",
+            "ar": "أيهما يحدث أولًا: الاستيقاظ أم النهوض؟",
+            "answerEn": "I wake up, then I get up.",
+            "answerAr": "أستيقظ ثم أنهض.",
+            "focusWords": [
+              "wake up",
+              "get up"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "recall",
+            "en": "Which comes first: waking up or getting up?",
+            "ar": "أيهما يحدث أولًا: الاستيقاظ أم النهوض؟",
+            "answerEn": "I wake up, then I get up.",
+            "answerAr": "أستيقظ ثم أنهض.",
+            "focusWords": [
+              "wake up",
+              "get up"
+            ],
+            "goalEn": "Distinguish waking from getting up",
+            "goalAr": "التمييز بين الاستيقاظ والنهوض"
+          }
+        ],
+        "relatedPhotoIds": [
+          "curriculum-a1-a1-13-14"
+        ],
+        "labQuestions": [
+          {
+            "kind": "pattern",
+            "en": "Describe waking up.",
+            "ar": "صف الاستيقاظ.",
+            "answerEn": "I wake up early.",
+            "answerAr": "أستيقظ مبكراً.",
+            "focusWords": [
+              "wake up"
+            ],
+            "labId": "A1-LAB05-P3-4",
+            "sequence": 26,
+            "patternId": 9017
+          },
+          {
+            "kind": "pattern",
+            "en": "Describe getting out of bed.",
+            "ar": "صف النهوض من السرير.",
+            "answerEn": "I get up at seven.",
+            "answerAr": "أنهض في السابعة.",
+            "focusWords": [
+              "get up"
+            ],
+            "labId": "A1-LAB05-P3-4",
+            "sequence": 26,
+            "patternId": 9018
+          }
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-brush-my-teeth",
+      "topic": "routine",
+      "en": "Brushing my teeth",
+      "ar": "تنظيف الأسنان",
+      "sentenceEn": "I brush my teeth in the morning.",
+      "sentenceAr": "أنظف أسناني صباحًا.",
+      "taskEn": "Point to the toothbrush, then say when you brush your teeth.",
+      "taskAr": "أشر إلى فرشاة الأسنان ثم قل متى تنظّف أسنانك.",
+      "words": [
+        {
+          "en": "toothbrush",
+          "ar": "فرشاة أسنان",
+          "kind": "object",
+          "x": 42,
+          "y": 24
+        },
+        {
+          "en": "toothpaste",
+          "ar": "معجون أسنان",
+          "kind": "object",
+          "x": 84,
+          "y": 91
+        },
+        {
+          "en": "mirror",
+          "ar": "مرآة",
+          "kind": "object",
+          "x": 80,
+          "y": 33
+        },
+        {
+          "en": "sink",
+          "ar": "مغسلة",
+          "kind": "object",
+          "x": 59,
+          "y": 80
+        },
+        {
+          "en": "cup",
+          "ar": "كأس",
+          "kind": "object",
+          "x": 80,
+          "y": 79
+        },
+        {
+          "en": "towel",
+          "ar": "منشفة",
+          "kind": "object",
+          "x": 9,
+          "y": 62
+        },
+        {
+          "en": "brush my teeth",
+          "ar": "أنظف أسناني",
+          "kind": "action",
+          "x": 40,
+          "y": 23
+        },
+        {
+          "en": "in the morning",
+          "ar": "صباحًا",
+          "kind": "phrase"
+        }
+      ],
+      "patterns": [
+        {
+          "id": 9020,
+          "en": "I brush my teeth in the morning.",
+          "ar": "أنظف أسناني صباحًا."
+        },
+        {
+          "id": 9019,
+          "en": "In the morning, I brush my teeth.",
+          "ar": "في الصباح أنظف أسناني."
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "a21b39e69b33f2f2b96f3292285dad2308d1049b5ff5b2438db0ee953d992d4a",
+      "path": "assets/scenes/curriculum/a1/a1-u04/brush-my-teeth.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u04",
+        "lessonIds": [
+          "A1-13"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "toothbrush",
+          "toothpaste",
+          "brush my teeth"
+        ],
+        "questions": [
+          {
+            "kind": "locate",
+            "en": "Where is the toothbrush?",
+            "ar": "أين فرشاة الأسنان؟",
+            "answerEn": "It is in his hand.",
+            "answerAr": "إنها في يده.",
+            "focusWords": [
+              "toothbrush"
+            ]
+          },
+          {
+            "kind": "pattern",
+            "en": "Imagine you are the man. What do you do in the morning?",
+            "ar": "تخيّل أنك الرجل. ماذا تفعل صباحًا؟",
+            "answerEn": "I brush my teeth in the morning.",
+            "answerAr": "أنظف أسناني صباحًا.",
+            "focusWords": [
+              "brush my teeth"
+            ]
+          },
+          {
+            "kind": "recall",
+            "en": "Say when you brush your teeth.",
+            "ar": "قل متى تنظف أسنانك.",
+            "answerEn": "I brush my teeth in the morning.",
+            "answerAr": "أنظف أسناني صباحًا.",
+            "focusWords": [
+              "brush my teeth",
+              "in the morning"
+            ]
+          }
+        ],
+        "reviewQuestions": [],
+        "relatedPhotoIds": [
+          "curriculum-a1-wake-and-get-up"
+        ],
+        "labQuestions": [
+          {
+            "kind": "pattern",
+            "en": "Say when you brush your teeth.",
+            "ar": "قل متى تنظف أسنانك.",
+            "answerEn": "I brush my teeth in the morning.",
+            "answerAr": "أنظف أسناني صباحًا.",
+            "focusWords": [
+              "brush my teeth"
+            ],
+            "labId": "A1-LAB06-P1-2",
+            "sequence": 27,
+            "patternId": 9020
+          }
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-at-night-and-bedtime",
+      "topic": "routine",
+      "en": "Going to bed at night",
+      "ar": "الذهاب إلى السرير ليلًا",
+      "sentenceEn": "I go to bed at night.",
+      "sentenceAr": "أذهب إلى السرير ليلًا.",
+      "taskEn": "Say how you know it is night, then choose a bedtime for the role-play.",
+      "taskAr": "قل كيف عرفت أن الوقت ليل، ثم اختر وقتاً للنوم في التمثيل.",
+      "words": [
+        {
+          "en": "bed",
+          "ar": "سرير",
+          "kind": "object",
+          "x": 45,
+          "y": 76
+        },
+        {
+          "en": "blanket",
+          "ar": "بطانية",
+          "kind": "object",
+          "x": 78,
+          "y": 78
+        },
+        {
+          "en": "pillow",
+          "ar": "وسادة",
+          "kind": "object",
+          "x": 37,
+          "y": 53
+        },
+        {
+          "en": "alarm clock",
+          "ar": "ساعة منبّه",
+          "kind": "object",
+          "x": 24,
+          "y": 57
+        },
+        {
+          "en": "lamp",
+          "ar": "مصباح",
+          "kind": "object",
+          "x": 8,
+          "y": 39
+        },
+        {
+          "en": "window",
+          "ar": "نافذة",
+          "kind": "object",
+          "x": 24,
+          "y": 20
+        },
+        {
+          "en": "slippers",
+          "ar": "شبشب",
+          "kind": "object",
+          "x": 34,
+          "y": 95
+        },
+        {
+          "en": "at night",
+          "ar": "ليلًا",
+          "kind": "phrase"
+        },
+        {
+          "en": "go to bed",
+          "ar": "يذهب إلى السرير",
+          "kind": "action"
+        },
+        {
+          "en": "sleep",
+          "ar": "ينام",
+          "kind": "action"
+        }
+      ],
+      "patterns": [
+        {
+          "id": 9032,
+          "en": "I go to bed at night.",
+          "ar": "أذهب إلى السرير ليلًا."
+        },
+        {
+          "id": 9033,
+          "en": "I go to bed at ten.",
+          "ar": "أذهب إلى السرير في العاشرة."
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "20e28817a4985c50744b3f93fc6626aa8c96ac301f537f66230d704c6d5c510d",
+      "path": "assets/scenes/curriculum/a1/a1-u04/at-night-and-bedtime.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u04",
+        "lessonIds": [
+          "A1-13",
+          "A1-15"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "bed",
+          "alarm clock",
+          "at night"
+        ],
+        "questions": [
+          {
+            "kind": "locate",
+            "en": "Where is the alarm clock?",
+            "ar": "أين الساعة المنبّهة؟",
+            "answerEn": "It is next to the bed.",
+            "answerAr": "إنها بجوار السرير.",
+            "focusWords": [
+              "alarm clock"
+            ]
+          },
+          {
+            "kind": "pattern",
+            "en": "Is it morning or night?",
+            "ar": "هل الوقت صباح أم ليل؟",
+            "answerEn": "It is night.",
+            "answerAr": "إنه الليل.",
+            "focusWords": [
+              "window",
+              "at night"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Imagine you are the man. When do you go to bed?",
+            "ar": "تخيّل أنك الرجل. متى تذهب إلى السرير؟",
+            "answerEn": "I go to bed at night.",
+            "answerAr": "أذهب إلى السرير ليلًا.",
+            "focusWords": [
+              "go to bed"
+            ]
+          },
+          {
+            "kind": "recall",
+            "en": "Choose your own bedtime and say it.",
+            "ar": "اختر موعد نومك واذكره.",
+            "answerEn": "I go to bed at ten.",
+            "answerAr": "أذهب إلى السرير في العاشرة.",
+            "focusWords": [
+              "go to bed"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "recall",
+            "en": "Choose your own bedtime and say it.",
+            "ar": "اختر موعد نومك واذكره.",
+            "answerEn": "I go to bed at ten.",
+            "answerAr": "أذهب إلى السرير في العاشرة.",
+            "focusWords": [
+              "go to bed"
+            ],
+            "goalEn": "Recall and transfer in a changed context",
+            "goalAr": "الاسترجاع والتطبيق في سياق مختلف"
+          }
+        ],
+        "relatedPhotoIds": [
+          "curriculum-a1-wake-and-get-up"
+        ],
+        "labQuestions": [
+          {
+            "kind": "pattern",
+            "en": "Describe a nighttime activity.",
+            "ar": "صف نشاطًا ليليًا.",
+            "answerEn": "I go to bed at night.",
+            "answerAr": "أذهب إلى السرير ليلًا.",
+            "focusWords": [
+              "at night"
+            ],
+            "labId": "A1-LAB08-P3-4",
+            "sequence": 32,
+            "patternId": 9032
+          },
+          {
+            "kind": "pattern",
+            "en": "Choose a bedtime and say it.",
+            "ar": "اختر موعدًا للنوم واذكره.",
+            "answerEn": "I go to bed at ten.",
+            "answerAr": "أذهب إلى السرير في العاشرة.",
+            "focusWords": [
+              "go to bed"
+            ],
+            "labId": "A1-LAB09-P1-2",
+            "sequence": 33,
+            "patternId": 9033
+          }
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-a1-17-18",
+      "topic": "food",
+      "en": "Food at home",
+      "ar": "الطعام في المنزل",
+      "sentenceEn": "We have some eggs and some rice.",
+      "sentenceAr": "لدينا بعض البيض والأرز.",
+      "taskEn": "Name foods that are on the table and ask whether another food is available.",
+      "taskAr": "سمِّ أصنافاً على الطاولة، ثم اسأل إن كان صنف آخر متوفراً.",
+      "words": [
+        {
+          "en": "water",
+          "ar": "ماء",
+          "kind": "object",
+          "x": 12,
+          "y": 54
+        },
+        {
+          "en": "milk",
+          "ar": "حليب",
+          "kind": "object",
+          "x": 22,
+          "y": 57
+        },
+        {
+          "en": "eggs",
+          "ar": "بيض",
+          "kind": "object",
+          "x": 34,
+          "y": 67
+        },
+        {
+          "en": "rice",
+          "ar": "أرز",
+          "kind": "object",
+          "x": 50,
+          "y": 64
+        },
+        {
+          "en": "bread",
+          "ar": "خبز",
+          "kind": "object",
+          "x": 72,
+          "y": 61
+        },
+        {
+          "en": "tea",
+          "ar": "شاي",
+          "kind": "object",
+          "x": 8,
+          "y": 76
+        },
+        {
+          "en": "apple",
+          "ar": "تفاحة",
+          "kind": "object",
+          "x": 20,
+          "y": 82
+        },
+        {
+          "en": "cheese",
+          "ar": "جبن",
+          "kind": "object",
+          "x": 36,
+          "y": 83
+        },
+        {
+          "en": "tomatoes",
+          "ar": "طماطم",
+          "kind": "object",
+          "x": 60,
+          "y": 82
+        },
+        {
+          "en": "sandwich",
+          "ar": "شطيرة",
+          "kind": "object",
+          "x": 83,
+          "y": 80
+        }
+      ],
+      "patterns": [
+        {
+          "id": 107,
+          "en": "I want an apple.",
+          "ar": "أريد تفاحة."
+        },
+        {
+          "id": 9028,
+          "en": "I eat rice for lunch.",
+          "ar": "أتناول الأرز للغداء."
+        },
+        {
+          "id": 9053,
+          "en": "What is this?",
+          "ar": "ما هذا؟"
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "4e133d90d3070362a1f2222fcd1ca9d8a7b8b43a1af0648978e316ee8fb98a45",
+      "path": "assets/scenes/curriculum/a1/a1-u05/a1-17-18.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u05",
+        "lessonIds": [
+          "A1-17",
+          "A1-18"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "water",
+          "milk",
+          "eggs"
+        ],
+        "questions": [
+          {
+            "kind": "role",
+            "en": "What is this? (the red fruit)",
+            "ar": "ما هذا؟ (الفاكهة الحمراء)",
+            "answerEn": "An apple.",
+            "answerAr": "تفاحة.",
+            "focusWords": [
+              "apple"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Do we have any eggs?",
+            "ar": "هل لدينا بيض؟",
+            "answerEn": "Yes, we have some eggs.",
+            "answerAr": "نعم، لدينا بعض البيض.",
+            "focusWords": [
+              "eggs"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Do we have any bananas on this table?",
+            "ar": "هل لدينا موز على هذه الطاولة؟",
+            "answerEn": "No, we don’t have any bananas here.",
+            "answerAr": "لا، ليس لدينا موز هنا.",
+            "focusWords": [
+              "apple"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Ask politely for some rice.",
+            "ar": "اطلب بعض الأرز بأدب.",
+            "answerEn": "I’d like some rice.",
+            "answerAr": "أود بعض الأرز.",
+            "focusWords": [
+              "rice"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "recall",
+            "en": "Ask politely for some rice.",
+            "ar": "اطلب بعض الأرز بأدب.",
+            "answerEn": "I’d like some rice.",
+            "answerAr": "أود بعض الأرز.",
+            "focusWords": [
+              "rice"
+            ],
+            "goalEn": "Unit retrieval and oral transfer",
+            "goalAr": "استرجاع الوحدة والتطبيق الشفهي"
+          }
+        ],
+        "relatedPhotoIds": [
+          "curriculum-a1-a1-19-20"
+        ],
+        "labQuestions": [
+          {
+            "kind": "pattern",
+            "en": "Say which fruit you want.",
+            "ar": "قل أي فاكهة تريد.",
+            "answerEn": "I want an apple.",
+            "answerAr": "أريد تفاحة.",
+            "focusWords": [
+              "apple"
+            ],
+            "labId": "A1-LAB03-P1-2",
+            "sequence": 21,
+            "patternId": 107
+          },
+          {
+            "kind": "pattern",
+            "en": "Say what you eat for lunch.",
+            "ar": "قل ماذا تأكل للغداء.",
+            "answerEn": "I eat rice for lunch.",
+            "answerAr": "أتناول الأرز للغداء.",
+            "focusWords": [
+              "rice"
+            ],
+            "labId": "A1-LAB08-P1-2",
+            "sequence": 31,
+            "patternId": 9028
+          },
+          {
+            "kind": "pattern",
+            "en": "Ask about the apple.",
+            "ar": "اسأل عن التفاحة.",
+            "answerEn": "What is this?",
+            "answerAr": "ما هذا؟",
+            "focusWords": [
+              "apple"
+            ],
+            "labId": "A1-LAB11-P1-2",
+            "sequence": 37,
+            "patternId": 9053
+          }
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-a1-19-20",
+      "topic": "food",
+      "en": "At the café",
+      "ar": "في المقهى",
+      "sentenceEn": "Can I have two sandwiches, please?",
+      "sentenceAr": "هل يمكنني الحصول على شطيرتين من فضلك؟",
+      "taskEn": "Order from the counter, then ask the price or how to pay.",
+      "taskAr": "اطلب شيئاً من المنضدة، ثم اسأل عن السعر أو طريقة الدفع.",
+      "words": [
+        {
+          "en": "tea",
+          "ar": "شاي",
+          "kind": "object",
+          "x": 39,
+          "y": 69
+        },
+        {
+          "en": "sandwiches",
+          "ar": "شطائر",
+          "kind": "object",
+          "x": 52,
+          "y": 75
+        },
+        {
+          "en": "cup",
+          "ar": "كوب",
+          "kind": "object",
+          "x": 82,
+          "y": 65
+        },
+        {
+          "en": "bottle",
+          "ar": "زجاجة",
+          "kind": "object",
+          "x": 89,
+          "y": 51
+        },
+        {
+          "en": "payment terminal",
+          "ar": "جهاز دفع",
+          "kind": "object",
+          "x": 73,
+          "y": 70
+        },
+        {
+          "en": "bill",
+          "ar": "فاتورة",
+          "kind": "object",
+          "x": 80,
+          "y": 81
+        },
+        {
+          "en": "menu",
+          "ar": "قائمة",
+          "kind": "object",
+          "x": 85,
+          "y": 23
+        },
+        {
+          "en": "server",
+          "ar": "موظف خدمة",
+          "kind": "object",
+          "x": 60,
+          "y": 30
+        }
+      ],
+      "patterns": [
+        {
+          "id": 4,
+          "en": "Can I have some tea?",
+          "ar": "هل يمكنني الحصول على بعض الشاي؟"
+        },
+        {
+          "id": 109,
+          "en": "I’d like some tea.",
+          "ar": "أود بعض الشاي."
+        },
+        {
+          "id": 9051,
+          "en": "Would you like some tea?",
+          "ar": "هل تود بعض الشاي؟"
+        },
+        {
+          "id": 9068,
+          "en": "How many sandwiches are there?",
+          "ar": "كم عدد الشطائر؟"
+        },
+        {
+          "id": 9069,
+          "en": "How much is this sandwich?",
+          "ar": "كم سعر هذه الشطيرة؟"
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "a0b5f280f6cd411c1f180cc6dc18d99717824a0c8b201fb49077e1aa077a4331",
+      "path": "assets/scenes/curriculum/a1/a1-u05/a1-19-20.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u05",
+        "lessonIds": [
+          "A1-19",
+          "A1-20"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "tea",
+          "sandwiches",
+          "cup"
+        ],
+        "questions": [
+          {
+            "kind": "role",
+            "en": "How many sandwiches are on the counter?",
+            "ar": "كم شطيرة على الطاولة؟",
+            "answerEn": "Two sandwiches.",
+            "answerAr": "شطيرتان.",
+            "focusWords": [
+              "sandwiches"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Would you like some tea?",
+            "ar": "هل تود بعض الشاي؟",
+            "answerEn": "Yes, please.",
+            "answerAr": "نعم، من فضلك.",
+            "focusWords": [
+              "tea"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Ask for the bill.",
+            "ar": "اطلب الفاتورة.",
+            "answerEn": "Can I have the bill, please?",
+            "answerAr": "هل يمكنني الحصول على الفاتورة من فضلك؟",
+            "focusWords": [
+              "bill"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Ask about the price and card payment.",
+            "ar": "اسأل عن السعر والدفع بالبطاقة.",
+            "answerEn": "How much is it? Can I pay by card?",
+            "answerAr": "كم السعر؟ هل يمكنني الدفع بالبطاقة؟",
+            "focusWords": [
+              "payment terminal"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "recall",
+            "en": "Ask about the price and card payment.",
+            "ar": "اسأل عن السعر والدفع بالبطاقة.",
+            "answerEn": "How much is it? Can I pay by card?",
+            "answerAr": "كم السعر؟ هل يمكنني الدفع بالبطاقة؟",
+            "focusWords": [
+              "payment terminal"
+            ],
+            "goalEn": "Unit retrieval and oral transfer",
+            "goalAr": "استرجاع الوحدة والتطبيق الشفهي"
+          }
+        ],
+        "relatedPhotoIds": [
+          "curriculum-a1-a1-17-18"
+        ],
+        "labQuestions": [
+          {
+            "kind": "pattern",
+            "en": "Ask politely for tea.",
+            "ar": "اطلب الشاي بأدب.",
+            "answerEn": "Can I have some tea?",
+            "answerAr": "هل يمكنني الحصول على بعض الشاي؟",
+            "focusWords": [
+              "tea"
+            ],
+            "labId": "A1-LAB01-P3-4",
+            "sequence": 18,
+            "patternId": 4
+          },
+          {
+            "kind": "pattern",
+            "en": "Order tea politely.",
+            "ar": "اطلب الشاي بأدب.",
+            "answerEn": "I’d like some tea.",
+            "answerAr": "أود بعض الشاي.",
+            "focusWords": [
+              "tea"
+            ],
+            "labId": "A1-LAB03-P3-4",
+            "sequence": 22,
+            "patternId": 109
+          },
+          {
+            "kind": "pattern",
+            "en": "Offer tea to your partner.",
+            "ar": "اعرض الشاي على شريكك.",
+            "answerEn": "Would you like some tea?",
+            "answerAr": "هل تود بعض الشاي؟",
+            "focusWords": [
+              "tea"
+            ],
+            "labId": "A1-LAB10-P3-4",
+            "sequence": 36,
+            "patternId": 9051
+          },
+          {
+            "kind": "pattern",
+            "en": "Ask how many sandwiches there are.",
+            "ar": "اسأل عن عدد الشطائر.",
+            "answerEn": "How many sandwiches are there?",
+            "answerAr": "كم عدد الشطائر؟",
+            "focusWords": [
+              "sandwiches"
+            ],
+            "labId": "A1-LAB13-P1-2",
+            "sequence": 41,
+            "patternId": 9068
+          },
+          {
+            "kind": "pattern",
+            "en": "Ask the price of one sandwich.",
+            "ar": "اسأل عن سعر شطيرة.",
+            "answerEn": "How much is this sandwich?",
+            "answerAr": "كم سعر هذه الشطيرة؟",
+            "focusWords": [
+              "sandwiches"
+            ],
+            "labId": "A1-LAB13-P1-2",
+            "sequence": 41,
+            "patternId": 9069
+          }
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-a1-21-22",
+      "topic": "study",
+      "en": "Abilities and hobbies",
+      "ar": "القدرات والهوايات",
+      "sentenceEn": "I can draw. I like reading.",
+      "sentenceAr": "أستطيع الرسم. أحب القراءة.",
+      "taskEn": "Ask what your partner likes to do, then say what you can do.",
+      "taskAr": "اسأل شريكك عمّا يحب أن يفعله، ثم اذكر ما تستطيع فعله.",
+      "words": [
+        {
+          "en": "football",
+          "ar": "كرة قدم",
+          "kind": "object",
+          "x": 13,
+          "y": 82
+        },
+        {
+          "en": "drawing",
+          "ar": "رسم",
+          "kind": "object",
+          "x": 48,
+          "y": 86
+        },
+        {
+          "en": "book",
+          "ar": "كتاب",
+          "kind": "object",
+          "x": 43,
+          "y": 68
+        },
+        {
+          "en": "music",
+          "ar": "موسيقى",
+          "kind": "object",
+          "x": 40,
+          "y": 39
+        },
+        {
+          "en": "painting",
+          "ar": "رسم لوحة",
+          "kind": "object",
+          "x": 94,
+          "y": 32
+        },
+        {
+          "en": "notebook",
+          "ar": "دفتر",
+          "kind": "object",
+          "x": 72,
+          "y": 69
+        },
+        {
+          "en": "pen",
+          "ar": "قلم",
+          "kind": "object",
+          "x": 70,
+          "y": 66
+        }
+      ],
+      "patterns": [
+        {
+          "id": 111,
+          "en": "I like reading.",
+          "ar": "أحب القراءة."
+        },
+        {
+          "id": 112,
+          "en": "I don’t like playing football.",
+          "ar": "لا أحب لعب كرة القدم."
+        },
+        {
+          "id": 9025,
+          "en": "I often read.",
+          "ar": "أقرأ غالباً."
+        },
+        {
+          "id": 9026,
+          "en": "I sometimes draw.",
+          "ar": "أرسم أحياناً."
+        },
+        {
+          "id": 9027,
+          "en": "I never play football.",
+          "ar": "لا ألعب كرة القدم أبداً."
+        },
+        {
+          "id": 9034,
+          "en": "I read on weekends.",
+          "ar": "أقرأ في عطلة نهاية الأسبوع."
+        },
+        {
+          "id": 9035,
+          "en": "I can draw.",
+          "ar": "أستطيع الرسم."
+        },
+        {
+          "id": 9036,
+          "en": "I can’t play football.",
+          "ar": "لا أستطيع لعب كرة القدم."
+        },
+        {
+          "id": 9064,
+          "en": "Do you like reading?",
+          "ar": "هل تحب القراءة؟"
+        },
+        {
+          "id": 9037,
+          "en": "Can you draw?",
+          "ar": "هل تستطيع الرسم؟"
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "e7faf3e788a08d2597746f1333c410f634d233605a7e45a4089342b8c992b089",
+      "path": "assets/scenes/curriculum/a1/a1-u06/a1-21-22.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u06",
+        "lessonIds": [
+          "A1-21",
+          "A1-22"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "football",
+          "drawing",
+          "book"
+        ],
+        "questions": [
+          {
+            "kind": "role",
+            "en": "What activity is in the sketchbook?",
+            "ar": "ما النشاط في دفتر الرسم؟",
+            "answerEn": "Drawing.",
+            "answerAr": "الرسم.",
+            "focusWords": [
+              "drawing"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Can you draw?",
+            "ar": "هل تستطيع الرسم؟",
+            "answerEn": "Yes, I can.",
+            "answerAr": "نعم، أستطيع.",
+            "focusWords": [
+              "drawing"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Do you like reading?",
+            "ar": "هل تحب القراءة؟",
+            "answerEn": "Yes, I like reading.",
+            "answerAr": "نعم، أحب القراءة.",
+            "focusWords": [
+              "book"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Say one activity you cannot do.",
+            "ar": "اذكر نشاطاً لا تستطيع القيام به.",
+            "answerEn": "I can’t play football.",
+            "answerAr": "لا أستطيع لعب كرة القدم.",
+            "focusWords": [
+              "football"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "recall",
+            "en": "Say one activity you cannot do.",
+            "ar": "اذكر نشاطاً لا تستطيع القيام به.",
+            "answerEn": "I can’t play football.",
+            "answerAr": "لا أستطيع لعب كرة القدم.",
+            "focusWords": [
+              "football"
+            ],
+            "goalEn": "Unit retrieval and oral transfer",
+            "goalAr": "استرجاع الوحدة والتطبيق الشفهي"
+          }
+        ],
+        "relatedPhotoIds": [
+          "curriculum-a1-a1-23-24"
+        ],
+        "labQuestions": [
+          {
+            "kind": "pattern",
+            "en": "Say you like reading.",
+            "ar": "قل إنك تحب القراءة.",
+            "answerEn": "I like reading.",
+            "answerAr": "أحب القراءة.",
+            "focusWords": [
+              "book"
+            ],
+            "labId": "A1-LAB03-P3-4",
+            "sequence": 22,
+            "patternId": 111
+          },
+          {
+            "kind": "pattern",
+            "en": "Imagine football is not your hobby.",
+            "ar": "تخيل أن كرة القدم ليست هوايتك.",
+            "answerEn": "I don’t like playing football.",
+            "answerAr": "لا أحب لعب كرة القدم.",
+            "focusWords": [
+              "football"
+            ],
+            "labId": "A1-LAB04-P1-2",
+            "sequence": 23,
+            "patternId": 112
+          },
+          {
+            "kind": "pattern",
+            "en": "Describe a frequent hobby.",
+            "ar": "صف هواية متكررة.",
+            "answerEn": "I often read.",
+            "answerAr": "أقرأ غالباً.",
+            "focusWords": [
+              "book"
+            ],
+            "labId": "A1-LAB07-P3-4",
+            "sequence": 30,
+            "patternId": 9025
+          },
+          {
+            "kind": "pattern",
+            "en": "Describe an occasional activity.",
+            "ar": "صف نشاطاً تفعله أحياناً.",
+            "answerEn": "I sometimes draw.",
+            "answerAr": "أرسم أحياناً.",
+            "focusWords": [
+              "drawing"
+            ],
+            "labId": "A1-LAB07-P3-4",
+            "sequence": 30,
+            "patternId": 9026
+          },
+          {
+            "kind": "pattern",
+            "en": "Imagine you never play football.",
+            "ar": "تخيل أنك لا تلعب كرة القدم أبداً.",
+            "answerEn": "I never play football.",
+            "answerAr": "لا ألعب كرة القدم أبداً.",
+            "focusWords": [
+              "football"
+            ],
+            "labId": "A1-LAB08-P1-2",
+            "sequence": 31,
+            "patternId": 9027
+          },
+          {
+            "kind": "pattern",
+            "en": "Say your imaginary weekend habit.",
+            "ar": "اذكر عادتك الخيالية في عطلة الأسبوع.",
+            "answerEn": "I read on weekends.",
+            "answerAr": "أقرأ في عطلة نهاية الأسبوع.",
+            "focusWords": [
+              "book"
+            ],
+            "labId": "A1-LAB09-P1-2",
+            "sequence": 33,
+            "patternId": 9034
+          },
+          {
+            "kind": "pattern",
+            "en": "Say that you can draw.",
+            "ar": "قل إنك تستطيع الرسم.",
+            "answerEn": "I can draw.",
+            "answerAr": "أستطيع الرسم.",
+            "focusWords": [
+              "drawing"
+            ],
+            "labId": "A1-LAB09-P3-4",
+            "sequence": 34,
+            "patternId": 9035
+          },
+          {
+            "kind": "pattern",
+            "en": "Imagine you cannot play football.",
+            "ar": "تخيل أنك لا تستطيع لعب كرة القدم.",
+            "answerEn": "I can’t play football.",
+            "answerAr": "لا أستطيع لعب كرة القدم.",
+            "focusWords": [
+              "football"
+            ],
+            "labId": "A1-LAB09-P3-4",
+            "sequence": 34,
+            "patternId": 9036
+          },
+          {
+            "kind": "pattern",
+            "en": "Ask about reading.",
+            "ar": "اسأل عن القراءة.",
+            "answerEn": "Do you like reading?",
+            "answerAr": "هل تحب القراءة؟",
+            "focusWords": [
+              "book"
+            ],
+            "labId": "A1-LAB12-P1-2",
+            "sequence": 39,
+            "patternId": 9064
+          }
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-a1-23-24",
+      "topic": "study",
+      "en": "Making plans",
+      "ar": "وضع الخطط",
+      "sentenceEn": "I want to learn English. Let’s study together.",
+      "sentenceAr": "أريد تعلم الإنجليزية. هيا ندرس معاً.",
+      "taskEn": "Say what you want to do, then invite your partner to study with you.",
+      "taskAr": "قل ماذا تريد أن تفعل، ثم ادعُ شريكك إلى الدراسة معك.",
+      "words": [
+        {
+          "en": "book",
+          "ar": "كتاب",
+          "kind": "object",
+          "x": 20,
+          "y": 60
+        },
+        {
+          "en": "library",
+          "ar": "مكتبة",
+          "kind": "object",
+          "x": 53,
+          "y": 39
+        },
+        {
+          "en": "phone",
+          "ar": "هاتف",
+          "kind": "object",
+          "x": 76,
+          "y": 63
+        },
+        {
+          "en": "notebook",
+          "ar": "دفتر",
+          "kind": "object",
+          "x": 67,
+          "y": 75
+        },
+        {
+          "en": "ticket",
+          "ar": "تذكرة",
+          "kind": "object",
+          "x": 64,
+          "y": 85
+        },
+        {
+          "en": "water bottle",
+          "ar": "قارورة ماء",
+          "kind": "object",
+          "x": 92,
+          "y": 65
+        },
+        {
+          "en": "travel guide",
+          "ar": "دليل سفر",
+          "kind": "object",
+          "x": 43,
+          "y": 83
+        }
+      ],
+      "patterns": [
+        {
+          "id": 1,
+          "en": "I want to read.",
+          "ar": "أريد أن أقرأ."
+        },
+        {
+          "id": 3,
+          "en": "I’d like to study here.",
+          "ar": "أود الدراسة هنا."
+        },
+        {
+          "id": 6,
+          "en": "Let’s study together.",
+          "ar": "هيا ندرس معاً."
+        },
+        {
+          "id": 107,
+          "en": "I want a book.",
+          "ar": "أريد كتاباً."
+        },
+        {
+          "id": 9056,
+          "en": "When is the lesson?",
+          "ar": "متى الدرس؟"
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "635b6a7cb56741d24c7bec3657430327c36721db4dcf0dc0bc392444e47ae208",
+      "path": "assets/scenes/curriculum/a1/a1-u06/a1-23-24.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u06",
+        "lessonIds": [
+          "A1-23",
+          "A1-24"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "book",
+          "library",
+          "phone"
+        ],
+        "questions": [
+          {
+            "kind": "role",
+            "en": "What does he have?",
+            "ar": "ماذا لديه؟",
+            "answerEn": "He has a book.",
+            "answerAr": "لديه كتاب.",
+            "focusWords": [
+              "book"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Say what you want to do with the book.",
+            "ar": "قل ما تريد فعله بالكتاب.",
+            "answerEn": "I want to read it.",
+            "answerAr": "أريد قراءته.",
+            "focusWords": [
+              "book"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Invite your partner to study.",
+            "ar": "ادع شريكك إلى الدراسة.",
+            "answerEn": "Would you like to study together?",
+            "answerAr": "هل تود الدراسة معاً؟",
+            "focusWords": [
+              "library"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Suggest a plan.",
+            "ar": "اقترح خطة.",
+            "answerEn": "Let’s go to the library.",
+            "answerAr": "هيا نذهب إلى المكتبة.",
+            "focusWords": [
+              "library"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "recall",
+            "en": "Suggest a plan.",
+            "ar": "اقترح خطة.",
+            "answerEn": "Let’s go to the library.",
+            "answerAr": "هيا نذهب إلى المكتبة.",
+            "focusWords": [
+              "library"
+            ],
+            "goalEn": "Unit retrieval and oral transfer",
+            "goalAr": "استرجاع الوحدة والتطبيق الشفهي"
+          }
+        ],
+        "relatedPhotoIds": [
+          "curriculum-a1-a1-21-22"
+        ],
+        "labQuestions": [
+          {
+            "kind": "pattern",
+            "en": "Say what you want to do with the book.",
+            "ar": "قل ماذا تريد أن تفعل بالكتاب.",
+            "answerEn": "I want to read.",
+            "answerAr": "أريد أن أقرأ.",
+            "focusWords": [
+              "book"
+            ],
+            "labId": "A1-LAB01-P1-2",
+            "sequence": 17,
+            "patternId": 1
+          },
+          {
+            "kind": "pattern",
+            "en": "Say where you would like to study.",
+            "ar": "قل أين تود الدراسة.",
+            "answerEn": "I’d like to study here.",
+            "answerAr": "أود الدراسة هنا.",
+            "focusWords": [
+              "library"
+            ],
+            "labId": "A1-LAB01-P1-2",
+            "sequence": 17,
+            "patternId": 3
+          },
+          {
+            "kind": "pattern",
+            "en": "Suggest a shared activity.",
+            "ar": "اقترح نشاطاً مشتركاً.",
+            "answerEn": "Let’s study together.",
+            "answerAr": "هيا ندرس معاً.",
+            "focusWords": [
+              "library"
+            ],
+            "labId": "A1-LAB02-P1-2",
+            "sequence": 19,
+            "patternId": 6
+          },
+          {
+            "kind": "pattern",
+            "en": "You are planning a lesson together. Ask when the lesson is.",
+            "ar": "أنتما تخططان لدرس معًا. اسأل متى الدرس.",
+            "answerEn": "When is the lesson?",
+            "answerAr": "متى الدرس؟",
+            "focusWords": [
+              "notebook"
+            ],
+            "labId": "A1-LAB11-P3-4",
+            "sequence": 38,
+            "patternId": 9056
+          }
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-a1-25-26",
+      "topic": "routine",
+      "en": "Studying right now",
+      "ar": "الدراسة الآن",
+      "sentenceEn": "I usually read, but I’m writing now.",
+      "sentenceAr": "عادةً أقرأ، لكنني أكتب الآن.",
+      "taskEn": "Describe what the man is doing now and contrast it with a usual activity.",
+      "taskAr": "صِف ما يفعله الرجل الآن وقارنه بنشاط معتاد.",
+      "words": [
+        {
+          "en": "writing",
+          "ar": "يكتب",
+          "kind": "action",
+          "x": 41,
+          "y": 74
+        },
+        {
+          "en": "notebook",
+          "ar": "دفتر",
+          "kind": "object",
+          "x": 47,
+          "y": 80
+        },
+        {
+          "en": "pen",
+          "ar": "قلم",
+          "kind": "object",
+          "x": 38,
+          "y": 66
+        },
+        {
+          "en": "laptop",
+          "ar": "حاسوب محمول",
+          "kind": "object",
+          "x": 75,
+          "y": 76
+        },
+        {
+          "en": "headphones",
+          "ar": "سماعات",
+          "kind": "object",
+          "x": 42,
+          "y": 90
+        },
+        {
+          "en": "books",
+          "ar": "كتب",
+          "kind": "object",
+          "x": 14,
+          "y": 88
+        },
+        {
+          "en": "football",
+          "ar": "كرة قدم",
+          "kind": "object",
+          "x": 83,
+          "y": 31
+        },
+        {
+          "en": "cup",
+          "ar": "كوب",
+          "kind": "object",
+          "x": 90,
+          "y": 85
+        },
+        {
+          "en": "usually",
+          "ar": "عادةً",
+          "kind": "description"
+        },
+        {
+          "en": "right now",
+          "ar": "الآن",
+          "kind": "phrase"
+        },
+        {
+          "en": "reading",
+          "ar": "يقرأ",
+          "kind": "action"
+        }
+      ],
+      "patterns": [
+        {
+          "id": 9023,
+          "en": "I usually read.",
+          "ar": "عادةً أقرأ."
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "4de8f6ef24f6fe6132d23e666e2b9b5a232335b83c36b81c63e5109e1e61d34d",
+      "path": "assets/scenes/curriculum/a1/a1-u07/a1-25-26.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u07",
+        "lessonIds": [
+          "A1-25",
+          "A1-26"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "writing",
+          "notebook",
+          "laptop"
+        ],
+        "questions": [
+          {
+            "kind": "locate",
+            "en": "What is he doing now?",
+            "ar": "ماذا يفعل الآن؟",
+            "answerEn": "He is writing.",
+            "answerAr": "إنه يكتب.",
+            "focusWords": [
+              "writing"
+            ]
+          },
+          {
+            "kind": "pattern",
+            "en": "Imagine you are the man. What are you doing now?",
+            "ar": "تخيّل أنك الرجل. ماذا تفعل الآن؟",
+            "answerEn": "I’m studying now.",
+            "answerAr": "أدرس الآن.",
+            "focusWords": [
+              "notebook",
+              "writing"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Contrast a usual action with the action now.",
+            "ar": "قارن فعلًا معتادًا بالفعل الحالي.",
+            "answerEn": "I usually read, but I’m writing now.",
+            "answerAr": "عادةً أقرأ، لكنني أكتب الآن.",
+            "focusWords": [
+              "usually",
+              "writing"
+            ]
+          },
+          {
+            "kind": "recall",
+            "en": "Make a negative sentence about his action now.",
+            "ar": "كوّن جملة منفية عن فعله الآن.",
+            "answerEn": "He isn’t playing football now.",
+            "answerAr": "إنه لا يلعب كرة القدم الآن.",
+            "focusWords": [
+              "football",
+              "writing"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "recall",
+            "en": "Make a negative sentence about his action now.",
+            "ar": "كوّن جملة منفية عن فعله الآن.",
+            "answerEn": "He isn’t playing football now.",
+            "answerAr": "إنه لا يلعب كرة القدم الآن.",
+            "focusWords": [
+              "football",
+              "writing"
+            ],
+            "goalEn": "Recall and transfer in a changed context",
+            "goalAr": "الاسترجاع والتطبيق في سياق مختلف"
+          }
+        ],
+        "relatedPhotoIds": [
+          "curriculum-a1-a1-13-14",
+          "curriculum-a1-a1-27-28"
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-a1-27-28",
+      "topic": "nature",
+      "en": "Clothes in rainy weather",
+      "ar": "الملابس في الطقس الممطر",
+      "sentenceEn": "He is wearing a blue shirt. It’s raining.",
+      "sentenceAr": "يرتدي قميصاً أزرق. الجو ممطر.",
+      "taskEn": "Describe the weather, then say what someone is wearing.",
+      "taskAr": "صِف الطقس ثم قل ماذا يرتدي أحد الأشخاص.",
+      "words": [
+        {
+          "en": "blue shirt",
+          "ar": "قميص أزرق",
+          "kind": "object",
+          "x": 17,
+          "y": 45
+        },
+        {
+          "en": "coat",
+          "ar": "معطف",
+          "kind": "object",
+          "x": 38,
+          "y": 49
+        },
+        {
+          "en": "hat",
+          "ar": "قبعة",
+          "kind": "object",
+          "x": 60,
+          "y": 18
+        },
+        {
+          "en": "green coat",
+          "ar": "معطف أخضر",
+          "kind": "object",
+          "x": 80,
+          "y": 44
+        },
+        {
+          "en": "black shoes",
+          "ar": "حذاء أسود",
+          "kind": "object",
+          "x": 58,
+          "y": 92
+        },
+        {
+          "en": "umbrella",
+          "ar": "مظلة",
+          "kind": "object",
+          "x": 38,
+          "y": 17
+        },
+        {
+          "en": "clouds",
+          "ar": "غيوم",
+          "kind": "object",
+          "x": 70,
+          "y": 7
+        },
+        {
+          "en": "rain",
+          "ar": "مطر",
+          "kind": "object",
+          "x": 65,
+          "y": 62
+        }
+      ],
+      "patterns": [
+        {
+          "id": 104,
+          "en": "It’s rainy.",
+          "ar": "الجو ممطر."
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "b7126948e236335e609b11e6bff052bd06166498896292a6d2a960bc9bd17610",
+      "path": "assets/scenes/curriculum/a1/a1-u07/a1-27-28.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u07",
+        "lessonIds": [
+          "A1-27",
+          "A1-28"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "blue shirt",
+          "coat",
+          "hat"
+        ],
+        "questions": [
+          {
+            "kind": "role",
+            "en": "What is he wearing? (the man on the left)",
+            "ar": "ماذا يرتدي الرجل على اليسار؟",
+            "answerEn": "He is wearing a blue shirt.",
+            "answerAr": "يرتدي قميصاً أزرق.",
+            "focusWords": [
+              "blue shirt"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "What’s the weather like?",
+            "ar": "كيف الطقس؟",
+            "answerEn": "It’s rainy.",
+            "answerAr": "الطقس ممطر.",
+            "focusWords": [
+              "rain"
+            ]
+          },
+          {
+            "kind": "locate",
+            "en": "Point to the green coat.",
+            "ar": "أشر إلى المعطف الأخضر.",
+            "answerEn": "Here it is.",
+            "answerAr": "ها هو.",
+            "focusWords": [
+              "green coat"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Describe the sky.",
+            "ar": "صف السماء.",
+            "answerEn": "It’s cloudy.",
+            "answerAr": "الجو غائم.",
+            "focusWords": [
+              "clouds"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "recall",
+            "en": "Describe the sky.",
+            "ar": "صف السماء.",
+            "answerEn": "It’s cloudy.",
+            "answerAr": "الجو غائم.",
+            "focusWords": [
+              "clouds"
+            ],
+            "goalEn": "Unit retrieval and oral transfer",
+            "goalAr": "استرجاع الوحدة والتطبيق الشفهي"
+          }
+        ],
+        "relatedPhotoIds": [],
+        "labQuestions": [
+          {
+            "kind": "pattern",
+            "en": "Describe the weather.",
+            "ar": "صف الطقس.",
+            "answerEn": "It’s rainy.",
+            "answerAr": "الجو ممطر.",
+            "focusWords": [
+              "rain"
+            ],
+            "labId": "A1-LAB02-P3-4",
+            "sequence": 20,
+            "patternId": 104
+          }
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-a1-29-30",
+      "topic": "travel",
+      "en": "At the station and reception",
+      "ar": "في المحطة والاستقبال",
+      "sentenceEn": "I’d like a ticket. Can I check in?",
+      "sentenceAr": "أود تذكرة. هل يمكنني تسجيل الوصول؟",
+      "taskEn": "Ask for a ticket, then ask when the bus leaves.",
+      "taskAr": "اطلب تذكرة، ثم اسأل متى تغادر الحافلة.",
+      "words": [
+        {
+          "en": "bus",
+          "ar": "حافلة",
+          "kind": "object",
+          "x": 44,
+          "y": 24
+        },
+        {
+          "en": "ticket",
+          "ar": "تذكرة",
+          "kind": "object",
+          "x": 39,
+          "y": 58
+        },
+        {
+          "en": "ID card",
+          "ar": "بطاقة هوية",
+          "kind": "object",
+          "x": 42,
+          "y": 48
+        },
+        {
+          "en": "reception desk",
+          "ar": "مكتب استقبال",
+          "kind": "object",
+          "x": 68,
+          "y": 73
+        },
+        {
+          "en": "bag",
+          "ar": "حقيبة",
+          "kind": "object",
+          "x": 39,
+          "y": 91
+        },
+        {
+          "en": "receptionist",
+          "ar": "موظفة استقبال",
+          "kind": "object",
+          "x": 78,
+          "y": 36
+        },
+        {
+          "en": "form",
+          "ar": "استمارة",
+          "kind": "object",
+          "x": 62,
+          "y": 59
+        },
+        {
+          "en": "keys",
+          "ar": "مفاتيح",
+          "kind": "object",
+          "x": 90,
+          "y": 15
+        }
+      ],
+      "patterns": [
+        {
+          "id": 109,
+          "en": "I’d like two tickets.",
+          "ar": "أود تذكرتين."
+        },
+        {
+          "id": 105,
+          "en": "I have a reservation.",
+          "ar": "لدي حجز."
+        },
+        {
+          "id": 4,
+          "en": "Can I check in?",
+          "ar": "هل يمكنني تسجيل الوصول؟"
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "52062c16b55c3c61003624b871c1d10e19a61552c318320ce87162c258477f3d",
+      "path": "assets/scenes/curriculum/a1/a1-u08/a1-29-30.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u08",
+        "lessonIds": [
+          "A1-29",
+          "A1-30"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "bus",
+          "ticket",
+          "ID card"
+        ],
+        "questions": [
+          {
+            "kind": "role",
+            "en": "What is outside the window?",
+            "ar": "ماذا يوجد خارج النافذة؟",
+            "answerEn": "A bus.",
+            "answerAr": "حافلة.",
+            "focusWords": [
+              "bus"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Ask for two tickets.",
+            "ar": "اطلب تذكرتين.",
+            "answerEn": "I’d like two tickets.",
+            "answerAr": "أود تذكرتين.",
+            "focusWords": [
+              "ticket"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Ask when the bus leaves.",
+            "ar": "اسأل متى تغادر الحافلة.",
+            "answerEn": "When does the bus leave?",
+            "answerAr": "متى تغادر الحافلة؟",
+            "focusWords": [
+              "bus"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Imagine you have a reservation. Ask to check in.",
+            "ar": "تخيل أن لديك حجزاً واطلب تسجيل الوصول.",
+            "answerEn": "I have a reservation. Can I check in?",
+            "answerAr": "لدي حجز. هل يمكنني تسجيل الوصول؟",
+            "focusWords": [
+              "receptionist"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "recall",
+            "en": "Imagine you have a reservation. Ask to check in.",
+            "ar": "تخيل أن لديك حجزاً واطلب تسجيل الوصول.",
+            "answerEn": "I have a reservation. Can I check in?",
+            "answerAr": "لدي حجز. هل يمكنني تسجيل الوصول؟",
+            "focusWords": [
+              "receptionist"
+            ],
+            "goalEn": "Unit retrieval and oral transfer",
+            "goalAr": "استرجاع الوحدة والتطبيق الشفهي"
+          }
+        ],
+        "relatedPhotoIds": [
+          "curriculum-a1-a1-31-32"
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-a1-31-32",
+      "topic": "study",
+      "en": "Asking for help",
+      "ar": "طلب المساعدة",
+      "sentenceEn": "I need some water. Can you help me?",
+      "sentenceAr": "أحتاج بعض الماء. هل يمكنك مساعدتي؟",
+      "taskEn": "Pretend you are looking for the classroom. Ask for help and confirm the direction.",
+      "taskAr": "تخيّل أنك تبحث عن الفصل. اطلب المساعدة وتأكد من الاتجاه.",
+      "words": [
+        {
+          "en": "phone",
+          "ar": "هاتف",
+          "kind": "object",
+          "x": 38,
+          "y": 67
+        },
+        {
+          "en": "water",
+          "ar": "ماء",
+          "kind": "object",
+          "x": 78,
+          "y": 71
+        },
+        {
+          "en": "map",
+          "ar": "خريطة",
+          "kind": "object",
+          "x": 56,
+          "y": 73
+        },
+        {
+          "en": "bag",
+          "ar": "حقيبة",
+          "kind": "object",
+          "x": 9,
+          "y": 67
+        },
+        {
+          "en": "notebook",
+          "ar": "دفتر",
+          "kind": "object",
+          "x": 36,
+          "y": 84
+        },
+        {
+          "en": "pen",
+          "ar": "قلم",
+          "kind": "object",
+          "x": 38,
+          "y": 82
+        },
+        {
+          "en": "classroom",
+          "ar": "صف",
+          "kind": "object",
+          "x": 52,
+          "y": 29
+        },
+        {
+          "en": "teacher",
+          "ar": "معلمة",
+          "kind": "object",
+          "x": 72,
+          "y": 37
+        },
+        {
+          "en": "tea",
+          "ar": "شاي",
+          "kind": "object",
+          "x": 42,
+          "y": 61
+        }
+      ],
+      "patterns": [
+        {
+          "id": 9037,
+          "en": "Can you help me find my classroom?",
+          "ar": "هل يمكنك مساعدتي في إيجاد صفي؟"
+        },
+        {
+          "id": 9041,
+          "en": "I need some water.",
+          "ar": "أحتاج بعض الماء."
+        },
+        {
+          "id": 9135,
+          "en": "You’re welcome.",
+          "ar": "على الرحب والسعة."
+        }
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "24018cefb18ed9bf9d254f69380affb5d670ca83fba9848c9afc8fb54bbf9c0e",
+      "path": "assets/scenes/curriculum/a1/a1-u08/a1-31-32.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u08",
+        "lessonIds": [
+          "A1-31",
+          "A1-32"
+        ],
+        "type": "lesson",
+        "focusWords": [
+          "phone",
+          "water",
+          "map"
+        ],
+        "questions": [
+          {
+            "kind": "role",
+            "en": "What does the student have in his hand?",
+            "ar": "ماذا يحمل الطالب بيده؟",
+            "answerEn": "A phone.",
+            "answerAr": "هاتف.",
+            "focusWords": [
+              "phone"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Ask for some water.",
+            "ar": "اطلب بعض الماء.",
+            "answerEn": "I need some water, please.",
+            "answerAr": "أحتاج بعض الماء من فضلك.",
+            "focusWords": [
+              "water"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Imagine you are lost. Ask for help.",
+            "ar": "تخيل أنك تائه واطلب المساعدة.",
+            "answerEn": "Can you help me find my classroom?",
+            "answerAr": "هل يمكنك مساعدتي في العثور على صفي؟",
+            "focusWords": [
+              "map",
+              "classroom"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Ask a question about the café.",
+            "ar": "اسأل سؤالاً عن المقهى.",
+            "answerEn": "Where is the café?",
+            "answerAr": "أين المقهى؟",
+            "focusWords": [
+              "map"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "recall",
+            "en": "Ask a question about the café.",
+            "ar": "اسأل سؤالاً عن المقهى.",
+            "answerEn": "Where is the café?",
+            "answerAr": "أين المقهى؟",
+            "focusWords": [
+              "map"
+            ],
+            "goalEn": "Unit retrieval and oral transfer",
+            "goalAr": "استرجاع الوحدة والتطبيق الشفهي"
+          }
+        ],
+        "relatedPhotoIds": [
+          "curriculum-a1-a1-29-30"
+        ],
+        "labQuestions": [
+          {
+            "kind": "pattern",
+            "en": "Ask the teacher for help.",
+            "ar": "اطلب مساعدة المعلمة.",
+            "answerEn": "Can you help me find my classroom?",
+            "answerAr": "هل يمكنك مساعدتي في إيجاد صفي؟",
+            "focusWords": [
+              "classroom"
+            ],
+            "labId": "A1-LAB10-P1-2",
+            "sequence": 35,
+            "patternId": 9037
+          },
+          {
+            "kind": "pattern",
+            "en": "Say what you need.",
+            "ar": "قل ماذا تحتاج.",
+            "answerEn": "I need some water.",
+            "answerAr": "أحتاج بعض الماء.",
+            "focusWords": [
+              "water"
+            ],
+            "labId": "A1-LAB10-P1-2",
+            "sequence": 35,
+            "patternId": 9041
+          },
+          {
+            "kind": "pattern",
+            "en": "Reply to thank you.",
+            "ar": "رد على شكراً.",
+            "answerEn": "You’re welcome.",
+            "answerAr": "على الرحب والسعة.",
+            "focusWords": [
+              "teacher"
+            ],
+            "labId": "A1-LAB13-P3-4",
+            "sequence": 42,
+            "patternId": 9135
+          }
+        ]
+      }
+    },
+    {
+      "id": "curriculum-a1-performance-practice",
+      "topic": "study",
+      "en": "A1 independent performance check",
+      "ar": "تقييم الأداء المستقل A1",
+      "sentenceEn": "Headphones and an open notebook on a desk.",
+      "sentenceAr": "سماعة رأس ودفتر مفتوح على مكتب.",
+      "taskEn": "Open the official assessment. Work without the models, have a teacher or partner read the listening scripts, and record each section’s result separately.",
+      "taskAr": "افتح التقييم الرسمي. أجب دون نماذج إجابة، واطلب من المعلّم أو زميلك قراءة نصوص الاستماع، وسجّل نتيجة كل قسم على حدة.",
+      "words": [],
+      "patterns": [],
+      "width": 768,
+      "height": 512,
+      "sha256": "6a9069fd084a6c09ce743aba866a41d08e8393e835fb8e21541ec2e8801ef124",
+      "path": "assets/scenes/curriculum/a1/a1-u08/performance-practice.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u08",
+        "lessonIds": [],
+        "type": "assessment",
+        "assessmentId": "A1-CHECK",
+        "focusWords": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "curriculum-a1-rev-library-visit",
+      "topic": "study",
+      "en": "Planning a library visit",
+      "ar": "تنظيم زيارة إلى المكتبة",
+      "sentenceEn": "Two people are planning a library visit.",
+      "sentenceAr": "شخصان يخططان لزيارة المكتبة.",
+      "taskEn": "Use the opening hours to agree on a visit, give a direction, and write a short message.",
+      "taskAr": "استخدم مواعيد الدوام للاتفاق على زيارة، ثم أعطِ توجيهاً واكتب رسالة قصيرة.",
+      "words": [
+        {
+          "en": "calendar",
+          "ar": "تقويم",
+          "kind": "object",
+          "x": 55,
+          "y": 79
+        },
+        {
+          "en": "card",
+          "ar": "بطاقة",
+          "kind": "object",
+          "x": 62,
+          "y": 88
+        },
+        {
+          "en": "pen",
+          "ar": "قلم",
+          "kind": "object",
+          "x": 36,
+          "y": 87
+        },
+        {
+          "en": "books",
+          "ar": "كتب",
+          "kind": "object",
+          "x": 87,
+          "y": 83
+        },
+        {
+          "en": "library",
+          "ar": "مكتبة",
+          "kind": "object",
+          "x": 59,
+          "y": 18
+        },
+        {
+          "en": "bag",
+          "ar": "حقيبة",
+          "kind": "object",
+          "x": 8,
+          "y": 88
+        },
+        {
+          "en": "meeting time",
+          "ar": "موعد اللقاء",
+          "kind": "phrase"
+        },
+        {
+          "en": "opening hours",
+          "ar": "ساعات العمل",
+          "kind": "phrase"
+        }
+      ],
+      "patterns": [],
+      "width": 768,
+      "height": 512,
+      "sha256": "ebb5709e224a3efc9a48f08239b90df782589ce48b05f1330c850da44408e778",
+      "path": "assets/scenes/curriculum/a1/a1-u08/rev-library-visit.webp",
+      "curriculum": {
+        "bookId": "a1",
+        "unitId": "a1-u08",
+        "lessonIds": [
+          "A1-11",
+          "A1-12",
+          "A1-16",
+          "A1-24",
+          "A1-32"
+        ],
+        "type": "review",
+        "focusWords": [
+          "calendar",
+          "card",
+          "library"
+        ],
+        "questions": [
+          {
+            "kind": "locate",
+            "en": "Name two objects on the table.",
+            "ar": "سمّ شيئين على الطاولة.",
+            "answerEn": "A calendar and a pen.",
+            "answerAr": "تقويم وقلم.",
+            "focusWords": [
+              "calendar",
+              "pen"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Use the separate opening-hours card. Ask your partner which time suits them.",
+            "ar": "استخدم بطاقة أوقات العمل المنفصلة واسأل شريكك عن الوقت المناسب.",
+            "answerEn": "Any appropriate question about availability.",
+            "answerAr": "أي سؤال مناسب عن الوقت المتاح.",
+            "focusWords": [
+              "meeting time"
+            ]
+          },
+          {
+            "kind": "role",
+            "en": "Agree on a time and give a direction using the town picture.",
+            "ar": "اتفق على موعد وأعطِ اتجاهًا باستخدام صورة المدينة.",
+            "answerEn": "Any valid response using the supplied stimulus.",
+            "answerAr": "أي إجابة صحيحة وفق المعطيات.",
+            "focusWords": [
+              "library"
+            ]
+          },
+          {
+            "kind": "recall",
+            "en": "Write a new meeting message if the library is closed.",
+            "ar": "اكتب رسالة لقاء جديدة إذا كانت المكتبة مغلقة.",
+            "answerEn": "Learner-generated response.",
+            "answerAr": "إجابة من إنشاء المتعلم.",
+            "focusWords": [
+              "meeting time"
+            ]
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "kind": "recall",
+            "en": "Write a new meeting message if the library is closed.",
+            "ar": "اكتب رسالة لقاء جديدة إذا كانت المكتبة مغلقة.",
+            "answerEn": "Learner-generated response.",
+            "answerAr": "إجابة من إنشاء المتعلم.",
+            "focusWords": [
+              "meeting time"
+            ],
+            "goalEn": "Recall and transfer in a changed context",
+            "goalAr": "الاسترجاع والتطبيق في سياق مختلف"
+          }
+        ],
+        "relatedPhotoIds": [
+          "curriculum-a1-a1-11-12",
+          "curriculum-a1-a1-23-24"
+        ],
+        "publicStimulus": {
+          "en": "Library hours: Friday 10:00–12:00, Saturday 14:00–17:00. The library is next to the park.",
+          "ar": "أوقات المكتبة: الجمعة من 10:00 إلى 12:00، والسبت من 14:00 إلى 17:00. المكتبة بجوار الحديقة."
+        }
+      }
+    }
+  ]
+}

@@ -33,7 +33,8 @@ test('Scene practice covers every lesson with bilingual examples and positioned 
  for(const scene of scenes){
   verify(scene);
   const conversation=scene.topic==='conversation';
-  assert(scene.sentenceEn&&scene.sentenceAr&&scene.taskAr&&scene.words.length>=(conversation?2:4));
+  const minimumWords=scene.curriculum?.type==='assessment'?0:conversation?2:4;
+  assert(scene.sentenceEn&&scene.sentenceAr&&scene.taskAr&&scene.words.length>=minimumWords);
   assert(topics.some(topic=>topic.id===scene.topic),scene.id);
   assert(scene.words.every(word=>word.en&&word.ar&&['object','action','description','phrase'].includes(word.kind)),scene.id);
   for(const word of scene.words){
@@ -83,6 +84,45 @@ test('coursebook photos use real lesson links and authored questions in the shar
   assert.deepEqual(rounds.map(({en})=>en),[...questions,...reviewQuestions].map(({en})=>en));
   assert(rounds.slice(questions.length).every(round=>round.goal?.every(Boolean)),scene.id);
  }
+});
+test('A1 photo practice covers the timetable, independent assessment, labs and public capstone',()=>{
+ const book=require('../content/curriculum/a1.json');
+ const official=require('../public/course-books.json').books.find(row=>row.id===book.id);
+ const catalogue=require('../public/curriculum-photo-scenes.json').scenes;
+ assert.deepEqual([...new Set(catalogue.map(scene=>scene.curriculum.bookId))].slice(0,2),['pre-a1','a1']);
+ const scenes=catalogue.filter(scene=>scene.curriculum.bookId===book.id);
+ assert.equal(scenes.length,21);
+ assert.equal(scenes.flatMap(scene=>scene.words).length,183);
+ assert.equal(scenes.flatMap(scene=>scene.words.filter(word=>Number.isFinite(word.x))).length,155);
+ const practices=scenes.map(scene=>scene.curriculum);
+ assert.deepEqual([...new Set(practices.flatMap(row=>row.lessonIds))].sort(),book.lessons.map(lesson=>lesson.id));
+ assert.deepEqual([...new Set(practices.filter(row=>row.reviewQuestions?.length).map(row=>row.unitId))],book.units.map(unit=>unit.id));
+ assert.equal(practices.flatMap(row=>row.questions).length,79);
+ assert.equal(practices.flatMap(row=>row.reviewQuestions||[]).length,21);
+ const labs=practices.flatMap(row=>row.labQuestions||[]);
+ assert.equal(labs.length,52);
+ assert.equal(new Set(labs.map(row=>row.labId)).size,26);
+ const assessment=scenes.find(scene=>scene.curriculum.type==='assessment');
+ assert.equal(assessment.curriculum.assessmentId,'A1-CHECK');
+ assert.deepEqual(assessment.curriculum.assessment,{pdf:official.pdf,page:89});
+ assert.equal(official.assessmentPage,89);
+ assert.equal(assessment.curriculum.publicStimulus,undefined);
+ assert.deepEqual([assessment.words,assessment.patterns,assessment.curriculum.lessonIds,assessment.curriculum.questions],[[],[],[],[]]);
+ const {make}=require('../public/scene-guide.js');
+ const formById=new Map([...require('../public/pilot.json').patterns,...require('../public/expansion-media.json').patterns].map(row=>[row.id,row.form]));
+ const timetable=scenes.find(scene=>scene.id==='curriculum-a1-a1-15-16');
+ assert.deepEqual(timetable.curriculum.lessonIds,['A1-15','A1-16']);
+ assert.deepEqual(make(timetable,id=>formById.get(id),book.level).questions.filter(round=>round.clock).map(round=>round.clock),
+  [{hour:8,minute:30},{hour:10,minute:15},{hour:9,minute:45}]);
+ for(const scene of scenes.filter(scene=>scene!==assessment)){
+  const rounds=make(scene,id=>formById.get(id),book.level).questions;
+  assert.deepEqual(rounds.filter(round=>round.labId).map(round=>[round.labId,round.model.id]),
+   (scene.curriculum.labQuestions||[]).map(round=>[round.labId,round.patternId]));
+ }
+ const capstone=scenes.find(scene=>scene.id==='curriculum-a1-rev-library-visit');
+ const [publicCard,partnerCard]=require('../public/'+official.data).capstone.stimuli;
+ assert.equal(capstone.curriculum.publicStimulus.en,publicCard);
+ assert(!JSON.stringify(capstone).includes(partnerCard));
 });
 test('scene archive covers every displayable binding with bilingual search topics and retained briefs',()=>{
  const topics=new Map(archive.topics.map(t=>[t.id,t]));

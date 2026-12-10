@@ -63,11 +63,13 @@ function curriculumPhotoFilters(){
    <option value="">${T('جميع الوحدات','All units')}</option>
    ${[...units].map(([id,row])=>`<option value="${H(id)}">${books.size>1?H(row.level+' · '):''}${H(T(row.unit.ar,row.unit.en))}</option>`).join('')}</select></label>
   <label>${T('نوع الممارسة','Practice type')}<select id="curriculum-photo-type" onchange="studioPage=0;paintSceneStudio()">
-   <option value="">${T('الدروس والمراجعة','Lessons and review')}</option>
-   <option value="lesson">${T('دروس','Lessons')}</option><option value="review">${T('مراجعة','Review')}</option></select></label>
+   <option value="">${T('جميع الأنواع','All types')}</option>
+   <option value="lesson">${T('دروس','Lessons')}</option><option value="review">${T('مراجعة','Review')}</option>
+   <option value="assessment">${T('تقييم مستقل','Independent assessment')}</option></select></label>
   <button type="button" class="secondary" id="scene-studio-suggest" onclick="surpriseScene()">${T('اقترح مشهدًا','Suggest a scene')}</button></div>`;
 }
 function curriculumPhotoLabel(practice){
+ if(practice.type==='assessment')return [practice.level,practice.assessmentId].join(' · ');
  const title=practice.type==='review'?T('مراجعة','Review'):practice.lessons.map(lesson=>lesson.id).join(', ');
  return [practice.level,T(practice.unit.ar,practice.unit.en),title].join(' · ');
 }
@@ -76,7 +78,7 @@ function matchingCurriculumPhotos(tokens,{all=false,type=$('#curriculum-photo-ty
  return (curriculumPhotos||[]).filter(scene=>{
   const practice=scene.curriculum;
   if(!practice||book&&book!==practice.bookId||unit&&unit!==practice.unitId||!all&&type&&type!==practice.type)return false;
-  const text=normalizeSceneQuery([scene.id,scene.ar,scene.en,practice.level,practice.unit.en,practice.unit.ar,
+  const text=normalizeSceneQuery([scene.id,practice.assessmentId,scene.ar,scene.en,practice.level,practice.unit.en,practice.unit.ar,
    ...practice.lessons.flatMap(lesson=>[lesson.id,lesson.en,lesson.ar]),...scene.words.flatMap(word=>[word.en,word.ar])].join(' '));
   return tokens.every(token=>text.includes(token));
  });
@@ -238,7 +240,7 @@ async function openStudioPractice(kind,trigger,startId,{direct=false}={}){
  if(!trigger?.isConnected)trigger=$(!direct&&startId?'[data-studio-practice-scene]':'[data-studio-picture-practice]');
  const prefs=EPFilters.read('studio-picture-practice',studioPracticeDefaults);
  const dialogues=new Map((PILOT?.dialogues||[]).map(dialogue=>[dialogue.id,dialogue]));
- const all=studioMatches({all:true}).map(entry=>studioPracticeRow(entry,dialogues));
+ const all=studioMatches({all:true}).filter(entry=>entry.scene?.curriculum?.type!=='assessment').map(entry=>studioPracticeRow(entry,dialogues));
  const photos=new Map(all.map(row=>[row.id,row]));
  const rows=prefs.scope==='all'?all:studioMatches().map(({row})=>photos.get(row.id)).filter(Boolean);
  if(startId&&!rows.some(row=>row.id===startId)&&photos.has(startId))rows.unshift(photos.get(startId));
@@ -379,10 +381,13 @@ render=function(){
  studioAudio?.pause();
  if(typeof clearIdeaFlash==='function'){clearIdeaFlash();ideaFrameObserver?.disconnect()}
  if(page!=='scene-studio'){loadIdeaLibrary();renderBeforeSceneStudio();return}
+ const wide=studioMode==='curriculum'&&studioActiveId&&$('#idea-zoom')?.open;
  releaseDialoguePlayer();stopSpeech();nav();
  if(studioMode==='curriculum')loadCurriculumPhotos();
  else if(studioMode==='photos')loadIdeaLibrary();
- $('#app').innerHTML=sceneStudioPage();paintSceneStudio();EP.decorate();
+ $('#app').innerHTML=sceneStudioPage();
+ if(wide)$('#idea-zoom').showModal();
+ paintSceneStudio();EP.decorate();
  if(studioMode==='photos'&&!studioVocabulary)loadStudioVocabulary().then(()=>{
   if(page==='scene-studio'&&$('#scene-studio-query')?.value)paintSceneStudio();
  });

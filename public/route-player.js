@@ -33,12 +33,13 @@ class NasaqRoutePlayer{
   }
   return false;
  }
- constructor({data,audio,storage,narrate,narratePurpose,narrateVocabulary,matchesPurpose=()=>true,observePageHide=true,
+ constructor({data,audio,storage,narrate,narratePurpose,narrateRecall,narrateVocabulary,matchesPurpose=()=>true,observePageHide=true,
   readingDefault=()=>25,onchange=()=>{},now=()=>Date.now(),random=Math.random,setTimer=setTimeout,clearTimer=clearTimeout}){
   this.data=data;this.audio=audio;this.storage=storage;this.onchange=onchange;this.now=now;this.setTimer=setTimer.bind(root);this.clearTimer=clearTimer.bind(root);this.timer=null;this.running=false;this.error='';this.boundary=null;this.lastSave=0;this.generation=0;
   this.dialoguesByPattern=new Map();
   this.narrate=narrate;
   this.narratePurpose=narratePurpose;
+  this.narrateRecall=narrateRecall;
   this.narrateVocabulary=narrateVocabulary;
   this.matchesPurpose=matchesPurpose;
   this.readingDefault=readingDefault;
@@ -66,7 +67,7 @@ class NasaqRoutePlayer{
   }
   let previous;try{previous=JSON.parse(storage.getItem('nasaq-route-v2'))}catch{}
   this.session={schema:2,ids:[],cursor:0,phase:'sentence',offset:0,voice:'male',voiceMode:'alternate',rate:1,mode:'listen',completed:[],autoNextPattern:true,includeDialogues:false,readingSeconds:null,
-   showSentencePurposes:false,expandVocabulary:false,...previous,
+   showSentencePurposes:false,showRecallQuestions:false,expandVocabulary:false,...previous,
    ruleIntro:this.ruleIntroMode(previous?.ruleIntro,previous?.speakPurpose)};
   delete this.session.speakPurpose;
   const dialogueIds=new Set((data.dialogues||[]).map(dialogue=>dialogue.id));
@@ -123,12 +124,12 @@ class NasaqRoutePlayer{
  configure({patternIds=this.data.pattern_order,stage=0,cefr='',learningLevel='',mode='listen',voiceMode='alternate',rate=1,autoNextPattern=true,routeId='',sample=0,
   includeDialogues=false,dialoguesPerPattern=includeDialogues?1:0,dialogueOrder='ordered',dialogueTier='all',readingSeconds=null,
   purposeId='',ruleIntro,speakPurpose,showSentencePurposes=this.session?.showSentencePurposes??false,
-  expandVocabulary=this.session?.expandVocabulary??false}={}){
+  showRecallQuestions=this.session?.showRecallQuestions??false,expandVocabulary=this.session?.expandVocabulary??false}={}){
   this.pause();const ids=this.queue({patternIds,stage,cefr,learningLevel,sample,purposeId});
   if(this.requireConversation&&!dialoguesPerPattern)dialoguesPerPattern=1;
   this.session={schema:2,ids,cursor:0,phase:'sentence',offset:0,voice:voiceMode==='female'?'female':'male',voiceMode,mode,rate:+rate,completed:[],autoNextPattern,includeDialogues:dialoguesPerPattern!==0,dialoguesPerPattern,readingSeconds,
    dialogueOrder,dialogueTier,dialogueHistory:this.session?.dialogueHistory||[],
-   ruleIntro:this.ruleIntroMode(ruleIntro,speakPurpose),showSentencePurposes,expandVocabulary,fullCourse:!sample&&!stage&&!cefr&&!learningLevel&&!routeId&&!purposeId&&new Set(patternIds).size===this.data.pattern_order.length,curriculumRevision:this.data.revision,
+   ruleIntro:this.ruleIntroMode(ruleIntro,speakPurpose),showSentencePurposes,showRecallQuestions,expandVocabulary,fullCourse:!sample&&!stage&&!cefr&&!learningLevel&&!routeId&&!purposeId&&new Set(patternIds).size===this.data.pattern_order.length,curriculumRevision:this.data.revision,
    filters:{patternIds,stage:+stage,cefr,learningLevel,routeId,sample,purposeId}};
   this.error='';this.save();this.emit();return ids.length;
  }
@@ -141,7 +142,7 @@ class NasaqRoutePlayer{
  get pattern(){return this.data.patterns.find(p=>p.id===this.sentence?.pattern_id)}
  get activeDialogue(){return this.data.dialogues?.find(d=>d.id===this.session.dialogueId)}
  get isPurposeCue(){return ['purpose-rule-intro','purpose-intro'].includes(this.session.phase)}
- get isCue(){return this.isPurposeCue||['pattern-intro','explanation-intro','dialogue-intro','vocabulary'].includes(this.session.phase)}
+ get isCue(){return this.isPurposeCue||['pattern-intro','explanation-intro','dialogue-intro','vocabulary','recall'].includes(this.session.phase)}
  get needsExamplePurpose(){
   return Boolean(this.narratePurpose&&this.session.showSentencePurposes&&
    this.session.examplePurposeSentence!==this.sentence?.id);
@@ -186,7 +187,7 @@ class NasaqRoutePlayer{
  get progress(){
   const {phase,cursor,ids,readingBeforeExamples,offset}=this.session;
   if(phase==='finished')return 100;
-  const boundary=!readingBeforeExamples&&['comparison','between','exercise','interlude','dialogue','explanation-intro','dialogue-intro','conversation-pending','vocabulary'].includes(phase);
+  const boundary=!readingBeforeExamples&&['recall','comparison','between','exercise','interlude','dialogue','explanation-intro','dialogue-intro','conversation-pending','vocabulary'].includes(phase);
   const fraction=boundary?1:phase==='sentence'&&this.recording?.duration_ms?Math.min(1,offset*1000/this.recording.duration_ms):0;
   return ids.length?100*(cursor+fraction)/ids.length:0;
  }
@@ -216,7 +217,8 @@ class NasaqRoutePlayer{
   if(this.isCue){
    const g=++this.generation,phase=this.session.phase;
    this.cue?.stop();
-   this.cue=this.isPurposeCue?this.narratePurpose?.(this.sentence,this.session.rate,phase):
+   this.cue=phase==='recall'?this.narrateRecall?.(this):
+    this.isPurposeCue?this.narratePurpose?.(this.sentence,this.session.rate,phase):
     phase==='vocabulary'?this.narrateVocabulary?.(this):this.narrate?.(phase,this.pattern,this.session.rate);
    this.emit();
    await this.cue?.done;
@@ -233,7 +235,8 @@ class NasaqRoutePlayer{
    }else if(phase==='purpose-intro'){
     this.session.examplePurposeSentence=this.sentence.id;
     this.playFirstExample();
-   }else if(phase==='vocabulary')this.continueAfterComparison();
+   }else if(phase==='recall')this.completeSentence();
+   else if(phase==='vocabulary')this.continueAfterComparison();
    else if(phase==='explanation-intro')this.startReading();
    else this.startDialogue(this.session.dialogueIds[0]);
    return;
@@ -261,7 +264,20 @@ class NasaqRoutePlayer{
   }catch(e){if(g!==this.generation)return;this.running=false;this.error='اضغط تشغيل للسماح بالصوت في متصفحك. سيبقى موضع الاستكمال محفوظًا.';this.emit()}
  }
  pause(){if(this.session?.phase==='comparison'&&this.comparisonEndsAt){this.session.comparisonRemainingMs=this.comparisonRemaining;this.comparisonEndsAt=null}this.generation++;this.running=false;this.cue?.stop();this.cue=null;if(this.audio){if(this.hasAudio&&this.audio.getAttribute('src')===this.recording?.path&&Number.isFinite(this.audio.currentTime))this.session.offset=this.audio.currentTime;this.audio.pause();this.rememberDialogueCoverage()}if(this.timer)this.clearTimer(this.timer);this.timer=null;if(this.session){this.save();this.emit()}}
- finishSentence(){const sid=this.sentence.id;if(!this.session.completed.includes(sid))this.session.completed.push(sid);if(this.session.mode==='interactive'){this.audio.pause();this.session.phase='exercise';this.running=false;this.save();this.emit();return}this.advance()}
+ finishSentence(){
+  if(this.session.showRecallQuestions&&this.narrateRecall&&this.data.sentencePurposes?.[this.sentence.id]?.question){
+   this.startCue('recall');return;
+  }
+  this.completeSentence();
+ }
+ completeSentence(){
+  const sid=this.sentence.id;
+  if(!this.session.completed.includes(sid))this.session.completed.push(sid);
+  if(this.session.mode==='interactive'){
+   this.audio.pause();this.session.phase='exercise';this.running=false;this.save();this.emit();return;
+  }
+  this.advance();
+ }
  advance(){
   const next=this.data.sentences.find(s=>s.id===this.session.ids[this.session.cursor+1]);
   if(next?.pattern_id!==this.sentence?.pattern_id){

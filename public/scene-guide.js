@@ -288,12 +288,17 @@
    second?`كيف تعرف موضع «${first.ar}» بالنسبة إلى «${second.ar}»؟ اطلب منّي أن أشرح.`:
     `كيف تعرف ما يحدث في «${scene.ar||clean(context[1])}»؟ اطلب منّي ذكر سبب واحد.`,
    'how can you tell',{terms:visible.slice(0,2),answer:second?relation(first,second):context,turn:modelLine});
-  const authored=scene.curriculum&&[...scene.curriculum.questions,...(scene.curriculum.reviewQuestions||[])].map(question=>{
+  const practice=scene.curriculum;
+  const authored=practice&&[...practice.questions,...(practice.reviewQuestions||[]),...(practice.labQuestions||[])].map(question=>{
    const terms=question.focusWords.map(name=>words.find(word=>word.en===name)).filter(Boolean);
-   const example=models.find(model=>clean(model.en).toLowerCase()===clean(question.answerEn).toLowerCase());
+   const example=question.labId?{id:question.patternId,en:question.answerEn,ar:question.answerAr}:
+    models.find(model=>clean(model.en).toLowerCase()===clean(question.answerEn).toLowerCase());
+   const form=example&&patternForm(example.id);
    return step(question.kind,question.en,question.ar,clean(question.en).toLowerCase(),{
     authored:true,terms,answer:pair(question.answerEn,question.answerAr),
-    ...(example?{model:{...example,form:patternForm(example.id)}}:{}),
+    ...(question.clock?{clock:question.clock}:{}),
+    ...(form?{model:{...example,form}}:{}),
+    ...(question.labId?{labId:question.labId,patternId:question.patternId,label:['تدريب المحادثة','Conversation lab']}:{}),
     ...(question.goalEn?{goal:pair(question.goalEn,question.goalAr),label:['مراجعة الوحدة','Unit review']}:{})
    });
   });

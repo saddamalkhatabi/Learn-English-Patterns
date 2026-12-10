@@ -14,12 +14,14 @@ const courseScriptsReady=document.readyState==='loading'?
 const pilotReady=Promise.all([epFetchJSON('pilot.json'),expansionData,dialogueReady,
  epFetchJSON('coach-cues.json',12000).catch(()=>null),
  courseScriptsReady.then(()=>Promise.all([learningLevelsReady,englishAudioReady])),
- epFetchJSON('course-sentence-purposes.json',12000).catch(()=>null)]).then(([data,expansion,dialogues,trainingAudio,,sentencePurposes])=>{
+ epFetchJSON('course-sentence-purposes.json',12000).catch(()=>null),
+ epFetchJSON('course-recall-stories.json',12000).catch(()=>null)]).then(([data,expansion,dialogues,trainingAudio,,sentencePurposes,recallStories])=>{
  if(expansion?.schema!==3)throw Error('Unsupported course data');
  data.requireConversation=dialogues.some(dialogue=>dialogue.audio);
  courseMediaLimited=!data.requireConversation||!trainingAudio;
  data.trainingAudio=trainingAudio||{};
  data.sentencePurposes=sentencePurposes||{};
+ data.recallStories=recallStories||{};
  data.patterns.push(...expansion.patterns);
  data.sentences.push(...expansion.sentences);
  data.pattern_order.push(...expansion.patterns.map(p=>p.id));
