@@ -1,5 +1,13 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const Player=require('../public/route-player.js');const source=JSON.parse(fs.readFileSync('public/pilot.json'));
+test('random samples keep each pattern and stage without replacement',()=>{
+ const {p}=make(source,null,{random:()=>.99});
+ assert.equal(p.configure({patternIds:[1,13],sample:-2}),4);
+ assert.equal(new Set(p.session.ids).size,4);
+ assert.equal(p.session.ids[0],'want-12');
+ assert.equal(p.configure({patternIds:[1],sample:-3,stage:1}),2);
+ assert.deepEqual(p.session.ids,['want-02','want-01']);
+});
 function make(data=source,stored,hostTimers={}){
  const memory=new Map(stored?[['nasaq-route-v2',JSON.stringify(stored)]]:[]);let callbacks=[];
  const audio={events:{},attrs:{},currentTime:0,readyState:1,paused:true,playbackRate:1,

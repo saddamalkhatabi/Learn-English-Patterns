@@ -62,7 +62,10 @@ for(const [id,spoken] of Object.entries(require('./training-cues.cjs'))){
  if(id.startsWith('purpose-category-'))sets.library.add(audio.path);
 }
 for(const cue of lessonPurposeCues)sets.course.add(cue.path);
-for(const prompt of Object.values(courseSentencePurposes))if(prompt.path)sets.course.add(prompt.path);
+for(const prompt of Object.values(courseSentencePurposes)){
+ if(prompt.path)sets.course.add(prompt.path);
+ for(const clip of Object.values(prompt.question.recordings))sets.course.add(clip.path);
+}
 for(const scene of require('../public/idea-scenes.json').scenes)sets.course.add(scene.path);
 for(const scene of require('../public/curriculum-photo-scenes.json').scenes)sets.course.add(scene.thumbnail.path);
 for(const image of fs.readdirSync(path.join(root,'assets/home')).filter(name=>name.endsWith('.webp'))){

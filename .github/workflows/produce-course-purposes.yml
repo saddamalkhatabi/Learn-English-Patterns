@@ -90,6 +90,6 @@ jobs:
           npm test
           git config user.name 'English Patterns media'
           git config user.email 'noreply@users.noreply.github.com'
-          git add -- public/course-purpose-audio.json public/course-sentence-purposes.json public/assets/audio/course-purposes public/app-client.js public/app-version.js public/app-version.json public/offline-manifest.json
+          git add -- public/course-purpose-audio.json public/course-sentence-purposes.json public/assets/audio/course-purposes public/app-client.js public/app-version.js public/app-version.json public/offline-manifest.json public/sw.js
           git commit -m 'Record and verify all contextual course purposes in Bella’s voice'
           git push origin "HEAD:$TARGET_BRANCH"

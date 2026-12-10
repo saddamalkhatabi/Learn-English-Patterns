@@ -201,7 +201,9 @@ function playCourseRecall(row,rate,voice,onstep){
  return runCourseSpeakingSequence(async({play,wait,stopped})=>{
   if(!question)return;
   onstep('question',question);
-  const heard=await play(()=>synthesizeTrainingCue(question.en,rate));
+  const clip=question.recordings?.[voice];
+  let heard=clip&&await play(()=>playRecordedSentencePurpose(clip,rate));
+  if(!heard&&!stopped())heard=await play(()=>synthesizeTrainingCue(question.en,rate,voice));
   if(!await wait(heard?4000:6500)||stopped())return;
   onstep('answer',question);
   const track=referenceStudySentenceTrack(row,voice);

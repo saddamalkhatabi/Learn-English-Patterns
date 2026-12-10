@@ -28,7 +28,7 @@ def record_group(group, pipeline, scratch, output):
     offset = 0
     for cue in group['cues']:
         clip = scratch / (cue['id'] + '.mp3')
-        generate_audio.write_clip(pipeline, 'af_bella', cue['text'], clip)
+        generate_audio.write_clip(pipeline, 'am_adam' if cue.get('voice') == 'male' else 'af_bella', cue['text'], clip)
         speech = pcm(clip)
         if len(speech) < 350 * BYTES_PER_MS:
             raise ValueError(f"Unexpectedly short speech: {cue['id']}")
@@ -46,7 +46,7 @@ def record_group(group, pipeline, scratch, output):
     digest = sha256(data).hexdigest()
     path = f"assets/audio/course-purposes/pattern-{group['pattern']}-{digest[:12]}.mp3"
     (output / path).write_bytes(data)
-    return {cue['id']: dict(text=cue['text'], voice_id='af_bella', path=path, sha256=digest,
+    return {cue['id']: dict(text=cue['text'], voice_id='am_adam' if cue.get('voice') == 'male' else 'af_bella', path=path, sha256=digest,
                             duration_ms=duration, start_ms=start, end_ms=min(duration, end))
             for cue, start, end in entries}
 

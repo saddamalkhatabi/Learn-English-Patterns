@@ -18,7 +18,7 @@ for(const directory of fs.readdirSync(incoming,{withFileTypes:true})){
   const cue=expected.get(id);
   assert(cue&&!merged.has(id),id);
   assert.equal(clip.text,cue.text,id);
-  assert.equal(clip.voice_id,'af_bella',id);
+  assert.equal(clip.voice_id,cue.voice==='male'?'am_adam':'af_bella',id);
   assert.match(clip.sha256,/^[a-f0-9]{64}$/);
   assert.equal(clip.path,`assets/audio/course-purposes/pattern-${cue.pattern}-${clip.sha256.slice(0,12)}.mp3`,id);
   assert([clip.start_ms,clip.end_ms,clip.duration_ms].every(Number.isSafeInteger),id);

@@ -57,7 +57,7 @@ test('every contextual purpose has its exact Bella recording in a full release',
 test('the purpose recording plan deduplicates exact texts across patterns',()=>{
  const canonical=recordingPlan().flatMap(row=>row.cues);
  assert.equal(new Set(canonical.map(cue=>cue.id)).size,canonical.length);
- assert(canonical.every(cue=>cue.id===cueId('purpose',cue.text,'female')));
+ assert(canonical.every(cue=>cue.id===cueId(cue.voice?'recall':'purpose',cue.text,cue.voice||'female')));
 });
 
 test('a stalled contextual cue retries the same recording and preserves its measured range',async()=>{

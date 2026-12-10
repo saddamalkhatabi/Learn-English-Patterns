@@ -13,7 +13,9 @@ function narrateCoachRecall(player){
 }
 function coachRecallPhase(player){
  const row=player.sentence,question=PILOT.sentencePurposes[row.id]?.question;
- return question?courseRecallMarkup(row,player.recallStep,question):'';
+ if(!question)return '';
+ const purpose=player.recallStep==='answer'?'<section class="coach-example-purpose"><b>'+T('غرض الجملة','Sentence purpose')+'</b>'+EP.pair(courseSentencePurposeTrack(row).prompt.ar,courseSentencePurposeTrack(row).prompt.en)+'</section>':'';
+ return coachCuePhoto(row)+courseRecallMarkup(row,player.recallStep,question)+purpose;
 }
 function playCoachVocabulary(player){
  let stopped=false,sound;
@@ -56,12 +58,15 @@ function narrateCoachPurpose(row,rate,phase){
  const track=phase==='purpose-rule-intro'?makePurposeTrack(EPPurposes.forPattern(row.pattern_id)):courseSentencePurposeTrack(row);
  return playPurposeTrack(track,rate);
 }
+function coachCuePhoto(row){
+ return row?'<div class="coach-scene">'+patternsSentenceScene(row)+'</div>':'';
+}
 function coachPurposePhase(player){
  const beforeRule=player.session.phase==='purpose-rule-intro';
  const id=beforeRule?EPPurposes.forPattern(player.pattern.id):sentencePurpose(player.sentence);
  const title=beforeRule?T('غرض النمط قبل شرح القاعدة','Pattern purpose before the rule'):T('غرض الجملة','Sentence purpose');
  const {prompt}=beforeRule?makePurposeTrack(id):courseSentencePurposeTrack(player.sentence);
- return `<section class="comparison-view"><h2>${title}</h2>
+ return coachCuePhoto(player.sentence)+`<section class="comparison-view"><h2>${title}</h2>
   ${beforeRule?purposeTag(id):''}${EP.pair(prompt.ar,prompt.en)}</section>`;
 }
 function coachExamplePurposeMarkup(player,replay=false){

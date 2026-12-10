@@ -111,6 +111,14 @@ class NasaqRoutePlayer{
    (!learningLevel||this.data.learningLevels?.[id]===learningLevel)).flatMap(pid=>{
    const rows=this.data.sentences.filter(s=>s.pattern_id===pid&&(!stage||s.difficulty.stage===+stage)&&
     (!cefr||s.difficulty.cefr===cefr)&&(!learningLevel||!this.data.sentenceLearningLevels?.[s.id]||this.data.sentenceLearningLevels[s.id]===learningLevel));
+   if([-1,-2,-3].includes(sample)){
+    const picks=[...rows];
+    for(let i=0;i<Math.min(-sample,picks.length);i++){
+     const j=i+Math.floor(this.random()*(picks.length-i));
+     [picks[i],picks[j]]=[picks[j],picks[i]];
+    }
+    return picks.slice(0,-sample).map(row=>row.id);
+   }
    if(sample===3)return rows.slice(0,3).map(s=>s.id);
    if(sample!==6||rows.length<=sample)return rows.map(s=>s.id);
    return Array.from({length:sample},(_,i)=>rows[Math.round(i*(rows.length-1)/(sample-1))].id);

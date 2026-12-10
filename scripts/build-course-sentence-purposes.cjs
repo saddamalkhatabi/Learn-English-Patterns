@@ -36,6 +36,11 @@ function buildCourseSentencePurposes(){
  for(const row of course){
   const options=focuses.get(row.id).options;
   const practice=sentencePractice(row,options);
+  const question=practice.question;
+  question.recordings=Object.fromEntries(["male","female"].flatMap(voice=>{
+   const clip=dedicated[cueId("recall",question.en,voice)];
+   return clip?.text===question.en&&clip.sha256?[[voice,{path:clip.path,start_ms:clip.start_ms,end_ms:clip.end_ms}]]:[];
+  }));
   if(!firstIds.has(row.pattern_id))firstIds.set(row.pattern_id,row.id);
   const authored=overrides[row.id]||(firstIds.get(row.pattern_id)===row.id?main[row.pattern_id]:null);
   const song=Object.values(row.recordings).map(clip=>songByRecording.get(clip.path)).find(Boolean);
