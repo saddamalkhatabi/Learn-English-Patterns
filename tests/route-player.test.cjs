@@ -5,6 +5,7 @@ test('random samples keep each pattern and stage without replacement',()=>{
  assert.equal(p.configure({patternIds:[1,13],sample:-2}),4);
  assert.equal(new Set(p.session.ids).size,4);
  assert.equal(p.session.ids[0],'want-12');
+ assert.equal(new Set(p.session.ids.slice(0,2).map(id=>source.sentences.find(row=>row.id===id).difficulty.stage)).size,2);
  assert.equal(p.configure({patternIds:[1],sample:-3,stage:1}),2);
  assert.deepEqual(p.session.ids,['want-02','want-01']);
 });

@@ -60,6 +60,22 @@ test('the purpose recording plan deduplicates exact texts across patterns',()=>{
  assert(canonical.every(cue=>cue.id===cueId(cue.voice?'recall':'purpose',cue.text,cue.voice||'female')));
 });
 
+test('recall uses the selected recorded voice before replaying the answer',async()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../public/purpose-experience.js'),'utf8');
+ const queue=source.slice(source.indexOf('function runCourseSpeakingSequence'),source.indexOf('function lessonStoryMarkup'));
+ const steps=[];
+ const play=vm.runInNewContext(queue+'\nplayCourseRecall',{
+  PILOT:{sentencePurposes:{line:{question:{en:'What happened?',recordings:{male:{path:'adam.mp3'},female:{path:'bella.mp3'}}}}}},
+  setTimeout:(fn)=>{queueMicrotask(fn);return 1},clearTimeout(){},
+  playRecordedSentencePurpose:clip=>{steps.push(clip.path);return {done:Promise.resolve(true)}},
+  synthesizeTrainingCue:()=>assert.fail('a recording was available'),
+  referenceStudySentenceTrack:()=>({recording:{path:'answer.mp3'}}),
+  playVocabularyClip:clip=>{steps.push(clip.path);return {done:Promise.resolve(true)}}
+ });
+ await play({id:'line'},1,'male',step=>steps.push(step)).done;
+ assert.deepEqual(steps,['question','adam.mp3','answer','answer.mp3']);
+});
+
 test('a stalled contextual cue retries the same recording and preserves its measured range',async()=>{
  const source=fs.readFileSync(path.join(__dirname,'../public/purpose-experience.js'),'utf8');
  const helper=source.slice(source.indexOf('function playRecordedSentencePurpose'),source.indexOf('function playPurposeTrack'));
