@@ -7,7 +7,7 @@ const atlas=require('../public/vocabulary-index.json');
 function readTable(name){
  const [, ...lines]=fs.readFileSync(path.join(__dirname,'../content',name+'.tsv'),'utf8').trim().split(/\r?\n/);
  return new Map(lines.map(line=>{
-  const [id,purposeAr,purposeEn,questionEn,questionAr,...storyQuestions]=line.split('|');
+  const [id,purposeAr,purposeEn,questionEn,questionAr,...storyQuestions]=line.split('\t');
   return [id,{purpose:[purposeAr,purposeEn],question:{en:questionEn,ar:questionAr},storyQuestions}];
  }));
 }
@@ -110,11 +110,47 @@ function exampleTime(row,skill){
  return {en:skill.question.en.replace(/\?$/,` ${phrase}?`),ar:skill.question.ar.replace(/؟$/,` ${ar}؟`)};
 }
 
-function sentencePractice(row){
+const ambiguousTopics=new Set(['like','move','need','use','start','open','close','ask','check','help','take','show','leave','stop']);
+function questionAboutTopic(row,options){
+ if(!row.en.endsWith('?'))return null;
+ const text=' '+normalize(row.en)+' ';
+ const topic=options.find(({en,pos})=>['NOUN','PROPN'].includes(pos)&&!ambiguousTopics.has(normalize(en))&&
+  (!en.endsWith('ing')||/^(?:meeting|building|evening|morning|training)$/i.test(en))&&text.includes(' '+normalize(en)+' '));
+ if(!topic)return null;
+ const subject=topic.pos==='PROPN'?topic.en:'the '+topic.en;
+ const subjectAr=topic.pos==='NOUN'&&/^[\p{Script=Arabic}]+$/u.test(topic.ar)&&!topic.ar.startsWith('ال')?'ال'+topic.ar:topic.ar;
+ return {en:`What did you ask about ${subject}?`,ar:`ماذا سألت عن ${subjectAr}؟`};
+}
+
+const clauseQuestions={
+ 9029:['Before','what comes first?','ما العمل الذي يسبق ذلك؟'],
+ 9030:['After','what do I do next?','ماذا أفعل بعد ذلك؟'],
+ 9087:['While','what happened?','ماذا حدث؟'],
+ 9088:['When','what happened next?','ماذا حدث بعد ذلك؟'],
+ 9104:['If','what will happen?','ماذا سيحدث؟'],
+ 9105:['When','what will I do?','ماذا سأفعل؟'],
+ 9106:['As soon as','what will I do right away?','ماذا سأفعل فورًا؟'],
+ 9146:['Although','what happened anyway?','ماذا حدث مع ذلك؟'],
+ 9147:['Even though','what went ahead?','ماذا حصل رغم ذلك؟'],
+ 9157:['Even if','what will happen anyway?','ماذا سيحدث رغم ذلك؟'],
+ 9169:['If','what would I do?','ماذا كنت سأفعل؟'],
+ 9170:['If','what would have happened?','ماذا كان سيحدث؟'],
+ 9174:['By the time','what had already happened?','ما الذي كان قد حدث بالفعل؟']
+};
+function questionAfterClause(row){
+ const spec=clauseQuestions[row.pattern_id];
+ if(!spec||!row.en.toLowerCase().startsWith(spec[0].toLowerCase()+' ')||
+  !row.en.includes(',')||!row.ar.includes('،')||row.en.endsWith('?'))return null;
+ const before=row.en.split(',')[0],beforeAr=row.ar.split('،')[0];
+ if(before.split(' ').length>10||beforeAr.split(' ').length>10)return null;
+ return {en:`${before}, ${spec[1]}`,ar:`${beforeAr}، ${spec[2]}`};
+}
+
+function sentencePractice(row,options){
  const skill=patternPractice.get(String(row.pattern_id));
  if(!skill)throw Error('Missing recall questions for pattern '+row.pattern_id);
  const example=examplePractice.get(row.id);
- const question=example?.question||exampleTime(row,skill)||skill.question;
+ const question=example?.question||questionAfterClause(row)||exampleTime(row,skill)||questionAboutTopic(row,options)||skill.question;
  if(!question.en.endsWith('?')||!question.ar.endsWith('؟'))throw Error('Incomplete recall question for '+row.id);
  const contextualPurpose=indirectQuestionPurpose(row);
  const purpose=example?.purpose[0]?example.purpose:contextualPurpose||skill.purpose;

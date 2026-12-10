@@ -88,7 +88,7 @@ function serviceView(target,s={}){
    mode:list(s.guide.mode,['listen','exchange'],'listen'),
    focus:Number.isInteger(s.guide.focus)&&s.guide.focus>=0&&s.guide.focus<100?s.guide.focus:null,
    words:Array.isArray(s.guide.words)?s.guide.words.filter(index=>Number.isInteger(index)&&index>=0&&index<100).slice(0,3):undefined,
-   ...(s.guide.goal?{goal:list(s.guide.goal,['round','pattern','words','questions','roles','imagine','review','free'],'round')}:{})
+   ...(s.guide.goal?{goal:list(s.guide.goal,['round','pattern','words','questions','roles','imagine','story','review','free'],'round')}:{})
   };
  }
  if(target==='purposes')view.purpose=key(s.purpose);

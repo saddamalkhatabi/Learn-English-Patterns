@@ -20,6 +20,7 @@ function ideaViewer(scene){
     <button class="secondary" data-idea-scene-step ${multiple?'':'disabled'} onclick="stepStudioScene(-1)" aria-label="${T('المشهد السابق','Previous scene')}">‹</button>
     <button type="button" id="idea-zoom-button" class="secondary" data-no-instant-lookup onclick="toggleIdeaZoom()">⛶ ${T('عرض واسع','Wide view')}</button>
     <button type="button" class="secondary" data-no-instant-lookup onclick="showSceneAssistantQuestions()">${T('الأسئلة','Questions')}</button>
+    <button type="button" class="secondary" data-no-instant-lookup onclick="showSceneStoryPractice()">${T('قصة بالمقاطع','Mini-story')}</button>
     <button class="secondary" data-idea-scene-step ${multiple?'':'disabled'} onclick="stepStudioScene(1)" aria-label="${T('المشهد التالي','Next scene')}">›</button>
    </div>
    <details class="idea-disclosure idea-picture-options" ${ideaWordFilter?'open':''}><summary>${T('خيارات الكلمات على الصورة','Picture word options')}</summary>

@@ -56,6 +56,17 @@ test('the screen-sharing coach keeps its native controls and open models when a 
  assert.match(role,/Take the other role and give me one line/);
  assert.match(role,/at most 6 words per turn/);
  assert.match(role,/Conversation “At the café”, turn 2/);
+ assert.match(prompt,/“Let’s do a mini-story”/);
+ assert.match(context.sceneAssistantPanel(scene),/data-scene-story-idea/);
+ const storyIdea='تطير الطائرة بين جبلين ثم تعود.';
+ const story=context.sceneAssistantPrompt({guide,question:guide.questions[0],scene,link:'https://example.com/#scene-studio',
+  level:'A1',mode:'listen',goal:'story',storyIdea});
+ assert(story.includes(storyIdea));
+ assert.match(story,/Tell the story and ask your questions in English|in Arabic or English/);
+ assert.match(story,/Do not present those inventions as things you see/);
+ assert.match(story,/Ask one question at a time and wait for my answer/);
+ assert.match(story,/Move to the next part only when I say I am ready/);
+ assert.doesNotMatch(story,/Ask one question only when I ask you to|Page cue for reference:/);
 });
 
 test('changing to an action word updates every photo cue and its active model',()=>{
@@ -83,7 +94,7 @@ test('photo vocabulary prefers unfamiliar scene terms and share links keep the c
  assert.equal(next.length,3);
  assert(next.every(index=>!recent.includes(wordKey(words[index]))));
  const share=require('../public/share-model.js');
- const view={mode:'photos',filters:{'photo-library':{pattern:'3'}},guide:{round:2,mode:'listen',focus:next[0],words:next,goal:'review'}};
+ const view={mode:'photos',filters:{'photo-library':{pattern:'3'}},guide:{round:2,mode:'listen',focus:next[0],words:next,goal:'story'}};
  const descriptor=share.normalize('service',{target:'scene-studio',action:'photo',item:'idea-home-01',view});
  const url=share.link(new URL('https://example.com/index.html'),descriptor);
  const loaded=share.read(url.searchParams);

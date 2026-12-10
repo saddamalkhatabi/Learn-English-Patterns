@@ -93,7 +93,9 @@ async function openSmartScene(id,focus=true){
   host.innerHTML=`<div class="studio-detail-toolbar"><h2 tabindex="-1">${H(T(practice.ar,practice.en))}</h2>${back}</div>
    <article class="panel"><div class="studio-assessment-cover">${ideaPicture(practice)}</div>
    <p>${H(T(practice.taskAr,practice.taskEn))}</p>
-   <div class="buttonrow">${courseBookPDFLink(source,assessment.page,T('افتح صفحة التقييم','Open the assessment page'))}</div></article>`;
+   <div class="buttonrow">${courseBookPDFLink(source,assessment.page,T('افتح صفحة التقييم','Open the assessment page'))}
+   <button type="button" class="secondary" onclick="showSceneStoryPractice()">${T('قصة من صورة الغلاف','Mini-story from the cover')}</button></div></article>
+   ${sceneAssistantPanel(practice)}`;
   if(focus)host.querySelector('h2').focus();
   return;
  }

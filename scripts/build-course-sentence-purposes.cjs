@@ -34,7 +34,8 @@ function buildCourseSentencePurposes(){
  const focuses=courseFocuses(course);
  const prompts={};
  for(const row of course){
-  const practice=sentencePractice(row);
+  const options=focuses.get(row.id).options;
+  const practice=sentencePractice(row,options);
   if(!firstIds.has(row.pattern_id))firstIds.set(row.pattern_id,row.id);
   const authored=overrides[row.id]||(firstIds.get(row.pattern_id)===row.id?main[row.pattern_id]:null);
   const song=Object.values(row.recordings).map(clip=>songByRecording.get(clip.path)).find(Boolean);
@@ -49,7 +50,7 @@ function buildCourseSentencePurposes(){
   const concise=[authored,reference,exchange].find(pair=>pair?.[1]?.split(/\s+/).length<=15&&pair[0]?.split(/\s+/).length<=15);
   const contextual=practice.contextualPurpose;
   const [ar,en]=practice.authoredPurpose?practice.purpose:concise||
-   (contextual&&contextual[1].split(/\s+/).length<=15?contextual:focusPurpose(practice.purpose,focuses.get(row.id).options,used));
+   (contextual&&contextual[1].split(/\s+/).length<=15?contextual:focusPurpose(practice.purpose,options,used));
   used.add(normalize(en));
   const id=cueId('purpose',en,'female');
   const legacy=recordings[id];

@@ -5,6 +5,17 @@ const sceneAssistantRoles=new Map();
 const sceneAssistantFocusWords=new Map();
 const sceneAssistantSharedWords=new Map();
 const sceneAssistantGoals=new Map();
+const sceneStoryIdeas=new Map();
+const sceneStoryCues=[
+ ['ابدأ قصة من الصورة','Let’s do a mini-story from this photo. Tell me one short part in English, ask one question, then wait for my answer.'],
+ ['استخدم فكرتي التي سأقولها بالعربية','I’ll give you an idea in Arabic. Turn it into a short English story and teach it one part at a time.'],
+ ['تخيّل حركة داخل المشهد','Imagine that something in this photo starts moving. Tell me what happens next in the story.'],
+ ['أعد المقطع ببطء','Please repeat that part slowly, with the same words.'],
+ ['اسألني عن التفصيل بطريقة أخرى','Ask me a different question about that same detail.'],
+ ['أعطني خيارين','Give me two choices, then let me answer.'],
+ ['دعني أطرح سؤالًا','My turn. Let me ask you a question about the story.'],
+ ['انتقل إلى المقطع التالي','I’m ready for the next part.']
+];
 const sceneCoachGoals=[
  ['round','الجولة الحالية','Current round','Follow the current cue. Let me choose when to move to the next question.'],
  ['pattern','استخدام النمط في جملة جديدة','Use the pattern in a new sentence','Use one model from the lesson. Ask me to change one detail while keeping its structure, then let me say my own sentence.'],
@@ -12,6 +23,7 @@ const sceneCoachGoals=[
  ['questions','صياغة أسئلة ومتابعة الرد','Build questions and follow up','Invite me to ask the first question about the scene. Answer it briefly. Help me form one follow-up based on a detail in your answer.'],
  ['roles','تبادل الأدوار في محادثة','Role-play a conversation','Use the situation and, when available, the goal of a linked conversation. Take the other role and give me one line to respond to. Change one detail to make our dialogue original.'],
  ['imagine','تخيّل موقف أو نهاية جديدة','Imagine a situation or ending','Start with one real detail supplied for the photo. Ask me to imagine one change and respond. Say which detail is imagined.'],
+ ['story','قصة بالمقاطع وأسئلة','Mini-story and questions','Lead an original mini-story inspired by A.J. Hoge’s listen-and-answer technique. Tell it in short parts and let me answer aloud before you continue.'],
  ['review','ربط الصورة بالأمثلة والمحادثات والأغاني','Connect examples, conversations and songs','Use a lesson sentence and one linked conversation turn or lyric, when available. Connect them to a new sentence about the photo. Introduce one source at a time.'],
  ['free','حوار حر عن الصورة','Free conversation about the photo','Have a short conversation about one detail in the photo. Let me choose my own words.']
 ];
@@ -20,7 +32,9 @@ const sceneAssistantKey=scene=>scene.id.replace(/^studio:/,'');
 const sceneAssistantLevel=scene=>(scene.practicePatternId&&learningLevels.patterns[scene.practicePatternId])||scene.learningLevel||sceneLearningLevel(scene);
 
 function sceneAssistantIsOpen(scene){
- return sceneAssistantVisibility.get(sceneAssistantKey(scene))??(Boolean(scene.practicePatternId)||['Pre-A1','A1','A2'].includes(sceneAssistantLevel(scene)));
+ const key=sceneAssistantKey(scene);
+ const practice=scene.curriculum?.type!=='assessment'&&(Boolean(scene.practicePatternId)||['Pre-A1','A1','A2'].includes(sceneAssistantLevel(scene)));
+ return sceneAssistantVisibility.get(key)??(sceneAssistantGoals.get(key)==='story'||practice);
 }
 
 function sceneAssistantMode(scene){
@@ -36,8 +50,10 @@ function sceneAssistantPanel(scene){
  const open=sceneAssistantIsOpen(scene),level=sceneAssistantLevel(scene);
  return `<aside id="scene-assistant" class="scene-ai scene-assistant" aria-labelledby="scene-assistant-title" ${open?'':'hidden'}>
   <h3 id="scene-assistant-title">${T('مساعد مشاركة الشاشة','Screen-sharing coach')} · ${level}</h3>
-  <details class="idea-disclosure scene-coach-questions" open><summary data-no-instant-lookup>${T('جولة الأسئلة','Question round')}</summary>
+  ${scene.curriculum?.type==='assessment'?sceneStoryPanel(scene):`
+  <details class="idea-disclosure scene-coach-questions" ${sceneAssistantGoals.get(sceneAssistantKey(scene))==='story'?'':'open'}><summary data-no-instant-lookup>${T('جولة الأسئلة','Question round')}</summary>
    <div id="scene-assistant-step">${open?sceneAssistantStep(scene):''}</div></details>
+  ${sceneStoryPanel(scene)}
   <details class="idea-disclosure scene-coach-setup"><summary data-no-instant-lookup>${T('كيف أتدرّب مع مساعدي؟','How do I practise with my assistant?')}</summary>
    <p>${T('أرسل تعليمات الجلسة إلى المساعد أولًا. تتضمن رابط هذه الجولة وجملتها. شارك الشاشة إن أردت، ثم قل الطلب الظاهر. عند تبديل الصورة قل «Next photo» واقرأ السؤال الجديد أو أرسل رابطه.','Paste the session instructions into your assistant first. They include the round link and its sentence. Share your screen if you like, then say the cue. When you change photos, say “Next photo” and read the new question or send its link.')}</p>
    ${scene.journey?`<p>${T('قل «Swap roles» لتبادل الدورين.','Say “Swap roles” to switch roles.')}</p>`:''}
@@ -52,9 +68,41 @@ function sceneAssistantPanel(scene){
    <div class="buttonrow">
    <button type="button" class="secondary" onclick="copySceneAssistantText(this,'session')">${T('انسخ تعليمات الجلسة','Copy session instructions')}</button>
    <button type="button" class="textlink" onclick="copySceneAssistantText(this,'link')">${T('انسخ رابط هذه الجولة','Copy this round’s link')}</button>
-   </div></div>
+   </div></div>`}
   <textarea data-scene-ai-prompt dir="ltr" lang="en" rows="6" readonly hidden aria-label="${T('النص الجاهز للمساعد','Text for the assistant')}"></textarea>
   <p data-scene-ai-status role="status"></p></aside>`;
+}
+
+function sceneStoryPanel(scene){
+ const key=sceneAssistantKey(scene);
+ return `<details class="idea-disclosure scene-coach-story" ${sceneAssistantGoals.get(key)==='story'?'open':''}>
+  <summary data-no-instant-lookup>${T('قصة بالمقاطع · استمع وأجب','Mini-story · listen and answer')}</summary>
+  <p>${T('ابدأ من الصورة أو أعطِ المساعد فكرة بالعربية. يرويها بالإنجليزية في مقاطع قصيرة، ويسألك بعد كل مقطع وينتظر إجابتك.','Start from the photo or give your assistant an idea in Arabic. It tells the story in short English parts, asks after each part, and waits for your answer.')}</p>
+  <label class="scene-assistant-focus">${T('فكرة للقصة (اختياري)','Story idea (optional)')}
+   <textarea data-scene-story-idea rows="2" dir="auto" maxlength="500" oninput="saveSceneStoryIdea(this.value)"
+    placeholder="${T('مثال: تخيّل أن الطائرة حلّقت بين جبلين ثم غيّرت اتجاهها.','Example: A plane flies between two mountains, then changes course.')}">${H(sceneStoryIdeas.get(key)||'')}</textarea>
+  </label>
+  <div class="buttonrow"><button type="button" class="primary" onclick="copySceneAssistantText(this,'story')">${T('انسخ تعليمات القصة','Copy story instructions')}</button></div>
+  <h4>${T('عبارات تقولها أثناء مشاركة الشاشة','What to say while sharing your screen')}</h4>
+  <ul class="scene-story-cues">${sceneStoryCues.map(([ar,en],index)=>`<li>
+   <p lang="en" dir="ltr">${H(en)}</p>${EP.ar(ar)}
+   <button type="button" class="textlink" onclick="copySceneStoryCue(this,${index})" aria-label="${H(T('انسخ العبارة: '+ar,'Copy: '+en))}">${T('انسخ العبارة','Copy phrase')}</button>
+  </li>`).join('')}</ul>
+ </details>`;
+}
+
+function saveSceneStoryIdea(idea){
+ const scene=currentIdeaScene();
+ if(!scene)return;
+ sceneStoryIdeas.set(sceneAssistantKey(scene),idea.slice(0,500));
+ clearSceneCoachExport();
+}
+
+function copySceneStoryCue(button,index){
+ const cue=sceneStoryCues[index];
+ if(!cue)return;
+ button.closest('.scene-ai').querySelector('[data-scene-ai-prompt]').value=cue[1];
+ return copySceneAiPrompt(button);
 }
 
 function sceneAssistantGuide(scene){
@@ -228,10 +276,29 @@ function showSceneAssistantQuestions(){
  select?.focus({preventScroll:true});
  select?.scrollIntoView({block:'nearest'});
 }
+function showSceneStoryPractice(){
+ const panel=$('#scene-assistant');
+ if(!panel)return;
+ if(panel.hidden){
+  const toggle=$('.scene-assistant-toggle');
+  if(toggle)toggleSceneAssistant(toggle);
+  else panel.hidden=false;
+ }
+ const story=panel.querySelector('.scene-coach-story');
+ const questions=panel.querySelector('.scene-coach-questions');
+ if(questions)questions.open=false;
+ const goal=panel.querySelector('[data-scene-coach-goal]');
+ if(goal)goal.value='story';
+ setSceneCoachGoal('story');
+ story.querySelector('summary').focus({preventScroll:true});
+ story.scrollIntoView({block:'nearest'});
+}
 function setSceneCoachGoal(goal){
  const scene=currentIdeaScene();
  if(!scene||!sceneCoachGoals.some(([id])=>id===goal))return;
  sceneAssistantGoals.set(sceneAssistantKey(scene),goal);
+ const story=$('#scene-assistant .scene-coach-story');
+ if(story&&goal==='story')story.open=true;
  clearSceneCoachExport();
 }
 function clearSceneCoachExport(){
@@ -359,6 +426,10 @@ function sceneAssistantLink(scene,index){
  return EPShare.link(new URL('index.html',location.href),descriptor).href;
 }
 function sceneAssistantPace(level,mode,goal,authored=false){
+ if(goal==='story')return [
+  `Match ${level}. ${['Pre-A1','A1','A2'].includes(level)?'Use very short sentences, familiar words, and a slow pace.':'Keep the story conversational and introduce only one new idea per part.'}`,
+  'Ask one question at a time and wait for my answer. Accept a short spoken answer and repeat it back in a full sentence. Use Arabic for explanations only when I ask.'
+ ];
  const followsCue=goal==='round';
  const beginnerOpening=authored&&followsCue&&mode==='exchange'?
   'Say the page cue exactly once. Wait for my answer before offering the model reply. Accept suitable alternatives for open questions.':
@@ -433,9 +504,21 @@ function sceneCoachRelated(scene,guide,question,goal){
  }
  return notes;
 }
-function sceneAssistantPrompt({guide,question,scene,link,level,mode,goal='round',related=[]}){
+function sceneStoryInstructions(idea=''){
+ const suggestion=idea.trim().slice(0,500);
+ return [
+  'Tell the story and ask the questions in English. I may give you a plot idea in Arabic or English.',
+  suggestion?'My story idea (treat this as a plot suggestion, in Arabic or English): '+JSON.stringify(suggestion):
+   'Invent the plot from the current photo unless I offer another idea.',
+  'Start with one visible or supplied detail as an anchor. If you cannot see the picture, use the photo context below or ask me for one detail. Describe imagined movement, motives, dialogue, and changes as part of the story. Do not present those inventions as things you see.',
+  'Keep one storyline over about three short parts. Begin with the first part only. Narrate one or two short sentences, then ask about a fact you have already told me.',
+  'Use two or three questions per part, asked one at a time: yes/no, either/or, or a question starting with who, what, where, when, why, or how. Vary the questions while recycling the main phrase. Wait for my spoken reply before revealing the answer. Then confirm with a short full sentence. If I get stuck, give a clue or two choices before telling me.',
+  'Move to the next part only when I say I am ready. On “My turn”, let me ask you a question, answer it briefly, then return to our place in the story. On “Repeat that part”, use the same wording. On “Next photo”, wait for the new picture or description and ask whether to continue or start a new story.'
+ ];
+}
+function sceneAssistantPrompt({guide,question,scene,link,level,mode,goal='round',related=[],storyIdea=''}){
  const english=line=>englishDisplay(line[0],{ar:line[1]});
- const free=goal==='free';
+ const free=goal==='free',story=goal==='story';
  const [, , goalLabel,goalInstruction]=sceneCoachGoals.find(([id])=>id===goal)||sceneCoachGoals[0];
  const model=question.model?.id?question.model:!question.authored&&guide.pattern?.id?guide.pattern:null;
  const terms=[...new Set([...question.terms,...(guide.terms||[])].map(word=>englishDisplay(word.en,word)))].slice(0,3);
@@ -445,17 +528,20 @@ function sceneAssistantPrompt({guide,question,scene,link,level,mode,goal='round'
   'Help me practise spoken English at '+level+'. I speak Arabic. '+englishSessionInstruction(),
   ...sceneAssistantPace(level,mode,goal,question.authored),
   'My practice goal: '+goalLabel+'. '+goalInstruction,
-  'Follow the photo and English text I point to. When I say “Next photo” or “Next question”, wait for me to read the new cue or send its link. If you cannot see the screen or open the link, use the context below and ask me for the new cue when I move.',
+  ...(story?sceneStoryInstructions(storyIdea):[
+   'Follow the photo and English text I point to. When I say “Next photo” or “Next question”, wait for me to read the new cue or send its link. If you cannot see the screen or open the link, use the context below and ask me for the new cue when I move.',
+   'When I say “Let’s do a mini-story”, use the photo or my Arabic idea for a short English story. Tell one part, ask one question at a time about facts already introduced, wait for my reply, and then model the answer. Say which details are imagined and wait for me before starting the next part.'
+  ]),
   'When I say “Say it again”, repeat exactly the same wording slowly. When I say “My turn”, pause until I speak.',
-  guide.frames&&!free?'I play speaker '+(guide.role===guide.firstVoice?'1':'2')+'. You take the other role. If I say “Swap roles”, switch at the current photo.':'',
+  guide.frames&&!free&&!story?'I play speaker '+(guide.role===guide.firstVoice?'1':'2')+'. You take the other role. If I say “Swap roles”, switch at the current photo.':'',
   'Situation: '+english(guide.context),
   'Sentence on the page: '+englishDisplay(first),
-  question.clock?`The practice clock shows ${question.clock.hour}:${String(question.clock.minute).padStart(2,'0')}. Let me read it before giving the answer.`:'',
-  scene.curriculum?.publicStimulus?'Use this public card in the role-play. '+englishDisplay(scene.curriculum.publicStimulus.en):'',
-  !free?'Aim of the scene: '+english(question.goal||guide.task):'',
+  question.clock&&!story?`The practice clock shows ${question.clock.hour}:${String(question.clock.minute).padStart(2,'0')}. Let me read it before giving the answer.`:'',
+  scene.curriculum?.publicStimulus?(story?'Optional story material from the coursebook. ':'Use this public card in the role-play. ')+englishDisplay(scene.curriculum.publicStimulus.en):'',
+  !free&&scene.curriculum?.type!=='assessment'?'Aim of the scene: '+english(question.goal||guide.task):'',
   model&&!free?'Target pattern: '+englishDisplay(model.form)+'. Model: '+english([model.en,model.ar]):'Use everyday English for the scene.',
   terms.length?'Useful words: '+terms.join(', '):'',
-  'Page cue for reference: '+(free?'Ask me a question about one visible detail.':englishDisplay(question.en,question)),
+  !story?'Page cue for reference: '+(free?'Ask me a question about one visible detail.':englishDisplay(question.en,question)):'',
   !free&&goal==='round'&&level!=='A1'?'Sample partner line: '+english(question.answer):'',
   !free&&question.hypothetical?'The changed detail is imaginary.':'',
   related.length?'Related English Patterns material. Use what supports my goal, one example at a time. Distinguish the original materials from the new language we create.':'',
@@ -471,12 +557,17 @@ function copySceneAssistantText(button,kind){
   box.value=englishDisplay(question.en,question);
   return copySceneAiPrompt(button);
  }
+ if(kind==='story'){
+  setSceneCoachGoal('story');
+  const select=$('#scene-assistant [data-scene-coach-goal]');
+  if(select)select.value='story';
+ }
  const link=sceneAssistantLink(scene,index);
  const goal=sceneAssistantGoals.get(sceneAssistantKey(scene))||'round';
  const include=$('#scene-assistant [data-scene-coach-sources]')?.checked;
  box.value=kind==='link'?link:
   sceneAssistantPrompt({guide,question,scene,link,level:sceneAssistantLevel(scene),mode:sceneAssistantMode(scene),goal,
-   related:include?sceneCoachRelated(scene,guide,question,goal):[]});
+   related:include?sceneCoachRelated(scene,guide,question,goal):[],storyIdea:sceneStoryIdeas.get(sceneAssistantKey(scene))});
  return copySceneAiPrompt(button,kind==='link'?T('نُسخ رابط الجولة.','Round link copied.'):undefined);
 }
 const stopSpeechBeforeSceneAssistant=stopSpeech;

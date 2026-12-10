@@ -772,6 +772,9 @@ html body .idea-picture-frame>.scene-frame>.scene-photo{width:100%!important;max
 .scene-coach-share{border-top:1px solid var(--line);padding-block-start:.65rem}
 .scene-coach-sources{display:flex;align-items:start;gap:.5rem;margin:.55rem 0;font-size:.86rem}
 .scene-coach-sources input{flex:none;accent-color:#17614e}
+.scene-story-cues{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.5rem;list-style:none;padding:0;margin:.5rem 0}
+.scene-story-cues li{border:1px solid var(--line);border-radius:.6rem;padding:.55rem .65rem}
+.scene-story-cues p{margin:0 0 .2rem}
 .scene-focus-token{background:#dbeedc;color:#164839;font-weight:750;border-radius:.25em;padding-inline:.08em}
 .scene-focus-answer{background:#e9f2e9;border-radius:7px;padding:.35rem .7rem;margin-block:.45rem}
 .scene-focus-answer p[lang="en"]{margin:0;text-align:left;overflow-wrap:anywhere}
