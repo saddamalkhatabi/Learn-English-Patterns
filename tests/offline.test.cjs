@@ -9,6 +9,13 @@ test('offline audio serves exact closed, open and suffix ranges from a complete 
 test('offline collections contain both exact voices and only displayable scene atlases',()=>{
  const offline=require('../public/offline-manifest.json'),corpus=require('../public/source-corpus.json');
  const files=new Map(offline.media.map(x=>[x.path,x]));
+ for(const [id,q] of Object.entries(require('../public/reference-recall.json'))){
+  for(const clip of Object.values(q.recordings)){
+   const groups=files.get(clip.path)?.groups;
+   assert(groups?.includes('library')&&groups.includes('all'),id);
+   if(id==='say'||id==='explain')assert(groups.includes('course'),id);
+  }
+ }
  for(const s of corpus.sentences){for(const rec of Object.values(s.recordings)){assert(files.has(rec.path));assert.equal(files.get(rec.path).sha256,rec.sha256);assert(files.get(rec.path).groups.includes('library'))}if(s.image.status==='assistant-reviewed')assert(files.has(s.image.atlas))}
  assert(!files.has('assets/scenes/reference-008-v1.webp'));
  assert(files.has('assets/scenes/pattern-9039-atlas-v1.webp'));

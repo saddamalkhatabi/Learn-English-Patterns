@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import os
+import re
 from pathlib import Path, PurePosixPath
 import ssl
 import subprocess
@@ -302,6 +303,55 @@ def connect(host, username, password, root):
         yield client
 
 
+def retired_banks(previous, protected):
+    candidates = {}
+    for entry in previous.values():
+        name, digest = entry['path'], entry['sha256']
+        if not re.fullmatch(r'assets/audio/course-purposes/pattern-[a-zA-Z0-9_-]+-[0-9a-f]{12}\.mp3', name):
+            raise ValueError('Unexpected bank path in the previous audio index.')
+        if not re.fullmatch('[0-9a-f]{64}', digest) or not name.endswith('-' + digest[:12] + '.mp3'):
+            raise ValueError('Audio digest does not match the bank name.')
+        path = 'public/' + name
+        if path not in protected and not Path(path).exists():
+            if candidates.setdefault(path, digest) != digest:
+                raise ValueError('Conflicting hashes in previous release.')
+    return candidates
+
+
+def retire_course_audio(client, site, mode, previous):
+    # A stale checkout or a partial release must never retire active clips.
+    indexes = [VERSION, MANIFEST, 'public/course-purpose-audio.json',
+               'public/course-sentence-purposes.json', 'public/reference-recall.json']
+    for path in indexes:
+        if remote_digest(client, path) != local_digest(path):
+            raise ValueError('Audio cleanup requires matching live indexes: ' + path)
+    expected = json.loads(Path(VERSION).read_text(encoding='utf-8'))['version']
+    protected = set(media_index(json.loads(Path(MANIFEST).read_text(encoding='utf-8'))))
+    protected.update(runtime_files())
+    candidates = retired_banks(previous, protected)
+    inventory, shortened = remote_inventory(client, list(candidates))
+    verified = []
+    for path, digest in sorted(candidates.items()):
+        if path not in inventory:
+            if PurePosixPath(path).parent.as_posix() in shortened:
+                raise ValueError('Incomplete listing for retired course audio.')
+            continue
+        if remote_digest(client, path) != digest:
+            raise ValueError('Retaining modified bank: ' + path)
+        verified.append(path)
+    print(f'Confirmed {len(verified)} retired banks, {sum(inventory[p] for p in verified):,} bytes.', flush=True)
+    if mode != 'publish' or not verified:
+        return
+    if json.loads(public_file(site, 'app-version.json'))['version'] != expected:
+        raise ValueError('Live release changed during audio verification.')
+    for path in verified:
+        client.delete(path)
+    remaining, shortened = remote_inventory(client, verified)
+    if shortened or set(remaining).intersection(verified):
+        raise ValueError('Could not confirm removal of retired audio.')
+    print(f'Verified removal of {len(verified)} unused course audio banks.', flush=True)
+
+
 def main():
     site = os.environ['SMARTERASP_SITE_URL'].strip().rstrip('/') + '/'
     url = urllib.parse.urlsplit(site)
@@ -322,6 +372,9 @@ def main():
 
     with reconnect() as client:
         deploy(client, site, mode, reconnect)
+        previous = os.environ.get('PREVIOUS_AUDIO_INDEX')
+        if previous:
+            retire_course_audio(client, site, mode, json.loads(Path(previous).read_text(encoding='utf-8')))
 
 
 if __name__ == '__main__':

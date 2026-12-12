@@ -68,6 +68,12 @@ for(const prompt of Object.values(courseSentencePurposes)){
  if(prompt.path)sets.course.add(prompt.path);
  for(const clip of Object.values(prompt.question.recordings))sets.course.add(clip.path);
 }
+for(const [id,question] of Object.entries(referenceRecall)){
+ for(const clip of Object.values(question.recordings)){
+  sets.library.add(clip.path);
+  if(id==='say'||id==='explain')sets.course.add(clip.path);
+ }
+}
 for(const scene of require('../public/idea-scenes.json').scenes)sets.course.add(scene.path);
 for(const scene of require('../public/curriculum-photo-scenes.json').scenes)sets.course.add(scene.thumbnail.path);
 for(const image of fs.readdirSync(path.join(root,'assets/home')).filter(name=>name.endsWith('.webp'))){

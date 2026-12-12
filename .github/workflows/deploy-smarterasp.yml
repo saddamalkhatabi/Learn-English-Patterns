@@ -8,6 +8,10 @@ on:
         type: choice
         options: [plan, publish]
         default: plan
+      previous_audio_revision:
+        description: Optional full SHA of an earlier release to retire its unused course audio after verification
+        type: string
+        required: false
       site_url:
         description: Public HTTPS URL of the existing English Patterns site
         type: string
@@ -39,6 +43,15 @@ jobs:
         env:
           COURSE_PURPOSE_AUDIO_REQUIRED: '1'
         run: node --test tests/course-purpose-audio.test.cjs
+      - name: Read the previous release audio index
+        if: inputs.previous_audio_revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ inputs.previous_audio_revision }}
+        run: |
+          [[ "$PREVIOUS" =~ ^[a-f0-9]{40}$ ]]
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/public/course-purpose-audio.json?ref=$PREVIOUS" > "$RUNNER_TEMP/previous-audio.json"
+          echo "PREVIOUS_AUDIO_INDEX=$RUNNER_TEMP/previous-audio.json" >> "$GITHUB_ENV"
       - run: python3 scripts/deploy-smarterasp.py
         env:
           DEPLOY_MODE: ${{ inputs.mode }}
