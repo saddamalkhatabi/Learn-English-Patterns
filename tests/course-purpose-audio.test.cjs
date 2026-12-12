@@ -139,7 +139,11 @@ test('recall prompts stay specific across a pattern and the reference library',(
   const q=recall(row);
   frequency.set(q.en,(frequency.get(q.en)||0)+1);
  }
- assert(Math.max(...frequency.values())<=20);
+ assert.equal(frequency.size,sentences.length);
+ for(const id of new Set(sentences.map(row=>row.pattern_id))){
+  const rows=sentences.filter(row=>row.pattern_id===id);
+  assert.equal(new Set(rows.map(row=>prompts[row.id].en)).size,rows.length,id);
+ }
  for(const row of require('../public/source-corpus.json').sentences){
   const q=recall(row);
   assert(q.en.endsWith('?')&&q.ar.endsWith('؟'),row.id);

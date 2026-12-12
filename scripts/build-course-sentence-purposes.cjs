@@ -1,6 +1,6 @@
 const fs=require('node:fs');
 const path=require('node:path');
-const overrides=require('../content/course-example-purposes.json');
+const overrides={...require('../content/course-example-purposes.json'),...require('../content/course-recorded-contexts.json')};
 const main=require('../public/course-purpose-prompts.js');
 const references=require('../public/reference-purpose-context.js');
 const {normalize}=require('../public/vocabulary-core.js');

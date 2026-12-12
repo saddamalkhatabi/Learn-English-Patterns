@@ -97,6 +97,39 @@ jobs:
           github-token: ${{ github.token }}
           pattern: purpose-audio-*
           path: purpose-shards/
+      - name: Merge recordings and identify edits since the previous run
+        id: merge
+        env:
+          REUSE: ${{ inputs.reuse_run }}
+        run: |
+          if [ -n "$REUSE" ]; then
+            node scripts/merge-course-purpose-audio.cjs purpose-shards --resume
+          else
+            node scripts/merge-course-purpose-audio.cjs purpose-shards
+          fi
+          node -e "const g=require('./scripts/course-purpose-recording-plan.cjs')({pending:true});console.log('pending='+g.length)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.merge.outputs.pending != '0'
+        with:
+          ref: media-tools
+          path: .media-tools
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        if: steps.merge.outputs.pending != '0'
+        with: {python-version: '3.11'}
+      - uses: actions/cache@v4
+        if: steps.merge.outputs.pending != '0'
+        with:
+          path: ~/.cache/huggingface
+          key: patterns-kokoro094-course-purposes-v1
+      - name: Record only newly edited prompts
+        if: steps.merge.outputs.pending != '0'
+        run: |
+          sudo apt-get install -y -qq espeak-ng
+          pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r .media-tools/scripts/audio-requirements.txt
+          python scripts/produce-course-purposes.py --shard-index 0 --shard-count 1 --output-dir supplemental/edits
+          node scripts/merge-course-purpose-audio.cjs supplemental
       - name: Verify the exact course texts and publish their recorded voice
         env:
           SOURCE_REVISION: ${{ github.sha }}
@@ -105,7 +138,6 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$SOURCE_REVISION"
           npm ci --no-audit --no-fund
-          node scripts/merge-course-purpose-audio.cjs purpose-shards
           node scripts/compact-course-audio.cjs
           npm run build
           npm test
