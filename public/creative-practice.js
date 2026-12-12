@@ -1,4 +1,4 @@
-const creativeSettings={source:'',level:'',purpose:'',mode:'say',mask:'some',wait:'7'};
+const creativeSettings={source:'',level:'',purpose:'',mode:'say',recall:'off',mask:'some',wait:'7'};
 let creativePool=null,creativeRows=[],creativeIndex=0,creativeHints=0,creativeRevealed=false;
 let creativeGeneration=0,creativeClip=null,creativeTimer=null,creativePlaying=false;
 const creativeModes=[
@@ -167,12 +167,20 @@ function creativeRoundMarkup(){
    </div>
   </div>
   <div class="creative-controls">
+   ${creativeSelect('recall','سؤال التثبيت','Recall question',[['off','بدون سؤال','Off'],['on','اسألني قبل الإجابة','Ask before the answer']])}
    ${creativeSelect('mask','مقدار النص الظاهر','Text shown',[['all','أخفِ النص كله','Hide all words'],['some','أخفِ بعض الكلمات','Hide some words'],['none','أظهر الكلمات','Show the words']])}
   </div><div class="buttonrow">
    ${creativeButton('prev',T('السابق','Previous'))}
    ${creativeButton('next',T('التالي','Next'))}
   </div>
  </section>`;
+}
+function creativeRecall(row,reverse){
+ if(creativeSettings.recall!=='on')return null;
+ if(reverse)return PILOT?.referenceRecall?.explain||{ar:'ما الغرض من هذه العبارة؟',en:'What is the speaker trying to do?'};
+ const q=recallFor(row);
+ // In this exercise the learner has only heard the purpose so far.
+ return /\b(hear|heard|mention|mentioned|speaker|did|was|were)\b/i.test(q.en)?(PILOT?.referenceRecall?.say||recallFromContext(row)):q;
 }
 function paintCreativeStage(message=''){
  const host=creativeModalStage||$('#creative-stage');if(!host)return;
@@ -197,7 +205,7 @@ function paintCreativeStage(message=''){
  if(!host.querySelector('.creative-round'))host.innerHTML=creativeRoundMarkup();
  host.querySelector('.creative-cue').innerHTML=`<small>${T('الجملة','Sentence')} <bdi>${creativeIndex+1} / ${creativeRows.length}</bdi>${row.practiceLevel?' · '+H(row.practiceLevel):''}</small>
   <h2>${reverse?T('ما الغرض من هذه العبارة؟','What is the speaker trying to do?'):T('غرض العبارة','Purpose of the sentence')}</h2>
-  <p lang="en" dir="ltr">${H(prompt.en)}</p>${EP.ar(prompt.ar)}`;
+  <p lang="en" dir="ltr">${H(prompt.en)}</p>${EP.ar(prompt.ar)}${creativeSettings.recall==="on"&&!reverse?recallPreview(row,true,creativeRecall(row,false)):""}`;
  host.querySelector('[data-creative-layout]').classList.toggle('creative-columns',Boolean(picture));
  const photo=host.querySelector('[data-creative-picture]');
  photo.hidden=!picture;
@@ -213,6 +221,7 @@ function paintCreativeStage(message=''){
  host.querySelector('[data-creative-action="hint"]').disabled=creativeRevealed||!hint.includes('____');
  host.querySelector('[data-creative-action="prev"]').disabled=!creativeIndex;
  host.querySelector('[data-creative-action="next"]').disabled=creativeIndex+1>=creativeRows.length;
+ host.querySelector('[data-creative-setting="recall"]').value=creativeSettings.recall;
  const mask=host.querySelector('[data-creative-setting="mask"]');
  if(mask.value!==creativeSettings.mask)mask.value=creativeSettings.mask;
 }
@@ -245,6 +254,13 @@ async function creativeHear(reveal,token){
  const ok=await clip.done;
  if(token!==creativeGeneration)return false;
  creativeClip=null;
+ const question=!reveal&&creativeRecall(row,reverse);
+ if(ok&&question){
+  const cue=creativeClip=playPurposeTrack({text:question.en,recording:question.recordings?.female},state.rate||1);
+  await cue.done;
+  if(token!==creativeGeneration)return false;
+  creativeClip=null;
+ }
  if(!ok){stopCreativePlayback();paintCreativeStage(T('تعذّر تشغيل الصوت. يمكنك متابعة التدريب بالنص أو إعادة المحاولة.','Audio could not play. Continue with the text or try again.'));return false}
  return true;
 }
@@ -302,7 +318,7 @@ function bindCreativeStage(host){
  host.onchange=event=>{
   const key=event.target.dataset.creativeSetting;if(!Object.hasOwn(creativeSettings,key))return;
   creativeSettings[key]=event.target.value;
-  if(key==='mask'||key==='wait'){stopCreativePlayback();creativeHints=0;creativeRevealed=false;paintCreativeStage()}
+  if(key==='mask'||key==='wait'||key==='recall'){stopCreativePlayback();creativeHints=0;creativeRevealed=false;paintCreativeStage()}
   else if(creativePool){
    creativeFilter();
    if(key==='mode')focusCreativePlayback(host);

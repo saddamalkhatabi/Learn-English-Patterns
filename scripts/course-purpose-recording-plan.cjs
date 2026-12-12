@@ -16,13 +16,22 @@ function coursePurposeRecordingPlan({pending=false}={}){
   groups.get(row.pattern_id).push({id,text:prompt.en});
  }
  const audio=require("../public/course-purpose-audio.json");
- const questions=[...new Set(Object.values(prompts).map(p=>p.question.en))];
+ const questions=[...new Set([...Object.values(prompts).map(p=>p.question.en),...Object.values(require('./recorded-recall.cjs').library(prompts)).map(q=>q.en)])];
  for(const voice of ["male","female"])for(const [index,text] of questions.entries()){
   const id=cueId("recall",text,voice);
   if(pending&&audio[id]?.text===text&&fs.existsSync(path.join(root,audio[id].path)))continue;
   const group="recall-"+voice+"-"+Math.floor(index/12);
   if(!groups.has(group))groups.set(group,[]);
   groups.get(group).push({id,text,voice});
+ }
+ if(pending){
+  // Pack small revisions together without changing the published banks.
+  const batches=[];
+  for(const voice of ['purpose','male','female']){
+   const cues=[...groups.values()].flat().filter(cue=>(cue.voice||'purpose')===voice);
+   for(let i=0;i<cues.length;i+=12)batches.push({pattern:'update-'+voice+'-'+i/12,cues:cues.slice(i,i+12)});
+  }
+  return batches;
  }
  return [...groups].map(([pattern,cues])=>({pattern,cues}));
 }

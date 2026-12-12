@@ -123,3 +123,38 @@ test('recorded cues wait for the media position when the wall-clock timer fires 
  assert.equal(await clip.done,true);
  assert.equal(audio.paused,true);
 });
+
+test('recall prompts stay specific across a pattern and the reference library',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../public/purpose-experience.js'),'utf8');
+ const sentences=['pilot','expansion-media'].flatMap(file=>require('../public/'+file+'.json').sentences);
+ const referenceRecall=require('../public/reference-recall.json');
+ const recall=vm.runInNewContext(source.slice(source.indexOf('let recallIndex;'),source.indexOf('function courseRecallMarkup'))+'\nrecallFor',
+  {PILOT:{sentences,sentencePurposes:prompts,referenceRecall}});
+ const group=sentences.filter(row=>row.pattern_id===5);
+ assert.equal(new Set(group.map(row=>recall(row).en)).size,12);
+ assert.equal(prompts['this-03'].question.en,'What do you think of the idea?');
+ assert.match(prompts['this-03'].en,/suggests studying together/);
+ const frequency=new Map();
+ for(const row of sentences){
+  const q=recall(row);
+  frequency.set(q.en,(frequency.get(q.en)||0)+1);
+ }
+ assert(Math.max(...frequency.values())<=20);
+ for(const row of require('../public/source-corpus.json').sentences){
+  const q=recall(row);
+  assert(q.en.endsWith('?')&&q.ar.endsWith('؟'),row.id);
+  assert.notEqual(q.en,row.en,row.id);
+  for(const [voice,clip] of Object.entries(q.recordings||{}))
+   assert.equal(recordings[cueId('recall',q.en,voice)].path,clip.path);
+ }
+});
+test('course audio banks contain only referenced prompts and questions',()=>{
+ const required=new Set();
+ for(const p of Object.values(prompts)){
+  if(p.path?.startsWith('assets/audio/course-purposes/'))required.add(cueId('purpose',p.en,'female'));
+  for(const voice of Object.keys(p.question.recordings))required.add(cueId('recall',p.question.en,voice));
+ }
+ for(const q of Object.values(require('../public/reference-recall.json')))
+  for(const voice of Object.keys(q.recordings))required.add(cueId('recall',q.en,voice));
+ assert.deepEqual(new Set(Object.keys(recordings)),required);
+});

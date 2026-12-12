@@ -32,15 +32,11 @@ function buildCourseSentencePurposes(){
  const firstIds=new Map();
  const contexts=new Map();
  const focuses=courseFocuses(course);
- const prompts={};
+ const prompts={},usage=new Map(),usedQuestions=new Set();
  for(const row of course){
   const options=focuses.get(row.id).options;
-  const practice=sentencePractice(row,options);
-  const question=practice.question;
-  question.recordings=Object.fromEntries(["male","female"].flatMap(voice=>{
-   const clip=dedicated[cueId("recall",question.en,voice)];
-   return clip?.text===question.en&&clip.sha256?[[voice,{path:clip.path,start_ms:clip.start_ms,end_ms:clip.end_ms}]]:[];
-  }));
+  const practice=sentencePractice(row,options,usage);
+  practice.question=require('./recorded-recall.cjs').uniqueQuestion(row,practice.question,usedQuestions);
   if(!firstIds.has(row.pattern_id))firstIds.set(row.pattern_id,row.id);
   const authored=overrides[row.id]||(firstIds.get(row.pattern_id)===row.id?main[row.pattern_id]:null);
   const song=Object.values(row.recordings).map(clip=>songByRecording.get(clip.path)).find(Boolean);
@@ -55,7 +51,7 @@ function buildCourseSentencePurposes(){
   const concise=[authored,reference,exchange].find(pair=>pair?.[1]?.split(/\s+/).length<=15&&pair[0]?.split(/\s+/).length<=15);
   const contextual=practice.contextualPurpose;
   const [ar,en]=practice.authoredPurpose?practice.purpose:concise||
-   (contextual&&contextual[1].split(/\s+/).length<=15?contextual:focusPurpose(practice.purpose,options,used));
+   (contextual&&contextual[1].split(/\s+/).length<=15?contextual:focusPurpose(practice.purpose,options,used,row));
   used.add(normalize(en));
   const id=cueId('purpose',en,'female');
   const legacy=recordings[id];

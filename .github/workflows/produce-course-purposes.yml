@@ -23,14 +23,14 @@ jobs:
           const groups=require('./scripts/course-purpose-recording-plan.cjs')({pending:true});
           const cues=groups.reduce((n,group)=>n+group.cues.length,0);
           const count=Math.min(groups.length,24,Math.ceil(cues/85));
-          console.log(`${cues} new Bella cues in ${groups.length} patterns`);
+          console.log(`${cues} new voice cues in ${groups.length} patterns`);
           fs.appendFileSync(process.env.GITHUB_OUTPUT,`count=${count}\nshards=${JSON.stringify(Array.from({length:count},(_,i)=>i))}\n`);
           NODE
   record:
     needs: plan
     if: needs.plan.outputs.count != '0'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
@@ -86,10 +86,11 @@ jobs:
           test "$(git rev-parse HEAD)" = "$SOURCE_REVISION"
           npm ci --no-audit --no-fund
           node scripts/merge-course-purpose-audio.cjs purpose-shards
+          node scripts/compact-course-audio.cjs
           npm run build
           npm test
           git config user.name 'English Patterns media'
           git config user.email 'noreply@users.noreply.github.com'
-          git add -- public/course-purpose-audio.json public/course-sentence-purposes.json public/assets/audio/course-purposes public/app-client.js public/app-version.js public/app-version.json public/offline-manifest.json public/sw.js
-          git commit -m 'Record and verify all contextual course purposes in Bella’s voice'
+          git add -- public/reference-recall.json public/course-purpose-audio.json public/course-sentence-purposes.json public/assets/audio/course-purposes public/app-client.js public/app-version.js public/app-version.json public/offline-manifest.json public/sw.js
+          git commit -m 'Verify course purposes and record recall questions in both voices'
           git push origin "HEAD:$TARGET_BRANCH"

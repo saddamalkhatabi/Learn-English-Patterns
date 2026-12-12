@@ -9,6 +9,8 @@ fs.writeFileSync(path.join(root,'curriculum-conversations.json'),JSON.stringify(
 const courseSentencePurposes=require('./build-course-sentence-purposes.cjs')();
 fs.writeFileSync(path.join(root,'course-sentence-purposes.json'),JSON.stringify(courseSentencePurposes)+'\n');
 const course=['pilot','expansion-media'].flatMap(name=>require('../public/'+name+'.json').sentences);
+const referenceRecall=require('./recorded-recall.cjs').library(courseSentencePurposes);
+fs.writeFileSync(path.join(root,'reference-recall.json'),JSON.stringify(referenceRecall)+'\n');
 const recallStories=require('./course-recall.cjs').buildRecallStories(course);
 fs.writeFileSync(path.join(root,'course-recall-stories.json'),JSON.stringify(recallStories)+'\n');
 const cues=require('../public/training-audio.json');

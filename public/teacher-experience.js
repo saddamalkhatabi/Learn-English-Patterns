@@ -214,7 +214,7 @@ coachNext=function(){
  else{route.running=true;route.advance()}
 };
 function epReadingProgress(){if(!route||route.session.phase!=='comparison'||!$('#reading-progress'))return;const remaining=route.comparisonRemaining,total=route.comparisonDuration;$('#reading-progress').value=Math.max(0,100*(1-remaining/total));$('#reading-seconds').textContent=remaining>0?T(`${Math.ceil(remaining/1000)} ثانية للقراءة`,`${Math.ceil(remaining/1000)} seconds to read`):T('انتهى وقت القراءة؛ يمكنك المتابعة.','Reading time complete; you can continue.');$('#reading-state').textContent=route.running?T('انتظر وتعلّم قبل الانتقال.','Wait and learn before moving on.'):T('مؤقت القراءة متوقف. اضغط استكمال.','Reading timer paused. Press Resume.');$('#reading-continue').disabled=remaining>0;$('#coach-next').disabled=remaining>0}
-updateCoach=function(){if(page!=='coach'||!$('#coach-body')||!route)return;const s=route.sentence,p=route.pattern,r=route.recording;if(!s){$('#coach-body').innerHTML=`<div class="empty">${T('اختر أنماطًا لبدء المسار.','Choose patterns to start a route.')}</div>`;return}const original=PILOT.sentences.filter(x=>x.pattern_id===s.pattern_id),position=original.findIndex(x=>x.id===s.id)+1,order=teacherOrder(),key=[s.id,route.session.phase,route.session.dialogueId,route.session.voice,route.session.showSentencePurposes,route.recallStep,route.activeVocabulary?.index,route.activeVocabulary?.step,EP.prefs.language,EP.prefs.englishUsage,EP.prefs.arabic,Boolean(EP.teaching)].join('/'),duration=(r?.duration_ms||0)/1000;
+updateCoach=function(){if(page!=='coach'||!$('#coach-body')||!route)return;const s=route.sentence,p=route.pattern,r=route.recording;if(!s){$('#coach-body').innerHTML=`<div class="empty">${T('اختر أنماطًا لبدء المسار.','Choose patterns to start a route.')}</div>`;return}const original=PILOT.sentences.filter(x=>x.pattern_id===s.pattern_id),position=original.findIndex(x=>x.id===s.id)+1,order=teacherOrder(),key=[s.id,route.session.phase,route.session.dialogueId,route.session.voice,route.session.showSentencePurposes,route.session.showRecallQuestions,route.recallStep,route.activeVocabulary?.index,route.activeVocabulary?.step,EP.prefs.language,EP.prefs.englishUsage,EP.prefs.arabic,Boolean(EP.teaching)].join('/'),duration=(r?.duration_ms||0)/1000;
  const review=$('#coach-review-actions');
  if(review)review.hidden=route.session.phase==='finished';
  const practice=$('#coach-idea-practice');
@@ -276,12 +276,12 @@ renderLesson=function(){
    if(rule)layout.after(rule);
    sentence.classList.remove('masked-text','hidden');
   }
-  const prompt=example===0&&mainLessonPurpose();
+  const prompt=(lessonSentencePurposes||example===0)&&mainLessonPurpose();
   if(prompt&&sentence)sentence.insertAdjacentHTML('beforebegin',`<div class="lesson-main-purpose">
-   <strong>${T('غرض الجملة الأساسية','Purpose of the main sentence')}</strong>
+   <strong>${T('غرض الجملة','Sentence purpose')}</strong>
    <p lang="en" dir="ltr">${H(prompt.text)}</p>
    ${EP.prefs.arabic?EP.ar(prompt.ar):''}
-   <button class="textlink" type="button" onclick="hearMainLessonPurpose()">▷ ${T('اسمع غرض الجملة الأساسية','Hear the main sentence’s purpose')}</button>
+   <button class="textlink" type="button" onclick="hearMainLessonPurpose()">▷ ${T('اسمع الغرض','Hear the purpose')}</button>
    </div>`);
  }
  EP.decorate();
