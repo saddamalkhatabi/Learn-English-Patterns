@@ -1,6 +1,11 @@
 name: Record contextual course purposes
 on:
   workflow_dispatch:
+    inputs:
+      reuse_run:
+        description: Previous recording run on this branch to verify and publish
+        type: string
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -8,6 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   plan:
+    if: ${{ !inputs.reuse_run }}
     runs-on: ubuntu-latest
     outputs:
       count: ${{ steps.plan.outputs.count }}
@@ -65,16 +71,30 @@ jobs:
           retention-days: 3
   publish:
     needs: record
+    if: ${{ always() && !cancelled() && (needs.record.result == 'success' || inputs.reuse_run != '') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with: {ref: '${{ github.ref_name }}'}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Validate previous run before downloading
+        if: inputs.reuse_run
+        env:
+          RUN: ${{ inputs.reuse_run }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" |
+            jq -e --arg branch "$GITHUB_REF_NAME" --arg repo "$GITHUB_REPOSITORY" '.head_branch == $branch and .head_repository.full_name == $repo and .path == ".github/workflows/produce-course-purposes.yml" and .event == "workflow_dispatch"'
       - uses: actions/download-artifact@v4
         with:
+          run-id: ${{ inputs.reuse_run || github.run_id }}
+          github-token: ${{ github.token }}
           pattern: purpose-audio-*
           path: purpose-shards/
       - name: Verify the exact course texts and publish their recorded voice

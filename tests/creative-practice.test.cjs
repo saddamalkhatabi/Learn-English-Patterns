@@ -61,3 +61,23 @@ test('manual rounds play a song’s recorded cue and reveal its recorded answer 
   assert.equal(timers.size,0);
  }
 });
+
+test('optional creative questions play once before the response timer in both directions',async()=>{
+ for(const mode of ['say','explain']){
+  const {run,played,timers,advance}=trainer();
+  await run(`
+   const recorded=en=>({en,recordings:{female:{path:en}}});
+   const PILOT={referenceRecall:{say:recorded("say cue"),explain:recorded("explain cue")}};
+   const recallFor=()=>recorded('What do you think of the idea?');
+   creativeSettings.mode='${mode}';
+   creativeSettings.recall='on';
+   creativeTimedRound(creativeGeneration,false)
+  `);
+  assert.deepEqual(played,mode==='say'?['a-purpose','What do you think of the idea?']:['a-sentence','explain cue']);
+  assert.equal(timers.size,1);
+  await advance();
+  assert.equal(played.length,3);
+  assert.equal(played.at(-1),mode==='say'?'a-sentence':'a-purpose');
+  assert.equal(timers.size,0);
+ }
+});

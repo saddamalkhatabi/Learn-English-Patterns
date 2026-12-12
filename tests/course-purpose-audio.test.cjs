@@ -158,3 +158,40 @@ test('course audio banks contain only referenced prompts and questions',()=>{
   for(const voice of Object.keys(q.recordings))required.add(cueId('recall',q.en,voice));
  assert.deepEqual(new Set(Object.keys(recordings)),required);
 });
+
+test('full release has distinct recall prompts and exact audio in both voices',()=>{
+ const library=require('../public/reference-recall.json');
+ const groups=[Object.values(prompts).map(p=>p.question),
+  require('../public/source-corpus.json').sentences.map(row=>library[row.id])];
+ assert.deepEqual(groups.map(rows=>rows.length),[2160,1000]);
+ const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ for(const group of groups){
+  assert.equal(new Set(group.map(q=>normalize(q.en))).size,group.length);
+ }
+ const banks=new Map();
+ for(const q of [...groups.flat(),library.say,library.explain]){
+  assert(q.ar.endsWith('؟')&&q.en.endsWith('?'),q.en);
+  for(const voice of ['male','female']){
+   const clip=q.recordings[voice];
+   if(!clip&&process.env.COURSE_PURPOSE_AUDIO_REQUIRED!=='1')continue;
+   assert.ok(clip,voice+' '+q.en);
+   const id=cueId('recall',q.en,voice);
+   const meta=recordings[id];
+   assert.equal(meta.text,q.en);
+   assert.equal(meta.voice_id,voice==='female'?'af_bella':'am_adam');
+   assert.deepEqual(clip,{path:meta.path,start_ms:meta.start_ms,end_ms:meta.end_ms});
+   assert(0<=clip.start_ms&&clip.start_ms<clip.end_ms&&clip.end_ms<=meta.duration_ms,id);
+   if(!banks.has(meta.path))banks.set(meta.path,new Map());
+   banks.get(meta.path).set(id,meta);
+  }
+ }
+ for(const [file,clips] of banks){
+  const entries=[...clips.values()].sort((a,b)=>a.start_ms-b.start_ms);
+  const bytes=fs.readFileSync(path.join(__dirname,'../public',file));
+  const digest=crypto.createHash('sha256').update(bytes).digest('hex');
+  assert(entries.every((clip,i)=>clip.sha256===digest&&(!i||clip.start_ms>=entries[i-1].end_ms)),file);
+ }
+ const directory='assets/audio/course-purposes/';
+ const disk=fs.readdirSync(path.join(__dirname,'../public',directory)).filter(name=>name.endsWith('.mp3'));
+ assert.deepEqual(new Set(disk.map(f=>directory+f)),new Set(Object.values(recordings).map(x=>x.path)));
+});
