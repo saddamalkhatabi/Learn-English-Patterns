@@ -44,7 +44,7 @@ const level=(value,allowApproximate=false)=>list(value,allowApproximate?['','A1â
 const flag=(value,fallback)=>typeof value==='boolean'?value:fallback;
 const speed=value=>list(value,[.65,.75,.85,1,1.15],1);
 const imageMode=value=>list(value,['normal','focus','compact','hidden'],'compact');
-const purposeSteps=['pattern-purpose','pattern-form','example-purpose'];
+const purposeSteps=['pattern-purpose','pattern-form','example-purpose','recall'];
 const serviceActions={
  library:['lessons','lesson-pictures','lesson-words'],coach:['route','pictures','words','simulation'],
  purposes:['practice','purpose-detail'],songs:['playlist','song','lyrics','pictures','words'],

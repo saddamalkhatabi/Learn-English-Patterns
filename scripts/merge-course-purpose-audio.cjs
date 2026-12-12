@@ -4,6 +4,8 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const plan=require('./course-purpose-recording-plan.cjs');
 const incoming=process.argv[2];
+const resume=process.argv.includes('--resume');
+const {cueId}=require('../public/reference-study-audio.js');
 const output='public/course-purpose-audio.json';
 const existing=JSON.parse(fs.readFileSync(output,'utf8'));
 const expected=new Map(plan({pending:true}).flatMap(({pattern,cues})=>cues.map(cue=>[cue.id,{...cue,pattern}])));
@@ -15,7 +17,17 @@ for(const directory of fs.readdirSync(incoming,{withFileTypes:true})){
  const root=path.join(incoming,directory.name);
  const fragment=JSON.parse(fs.readFileSync(path.join(root,'course-purpose-audio.json'),'utf8'));
  for(const [id,clip] of Object.entries(fragment)){
-  const cue=expected.get(id);
+  let cue=expected.get(id);
+  if(resume){
+   // A later edit may change a shard boundary. Verify the content key
+   // independently, retain complete banks, then compact after recording gaps.
+   const match=/^assets\/audio\/course-purposes\/pattern-(update-(purpose|male|female)-\d+)-[a-f0-9]{12}\.mp3$/.exec(clip.path);
+   assert(match,id);
+   const role=match[2],voice=role==='male'?'male':'female';
+   assert.equal(id,cueId(role==='purpose'?'purpose':'recall',clip.text,voice));
+   assert(!existing[id],id);
+   cue={pattern:match[1],text:cue?.text??clip.text,voice};
+  }
   assert(cue&&!merged.has(id),id);
   assert.equal(clip.text,cue.text,id);
   assert.equal(clip.voice_id,cue.voice==='male'?'am_adam':'af_bella',id);
@@ -35,7 +47,7 @@ for(const directory of fs.readdirSync(incoming,{withFileTypes:true})){
   merged.set(id,clip);
  }
 }
-assert.equal(merged.size,expected.size,'All pending purposes must be recorded before publishing');
+if(!resume)assert.equal(merged.size,expected.size,'All pending purposes must be recorded before publishing');
 for(const [name,bank] of bankFiles){
  const clips=bank.clips.sort((a,b)=>a.start_ms-b.start_ms);
  assert.equal(clips[0].start_ms,0,name);
@@ -45,4 +57,4 @@ for(const [name,bank] of bankFiles){
 fs.mkdirSync('public/assets/audio/course-purposes',{recursive:true});
 for(const [name,{file}] of bankFiles)fs.copyFileSync(file,path.join('public',name));
 fs.writeFileSync(output,JSON.stringify({...existing,...Object.fromEntries(merged)},null,2)+'\n');
-console.log(`Verified ${merged.size} exact Bella cues across ${bankFiles.size} recordings`);
+console.log(`Verified ${merged.size} exact voice cues across ${bankFiles.size} recordings`);

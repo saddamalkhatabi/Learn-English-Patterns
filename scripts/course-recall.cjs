@@ -45,8 +45,10 @@ function courseFocuses(course){
  return rows;
 }
 
-function focusPurpose(base,options,used){
+function followsText(row,focus){return (' '+normalize(row.en)+' ').includes(' '+normalize(focus.en)+' ')}
+function focusPurpose(base,options,used,row){
  for(const focus of options){
+  if(row&&!followsText(row,focus))continue;
   const context=focus.en[0].toUpperCase()+focus.en.slice(1);
   const en=context+'. '+base[1],ar=focus.ar+'. '+base[0];
   if(!used.has(normalize(en))&&en.split(/\s+/).length<=15&&ar.split(/\s+/).length<=15)return [ar,en];
@@ -146,11 +148,11 @@ function questionAfterClause(row){
  return {en:`${before}, ${spec[1]}`,ar:`${beforeAr}، ${spec[2]}`};
 }
 
-function sentencePractice(row,options){
+function sentencePractice(row,options,usage=new Map()){
  const skill=patternPractice.get(String(row.pattern_id));
  if(!skill)throw Error('Missing recall questions for pattern '+row.pattern_id);
  const example=examplePractice.get(row.id);
- const question=example?.question||questionAfterClause(row)||exampleTime(row,skill)||questionAboutTopic(row,options)||skill.question;
+ const question=example?.question||questionAfterClause(row)||exampleTime(row,skill)||questionAboutTopic(row,options)||require('./recall-details.cjs').chooseDetail(row,usage)||skill.question;
  if(!question.en.endsWith('?')||!question.ar.endsWith('؟'))throw Error('Incomplete recall question for '+row.id);
  const contextualPurpose=indirectQuestionPurpose(row);
  const purpose=example?.purpose[0]?example.purpose:contextualPurpose||skill.purpose;

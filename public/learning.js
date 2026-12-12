@@ -56,7 +56,7 @@ function lessonPurposeControls(rows){
   ${lessonSentencePurposes?`<details class="lesson-examples" open><summary>${T('أغراض جمل النمط','Purposes of the pattern sentences')} · ${rows.length}</summary>
    <ol>${rows.map((row,index)=>{
     const {prompt}=courseSentencePurposeTrack(row);
-    return `<li><bdi lang="en">${H(englishDisplay(row.en,row))}</bdi>${EP.pair(prompt.ar,prompt.en)}
+    return `<li><bdi lang="en">${H(englishDisplay(row.en,row))}</bdi>${EP.pair(prompt.ar,prompt.en)}${lessonRecallQuestions&&index!==example?recallPreview(row,true):""}
      <button class="secondary" type="button" onclick="hearLessonSentencePurpose(${index})">▷ ${T('اسمع الغرض','Hear purpose')}</button></li>`;
    }).join('')}</ol></details>`:''}</div>`;
 }
@@ -109,7 +109,7 @@ function renderLesson(){const p=current,rows=sentenceRows(),s=lessonScene(),meta
   <p>${T('اختر تمرينًا على أمثلة هذا النمط. يمكنك التدريب بالصورة أو إعادة بناء الجملة أو التدرب بصوتك.','Choose an exercise for this pattern. Match a picture, rebuild the sentence, or practise aloud.')}</p>
   <div class="pattern-practice-actions">${patternConversationShortcut(p.id)}${patternCreativeButton(p.id)}${ideaPracticeButton(p.id)}</div></div>`}
  else{content=lessonConversationPanel(p.id)}
- if(stage===0)content+=`<div id="lesson-recall" aria-live="polite"></div>`+lessonPurposeControls(rows);
+ if(stage===0)content+=`<div id="lesson-recall" aria-live="polite">${recallPreview(s,lessonRecallQuestions)}</div>`+lessonPurposeControls(rows);
  if(stage!==6&&stage!==7)content+=`<div class="buttonrow">${patternConversationShortcut(p.id)}</div>`;
  if(stage===4)content+=questionWorkshop({patternId:p.id,context:s?.en||p.examples[example][0],level:learningLevels.patterns[p.id]||p.level});
  if(stage===0)content+=lessonStoryMarkup(p.id);

@@ -10,10 +10,12 @@ const referencePurposeSteps={
  'pattern-purpose':['الغرض العام من النمط','General pattern purpose'],
  'pattern-form':['صيغة النمط','Pattern structure'],
  'example-purpose':['غرض الجملة ومحفّز النطق','Purpose and speaking cue'],
+ listen:['استمع للجملة','Listen to the sentence'],
+ recall:['سؤال التثبيت · أجب قبل الإعادة','Recall · answer before the replay'],
  sentence:['الجملة الأساسية','Main sentence']
 };
-const referencePurposeOptions=Object.keys(referencePurposeSteps).slice(0,3);
-const referencePurposePrefs={'pattern-purpose':false,'pattern-form':false,'example-purpose':true};
+const referencePurposeOptions=Object.keys(referencePurposeSteps).filter(key=>!['listen','sentence'].includes(key));
+const referencePurposePrefs={'pattern-purpose':false,'pattern-form':false,'example-purpose':true,recall:false};
 try{
  const saved=localStorage.getItem('patterns-reference-guide-voice');
  if(referenceStudyAudio.voiceModes.includes(saved))referenceGuidedVoiceMode=saved;
@@ -222,6 +224,9 @@ function referenceGuidedTrackList(session,stage,examples=[],words=[]){
 function referencePurposeTracks(lesson){
  const {base,generalPurpose,titleSpeech}=lesson;
  const {prompt:general,text,recording}=makePurposeTrack(generalPurpose);
+ const cue=recallFor(base);
+ const course=PILOT?.sentencePurposes?.[base.id]||recallIndex?.get(base.en.trim().toLowerCase());
+ const question=referencePurposePrefs.recall&&cue;
  const context=EPCoursePurposePrompts[lesson.id]||EPReferencePurposeContext[lesson.id];
  const example=context?{prompt:{ar:context[0],en:context[1]},text:context[1],
   hintAr:context[2],recording:referenceStudyRecording('purpose',context[1],'female')}:
@@ -229,7 +234,8 @@ function referencePurposeTracks(lesson){
  return [
   {kind:'pattern-purpose',prompt:general,text,recording,voice:'female'},
   {kind:'pattern-form',text:titleSpeech,recording:referenceStudyRecording('title',titleSpeech,'male'),voice:'male'},
-  {kind:'example-purpose',...example,voice:'female'},
+  {kind:'example-purpose',...(course?.source==='authored'?{prompt:course,text:course.en,recording:course}:example),voice:'female'},
+  ...(question?[{kind:'listen',row:base,...referenceStudySentenceTrack(base,'male'),voice:'male'},{kind:'recall',prompt:question,text:question.en,voice:'female',recording:question.recordings?.female}]:[]),
   {kind:'sentence',row:base,...referenceStudySentenceTrack(base,'male'),voice:'male'}
  ].filter(track=>referencePurposePrefs[track.kind]!==false);
 }
@@ -261,6 +267,7 @@ function referencePurposeHelp(){
   <li>${T('الصيغة توضّح ترتيب الكلمات.','Structure shows how to build it.')} <bdi lang="en">This is + noun.</bdi></li>
   <li>${T('غرض الجملة يضعك في موقف يدعوك إلى الرد. حين تحتاج إلى تذكّر المعنى افتح التلميح إذا ظهر.',
    'The sentence purpose gives you a situation to respond to. Open the meaning hint if you need it.')} <bdi lang="en">Whose home are you pointing out?</bdi></li>
+  <li>${T('عند تفعيل السؤال، استمع إلى الجملة ثم أجب بصوتك قبل إعادتها.','With recall on, listen to the sentence and answer aloud before the replay.')}</li>
   <li>${T('تسمع في النهاية الجملة الأساسية بصوت Adam.','Finally, hear Adam say the main sentence.')} <bdi lang="en">This is my house.</bdi></li>
  </ol></details>`;
 }
@@ -269,8 +276,8 @@ function referencePurposeControls(){
  const step=(key,index)=>`<label><input type="checkbox" data-purpose-step="${key}" ${referencePurposePrefs[key]?'checked':''}> ${index} · ${T(...referencePurposeSteps[key])}</label>`;
  return `<fieldset class="reference-purpose-settings"><legend>${T('ترتيب الشرح والاستماع','Explanation and playback order')}</legend>
   <div class="reference-purpose-options">
-   ${step('pattern-purpose',1)}${step('pattern-form',2)}${step('example-purpose',3)}
-   <div class="reference-purpose-final">4 · ${T('الجملة الأساسية · تُقرأ دائمًا','Main sentence · always played')}</div>
+   ${step('pattern-purpose',1)}${step('pattern-form',2)}${step('example-purpose',3)}${step('recall',4)}
+   <div class="reference-purpose-final">5 · ${T('الجملة الأساسية · تُقرأ دائمًا','Main sentence · always played')}</div>
   </div>
   ${referencePurposeHelp()}
  </fieldset>`;
@@ -493,7 +500,7 @@ function paintReferencePurpose(session,active){
  content.dataset.purposeLesson=lesson.id;
  content.dataset.guideTrack=active.kind;
  const tracks=referencePurposeTracks(lesson);
- const revealed=tracks.slice(0,tracks.findIndex(track=>track.kind===active.kind)+1);
+ const revealed=tracks.slice(0,tracks.findIndex(track=>track.kind===active.kind)+1).filter(track=>track.kind!=='listen'||active.kind==='listen');
  content.innerHTML=`<div class="reference-guided-photo">${patternsSentenceScene(lesson.photo)}</div>
  <div class="reference-guided-copy"><ol class="reference-purpose-timeline">${revealed.map(track=>`
   <li data-purpose-phase="${track.kind}" ${track.kind===active.kind?'aria-current="step"':''}>
@@ -604,7 +611,7 @@ async function runReferenceGuided(session){
     if(session.run!==run)return;
    }
    session.sound=null;
-   if(!played){
+   if(!played&&next.kind!=='recall'){
     session.playing=false;
     updateReferenceGuidedControls(session,T('تعذّر تشغيل الصوت. اضغط تشغيل للمحاولة أو اختر مرحلة أخرى.','Audio could not play. Press Play to retry or choose another stage.'));
     return;
@@ -614,7 +621,7 @@ async function runReferenceGuided(session){
    session.resume=null;
    session.track++;
    saveReferenceListening(session);
-   session.sound=waitReferenceGuided(referenceStudyAudio.guideGap(next.kind));
+   session.sound=waitReferenceGuided(next.kind==='recall'?4500:referenceStudyAudio.guideGap(next.kind));
    await session.sound.done;
    if(session.run!==run)return;
    session.sound=null;

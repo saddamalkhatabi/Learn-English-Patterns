@@ -126,6 +126,11 @@ function dialoguePurposeMarkup(id){
   <button class="textlink" type="button" onclick="hearPurpose('${id}')">▷ ${T('اسمع الغرض','Hear the purpose')}</button></div>`;
 }
 function mainLessonPurpose(){
+ const row=lessonScene();
+ if(row&&PILOT?.sentencePurposes?.[row.id]){
+  const track=courseSentencePurposeTrack(row);
+  return {...track,ar:track.prompt.ar};
+ }
  const prompt=EPCoursePurposePrompts[current?.id];
  if(!prompt)return null;
  const [ar,en]=prompt;
@@ -171,6 +176,36 @@ function playPurposeBeforeLessonExample(done){
   purposeSpeech=null;
   play();
  });
+}
+let recallIndex;
+function recallFor(row){
+ if(!row?.en)return null;
+ const direct=PILOT?.sentencePurposes?.[row.id]?.question;
+ if(direct)return direct;
+ if(PILOT?.sentencePurposes&&!recallIndex){
+  recallIndex=new Map();
+  for(const line of PILOT.sentences){
+   const question=PILOT.sentencePurposes[line.id]?.question;
+   if(question)recallIndex.set(line.en.trim().toLowerCase(),PILOT.sentencePurposes[line.id]);
+  }
+ }
+ return recallIndex?.get(row.en.trim().toLowerCase())?.question||PILOT?.referenceRecall?.[row.id]||recallFromContext(row);
+}
+function recallFromContext(row){
+ const text=row.en.trim().replace(/[.!?]+$/,'');
+ const words=text.split(/\s+/);
+ const opening=words.slice(0,Math.max(1,Math.min(5,Math.floor(words.length/2)))).join(' ');
+ const parts=text.split(/,\s+/);
+ if(parts.length===2&&/^(If|When|After|Before|As soon as|While|Although) /i.test(text))
+  return {en:`What follows “${parts[0]}”?`,ar:`كيف تكمل الجملة بعد «${parts[0]}»؟`};
+ if(row.en.trim().endsWith('?'))return {en:`How would you finish the question beginning with “${opening}”?`,ar:`كيف تكمل السؤال الذي يبدأ بـ «${opening}»؟`};
+ const reason=text.match(/^(.+?) because /i);
+ if(reason)return {en:`What reason did the speaker give for saying “${reason[1]}”?`,ar:`ما السبب الذي ذكره المتحدث لقوله «${reason[1]}»؟`};
+ if(words.length<=2)return {en:'What was the exact phrase?',ar:'ما العبارة التي سمعتها حرفيًا؟'};
+ return {en:`How would you finish “${opening}…”?`,ar:`كيف تكمل العبارة «${opening}…»؟`};
+}
+function recallPreview(row,enabled,q=enabled&&recallFor(row)){
+ return q?`<div class="recall-preview"><b>${T('سؤال التثبيت','Recall question')}</b>${EP.pair(q.ar,q.en)}</div>`:'';
 }
 function courseRecallMarkup(row,step,question){
  const answered=step==='answer';

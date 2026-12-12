@@ -14,7 +14,7 @@ function narrateCoachRecall(player){
 function coachRecallPhase(player){
  const row=player.sentence,question=PILOT.sentencePurposes[row.id]?.question;
  if(!question)return '';
- const purpose=player.recallStep==='answer'?'<section class="coach-example-purpose"><b>'+T('غرض الجملة','Sentence purpose')+'</b>'+EP.pair(courseSentencePurposeTrack(row).prompt.ar,courseSentencePurposeTrack(row).prompt.en)+'</section>':'';
+ const purpose=player.session.showSentencePurposes&&player.recallStep==='answer'?'<section class="coach-example-purpose"><b>'+T('غرض الجملة','Sentence purpose')+'</b>'+EP.pair(courseSentencePurposeTrack(row).prompt.ar,courseSentencePurposeTrack(row).prompt.en)+'</section>':'';
  return coachCuePhoto(row)+courseRecallMarkup(row,player.recallStep,question)+purpose;
 }
 function playCoachVocabulary(player){
@@ -67,13 +67,15 @@ function coachPurposePhase(player){
  const title=beforeRule?T('غرض النمط قبل شرح القاعدة','Pattern purpose before the rule'):T('غرض الجملة','Sentence purpose');
  const {prompt}=beforeRule?makePurposeTrack(id):courseSentencePurposeTrack(player.sentence);
  return coachCuePhoto(player.sentence)+`<section class="comparison-view"><h2>${title}</h2>
-  ${beforeRule?purposeTag(id):''}${EP.pair(prompt.ar,prompt.en)}</section>`;
+  ${beforeRule?purposeTag(id):''}${EP.pair(prompt.ar,prompt.en)}${beforeRule?'':recallPreview(player.sentence,player.session.showRecallQuestions)}</section>`;
 }
 function coachExamplePurposeMarkup(player,replay=false){
- if(!player.session.showSentencePurposes||player.session.phase==='interlude')return '';
+ if(player.session.phase==='interlude')return '';
+ const preview=recallPreview(player.sentence,player.session.showRecallQuestions);
+ if(!player.session.showSentencePurposes)return preview;
  const row=player.sentence,{prompt}=courseSentencePurposeTrack(row);
  return `<section class="coach-example-purpose"><b>${T('غرض الجملة','Sentence purpose')}</b>${EP.pair(prompt.ar,prompt.en)}
-  ${replay?`<button class="textlink" type="button" onclick="hearSentencePurpose('${H(row.id)}',true)">▷ ${T('اسمع الغرض مجددًا','Hear the purpose again')}</button>`:''}</section>`;
+  ${preview}${replay?`<button class="textlink" type="button" onclick="hearSentencePurpose('${H(row.id)}',true)">▷ ${T('اسمع الغرض مجددًا','Hear the purpose again')}</button>`:''}</section>`;
 }
 function coachVocabularyPhase(player,showEnglish=true){
  const entry=player.activeVocabulary;
@@ -234,7 +236,7 @@ function paintTeacherSimulation(player){
  const wait=phase==='comparison'?Math.ceil(player.comparisonRemaining/1000):0;
  next.disabled=!row||player.isCue||phase==='finished'||wait>0;
  const host=dialog.querySelector('[data-sim-content]');
- const key=[row?.id,phase,wait,english,player.session.dialogueId,player.session.voice,player.session.showSentencePurposes,player.recallStep,player.activeVocabulary?.index,
+ const key=[row?.id,phase,wait,english,player.session.dialogueId,player.session.voice,player.session.showSentencePurposes,player.session.showRecallQuestions,player.recallStep,player.activeVocabulary?.index,
   player.activeVocabulary?.step,player.error].join('/');
  if(host.dataset.key===key)return;
  host.dataset.key=key;
