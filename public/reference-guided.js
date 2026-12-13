@@ -43,6 +43,8 @@ function saveReferenceListening(session){
 }
 
 function referenceStudyRecording(kind,text,voice){
+ if(kind==='purpose'&&englishAudio.regional?.[text]?.[voice])return englishAudio.regional[text][voice];
+ if(kind==='purpose')text=regionalPurposeSources.get(text)||text;
  const cue=referenceStudyRecordings?.[referenceStudyAudio.cueId(kind,text,voice)];
  return cue?.text===text?cue:null;
 }

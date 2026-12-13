@@ -990,5 +990,16 @@ html body :is(.coaching-thumbnail,.pattern-board-photo)>.scene-frame>.scene-phot
 }
 .recall-answer-hidden .lesson-active-example .sentence,
 .recall-answer-hidden .lesson-active-example .translation,
-.recall-answer-hidden .lesson-active-example .bilingual,
-.recall-answer-hidden .lesson-sentence-purposes > details { visibility: hidden; }
+.recall-answer-hidden .lesson-active-example .bilingual:not(#lesson-recall *),
+.lesson-body.recall-answer-hidden > details.lesson-examples { visibility: hidden; }
+.lesson-body.recall-answer-hidden .lesson-active-example :is(.sentence,.translation){display:none}
+
+.lesson-body .lesson-play-all{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;padding:.8rem;border:1px solid var(--line);border-radius:16px}
+.lesson-play-all .lesson-sentence-purposes{display:flex;flex:1 1 19rem;flex-wrap:wrap;gap:.6rem 1rem;margin:0;padding:0;border:0}
+.lesson-play-all .setting-toggle{cursor:pointer;display:flex;align-items:center;gap:.4rem}
+.lesson-play-all .lesson-hint,.lesson-play-all [role=status]{flex-basis:100%;margin:0}
+.lesson-play-all [role=status]:empty,#lesson-recall:empty{display:none}
+#lesson-recall .course-recall{margin:.35rem 0;padding:.65rem}
+#lesson-recall .course-recall h3{margin:0;font-size:1rem}
+
+@media(max-width:560px){.lesson-play-all #auto-btn{width:100%}}

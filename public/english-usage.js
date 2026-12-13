@@ -1,5 +1,7 @@
 (function(root){
  const rules=[
+  ['cinema','vocabulary','الذهاب إلى السينما','PHRASE',['go to the movies|go to the cinema']],
+  ['soccer','vocabulary','كرة القدم','NOUN',['soccer|football'],'soccer'],
   ['color','spelling','لون','NOUN',['color|colour','colors|colours','colored|coloured','colorful|colourful','coloring|colouring']],
   ['favorite','spelling','مفضّل','ADJ',['favorite|favourite','favorites|favourites']],
   ['neighbor','spelling','جار','NOUN',['neighbor|neighbour','neighbors|neighbours','neighborhood|neighbourhood','neighborhoods|neighbourhoods','neighboring|neighbouring']],
@@ -75,6 +77,7 @@
  function contextual(match,word,before,after,ar,pos){
   const {rule,region}=match;
   switch(rule.context){
+   case 'soccer': return !/american\s+$/i.test(before)&&!/كرة القدم الأمريكية/.test(ar);
    case 'verb': return pos!=='NOUN'&&!/\banalyses (?:of|show|indicate|are)\b/i.test(word+' '+after);
    case 'practice': return word.toLowerCase().includes('practis')||pos==='VERB'||
     /\b(?:to|can|could|will|should|must|i|we|you|they|let's|let’s)\s*$/i.test(before);
@@ -83,7 +86,7 @@
     /\b(?:the|a|my|her|his|our|your|their|new|rented)\s*$/i.test(before)&&
     /^(?:[.!?,;:]|\s*(?:$|upstairs\b|next door\b|number\b|was\b|is\b|near\b|two streets\b|this evening\b|last week\b|after\b|to rent\b|in\b))/i.test(after));
    case 'lift': return region==='us'||!/توصيل|يوصل/.test(ar)&&!/^\s+(?:the|a|an|my|your)\b/i.test(after)&&(/مصعد/.test(ar)||
-    /\b(?:the|a)\s*$/i.test(before)&&/^(?:[?!.;,]|\s*(?:to the|is broken|is out of order|doors?|button)\b)/i.test(after)&&
+    /\b(?:the|a)\s*$/i.test(before)&&/^(?:[?!.;,…]|\s*(?:to the|is broken|is out of order|doors?|button)\b)/i.test(after)&&
     !/\b(?:give|gave|offer|offered|needs?|needed|wants?|wanted|get|got)(?:\s+\w+){0,2}\s+(?:the|a)\s*$/i.test(before));
    case 'film': return region==='us'||!/^\s*(?:crew|festival|camera|industry|school)\b/i.test(after)&&
     (/فيلم|أفلام/.test(ar)||/\b(?:watch(?:ed|ing)?|see|saw|favorite|favourite|short) (?:a |the |my )?$/i.test(before));

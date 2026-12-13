@@ -73,7 +73,7 @@ stopSpeech=function(options){
 };
 
 function referenceStudySentenceTrack(row,voice){
- const text=englishAmerican(row.en,row);
+ const text=englishDisplay(row.en,row);
  return {text,recording:row.recordings?.[voice]||referenceStudyRecording('example',text,voice)};
 }
 

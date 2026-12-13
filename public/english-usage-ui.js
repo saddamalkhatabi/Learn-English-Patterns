@@ -88,18 +88,98 @@ function decorateEnglishUsage(){
  }
 }
 
-function projectEnglishSentence(row){
- return EPEnglish.projectSentence(row,englishAudio.sentences[row.id]);
+// Keep the source and both projections so changing preferences is reversible.
+const regionalUpdates=[],regionalPurposeSources=new Map();
+function regionalBinding(apply){
+ regionalUpdates.push(apply);
+ apply(EP.prefs.englishUsage);
 }
+function refreshRegionalEnglish(){
+ stopSpeech();
+ route?.pause();
+ if(referencePlayerOpen)closeReferencePlayer();
+ for(const update of regionalUpdates)update(EP.prefs.englishUsage);
+ recallIndex=undefined;
+ if(!PILOT)return;
+ if(route?.session)route.session.offset=0;
+ if(referencePlayer?.state)referencePlayer.state.offset=0;
+ for(const pattern of patterns){
+  const rows=sentenceRows(pattern.id);
+  if(!rows.length)continue;
+  pattern.examples=rows.map(row=>[row.en,row.ar]);
+  pattern.words=rows[0].en.split(' ');
+ }
+}
+function projectEnglishSentence(source){
+ const usage=EPEnglish.analyze(source.en,source);
+ if(!usage.changes.length)return source;
+ const row={...source,sourceEn:source.en,englishUsage:usage};
+ regionalBinding(region=>{
+  const text=usage[region];
+  const original=EPEnglish.sameSpeech(text,source.en);
+  const replacement=englishAudio.sentences[source.id];
+  const recordings=original?source.recordings:
+   replacement?.male?.text===text?replacement:englishAudio.regional?.[text];
+  row.en=text;
+  row.recordings=recordings||{};
+  row.regionalAudio=!original;
+ });
+ return row;
+}
+function bindRegionalPrompt(prompt,row,question=false){
+ if(!prompt)return;
+ const usage=EPEnglish.analyze(prompt.en,{ar:prompt.ar+' '+row.ar});
+ if(!usage.changes.length)return;
+ const source={...prompt};
+ regionalBinding(region=>{
+  const text=usage[region],original=EPEnglish.sameSpeech(text,source.en);
+  const clips=englishAudio.regional?.[text];
+  prompt.en=text;
+  prompt.ar=EPEnglish.analyze(source.ar,{ar:row.ar})[region];
+  if(question)prompt.recordings=original?source.recordings:clips;
+  else{
+   const clip=original?source:clips?.female;
+   for(const key of ['path','start_ms','end_ms','duration_ms','sha256'])prompt[key]=clip?.[key];
+  }
+ });
+}
+function bindCourseRegions(data){
+ for(const row of data.sentences){
+  const prompt=data.sentencePurposes[row.id];
+  bindRegionalPrompt(prompt,row);
+  bindRegionalPrompt(prompt?.question,row,true);
+ }
+}
+function bindReferenceRegions(data,questions){
+ for(const row of data.sentences){
+  bindRegionalPrompt(questions[row.id],row,true);
+  const context=EPReferencePurposeContext[row.id];
+  if(!context)continue;
+  const usage=EPEnglish.analyze(context[1],{ar:context[0]+' '+row.ar});
+  const original=context[1];
+  if(usage.changes.length)regionalBinding(region=>{
+   context[1]=usage[region];
+   if(EPEnglish.sameSpeech(original,context[1]))regionalPurposeSources.set(context[1],original);
+  });
+ }
+}
+
+
 function projectEnglishDialogue(row,audio){
+ const projected={};
+ regionalBinding(()=>Object.assign(projected,{regionalAudio:false},regionalDialogue(row,audio)));
+ return projected;
+}
+function regionalDialogue(row,audio){
  const title=EPEnglish.analyze(row.en,row);
  const lines=row.lines.map(line=>({line,usage:EPEnglish.analyze(line.en,line)}));
  const signature=lines.map(({line,usage})=>[usage.us,line.voice]);
  const replacement=englishAudio.dialogues[row.id];
- const canReplace=replacement&&JSON.stringify(replacement.signature)===JSON.stringify(signature);
+ const canReplace=EP.prefs.englishUsage==='us'&&replacement&&JSON.stringify(replacement.signature)===JSON.stringify(signature);
  const spokenTitle=title.us.trim().replace(/[.!?]+$/,'')+'.';
  const canReuse=audio&&EPEnglish.sameSpeech(audio.title,spokenTitle)&&
   lines.every(({line,usage})=>EPEnglish.sameSpeech(line.en,usage.us));
+ if(EP.prefs.englishUsage==='uk'&&audio)return {...row,audio,englishUsage:title,lines:lines.map(({line,usage})=>({...line,englishUsage:usage}))};
  const recording=canReplace?replacement:canReuse?{...audio,signature,title:spokenTitle}:audio;
  return {...row,en:title.us,englishUsage:title,audio:recording,regionalAudio:Boolean(canReplace),
   lines:lines.map(({line,usage})=>({...line,englishUsage:usage,

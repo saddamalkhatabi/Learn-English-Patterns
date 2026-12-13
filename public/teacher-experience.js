@@ -262,16 +262,16 @@ renderLesson=function(){
    layout.className='lesson-active-example';
    image.before(layout);
    const recall=body.querySelector('#lesson-recall');
-   if(recall)layout.after(recall);
+
    layout.append(image);
    const text=document.createElement('div');
    text.className='lesson-active-text';
    layout.append(text);
    text.append(sentence);
    if(translation)text.append(translation);
+   if(recall)text.append(recall);
    for(const controls of [...body.querySelectorAll(':scope > .audio-controls')].slice(0,2))text.append(controls);
-   const playlist=body.querySelector('.lesson-play-all');
-   if(playlist)text.append(playlist);
+
    const rule=body.querySelector('#lesson-rule');
    if(rule)layout.after(rule);
    sentence.classList.remove('masked-text','hidden');
@@ -279,7 +279,7 @@ renderLesson=function(){
   const prompt=(lessonSentencePurposes||example===0)&&mainLessonPurpose();
   if(prompt&&sentence)sentence.insertAdjacentHTML('beforebegin',`<div class="lesson-main-purpose">
    <strong>${T('غرض الجملة','Sentence purpose')}</strong>
-   <p lang="en" dir="ltr">${H(prompt.text)}</p>
+   <p lang="en" dir="ltr">${englishTextMarkup(prompt.text,{ar:prompt.ar+" "+lessonScene()?.ar})}</p>
    ${EP.prefs.arabic?EP.ar(prompt.ar):''}
    <button class="textlink" type="button" onclick="hearMainLessonPurpose()">▷ ${T('اسمع الغرض','Hear the purpose')}</button>
    </div>`);

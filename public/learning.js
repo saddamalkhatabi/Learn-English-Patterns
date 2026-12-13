@@ -19,7 +19,7 @@ function learningMeta(id){return CURRICULUM?.patterns.find(p=>p.id===id)||PILOT?
 function applyLearningMetadata(){if(!CURRICULUM)return;patterns.forEach(p=>{const m=learningMeta(p.id);if(m){p.keywords=m.keywords;p.meaning=m.explanation_ar;p.compare=m.comparison_ar}});if(PILOT)patterns.sort((a,b)=>PILOT.pattern_order.indexOf(a.id)-PILOT.pattern_order.indexOf(b.id))}
 function sentenceRows(pid=current?.id){return PILOT?.sentences.filter(s=>s.pattern_id===pid)||[]}
 function lessonScene(pid=current?.id,n=example){return sentenceRows(pid)[n]||sentenceRows(pid)[0]}
-function spokenText(text,id=''){return `<div ${id?`id="${id}"`:''} class="spoken-text" data-spoken-text="${esc(text)}" lang="en" dir="ltr">${englishIndexedMarkup(text,{},line=>line.split(' ').map((w,i)=>`<span data-word="${i}">${esc(w)}</span>`).join(' '),{timed:true})}</div>`}
+function spokenText(text,id='',context={}){return `<div ${id?`id="${id}"`:''} class="spoken-text" data-spoken-text="${esc(text)}" lang="en" dir="ltr">${englishIndexedMarkup(text,context,line=>line.split(' ').map((w,i)=>`<span data-word="${i}">${esc(w)}</span>`).join(' '),{timed:true})}</div>`}
 function lessonThumb(s,cls=''){return s?`<div class="lesson-thumb ${cls}">${pilotScene(s)}</div>`:''}
 function bilingual(ar,en){return `<div class="bilingual"><p lang="ar" dir="rtl">${esc(ar)}</p><p lang="en" dir="ltr">${esc(en)}</p></div>`}
 function advancedContent(pid){const meta=learningMeta(pid);if(!meta)return '';return `<details class="advanced"><summary>متقدم اختياري · فروق واستعمالات مهمة في الاختبارات</summary><p class="sub">افتح هذا الجزء إذا أردت التوسع. لا يلزم لإكمال التدريب الأساسي.</p>${meta.advanced.map((a,i)=>`<section class="advanced-item"><h3 dir="ltr">${esc(a.title)}</h3>${bilingual(a.ar,a.en)}<div class="prompt">${esc(a.example)}</div><div class="advanced-q" data-advanced="${a.id}"><p class="english">${esc(a.question.prompt)}</p>${englishChoiceOptions(a.question.options,a).map((o,j)=>`<button class="choice" onclick="checkAdvanced(${pid},${i},${j},this)">${esc(o)}</button>`).join('')}<div class="feedback" id="feedback-${a.id}" role="status"></div></div></section>`).join('')}</details>`}
@@ -47,18 +47,21 @@ function openPatternCreativePractice(kind,trigger){
  return openCreativeActivity(kind,rows,{trigger,shareTarget:'library',shareItem:id,onStart:()=>{auto=false;stopSpeech()},
   exitLabel:T('العودة إلى النمط','Back to the pattern')});
 }
-function lessonPurposeControls(rows){
+function lessonPurposeControls(){
  return `<div class="lesson-sentence-purposes">
   <label class="setting-toggle"><input id="lesson-sentence-purposes" type="checkbox" ${lessonSentencePurposes?'checked':''}
    onchange="changeLessonSentencePurposes(this.checked)"> ${T('عرض ونطق غرض كل جملة','Show and play every sentence purpose')}</label>
   <label class="setting-toggle"><input id="lesson-recall-questions" type="checkbox" ${lessonRecallQuestions?'checked':''}
    onchange="changeLessonRecallQuestions(this.checked)"> ${T('سؤال التثبيت بعد كل جملة','Recall question after every sentence')}</label>
-  ${lessonSentencePurposes?`<details class="lesson-examples" open><summary>${T('أغراض جمل النمط','Purposes of the pattern sentences')} · ${rows.length}</summary>
+  </div>`;
+}
+function lessonPurposeList(rows){
+ return `${lessonSentencePurposes?`<details class="lesson-examples" open><summary>${T('أغراض جمل النمط','Purposes of the pattern sentences')} · ${rows.length}</summary>
    <ol>${rows.map((row,index)=>{
     const {prompt}=courseSentencePurposeTrack(row);
     return `<li><bdi lang="en">${H(englishDisplay(row.en,row))}</bdi>${EP.pair(prompt.ar,prompt.en)}${lessonRecallQuestions&&index!==example?recallPreview(row,true):""}
      <button class="secondary" type="button" onclick="hearLessonSentencePurpose(${index})">▷ ${T('اسمع الغرض','Hear purpose')}</button></li>`;
-   }).join('')}</ol></details>`:''}</div>`;
+   }).join('')}</ol></details>`:''}`;
 }
 function changeLessonRecallQuestions(checked){
  lessonRecallQuestions=checked;
@@ -99,7 +102,7 @@ function openLesson(id,s=0,opener=document.activeElement,exampleId=''){
 }
 function renderLesson(){const p=current,rows=sentenceRows(),s=lessonScene(),meta=learningMeta(p.id),names=[T('اكتشف المعنى','Discover the meaning'),T('افهم البناء','Understand the structure'),T('قارن الاستعمال','Compare usage'),T('استرجع الجملة','Recall the sentence'),T('عبّر بفكرة جديدة','Express a new idea'),T('تدرّب للاختبارات','Practise for tests'),T('طبّق بالمحادثة','Use it in conversation'),T('الممارسات الإبداعية','Creative practice')];state.stage=stage;persist();let content='';
  const position=lessonStageOrder.indexOf(stage);
- if(stage===0){content=`<div class="lesson-play-all"><button class="primary" id="auto-btn" onclick="toggleLessonAuto()">${auto?'■ إيقاف التتابع':'▷ تشغيل كل أمثلة النمط من البداية'}</button><p class="lesson-hint">${lessonLevelPractice(p.id)}</p><p id="lesson-listening-feedback" role="status"></p></div>${s?`<div class="lesson-scene">${patternsSentenceScene(s)}<span>${esc(s.context)}</span></div>`:''}<div class="sentence">${spokenText(p.examples[example][0],'sentence')}</div><div class="translation">${esc(p.examples[example][1])}</div><div class="audio-controls"><button onclick="playLessonExample()">▷ استمع</button><button onclick="state.voice=1-state.voice;playLessonExample()">⇄ الصوت الآخر</button><button onclick="$('#sentence').classList.toggle('masked-text')">إخفاء / إظهار النص</button></div><div class="audio-controls"><button onclick="selectLessonExample((example-1+current.examples.length)%current.examples.length)">→ السابق</button><span class="chip">${example+1} / ${p.examples.length}</span><button onclick="selectLessonExample((example+1)%current.examples.length)">التالي ←</button></div><p id="audio-status" class="lesson-hint">Adam وBella · تسجيلان وتوقيتان مستقلان لكل جملة.</p><details class="lesson-examples"><summary data-no-instant-lookup>${T("اختر مثالًا","Choose an example")} · ${rows.length}</summary><div class="lesson-mini-grid">${rows.map((x,i)=>`<button class="${i===example?'active':''}" onclick="selectLessonExample(${i})">${lessonThumb(x)}<span>${i+1}</span><small>${esc(x.context)}</small></button>`).join('')}</div></details>`}
+ if(stage===0){content=`<div class="lesson-play-all"><button class="primary" id="auto-btn" onclick="toggleLessonAuto()">${auto?'■ إيقاف التتابع':'▶ تشغيل كل جمل النمط'}</button>${lessonPurposeControls()}<p class="lesson-hint">${lessonLevelPractice(p.id)}</p><p id="lesson-listening-feedback" role="status"></p></div>${s?`<div class="lesson-scene">${patternsSentenceScene(s)}<span>${esc(s.context)}</span></div>`:''}<div class="sentence">${spokenText(s?.en||p.examples[example][0],'sentence',s||{})}</div><div class="translation">${esc(p.examples[example][1])}</div><div class="audio-controls"><button onclick="playLessonExample()">▷ استمع</button><button onclick="state.voice=1-state.voice;playLessonExample()">⇄ الصوت الآخر</button><button onclick="$('#sentence').classList.toggle('masked-text')">إخفاء / إظهار النص</button></div><div class="audio-controls"><button onclick="selectLessonExample((example-1+current.examples.length)%current.examples.length)">→ السابق</button><span class="chip">${example+1} / ${p.examples.length}</span><button onclick="selectLessonExample((example+1)%current.examples.length)">التالي ←</button></div><p id="audio-status" class="lesson-hint">Adam وBella · تسجيلان وتوقيتان مستقلان لكل جملة.</p><details class="lesson-examples"><summary data-no-instant-lookup>${T("اختر مثالًا","Choose an example")} · ${rows.length}</summary><div class="lesson-mini-grid">${rows.map((x,i)=>`<button class="${i===example?'active':''}" onclick="selectLessonExample(${i})">${lessonThumb(x)}<span>${i+1}</span><small>${esc(x.context)}</small></button>`).join('')}</div></details>`}
  else if(stage===1){content=`<h2>نمط ثابت. جمل بمعانٍ مختلفة.</h2><div class="prompt pattern-form">${esc(p.form)}</div>${bilingual(meta?.explanation_ar||p.meaning,meta?.explanation_en||'Notice the structure and use it in different contexts.')}<div class="example-list">${rows.map((x,i)=>lessonExampleRow(x,i)).join('')}</div><p class="lesson-hint">الجزء المشترك يساعدك على بناء أفكار جديدة؛ المفردات والسياق يغيران المعنى.</p>`}
  else if(stage===2){const quiz=p.comparisonQuiz||{options:[p.wrong,p.examples[0][0]],answer:p.examples[0][0]};content=`<h2 class="lesson-question">اختر الصيغة الصحيحة.</h2>${quiz.prompt?spokenText(quiz.prompt):''}${englishChoiceOptions(quiz.options,quiz).map((option,i)=>`<button class="choice" onclick="checkChoice(this,${quiz.options[i]===quiz.answer})">${esc(option)}</button>`).join('')}<div id="exercise-feedback" class="feedback" role="status"></div>${advancedContent(p.id)}`}
  else if(stage===3){content=lessonWordExercise(p,s)}
@@ -109,7 +112,7 @@ function renderLesson(){const p=current,rows=sentenceRows(),s=lessonScene(),meta
   <p>${T('اختر تمرينًا على أمثلة هذا النمط. يمكنك التدريب بالصورة أو إعادة بناء الجملة أو التدرب بصوتك.','Choose an exercise for this pattern. Match a picture, rebuild the sentence, or practise aloud.')}</p>
   <div class="pattern-practice-actions">${patternConversationShortcut(p.id)}${patternCreativeButton(p.id)}${ideaPracticeButton(p.id)}</div></div>`}
  else{content=lessonConversationPanel(p.id)}
- if(stage===0)content+=`<div id="lesson-recall" aria-live="polite">${recallPreview(s,lessonRecallQuestions)}</div>`+lessonPurposeControls(rows);
+ if(stage===0)content+=`<div id="lesson-recall" aria-live="polite">${recallPreview(s,lessonRecallQuestions)}</div>`+lessonPurposeList(rows);
  if(stage!==6&&stage!==7)content+=`<div class="buttonrow">${patternConversationShortcut(p.id)}</div>`;
  if(stage===4)content+=questionWorkshop({patternId:p.id,context:s?.en||p.examples[example][0],level:learningLevels.patterns[p.id]||p.level});
  if(stage===0)content+=lessonStoryMarkup(p.id);

@@ -232,7 +232,7 @@ function creativePurposeTrack(row){
  return makePurposeTrack(row.creativePurpose||sentencePurpose(row),prompt);
 }
 function creativeSentenceTrack(row){
- const text=englishAmerican(row.en,row);
+ const text=row.englishUsage?row.en:englishAmerican(row.en,row);
  if(row.practiceSentenceRecording?.path)return {text,recording:row.practiceSentenceRecording};
  for(const voice of ['female','male']){
   const sceneCue=row.practiceSceneId&&PILOT?.trainingAudio?.[ideaSceneCueId(row.practiceSceneId,'model',voice)];

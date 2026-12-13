@@ -156,7 +156,7 @@ function playPurposeBeforeLessonExample(done){
   const host=$('#lesson-recall');
   if(!cue||!host){done?.();return}
   const sound=purposeSpeech=playCourseRecall(row,state.rate||1,state.voice===1?'female':'male',(step,question)=>{
-   host.innerHTML=courseRecallMarkup(row,step,question);
+   host.innerHTML=courseRecallMarkup(row,step,question,true);
    host.closest('.lesson-body')?.classList.toggle('recall-answer-hidden',step!=='answer');
    EP.apply();
   });
@@ -207,13 +207,13 @@ function recallFromContext(row){
 function recallPreview(row,enabled,q=enabled&&recallFor(row)){
  return q?`<div class="recall-preview"><b>${T('سؤال التثبيت','Recall question')}</b>${EP.pair(q.ar,q.en)}</div>`:'';
 }
-function courseRecallMarkup(row,step,question){
+function courseRecallMarkup(row,step,question,inline=false){
  const answered=step==='answer';
  return `<section class="comparison-view course-recall">
   <h3>${T('سؤال التثبيت','Recall question')}</h3>
   ${EP.pair(question.ar,question.en)}
   <p role="status">${answered?T('استمع إلى الإجابة','Listen to the answer'):T('أجب بصوتك بجملة كاملة','Answer aloud in a full sentence')}</p>
-  ${answered?EP.pair(row.ar,englishDisplay(row.en,row)):''}</section>`;
+  ${answered&&!inline?EP.pair(row.ar,englishDisplay(row.en,row)):''}</section>`;
 }
 function runCourseSpeakingSequence(run){
  let active,stopped=false;

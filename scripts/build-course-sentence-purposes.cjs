@@ -26,6 +26,7 @@ function buildCourseSentencePurposes(){
  const recordings=load('training-audio');
  const dedicated=load('course-purpose-audio');
  const course=['pilot','expansion-media'].flatMap(name=>load(name).sentences);
+ const regional=load('english-usage-audio').sentences;
  const songByRecording=new Map(Object.values(load('song-study')).flat().map(entry=>[entry.sentence,entry.purpose]));
  const referenceByText=new Map(load('source-corpus').sentences.filter(row=>references[row.id]).map(row=>[normalize(row.en),references[row.id]]));
  const conversation=conversationContext(['curriculum-conversations','dialogues','pattern-conversations'].flatMap(name=>load(name).dialogues));
@@ -39,7 +40,7 @@ function buildCourseSentencePurposes(){
   practice.question=require('./recorded-recall.cjs').uniqueQuestion(row,practice.question,usedQuestions);
   if(!firstIds.has(row.pattern_id))firstIds.set(row.pattern_id,row.id);
   const authored=overrides[row.id]||(firstIds.get(row.pattern_id)===row.id?main[row.pattern_id]:null);
-  const song=Object.values(row.recordings).map(clip=>songByRecording.get(clip.path)).find(Boolean);
+  const song=[...Object.values(row.recordings),...Object.values(regional[row.id]||{})].map(clip=>songByRecording.get(clip.path)).find(Boolean);
   const reference=!song&&referenceByText.get(normalize(row.en));
   const exchange=conversation.get(normalize(row.en));
   if(!contexts.has(row.pattern_id))contexts.set(row.pattern_id,new Set());
@@ -61,6 +62,10 @@ function buildCourseSentencePurposes(){
   prompts[row.id]={ar,en,source:practice.authoredPurpose||concise&&concise===authored?'authored':concise&&concise===reference?'reference':concise&&concise===exchange?'conversation':'practice',
    question:practice.question,...media};
  }
+ // These lessons refer to an elevator, not the verb "to lift".
+ prompts['pattern-9163-09'].ar='المصعد. اطلب تأكيد معلومة بأدب.';
+ prompts['pattern-9163-09'].question.ar='ماذا سألت عن المصعد؟';
+ prompts['pattern-9066-05'].ar='المصعد. اسأل إن كان المصعد متوفرًا في المبنى.';
  for(const id of Object.keys(overrides))if(!prompts[id])throw new Error('Unknown course sentence for purpose: '+id);
  return prompts;
 }

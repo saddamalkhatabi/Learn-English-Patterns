@@ -52,7 +52,7 @@ for(const dialogue of shortConversations){
  sets.course.add(audio.path);
 }
 const englishAudio=require('../public/english-usage-audio.json');
-for(const recordings of Object.values(englishAudio.sentences))
+for(const recordings of [...Object.values(englishAudio.sentences),...Object.values(englishAudio.regional||{})])
  for(const recording of Object.values(recordings))sets.course.add(recording.path);
 for(const recording of Object.values(englishAudio.dialogues))sets.course.add(recording.path);
 for(const [id,spoken] of Object.entries(require('./training-cues.cjs'))){
