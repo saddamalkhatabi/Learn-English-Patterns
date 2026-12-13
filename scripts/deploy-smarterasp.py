@@ -340,7 +340,7 @@ def retire_course_audio(client, site, mode, previous):
             raise ValueError('Retaining modified bank: ' + path)
         verified.append(path)
     print(f'Confirmed {len(verified)} retired banks, {sum(inventory[p] for p in verified):,} bytes.', flush=True)
-    if mode != 'publish' or not verified:
+    if mode not in ('publish', 'retire') or not verified:
         return
     if json.loads(public_file(site, 'app-version.json'))['version'] != expected:
         raise ValueError('Live release changed during audio verification.')
@@ -358,8 +358,8 @@ def main():
     if url.scheme != 'https' or not url.hostname or url.username or url.password or url.query or url.fragment:
         raise ValueError('Provide the public HTTPS site URL without credentials, query or fragment.')
     mode = os.environ['DEPLOY_MODE']
-    if mode not in ('plan', 'publish'):
-        raise ValueError('Choose plan or publish.')
+    if mode not in ('plan', 'publish', 'retire'):
+        raise ValueError('Choose plan, publish, or retire.')
     username = os.environ['SMARTERASP_FTPS_USERNAME']
     password = os.environ['SMARTERASP_FTPS_PASSWORD']
     if not username or not password:
@@ -371,8 +371,17 @@ def main():
         return connect(host, username, password, root)
 
     with reconnect() as client:
-        deploy(client, site, mode, reconnect)
         previous = os.environ.get('PREVIOUS_AUDIO_INDEX')
+        if mode == 'retire':
+            if not previous:
+                raise ValueError('A previous release is required for audio retirement.')
+            if json.loads(retrieve(client, 'package.json')).get('name') != 'learn-english-patterns':
+                raise ValueError('Unexpected application directory.')
+            if PENDING_MEDIA in remote_inventory(client, [PENDING_MEDIA])[0]:
+                raise ValueError('Finish pending media uploads before retiring audio.')
+            prove_document_root(client, site)
+        else:
+            deploy(client, site, mode, reconnect)
         if previous:
             retire_course_audio(client, site, mode, json.loads(Path(previous).read_text(encoding='utf-8')))
 
