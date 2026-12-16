@@ -1,8 +1,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const english = require('../../public/english-usage.js');
-const root = path.resolve(__dirname, '../..');
+const english = require('../../../public/english-usage.js');
+const root = path.resolve(__dirname, '../../..');
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const names = ['pilot', 'supplement', 'expansion-media', 'source-corpus', 'curriculum', 'pattern-catalog',
   'dialogues', 'dialogue-audio', 'pattern-conversations', 'pattern-conversation-audio',
@@ -12,7 +12,7 @@ const displayable = new Set(['visually_reviewed', 'assistant-reviewed', 'importe
 exports.seed = async db => {
   const files = Object.fromEntries(names.map(name => [name, fs.readFileSync(path.join(root, 'public', name+'.json'))]));
   const sources = Object.fromEntries(names.map(name => [name, hash(files[name])]));
-  const fingerprint = hash(JSON.stringify({ format: 8, sources }));
+  const fingerprint = hash(JSON.stringify({ format: 9, sources }));
   if ((await db('content_state').where('key', 'current_import').first())?.value === fingerprint) {
     console.log('Content already indexed: ' + fingerprint.slice(0, 12));
     return;
@@ -165,10 +165,10 @@ exports.seed = async db => {
     idea_scene_patterns:ideas.scenes.flatMap(s=>s.patterns.map((p,position)=>({scene_id:s.id,pattern_id:p.id,position,
       example_en:p.en??null,example_ar:p.ar??null,task_en:p.taskEn??null,task_ar:p.taskAr??null}))),
     dialogue_scene_uses:dialogueSceneUses,
-    vocabulary_entries:data['vocabulary-index'].entries.map(entry=>({id:entry.id,en:entry.en,lemma:entry.lemma,ar:entry.ar||null,pos:entry.pos})),
+    vocabulary_entries:[...data['vocabulary-index'].entries,...data['vocabulary-index'].regional].map(entry=>({id:entry.id,en:entry.en,lemma:entry.lemma,ar:entry.ar||null,pos:entry.pos,definition_en:entry.definition||null,definition_source:entry.definitionSource||null})),
     vocabulary_sources:data['vocabulary-index'].sources.map((source,id)=>({id,kind:source.type,entity_id:source.id,turn:source.turn??null,en:source.en,ar:source.ar||null})),
-    vocabulary_occurrences:data['vocabulary-index'].entries.flatMap(entry=>entry.sourceIds.map(source_id=>({entry_id:entry.id,source_id}))),
-    vocabulary_scene_links:data['vocabulary-index'].entries.flatMap(entry=>entry.sceneIds.map(scene_id=>({entry_id:entry.id,scene_id}))),
+    vocabulary_occurrences:[...data['vocabulary-index'].entries,...data['vocabulary-index'].regional].flatMap(entry=>entry.sourceIds.map(source_id=>({entry_id:entry.id,source_id}))),
+    vocabulary_scene_links:[...data['vocabulary-index'].entries,...data['vocabulary-index'].regional].flatMap(entry=>entry.sceneIds.map(scene_id=>({entry_id:entry.id,scene_id}))),
     dialogue_stages:Object.entries(data['conversation-scenes'].lifecycles||{}).flatMap(([dialogue_id,life])=>life.stages.map((stage,position)=>({
       dialogue_id,position,from_turn:stage.from,to_turn:stage.to,title_ar:stage.ar,title_en:stage.en,purpose_ar:stage.purposeAr,purpose_en:stage.purposeEn,
       scene_id:data['conversation-scenes'].scenes[dialogue_id].turns[stage.from].id

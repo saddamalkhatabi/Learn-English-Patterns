@@ -1,10 +1,7 @@
 const {randomBytes}=require('node:crypto');
 const {gzipSync,gunzipSync}=require('node:zlib');
-const fs=require('node:fs/promises');
-const path=require('node:path');
 const lifetime=30*86400000;
 const allowed=new Set(['https://mind-maps.yem1.com','http://mind-maps.yem1.com']);
-const token=/^[a-f0-9]{40}$/;
 function buildMap({title,groups}){
  let count=0;
  function node(text){
@@ -26,9 +23,10 @@ function buildMap({title,groups}){
  }
  return {schemaVersion:1,theme:'paper',purpose:'study',root,relations:[]};
 }
-function maps(directory=path.join(__dirname,'data','mind-maps')){
+function maps(db){
  let writes=0,windowStart=0,busy=false;
  return async function handle(req,res,url){
+  if(!db){res.writeHead(503).end();return}
   const origin=req.headers.origin;
   const send=(code,body)=>{res.writeHead(code);res.end(req.method==='HEAD'?undefined:body)};
   res.setHeader('Cache-Control','private, no-store');
@@ -52,17 +50,15 @@ function maps(directory=path.join(__dirname,'data','mind-maps')){
    if(busy)return send(503);
    busy=true;
    try{
-    await fs.mkdir(directory,{recursive:true});
-    let used=0;
-    for(const name of await fs.readdir(directory)){
-     if(!token.test(name))continue;
-     const file=path.join(directory,name),stat=await fs.stat(file);
-     if(stat.mtimeMs+lifetime<Date.now())await fs.unlink(file);
-     else used+=stat.size;
-    }
-    if(used+body.length>256*1024*1024)return send(507);
     const key=randomBytes(20).toString('hex');
-    await fs.writeFile(path.join(directory,key),body,{flag:'wx',mode:0o600});
+    const saved=await db.transaction(async trx=>{
+     await trx('mind_maps').where('expires','<=',Date.now()).del();
+     const {used}=await trx('mind_maps').sum({used:'bytes'}).first();
+     if(Number(used)+body.length>256*1024*1024)return false;
+     await trx('mind_maps').insert({id:key,expires:Date.now()+lifetime,bytes:body.length,payload:body});
+     return true;
+    });
+    if(!saved)return send(507);
     return send(201,JSON.stringify({path:'/api/mind-maps/'+key+'.mind-api30'}));
    }finally{busy=false}
   }
@@ -77,11 +73,10 @@ function maps(directory=path.join(__dirname,'data','mind-maps')){
   if(!['GET','HEAD'].includes(req.method))return send(405);
   const key=/^\/api\/mind-maps\/([a-f0-9]{40})\.mind-api30$/.exec(url.pathname)?.[1];
   if(!key)return send(404);
-  const file=path.join(directory,key);
-  try{
-   if((await fs.stat(file)).mtimeMs+lifetime<Date.now())return send(410);
-   return send(200,gunzipSync(await fs.readFile(file)));
-  }catch(error){if(error.code==='ENOENT')return send(404);throw error}
+  const record=await db('mind_maps').where({id:key}).first();
+  if(!record)return send(404);
+  if(record.expires<=Date.now())return send(410);
+  return send(200,gunzipSync(record.payload));
  };
 }
 module.exports={maps,buildMap};

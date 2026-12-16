@@ -3,7 +3,7 @@ const {previewHTML}=require('./share-preview.cjs');
 const {createGzip}=require('node:zlib');
 const {pipeline}=require('node:stream');
 const ROOT=path.resolve(__dirname,'public');
-const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.ftl':'text/plain; charset=utf-8','.wasm':'application/wasm','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg','.zip':'application/zip','.pdf':'application/pdf'};
+const TYPES={'.txt':'text/plain; charset=utf-8','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.ftl':'text/plain; charset=utf-8','.wasm':'application/wasm','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg','.zip':'application/zip','.pdf':'application/pdf'};
 const jpegCache=new Map(),jpegPending=new Map();
 async function jpegVersion(file,stat){
  const key=file+'|'+stat.mtimeMs;
@@ -19,11 +19,11 @@ async function jpegVersion(file,stat){
  jpegPending.set(key,job);
  return job;
 }
-function createServer({ideaLibrary,publicOrigin=process.env.EP_PUBLIC_URL,mapDirectory}={}){
- const maps=require('./mind-maps.cjs').maps(mapDirectory);
+function createServer({ideaLibrary,publicOrigin=process.env.EP_PUBLIC_URL,db}={}){
+ const maps=require('./mind-maps.cjs').maps(db);
  const index=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
  const endpoints=new Map([['/api/health',JSON.stringify({
-  status:'ok',mindMaps:1,ideaBackend:ideaLibrary?'sqlite':'static',ideaScenes:ideaLibrary?.scenes.length??null
+  status:'ok',mindMaps:db?1:0,contentStore:db?'knex':'static',ideaBackend:ideaLibrary?'sqlite':'static',ideaScenes:ideaLibrary?.scenes.length??null
  })]]);
  if(ideaLibrary)endpoints.set('/api/idea-scenes',JSON.stringify(ideaLibrary));
  return http.createServer((req,res)=>{
@@ -43,6 +43,17 @@ function createServer({ideaLibrary,publicOrigin=process.env.EP_PUBLIC_URL,mapDir
   res.writeHead(200,{'Content-Type':TYPES['.html'],'Content-Length':Buffer.byteLength(body),
    'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'});
   res.end(req.method==='HEAD'?undefined:body);return;
+ }
+ if(db&&/^\/[a-z0-9-]+\.json$/.test(pathname)&&!req.headers.range&&!['/manifest.json','/app-version.json','/offline-manifest.json'].includes(pathname)){
+  db('learning_documents').where({name:pathname.slice(1)}).first('payload').then(row=>{
+   if(!row){res.writeHead(404).end();return}
+   const gzip=/(?:^|,)\s*gzip(?:\s*,|$)/i.test(req.headers['accept-encoding']||'');
+   const bytes=gzip?row.payload:require('node:zlib').gunzipSync(row.payload);
+   res.writeHead(200,{'Content-Type':TYPES['.json'],'Cache-Control':'no-cache','Vary':'Accept-Encoding',
+    'Content-Length':bytes.length,...(gzip?{'Content-Encoding':'gzip'}:{})});
+   res.end(req.method==='HEAD'?undefined:bytes);
+  }).catch(()=>res.writeHead(500).end());
+  return;
  }
  const file=path.resolve(ROOT,'.'+pathname+(pathname.endsWith('/')?'index.html':''));
  if(file!==ROOT&&!file.startsWith(ROOT+path.sep)){res.writeHead(403).end();return}
@@ -89,23 +100,23 @@ function createServer({ideaLibrary,publicOrigin=process.env.EP_PUBLIC_URL,mapDir
 })}
 async function start(){
  require('./runtime-env.cjs');
- const client=process.env.EP_DB_CLIENT||(process.argv.includes('--sqlite')?'better-sqlite3':'static');
+ const client=process.env.EP_DB_CLIENT||(process.argv.includes('--static')?'static':'better-sqlite3');
  if(!['static','better-sqlite3'].includes(client))throw Error(`Unsupported EP_DB_CLIENT: ${client}`);
  const useSqlite=client==='better-sqlite3';
- let ideaLibrary;
+ let ideaLibrary,db;
  if(useSqlite){
   console.log(`[content-db] preparing client=${client} node=${process.version}`);
   const {openContentDb,syncContent,readIdeaLibrary}=require('./db/content.cjs');
-  const db=openContentDb();
+  db=openContentDb();
   try{
    await syncContent(db);
    ideaLibrary=await readIdeaLibrary(db);
-  }finally{await db.destroy()}
+  }catch(error){await db.destroy();throw error}
   console.log(`[content-db] ready client=${client} idea_scenes=${ideaLibrary.scenes.length}`);
  }
  const port=Number(process.env.PORT)||4180;
  const host=process.env.HOST||(useSqlite&&process.env.PORT?'0.0.0.0':'127.0.0.1');
- createServer({ideaLibrary}).listen(port,host,()=>console.log(`English Patterns: http://${host}:${port} (Idea Lab: ${ideaLibrary?'SQLite':'static'})`));
+ createServer({ideaLibrary,db}).on("close",()=>db?.destroy()).listen(port,host,()=>console.log(`English Patterns: http://${host}:${port} (Idea Lab: ${ideaLibrary?'SQLite':'static'})`));
 }
 if(require.main===module)start().catch(error=>{console.error('English Patterns could not start:',error.message);process.exitCode=1});
 module.exports={createServer};

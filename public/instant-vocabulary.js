@@ -170,7 +170,8 @@ function paintInstantVocabulary(session,indexed){
    result?.parts?.length?`<strong>${T('معاني الكلمات والتراكيب','Meanings of words and expressions')}</strong>
     <dl class="instant-vocabulary-parts">${result.parts.map(part=>`<dt dir="auto">${H(part.text)}</dt><dd dir="auto">${H(part.value)}</dd>`).join('')}</dl>`:
    `<p>${T('لا تتوفر ترجمة لهذه الصيغة في المعجم.','This form has no dictionary translation.')}</p>`}
-  ${result?.entry?.expansion?`<p lang="en" dir="ltr">${H(result.entry.expansion)}</p>`:''}
+  ${englishGloss(entry)}<div data-english-gloss></div>
+  ${!entry?.definition&&result?.entry?.expansion?`<p lang="en" dir="ltr">${H(result.entry.expansion)}</p>`:''}
   ${entry?vocabularyUsageTags(entry):''}
   ${related.length||forms.length?`<strong>${T('تراكيب شائعة','Common expressions')}</strong><ul>${forms.map(pattern=>
    `<li class="pattern-token" lang="en" dir="ltr">${H(pattern.form)}</li>`).join('')}${related.slice(0,3-forms.length).map(item=>
@@ -181,6 +182,8 @@ function paintInstantVocabulary(session,indexed){
    ${result?.entry&&value?`<button class="textlink" type="button" data-instant-atlas>${T('افتح في الأطلس','Open in atlas')} ↗</button>`:''}
   </div>
   ${result?.dictionary?`<small><a href="dictionaries/README.txt" target="_blank" rel="noopener noreferrer">FreeDict</a></small>`:''}`;
+ const word=entry?.en||(match.lang==='en'?match.text:result?.speech||result?.en);
+ offerEnglishGloss(popup.querySelector('[data-english-gloss]'),entry,word,()=>positionInstantVocabulary(popup,session.anchor));
  popup.querySelector('[data-instant-audio]').addEventListener('click',()=>pronounceInstantVocabulary(session));
  bindVocabularySave(popup.querySelector('[data-instant-save]'),saved);
  popup.querySelector('[data-instant-atlas]')?.addEventListener('click',()=>{

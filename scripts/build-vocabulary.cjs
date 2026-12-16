@@ -193,6 +193,14 @@ for(const [phrase,ar] of phrases.values()){
   }
  });
 }
+for(const row of require('../content/atlas-examples.json')){
+ const {en,ar,pos,word,level}=row;
+ assert([word,en,ar].every(v=>typeof v==='string'&&v.trim())&&includesTerm(en,word)&&/^(?:[ABC][12])$/.test(level)&&Object.hasOwn(require('../public/vocabulary-core.js').types,pos),'Check atlas example '+word);
+ const id='atlas-'+crypto.createHash('sha256').update([word,pos,en].join('|')).digest('hex').slice(0,16);
+ assert(!sources.some(s=>s.id===id),'Duplicate atlas example '+word);
+ const index=sources.push({type:'editorial',id,en,ar,level,sceneIds:[],patternIds:[]})-1;
+ add(word,pos,normalize(word),index);
+}
 for(const entry of entries.values()){
  for(const voice of ['male','female']){
   const id=require('../public/training-narration.js').ideaWordCueId(entry.en,voice),clip=audio[id];
@@ -250,6 +258,7 @@ for(const row of referenceRows){
  study.terms=[...studyPositions].flatMap(pos=>byFrequency.filter(term=>term.pos===pos).slice(0,3).map(term=>term.id));
 }
 for(const example of Object.values(referenceStudy.examples))delete example.pair;
+require('./enrich-atlas.cjs')(atlas);
 fs.writeFileSync('public/vocabulary-index.json',JSON.stringify(atlas)+'\n');
 fs.writeFileSync('public/scene-vocabulary.json',JSON.stringify({schema:1,sentences:sceneWords})+'\n');
 fs.writeFileSync('public/reference-study.json',JSON.stringify(referenceStudy)+'\n');

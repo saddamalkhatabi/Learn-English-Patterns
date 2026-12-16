@@ -1,6 +1,5 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const fs=require('node:fs/promises');
 const {createServer}=require('../server');
 const {buildMap}=require('../mind-maps.cjs');
 test('untrusted titles and grouped filtered results',()=>{
@@ -10,10 +9,11 @@ test('untrusted titles and grouped filtered results',()=>{
  assert.throws(()=>buildMap({title:'x',groups:[['a',[{}]]]}));
 });
 test('immutable snapshot and the Mind Maps WebDAV reader',async t=>{
- const mapDirectory=await fs.mkdtemp(require('path').join(require('os').tmpdir(),'ep-map-'));
- const server=createServer({mapDirectory});
+ const db=require('knex')({...require('../knexfile.cjs'),connection:{filename:':memory:'}});
+ await db.migrate.latest();
+ const server=createServer({db});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
- t.after(async()=>{server.close();await fs.rm(mapDirectory,{recursive:true,force:true})});
+ t.after(async()=>{server.close();await db.destroy();});
  const origin='http://127.0.0.1:'+server.address().port;
  const post=(data,source=origin)=>fetch(origin+'/api/mind-maps',{method:'POST',headers:{Origin:source,'Content-Type':'application/json'},body:JSON.stringify(data)});
  assert.equal((await post({},'https://external.invalid')).status,403);
@@ -28,6 +28,6 @@ test('immutable snapshot and the Mind Maps WebDAV reader',async t=>{
  const res=await fetch(map,{headers});
  assert.equal(res.headers.get('access-control-allow-origin'),headers.Origin);
  assert.deepEqual((await res.json()).root.children[0].children.map(n=>n.text),['Hello','مرحبا']);
- await fs.utimes(mapDirectory+'/'+(await fs.readdir(mapDirectory))[0],new Date(0),new Date(0));
+ await db('mind_maps').update({expires:0});
  assert.equal((await fetch(map)).status,410);
 });

@@ -50,6 +50,12 @@ test('every pattern has a level and usable lessons, and atlas sources retain con
   assert(pattern.sentence_ids.some(id => levels.sentences[id] === levels.patterns[pattern.id]), pattern.id);
  }
  for (const source of atlas.sources) {
+  if(source.type==='editorial'){
+   const example=require('../content/atlas-examples.json').find(row=>row.en===source.en&&row.ar===source.ar);
+   assert(example,source.id);
+   assert.equal(source.level,example.level,source.id);
+   continue;
+  }
   if(source.type==='reference-example'){
    assert.equal(source.level,levels.sentences[source.referenceId],source.id);
    continue;

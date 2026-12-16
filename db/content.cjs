@@ -4,7 +4,7 @@ const knex = require('knex');
 const config = require('../knexfile.cjs');
 
 function openContentDb() {
-  fs.mkdirSync(path.dirname(config.connection.filename), { recursive: true });
+  if(config.connection.filename)fs.mkdirSync(path.dirname(config.connection.filename), { recursive: true });
   return knex(config);
 }
 

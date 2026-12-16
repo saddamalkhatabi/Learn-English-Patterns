@@ -4,7 +4,7 @@ function mapResults(host,rows,label=mapRowText){
 }
 function mapRowText(row){
  const d=row.dialogue||row;
- return [...new Set([d.en,d.ar,d.form,d.title,d.text,d.rule,d.ruleEn,d.ruleAr,d.example,d.translation,
+ return [...new Set([d.en,d.ar,d.definition,d.form,d.title,d.text,d.rule,d.ruleEn,d.ruleAr,d.example,d.translation,
   d.description,d.descriptionAr,d.noteEn,d.noteAr,...(Array.isArray(d.examples)?d.examples:[]),...(Array.isArray(d.translations)?d.translations:[])]
   .filter(x=>typeof x==='string'&&x.trim()))].join(' · ')||String(d.id||row.id||'');
 }

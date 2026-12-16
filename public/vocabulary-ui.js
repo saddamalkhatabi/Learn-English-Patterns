@@ -21,7 +21,7 @@ function loadVocabulary(){
     if(source.type==='idea-word'&&EPVocabulary.normalize(source.en)===EPVocabulary.normalize(entry.en)&&
      (!source.pos||source.pos===entry.pos))translations.add(source.ar);
    }
-   return [entry.id,normalizeSceneQuery(EPVocabulary.normalize([entry.en,entry.uk,entry.lemma,entry.expansion,...translations].join(' ')))];
+   return [entry.id,normalizeSceneQuery(EPVocabulary.normalize([entry.en,entry.uk,entry.lemma,entry.expansion,entry.definition,...translations].join(' ')))];
   }));
   return data;
  }).catch(()=>{
@@ -137,7 +137,7 @@ function paintVocabulary(){
  $('#vocabulary-prev').disabled=vocabularyPageNumber===0;$('#vocabulary-next').disabled=vocabularyPageNumber+1>=pages;
  mapResults(host,entries);host.innerHTML=entries.slice(vocabularyPageNumber*size,(vocabularyPageNumber+1)*size).map(entry=>
   `<article class="panel vocabulary-card">${wordTypeBadge(entry)}<button type="button" class="textlink" lang="en" dir="ltr" data-atlas-entry="${entry.id}" onclick="openVocabularyTerm(this.dataset.atlasEntry,'')">${H(vocabularyEntryName(entry))}</button>
-   ${EP.ar(entry.ar)}${vocabularyUsageTags(entry)}<small>${entry.sourceIds.length} ${T('مواضع استخدام','uses')} · ${entry.sceneIds.length} ${T('صور','scenes')}</small>
+   ${EP.ar(entry.ar)}${englishGloss(entry)}${vocabularyUsageTags(entry)}<small>${entry.sourceIds.length} ${T('مواضع استخدام','uses')} · ${entry.sceneIds.length} ${T('صور','scenes')}</small>
    <button class="secondary" onclick="playVocabularyEntry('${entry.id}')" aria-label="${T('انطق','Hear')} ${H(entry.en)}">▶</button></article>`
  ).join('');
 }
@@ -163,7 +163,7 @@ function openVocabularyTerm(id,preferredScene=vocabularyPreferredScene,scroll=tr
    <button class="secondary" type="button" data-atlas-save data-no-instant-lookup>${T('احفظ للمراجعة','Save for review')}</button>
    <button class="secondary" type="button" data-share="service" data-share-id="vocabulary" data-share-action="term" data-share-item="${H(entry.id)}">${T('شارك الكلمة','Share word')}</button></div>
    ${EP.ar(entry.ar)}${vocabularyUsageTags(entry)}${entry.uk?englishUsageButton(EPEnglish.analyze(entry.en,entry)):''}${entry.expansion?`<p lang="en" dir="ltr">${H(entry.expansion)}</p>`:''}
-   ${vocabularySceneLinks(uses)}
+   ${englishGloss(entry)}<div data-english-gloss></div>${vocabularySceneLinks(uses)}
    <h3>${T('شاهدها في سياق','See it in context')}</h3>
    ${[...byExample.values()].slice(0,8).map(({source,index})=>{
     const sentence=lookupPurposeSentence(source.referenceId||source.id);
@@ -174,6 +174,7 @@ function openVocabularyTerm(id,preferredScene=vocabularyPreferredScene,scroll=tr
    <details><summary>${T('كل مواضع الاستخدام','All uses')} · ${uses.length}</summary>${uses.map(({source,index})=>
     `<button class="textlink vocabulary-source-link" onclick="openVocabularyUse(${index})">${H(source.uk&&EP.prefs.englishUsage==='uk'?source.uk:englishDisplay(source.en,source))}${source.type==='idea-word'?` <span class="ar-content" lang="ar" dir="rtl">${H(source.ar)}</span>`:''}</button>`
    ).join('')}</details></article>`;
+ offerEnglishGloss(host.querySelector('[data-english-gloss]'),entry,entry.en);
  bindVocabularySave(host.querySelector('[data-atlas-save]'),[EPVocabularyReview.record({
   en:vocabularyEntryName(entry),ar:entry.ar,entryId:entry.id,pos:entry.pos
  })]);
@@ -218,6 +219,7 @@ function vocabularyMarked(text,term){
  }).join('');
 }
 function vocabularyUseLabel(source){
+ if(source.type==='editorial')return T('استمع إلى المثال','Hear example');
  if(source.type==='reference-example'||source.type==='sentence'&&source.id.startsWith('ref-'))
   return T('افتح بناء الجملة وأمثلتها','Open sentence structure and examples');
  if(source.type==='dialogue')return T('افتح المحادثة عند هذا الدور','Open this conversation turn');
@@ -227,6 +229,10 @@ function vocabularyUseLabel(source){
 }
 function openVocabularyUse(index){
  const source=vocabularyData?.sources[index];if(!source)return;
+ if(source.type==='editorial'){
+  if(!window.speechSynthesis)return toast(T('الصوت غير متاح','Speech unavailable'));
+  const speech=new SpeechSynthesisUtterance(source.en);speech.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(speech);return;
+ }
  if(source.type==='dialogue'){
   return openLinkedLearning('dialogue',source.id,{turn:source.turn});
  }else if(source.type.startsWith('idea-guide')){

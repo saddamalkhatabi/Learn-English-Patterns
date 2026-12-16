@@ -210,7 +210,7 @@ def finish_runtime(client, site, inventory, server_changes):
         time.sleep(4)
     for attempt in range(12):
         try:
-            if json.loads(public_file(site, 'api/health')).get('mindMaps') == 1:
+            if json.loads(public_file(site, 'api/health')).get('contentStore') == 'knex':
                 break
         except (OSError, ValueError):
             pass
@@ -222,6 +222,17 @@ def finish_runtime(client, site, inventory, server_changes):
         if path in inventory and remote_digest(client, path) == local_digest(path):
             client.delete(path)
             removed += 1
+    retired = {
+        'public/assets/scenes/new_images_pattern_1_a.zip': '7c575110420a7d2a5f55d449eef2898c91f2bc6e5cbdef40a982c40011aec6c5',
+        'public/assets/audio/dialogue-book-b22-06-4b8eb8eaac52.mp3': '4b8eb8eaac5220a7d547c1f812cf542fa15a10ae916967ae9833e1a74c205185',
+        'public/assets/audio/dialogue-book-c12-12-b5aed06c7618.mp3': 'b5aed06c76180b46f732d8a52603c53a2a5206d72fd8fb2012394eeeef498946',
+        'public/assets/audio/dialogue-book-c22-02-94ba0fe06a3d.mp3': '94ba0fe06a3d99acf9f9750faf99a4ecf13eaef562bda41f0f5d592342562707',
+    }
+    protected = media_index(json.loads(retrieve(client, MANIFEST)))
+    for path, digest in retired.items():
+        if path in inventory and path not in protected and not Path(path).exists() and remote_digest(client, path) == digest:
+            client.delete(path)
+            print('Removed retired file ' + path, flush=True)
     print(f'Removed {removed} identical bundled browser sources.', flush=True)
 
 
@@ -332,12 +343,20 @@ def deploy(client, site, mode, reconnect=None):
     inventory, shortened = remote_inventory(client, files + [PENDING_MEDIA])
     pending = set(json.loads(retrieve(client, PENDING_MEDIA))) if PENDING_MEDIA in inventory else set()
     account_for_shortened_inventory(client, files, inventory, shortened, local_media, remote_media, pending)
-    updates = planned_updates(client, files, inventory, local_media, remote_media, pending)
+    # When upgrading a verified parent release, recheck changed paths and missing files.
+    parent = subprocess.run(['git', 'show', 'HEAD^:' + VERSION], capture_output=True)
+    if parent.returncode == 0 and json.loads(parent.stdout)['version'] == current_build and not pending and local_media == remote_media:
+        changed = set(subprocess.check_output(['git', 'diff', '--name-only', 'HEAD^', '--', *RUNTIME], text=True).splitlines())
+        files_to_check = [p for p in files if p in changed or p not in inventory
+                          or inventory[p] not in (-1, Path(p).stat().st_size) or not p.startswith('public/')]
+    else:
+        files_to_check = files
+    updates = planned_updates(client, files_to_check, inventory, local_media, remote_media, pending)
     songs = 'public/assets/audio/songs/'
     total_bytes = sum(Path(path).stat().st_size for path in updates)
     print(f'{current_build} -> {target_build}: {len(updates)} files, {total_bytes:,} bytes, '
           f'{sum(path.startswith(songs) for path in updates)} song files.', flush=True)
-    server_changes = [path for path in updates if not path.startswith('public/')]
+    server_changes = [path for path in updates if not path.startswith('public/') or path == VERSION]
     if server_changes:
         print('Restart Node.js after publishing these runtime files: ' + ', '.join(server_changes), flush=True)
     if mode == 'plan':
