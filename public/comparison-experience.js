@@ -136,7 +136,7 @@ function paintComparisonSelection(){
  $('#comparison-count').textContent=T(`${count} مقارنة من ${patternComparisons.length}`,`${count} of ${patternComparisons.length} comparisons`);
  $('#comparison-listen-all').disabled=!count||!PILOT;
  $('#comparison-read-all').disabled=!count||!PILOT;
- list.innerHTML=count?items.map(item=>`<details class="comparison-card panel" ontoggle="fillComparisonCard(this,'${H(item.id)}')">
+ mapResults(list,items);list.innerHTML=count?items.map(item=>`<details class="comparison-card panel" ontoggle="fillComparisonCard(this,'${H(item.id)}')">
   <summary>${H(T(item.ar,item.en))} <small>${T(...comparisonLevels[item.level])} · ${T(...comparisonTypes[item.type])} · ${item.samples.length}</small></summary>
   <div></div>
  </details>`).join(''):`<p class="panel">${T('جرّب مستوى آخر أو غيّر نوع المقارنة.','Try another level or change the comparison type.')}</p>`;

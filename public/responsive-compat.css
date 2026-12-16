@@ -204,3 +204,15 @@ dialog.linked-learning[open] { max-height: min(900px, calc(var(--ep-window-heigh
   #sidebar #nav a { min-height: 48px; line-height: 1.4; }
   #sidebar #nav .nav-link-label { overflow-wrap: anywhere; }
 }
+.ep-map-dialog{width:min(92vw,32rem);max-height:88vh;overflow:auto;padding:1.3rem;border:0;border-radius:20px;color:#173736;background:#fff}
+.ep-map-dialog::backdrop{background:#112e3466}
+.ep-map-dialog form{float:inline-end}
+.ep-map-dialog details{margin-block:1rem}
+.ep-map-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;max-height:32vh;overflow:auto}
+.ep-map-dialog .search{width:100%;margin-block:.5rem}
+.ep-map-dialog a{display:inline-block;text-decoration:none}
+.ep-map-dialog [hidden]{display:none!important}
+.ep-map-trigger{display:inline-flex;gap:.35rem;align-items:center;justify-content:center}
+dialog>.ep-map-trigger{position:sticky;bottom:4px;z-index:3;background:white;color:#17635a;box-shadow:0 2px 8px #17373622}
+@media(max-width:1100px){.header-tools .ep-map-trigger span{display:none}.header-tools .ep-map-trigger{padding:5px;min-width:32px}}
+@media(max-width:520px){.header-tools{gap:3px;flex-wrap:wrap}}

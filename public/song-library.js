@@ -490,7 +490,7 @@ const renderSongLibrary=(()=>{
 
  function paintFilter(){
   visibleTracks=matchingTracks();
-  const visibleIds=new Set(visibleTracks.map(song=>song.id));
+  mapResults(root.querySelector('.song-tracks'),visibleTracks);const visibleIds=new Set(visibleTracks.map(song=>song.id));
   for(const button of root.querySelectorAll('[data-song-collection]')){
    button.setAttribute('aria-pressed',String(button.dataset.songCollection===filters.collection));
   }

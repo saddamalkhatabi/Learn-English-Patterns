@@ -90,7 +90,7 @@ const EPSearch=(()=>{
   if(!options.length)return;
   field=input;
   menu=document.createElement('div');
-  menu.id='ep-search-suggestions';
+  if(!local)mapResults(menu,[...ranked.values()],({item})=>[item.value,item.ar].filter(Boolean).join(' · '));menu.id='ep-search-suggestions';
   menu.className='ep-search-suggestions';
   menu.setAttribute('role','listbox');
   menu.setAttribute('aria-label',T('اقتراحات البحث','Search suggestions'));
@@ -145,10 +145,10 @@ const EPSearch=(()=>{
  });
  document.addEventListener('focusin',event=>{
   if(libraries[event.target.id])showSuggestions(event.target);
-  else if(field&&event.target!==field)closeSuggestions();
+  else if(field&&!event.target.closest?.('.ep-map-trigger')&&event.target!==field)closeSuggestions();
  });
  document.addEventListener('pointerdown',event=>{
-  if(field&&event.target!==field&&!menu?.contains(event.target))closeSuggestions();
+  if(field&&!event.target.closest?.('.ep-map-trigger')&&event.target!==field&&!menu?.contains(event.target))closeSuggestions();
  });
  document.addEventListener('keydown',event=>{
   if(event.target!==field||!menu)return;

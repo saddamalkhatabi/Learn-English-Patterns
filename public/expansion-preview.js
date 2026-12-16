@@ -79,7 +79,7 @@ filterCurriculum=function(){if(!$('#curriculum-list')||!COURSE_CATALOG)return;
  const guide=$('#curriculum-level-guide');if(guide)guide.textContent=learningLevelGuide(epPatternLevel);
  $('#curriculum-count').textContent=EP.t(`${rows.length} نمطًا · ${published} درسًا تأسيسيًا`,
   `${rows.length} patterns · ${published} foundation lessons`);
- $('#curriculum-list').dataset.view=epPatternView;
+ mapResults($('#curriculum-list'),rows);$('#curriculum-list').dataset.view=epPatternView;
  $('#curriculum-list').innerHTML=rows.map(p=>{const published=p.lifecycle.published,images=p.examples.filter(s=>expansionMediaById.get(s.id)?.image).length,id=p.planned_pattern_id||p.id;
   return `<details class="ep-pattern-item" data-expansion-pattern="${id}"><summary><span class="status-chip ready">${published?EP.t('درس جاهز','Ready lesson'):EP.t('الأمثلة والصوتان جاهزان','Examples and voices ready')}</span><strong class="pattern-form" lang="en" dir="ltr">${H(p.form)}</strong><span>${EP.t(p.title,p.form)}</span><small>${learningLevelLabel(learningLevels.patterns[id]||'')}${!published?` · ${EP.t(`${images}/12 صورة`,`${images}/12 scenes`)}`:''}</small></summary><div class="expansion-detail"></div></details>`}).join('')||`<div class="empty">${EP.t('لا توجد نتائج بهذه الخيارات.','No results match these filters.')}</div>`;
  $('#curriculum-list').querySelectorAll('details').forEach((item,index)=>item.addEventListener('toggle',()=>{if(item.open)renderExpansionDetail(item,rows[index])}));

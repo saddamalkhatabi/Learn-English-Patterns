@@ -19,15 +19,19 @@ async function jpegVersion(file,stat){
  jpegPending.set(key,job);
  return job;
 }
-function createServer({ideaLibrary,publicOrigin=process.env.EP_PUBLIC_URL}={}){
+function createServer({ideaLibrary,publicOrigin=process.env.EP_PUBLIC_URL,mapDirectory}={}){
+ const maps=require('./mind-maps.cjs').maps(mapDirectory);
  const index=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
  const endpoints=new Map([['/api/health',JSON.stringify({
-  status:'ok',ideaBackend:ideaLibrary?'sqlite':'static',ideaScenes:ideaLibrary?.scenes.length??null
+  status:'ok',mindMaps:1,ideaBackend:ideaLibrary?'sqlite':'static',ideaScenes:ideaLibrary?.scenes.length??null
  })]]);
  if(ideaLibrary)endpoints.set('/api/idea-scenes',JSON.stringify(ideaLibrary));
  return http.createServer((req,res)=>{
- if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'}).end();return}
  let input,pathname;try{input=new URL(req.url,'http://localhost');pathname=decodeURIComponent(input.pathname)}catch{res.writeHead(400).end();return}
+ if(/^\/api\/mind-maps(?:\/|$)/.test(input.pathname)){
+  maps(req,res,input).catch(()=>res.writeHead(500).end());return;
+ }
+ if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'}).end();return}
  if(pathname.includes('\\')||pathname.includes('\0')){res.writeHead(400).end();return}
  if(endpoints.has(pathname)){
   const body=endpoints.get(pathname);

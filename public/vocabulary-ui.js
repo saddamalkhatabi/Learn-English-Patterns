@@ -135,7 +135,7 @@ function paintVocabulary(){
  vocabularyPageNumber=Math.max(0,Math.min(vocabularyPageNumber,pages-1));
  $('#vocabulary-count').textContent=T(`${entries.length} مدخلًا · صفحة ${vocabularyPageNumber+1} من ${pages}`,`${entries.length} entries · page ${vocabularyPageNumber+1} of ${pages}`);
  $('#vocabulary-prev').disabled=vocabularyPageNumber===0;$('#vocabulary-next').disabled=vocabularyPageNumber+1>=pages;
- host.innerHTML=entries.slice(vocabularyPageNumber*size,(vocabularyPageNumber+1)*size).map(entry=>
+ mapResults(host,entries);host.innerHTML=entries.slice(vocabularyPageNumber*size,(vocabularyPageNumber+1)*size).map(entry=>
   `<article class="panel vocabulary-card">${wordTypeBadge(entry)}<button type="button" class="textlink" lang="en" dir="ltr" data-atlas-entry="${entry.id}" onclick="openVocabularyTerm(this.dataset.atlasEntry,'')">${H(vocabularyEntryName(entry))}</button>
    ${EP.ar(entry.ar)}${vocabularyUsageTags(entry)}<small>${entry.sourceIds.length} ${T('مواضع استخدام','uses')} · ${entry.sceneIds.length} ${T('صور','scenes')}</small>
    <button class="secondary" onclick="playVocabularyEntry('${entry.id}')" aria-label="${T('انطق','Hear')} ${H(entry.en)}">▶</button></article>`

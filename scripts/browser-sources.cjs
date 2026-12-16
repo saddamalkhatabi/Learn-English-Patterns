@@ -1,5 +1,6 @@
 /* Classic scripts share an ordered global scope. */
 module.exports=[
+ "mind-maps.js",
  "learning-levels.js",
  "data.js",
  "route-player.js",

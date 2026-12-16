@@ -293,7 +293,7 @@ function paintSceneStudio(){
  $('#scene-studio-prev').disabled=studioPage===0;
  $('#scene-studio-next').disabled=studioPage+1>=total;
  const topics=new Map(sceneArchive?.topics.map(t=>[t.id,t])||[]);
- $('#scene-studio-results').innerHTML=matches.slice(studioPage*24,studioPage*24+24).map(({item,row,scene,level},index)=>{
+ mapResults($('#scene-studio-results'),matches,m=>mapRowText(m.scene||m.row||m.item));$('#scene-studio-results').innerHTML=matches.slice(studioPage*24,studioPage*24+24).map(({item,row,scene,level},index)=>{
   const {ar,en}=scene||topics.get(item.topics[0]);
   const subtitle=scene?.curriculum?curriculumPhotoLabel(scene.curriculum):learningLevelLabel(level);
   return sceneGalleryCard(item.id,scene?ideaPicture(scene,Boolean(scene.curriculum),index===0):studioPicture(row,ar,en),T(ar,en),subtitle,'openStudioScene');

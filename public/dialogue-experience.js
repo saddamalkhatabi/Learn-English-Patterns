@@ -637,7 +637,7 @@ function paintDialogueCatalog(){
  $('#dialogue-play-all').disabled=!PILOT?.dialogues.some(dialogue=>dialogue.audio);
  $('#dialogue-play-filtered').disabled=!entries.some(entry=>entry.dialogue?.audio);
  $('#dialogue-play-graded').disabled=!entries.some(entry=>entry.dialogue?.audio);
- if(!entries.length){
+ mapResults(host,entries);if(!entries.length){
   host.innerHTML=`<p class="panel">${PILOT?T('لا توجد نتائج لهذه الفلاتر. جرّب مسحها أو تغيير البحث.','No matches. Reset the filters or try a different search.'):T('جارٍ تحميل المحادثات…','Loading conversations…')}</p>`;
   return;
  }

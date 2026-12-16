@@ -106,7 +106,7 @@ async function startPatternPractice(id,{next,example,photos=[],goal,audience,pre
    detail.querySelector('[data-practice-dialogue-count]').textContent=T(`${dialogues.length} محادثة`,`${dialogues.length} conversations`);
    pages[0].disabled=offset===0;
    pages[1].disabled=(offset+1)*size>=dialogues.length;
-   results.innerHTML=dialogues.slice(offset*size,(offset+1)*size).map(({dialogue,turn})=>
+   mapResults(results,dialogues);results.innerHTML=dialogues.slice(offset*size,(offset+1)*size).map(({dialogue,turn})=>
     `<button type="button" class="secondary" data-practice-dialogue="${H(dialogue.id)}" data-practice-turn="${turn}">
      <span class="coaching-thumbnail">${dialogueVisual(dialogue,turn)}</span><b>${H(T(dialogue.ar,dialogue.en))}</b>
      <small lang="en" dir="ltr">${H(englishDisplay(dialogue.lines[turn].en,dialogue.lines[turn]))}</small></button>`).join('');

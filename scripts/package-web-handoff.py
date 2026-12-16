@@ -25,7 +25,7 @@ for directory in sorted((BASE / 'image-tasks').iterdir()):
     write_zip(OUT / (directory.name + '-TASK.zip'), [(p, p.relative_to(directory).as_posix()) for p in directory.rglob('*') if p.is_file()])
 
 context = []
-for name in ['package.json', 'server.js', 'HANDOFF.md', '.github/workflows/verify.yml', '.github/workflows/receive-scene-zip.yml']:
+for name in ['package.json', 'server.js', 'README.md', 'mind-maps.cjs', '.github/workflows/verify.yml', '.github/workflows/receive-scene-zip.yml']:
     context.append((ROOT / name, name))
 for folder in ['scripts', 'tests', 'docs', 'content/expansion-review', 'content/batches', 'production/plans', 'production/manifests']:
     for p in (ROOT / folder).rglob('*'):

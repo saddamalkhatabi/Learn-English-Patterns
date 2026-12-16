@@ -1,0 +1,33 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const {createServer}=require('../server');
+const {buildMap}=require('../mind-maps.cjs');
+test('untrusted titles and grouped filtered results',()=>{
+ const map=buildMap({title:'<b> &',groups:[['جمل',Array.from({length:51},(_,i)=>String(i))]]});
+ assert.equal(map.root.text,'&lt;b&gt; &amp;');
+ assert.deepEqual(map.root.children[0].children.map(n=>n.children.length),[25,25,1]);
+ assert.throws(()=>buildMap({title:'x',groups:[['a',[{}]]]}));
+});
+test('immutable snapshot and the Mind Maps WebDAV reader',async t=>{
+ const mapDirectory=await fs.mkdtemp(require('path').join(require('os').tmpdir(),'ep-map-'));
+ const server=createServer({mapDirectory});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(async()=>{server.close();await fs.rm(mapDirectory,{recursive:true,force:true})});
+ const origin='http://127.0.0.1:'+server.address().port;
+ const post=(data,source=origin)=>fetch(origin+'/api/mind-maps',{method:'POST',headers:{Origin:source,'Content-Type':'application/json'},body:JSON.stringify(data)});
+ assert.equal((await post({},'https://external.invalid')).status,403);
+ assert.equal((await post({})).status,400);
+ const response=await post({title:'lesson',groups:[['تدريب',['Hello','مرحبا']]]});
+ assert.equal(response.status,201);
+ const {path}=await response.json();
+ const map=origin+path+'?bodyonly=1';
+ const headers={Origin:'https://mind-maps.yem1.com','Content-Type':'application/json; charset=utf-8'};
+ assert.equal((await fetch(map,{method:'OPTIONS',headers})).headers.get('access-control-allow-headers'),'Content-Type');
+ for(const method of ['PUT','PATCH','POST','DELETE'])assert.equal((await fetch(map,{method})).status,405);
+ const res=await fetch(map,{headers});
+ assert.equal(res.headers.get('access-control-allow-origin'),headers.Origin);
+ assert.deepEqual((await res.json()).root.children[0].children.map(n=>n.text),['Hello','مرحبا']);
+ await fs.utimes(mapDirectory+'/'+(await fs.readdir(mapDirectory))[0],new Date(0),new Date(0));
+ assert.equal((await fetch(map)).status,410);
+});

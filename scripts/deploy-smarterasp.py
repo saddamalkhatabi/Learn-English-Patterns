@@ -8,7 +8,9 @@ import json
 import os
 import re
 from pathlib import Path, PurePosixPath
+import shlex
 import ssl
+import time
 import subprocess
 import sys
 import urllib.parse
@@ -16,7 +18,7 @@ import urllib.request
 import uuid
 
 
-RUNTIME = ('public', 'db', 'server.js', 'share-preview.cjs', 'runtime-env.cjs',
+RUNTIME = ('public', 'db', 'server.js', 'mind-maps.cjs', 'share-preview.cjs', 'runtime-env.cjs',
            'knexfile.cjs', 'package.json', 'package-lock.json')
 MANIFEST = 'public/offline-manifest.json'
 VERSION = 'public/app-version.json'
@@ -144,13 +146,92 @@ def prove_document_root(client, site):
             client.delete(path)
 
 
+def optional(client, path):
+    try:
+        return deploy.retrieve(client, path)
+    except ftplib.error_perm as error:
+        if str(error).startswith("550 "):
+            return None
+        raise
+
+
+def inspect_passenger(client):
+    local_path = PurePosixPath(client.pwd())
+    for config_path in (".htaccess", "public/.htaccess"):
+        config = optional(client, config_path)
+        if not config:
+            continue
+        print(f"Hosting configuration found at {config_path}.")
+        settings = {}
+        for line in config.decode("utf-8", errors="replace").splitlines():
+            if line.strip().startswith("Passenger"):
+                parts = shlex.split(line, comments=True)
+                if len(parts) == 2:
+                    settings.setdefault(parts[0], set()).add(parts[1])
+        print("Passenger directives present: " + ", ".join(sorted(settings)))
+        roots = settings.get("PassengerAppRoot", set())
+        if len(roots) != 1:
+            continue
+        root = PurePosixPath(next(iter(roots)))
+        if not root.is_absolute() or not local_path.name or root.name != local_path.name:
+            continue
+        if not {"node", "nodejs"} & settings.get("PassengerAppType", set()):
+            continue
+        if settings.get("PassengerRestartDir", {"tmp"}) != {"tmp"}:
+            continue
+        if settings.get("PassengerBaseURI", {"/"}) != {"/"}:
+            continue
+        if settings.get("PassengerStartupFile") == {"server.js"}:
+            return True
+        if settings.get("PassengerStartupFile", {"app.js"}) == {"app.js"}:
+            entry = optional(client, "app.js") or b""
+            if re.search(rb'''['"]\./server(?:\.js)?['"]''', entry):
+                return True
+    print("Existing application restart marker present: "
+          + str(optional(client, "tmp/restart.txt") is not None))
+    return False
+
+
+def bundled_sources():
+    # Omit only standalone browser scripts. Keep CommonJS modules, worker and vendor files.
+    names = json.loads(subprocess.check_output(['node', '-p', "JSON.stringify(require('./scripts/browser-sources.cjs'))"]))
+    shell = set(json.loads(Path(VERSION).read_text())['shell'])
+    return {'public/' + name for name in names
+            if re.fullmatch(r'[a-z0-9-]+\.js', name) and name not in shell
+            and 'module.exports' not in Path('public', name).read_text(encoding='utf8')}
+
+
+def finish_runtime(client, site, inventory, server_changes):
+    if remote_digest(client, 'public/app-client.js') != local_digest('public/app-client.js'):
+        raise ValueError('Bundle differs. Keeping standalone files.')
+    if server_changes and inspect_passenger(client):
+        ensure_directories(client, {'tmp'})
+        direct_upload(client, 'tmp/restart.txt', io.BytesIO(optional(client, 'tmp/restart.txt') or b''))
+        time.sleep(4)
+    for attempt in range(12):
+        try:
+            if json.loads(public_file(site, 'api/health')).get('mindMaps') == 1:
+                break
+        except (OSError, ValueError):
+            pass
+        time.sleep(5)
+    else:
+        raise ValueError('Restart Node.js to activate mind maps. Keeping standalone files.')
+    removed = 0
+    for path in sorted(bundled_sources()):
+        if path in inventory and remote_digest(client, path) == local_digest(path):
+            client.delete(path)
+            removed += 1
+    print(f'Removed {removed} identical bundled browser sources.', flush=True)
+
+
 def runtime_files():
     output = subprocess.check_output(['git', 'ls-files', '-z', '--', *RUNTIME])
     files = sorted(set(output.decode('utf-8').split('\0')) - {''})
     for path in files:
         if any(char in path for char in '\r\n') or not Path(path).is_file() or Path(path).is_symlink():
             raise ValueError(f'Unexpected runtime path: {path!r}')
-    return files
+    return sorted(set(files) - bundled_sources())
 
 
 def remote_inventory(client, paths):
@@ -259,7 +340,7 @@ def deploy(client, site, mode, reconnect=None):
     server_changes = [path for path in updates if not path.startswith('public/')]
     if server_changes:
         print('Restart Node.js after publishing these runtime files: ' + ', '.join(server_changes), flush=True)
-    if mode == 'plan' or not updates and not pending:
+    if mode == 'plan':
         return
 
     changed_media = pending | (local_media.keys() & set(updates))
@@ -290,6 +371,7 @@ def deploy(client, site, mode, reconnect=None):
         raise ValueError('Files were transferred, but the site has not served the expected version.')
     if changed_media:
         client.delete(PENDING_MEDIA)
+    finish_runtime(client, site, inventory, server_changes)
     print(f'The site confirmed version {target_build}.', flush=True)
 
 

@@ -380,7 +380,7 @@ renderReferenceRows=function(){
  paintReferenceStrategy(all,patternMode);
  $("#reference-pages").textContent=`${all.length?referencePage+1:0} / ${pages}`;
  $("#reference-prev").disabled=referencePage===0;$("#reference-next").disabled=referencePage+1>=pages;
- const visible=all.slice(referencePage*size,(referencePage+1)*size);
+ mapResults(box,all);const visible=all.slice(referencePage*size,(referencePage+1)*size);
  box.dataset.view=epReference.view;
  box.innerHTML=loading?'':visible.map(patternMode?referencePatternCard:referenceCard).join('')||`<div class="empty">${T('لا توجد نتائج. غيّر البحث أو امسح الفلاتر.','No results. Change your search or reset the filters.')}</div>`;
  EP.decorate();if(!patternMode)window.EPOffline?.rememberSentences(visible);
