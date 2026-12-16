@@ -64,3 +64,14 @@ test('multipart study maps retain every sentence in order and split oversized br
  const large={text:'Topic',children:[{text:'Sentences',children:lessons.flatMap(l=>l.children)}]};
  assert.deepEqual(parts(large).flatMap(p=>leaves(build(p).root)),leaves(large));
 });
+
+test('hover prioritizes translation and picture, editor gets native players without autoplay',()=>{
+ const data={text:'I want to learn English.',details:['أريد تعلّم الإنجليزية.','وصف الصورة','A1'],scene:'want-01',
+  audio:[{path:'assets/audio/want-01-male.mp3',label:'Adam'},{path:'assets/audio/song.mp3',start_ms:1250,end_ms:3000}]};
+ const {html}=buildMap({root:data}).root.notes;
+ assert.match(html,/^<p dir="auto">أريد تعلّم الإنجليزية.<\/p><p><a [^>]+><img .*وصف الصورة/);
+ assert.equal(html.match(/<audio controls preload="none" src="/g).length,2);
+ assert.match(html,/song.mp3#t=1.25,3"><\/audio>/);
+ assert.doesNotMatch(html,/autoplay/);
+ assert.ok(buildMap({root:{...data,translation:false}}).root.notes.html.startsWith('<p><a '));
+});

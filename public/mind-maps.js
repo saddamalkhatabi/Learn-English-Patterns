@@ -36,10 +36,10 @@ function epStudyTree(view,scope,id,screen){
   if(row.goalPurposeAudio)audio.push(...voices(row.goalPurposeAudio).map(c=>({...c,label:'Purpose · '+c.label})));
   if(recall?.recordings&&audio.length<=4)audio.push(...voices(recall.recordings).map(c=>({...c,label:'Recall · '+c.label})));
   const key=item.pattern_id||item.grammar?sentencePurpose(item):null;
-  return {text:item.en||row.en,scene:photo(item),image:item.path,audio,
-   details:details(item.ar,row.ar,item.context,level,guide?.form,guide?.rule_en,guide?.rule_ar,
+  return {text:item.en||row.en,translation:!!(item.ar||row.ar),scene:photo(item),image:item.path,audio,
+   details:details(item.ar,row.ar,item.scene_description,item.context,level,guide?.form,guide?.rule_en,guide?.rule_ar,
     guide?.purpose_en,guide?.purpose_ar,purpose(key),cue?.en,cue?.ar,recall?.en,recall?.ar,
-    item.scene_description,item.original_rules,item.grammar,item.domains,item.keywords,vocab.length?'Vocabulary · '+vocab.join(' / '):'')};
+    item.original_rules,item.grammar,item.domains,item.keywords,vocab.length?'Vocabulary · '+vocab.join(' / '):'')};
  }
  function pattern(pid,subset){
   const p=patternsById.get(+pid)||patterns.find(row=>row.id===+pid);
@@ -67,7 +67,7 @@ function epStudyTree(view,scope,id,screen){
    const photoRow=sentences.get(line.scene||line.referenceId);
    const time=d.audio?.turns?.[index];
    const picture=scenes?.turns?.[index+1]?.path;
-   return {text:line.en,details:details(line.ar,'Turn '+(index+1)+' · '+(line.speaker||line.voice||''),
+   return {text:line.en,translation:!!line.ar,details:details(line.ar,'Turn '+(index+1)+' · '+(line.speaker||line.voice||''),
      (line.patterns||[]).map(pid=>patternsById.get(pid)).filter(Boolean).map(form),scenes?.turns?.[index+1]?.ar),
     image:picture,scene:picture?undefined:photo(photoRow),
     audio:d.audio?.path&&time?[clip({...time,path:d.audio.path},'Turn '+(index+1))]:voices(photoRow?.recordings)};
@@ -85,7 +85,8 @@ function epStudyTree(view,scope,id,screen){
    const scene=locations.get(index),row=sentences.get(scene?.sentenceId||scene?.referenceId),cue=cues.get(index);
    const result=row?sentence(row):{details:[],audio:[]};
    result.text=text;
-   result.details=details(lyrics?.translations?.[index],scene?.context,result.details);
+   result.translation=!!(lyrics?.translations?.[index]||row?.ar);
+   result.details=details(lyrics?.translations?.[index],result.details,scene?.context);
    if(song.path&&cue&&Number.isFinite(cue.start_ms))result.audio.push(clip({...cue,path:song.path},'Song line'));
    return [result];
   });
@@ -98,7 +99,7 @@ function epStudyTree(view,scope,id,screen){
   if(row.recordings||row.grammar||sentences.has(row.id))return sentence(row);
   const title=[row.en,row.form,row.title,row.text,row.example,row.sentenceEn].find(v=>typeof v==='string'&&v.trim()&&!/[ء-ي]/.test(v));
   const children=(Array.isArray(row.examples)?row.examples:[]).map((ex,i)=>typeof ex==='string'?{text:ex,details:details(row.translations?.[i])}:ex?.en?sentence(ex):null).filter(Boolean);
-  return {text:title||'Study item',details:details(row.ar,row.definition,row.rule,row.ruleEn,row.ruleAr,row.example,row.translation,
+  return {text:title||'Study item',translation:!!(row.ar||row.translation),details:details(row.ar,row.translation,row.definition,row.rule,row.ruleEn,row.ruleAr,row.example,row.translation,
    row.noteEn,row.noteAr,row.description,row.descriptionAr,row.sentenceAr,row.taskAr,row.taskEn,row.title).filter(x=>x!==title),
    image:row.path,audio:voices(row.audio),children};
  }

@@ -16,7 +16,8 @@
   });
   const image=typeof data.scene==='string'&&/^[a-z\d_-]{1,100}$/i.test(data.scene)?
    origin+'api/map-scene/'+data.scene+'.webp':asset(data.image,false);
-  if(image)lines.push('<p><a href="'+image+'"><img width="360" src="'+image+'" alt="'+escape(data.text)+'"></a></p>');
+  // Adapters put the translation first. Keep captions and other details below the picture.
+  if(image)lines.splice(data.translation===false?0:1,0,'<p><a href="'+image+'"><img width="360" src="'+image+'" alt="'+escape(data.text)+'"></a></p>');
   if(data.audio){
    if(!Array.isArray(data.audio)||data.audio.length>6)throw Error('Invalid audio');
    for(const clip of data.audio){
@@ -25,7 +26,8 @@
     const span=Number.isFinite(clip.start_ms)&&clip.start_ms>=0&&Number.isFinite(clip.end_ms)&&clip.end_ms>clip.start_ms?
      '#t='+clip.start_ms/1000+','+clip.end_ms/1000:'';
     const label=escape(String(clip.label||'Listen').slice(0,90));
-    lines.push('<p dir="ltr"><a href="'+url+span+'">▶ '+label+'</a></p>');
+    lines.push('<p dir="ltr"><a href="'+url+span+'">'+label+'</a></p>',
+     '<audio controls preload="none" src="'+url+span+'"></audio>');
    }
   }
   return lines.join('');
