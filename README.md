@@ -25,4 +25,4 @@
 
 ## النشر
 
-من GitHub Actions شغّل Deploy to SmarterASP على main بوضع publish للموقع https://learn-english.yem1.com/ . يتحقق النشر من الموقع وملفات التشغيل ويطلب إعادة تشغيل Passenger عند التحقق من إعداداته. تأكد من ظهور mindMaps بقيمة 1 في `/api/health` ومن مطابقة `/app-version.json`. احتفظ بمجلد data خارج الاستبدال. لإعادة بناء سياق قديم راجع تاريخ Git عند b6ff977c.
+من GitHub Actions شغّل Deploy to SmarterASP على main بوضع publish للموقع https://learn-english.yem1.com/ . بعد اكتمال نقل الملفات أعد تشغيل تطبيق ENGLISPATTERNS وحده من Websites ثم NodeJs ثم Restart في لوحة الاستضافة. الاستضافة الحالية تدير العملية بنفسها ولا يكفي ملف Passenger. قد تنتهي مهلة فحص بدء التشغيل أثناء الفهرسة. تحقق من ظهور contentStore بقيمة knex وmindMaps بقيمة 1 في `/api/health` ومن مطابقة `/app-version.json` واختبر رابطًا فعليًا. احتفظ بمجلد data خارج الاستبدال. لإعادة بناء سياق قديم راجع تاريخ Git عند b6ff977c.
