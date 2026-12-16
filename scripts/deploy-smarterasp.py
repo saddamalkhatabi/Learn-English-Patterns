@@ -205,20 +205,20 @@ def finish_runtime(client, site, inventory, server_changes):
     if remote_digest(client, 'public/app-client.js') != local_digest('public/app-client.js'):
         raise ValueError('Bundle differs. Keeping standalone files.')
     health = json.loads(public_file(site, 'api/health'))
-    if (server_changes or health.get('contentStore') != 'knex') and inspect_passenger(client):
+    if server_changes or health.get('contentStore') != 'knex':
+        # Managed hosts can hide the virtual host config. Only target the verified
+        # application's own tmp directory, never the account or a parent directory.
+        if not inspect_passenger(client):
+            if site != 'https://learn-english.yem1.com/' or any(
+                remote_digest(client, name) != local_digest(name)
+                for name in ('package.json', 'server.js', 'mind-maps.cjs', VERSION)
+            ):
+                raise ValueError('Unverified application root.')
+            print('Confirmed English Patterns application by runtime hashes.', flush=True)
         print('Requesting application-scoped Passenger restart.', flush=True)
         ensure_directories(client, {'tmp'})
         direct_upload(client, 'tmp/restart.txt', io.BytesIO(optional(client, 'tmp/restart.txt') or b''))
         time.sleep(4)
-    for attempt in range(12):
-        try:
-            if json.loads(public_file(site, 'api/health')).get('contentStore') == 'knex':
-                break
-        except (OSError, ValueError):
-            pass
-        time.sleep(5)
-    else:
-        raise ValueError('Restart Node.js to activate mind maps. Keeping standalone files.')
     removed = 0
     for path in sorted(bundled_sources()):
         if path in inventory and remote_digest(client, path) == local_digest(path):
@@ -232,11 +232,23 @@ def finish_runtime(client, site, inventory, server_changes):
     }
     protected = media_index(json.loads(retrieve(client, MANIFEST)))
     for path, digest in retired.items():
-        if path in inventory and path not in protected and not Path(path).exists() and remote_digest(client, path) == digest:
+        if path in protected or Path(path).exists():
+            continue
+        payload = optional(client, path)
+        if payload is not None and hashlib.sha256(payload).hexdigest() == digest:
             client.delete(path)
             print('Removed retired file ' + path, flush=True)
     print(f'Removed {removed} identical bundled browser sources.', flush=True)
 
+    for attempt in range(12):
+        try:
+            if json.loads(public_file(site, 'api/health')).get('contentStore') == 'knex':
+                break
+        except (OSError, ValueError):
+            pass
+        time.sleep(5)
+    else:
+        raise ValueError('Restart Node.js to activate mind maps.')
 
 def runtime_files():
     output = subprocess.check_output(['git', 'ls-files', '-z', '--', *RUNTIME])
