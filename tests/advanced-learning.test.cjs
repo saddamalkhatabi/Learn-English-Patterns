@@ -106,7 +106,7 @@ test('opening a course card counts once and restores the opened status from brow
 test('refreshing a searchable select updates its label without invoking the page onchange',()=>{
  const animationFrames=[],handlers={},updates=[],events=[];
  const select={
-  value:'a',options:['a','b','c','d'],isConnected:true,getClientRects:()=>[{}],getAttribute:()=>null,closest:()=>null,
+  value:'a',options:['a','b'],isConnected:true,getClientRects:()=>[{}],getAttribute:()=>null,closest:()=>null,
   get selectedOptions(){return [{value:this.value,textContent:this.value.toUpperCase()}]},
   dispatchEvent(event){events.push(event.type)}
  };
@@ -114,23 +114,30 @@ test('refreshing a searchable select updates its label without invoking the page
   dataAdapter:{current:callback=>callback([{id:select.value}])},
   trigger:(name,{data})=>updates.push([name,data[0].id])
  };
- let adapter;
+ let adapter,nativeClick,selectorUsed;
  const jquery=()=>({
   select2:options=>{adapter=options.dataAdapter},data:()=>widget,
-  next:()=>({find:()=>({})}),on(){},trigger(){events.push('inline onchange')}
+  next:()=>({find:()=>({trigger(){}})}),on(name,fn){if(name==='click.epSearch')nativeClick=fn},trigger(){events.push('inline onchange')}
  });
  jquery.fn={select2:{amd:{require:name=>name.endsWith('/select')?function(){}:{
   Extend(child,parent){child.prototype=Object.create(parent.prototype)}
  }}}};
  const context=createContext({
   normalizeSearchTerm:String,T:ar=>ar,Event,window:{jQuery:jquery,addEventListener(){}},
-  document:{body:{},documentElement:{dir:'rtl'},querySelectorAll:selector=>selector.startsWith('select')?[select]:[],
+  document:{body:{},documentElement:{dir:'rtl'},querySelectorAll:selector=>{
+   if(!selector.startsWith('select'))return [];
+   selectorUsed=selector;return [select];
+  },
    addEventListener:(name,handler)=>{handlers[name]=handler}},
   epOnViewportChange(){},MutationObserver:class{observe(){}},
   requestAnimationFrame:callback=>animationFrames.push(callback)
  });
  runInContext(readFileSync(require.resolve('../public/search-experience.js'),'utf8'),context);
  animationFrames.shift()();
+ assert.doesNotMatch(selectorUsed,/data-native-select/);
+ const click=new Event('click',{cancelable:true});
+ nativeClick(click);
+ assert.ok(click.defaultPrevented);
  select.value='b';
  handlers.change();
  animationFrames.shift()();

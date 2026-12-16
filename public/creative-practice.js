@@ -66,6 +66,8 @@ function openCreativeActivity(kind,rows,options={}){
  const eligible=[...new Map(rows.filter(row=>row?.id&&row.en?.trim()).map(row=>[row.id,row])).values()];
  if(!eligible.length){toast(T('لا توجد جمل ضمن الاختيار الحالي.','There are no sentences in the current selection.'));return false}
  const previous={rows:creativeRows,index:creativeIndex,hints:creativeHints,revealed:creativeRevealed,mode:creativeSettings.mode};
+ const previousTiming={recall:creativeSettings.recall,wait:creativeSettings.wait};
+ if(options.goalSettings)Object.assign(creativeSettings,options.goalSettings);
  const dialog=document.createElement('dialog');
  dialog.className='learning-practice-dialog creative-speaking-dialog';
  dialog.setAttribute('aria-labelledby','creative-speaking-title');
@@ -83,6 +85,11 @@ function openCreativeActivity(kind,rows,options={}){
   creativeModalStage=null;
   creativeRows=previous.rows;creativeIndex=previous.index;creativeHints=previous.hints;
   creativeRevealed=previous.revealed;creativeSettings.mode=previous.mode;
+  if(options.goalSettings){
+   const {recall,wait}=creativeSettings;
+   Object.assign(creativeSettings,previousTiming);
+   options.onGoalSettings?.({recall,wait});
+  }
   dialog.remove();
   if(trigger?.isConnected)trigger.focus({preventScroll:true});
   onExit?.();
@@ -178,6 +185,7 @@ function creativeRoundMarkup(){
 function creativeRecall(row,reverse){
  if(creativeSettings.recall!=='on')return null;
  if(reverse)return PILOT?.referenceRecall?.explain||{ar:'ما الغرض من هذه العبارة؟',en:'What is the speaker trying to do?'};
+ if(row.goalRecall)return row.goalRecall;
  const q=recallFor(row);
  // In this exercise the learner has only heard the purpose so far.
  return /\b(hear|heard|mention|mentioned|speaker|did|was|were)\b/i.test(q.en)?(PILOT?.referenceRecall?.say||recallFromContext(row)):q;
@@ -226,12 +234,14 @@ function paintCreativeStage(message=''){
  if(mask.value!==creativeSettings.mask)mask.value=creativeSettings.mask;
 }
 function creativePurposeTrack(row){
+ if(row.fresh&&row.practicePurpose)return {prompt:row.practicePurpose,text:row.practicePurpose.en,recording:row.goalPurposeAudio?.[row.goalVoice||'female']};
  const prompt=picturePracticePurpose(row);
  const recording=prompt.path?prompt:referenceStudyRecording('purpose',prompt.en,'female');
  if(recording?.path)return {prompt,text:prompt.en,recording};
  return makePurposeTrack(row.creativePurpose||sentencePurpose(row),prompt);
 }
 function creativeSentenceTrack(row){
+ if(row.goalVoice)return {text:row.en,recording:row.recordings?.[row.goalVoice]};
  const text=row.englishUsage?row.en:englishAmerican(row.en,row);
  if(row.practiceSentenceRecording?.path)return {text,recording:row.practiceSentenceRecording};
  for(const voice of ['female','male']){
@@ -250,14 +260,25 @@ async function creativeHear(reveal,token){
  const track=(reveal?reverse:!reverse)?creativePurposeTrack(row):creativeSentenceTrack(row);
  const message=reveal?T('قارن بما قلته.','Compare with your answer.'):T('استمع ثم قل إجابتك.','Listen, then respond aloud.');
  paintCreativeStage(track.recording?.path?message:message+' '+T('يستخدم هذا المثال صوت الجهاز.','This item uses your device voice.'));
- const clip=creativeClip=playPurposeTrack(track,state.rate||1);
- const ok=await clip.done;
+ const speak=(item,selector)=>row.goalVoice&&typeof goalPanel!=='undefined'?
+  goalPanel.trainingClip(item,state.rate||1,creativeModalStage?.querySelector(selector)):playPurposeTrack(item,state.rate||1);
+ const silentCue=!reveal&&!reverse&&creativePlaying&&row.goalSpeakPurpose===false;
+ let ok=true;
+ if(!silentCue){
+  const clip=creativeClip=speak(track,reveal?'.creative-answer':'.creative-cue > p[lang=en]');
+  ok=await clip.done;
+ }
  if(token!==creativeGeneration)return false;
+ if(ok&&reveal&&!reverse&&row.goalBoth&&row.recordings?.female?.path){
+  const second=creativeClip=speak({text:row.en,recording:row.recordings.female},'.creative-answer');
+  ok=await second.done;
+  if(token!==creativeGeneration)return false;
+ }
  creativeClip=null;
  const question=!reveal&&creativeRecall(row,reverse);
  if(ok&&question){
-  const cue=creativeClip=playPurposeTrack({text:question.en,recording:question.recordings?.female},state.rate||1);
-  await cue.done;
+  const cue=creativeClip=speak({text:question.en,recording:question.recordings?.[row.goalVoice||'female']},'.recall-preview [lang=en],.recall-preview [dir=ltr]');
+  ok=await cue.done;
   if(token!==creativeGeneration)return false;
   creativeClip=null;
  }

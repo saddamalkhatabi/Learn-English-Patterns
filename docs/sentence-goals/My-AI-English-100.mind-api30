@@ -1,0 +1,1115 @@
+{
+  "schemaVersion": 1,
+  "theme": "paper",
+  "purpose": "study",
+  "noteProfile": {
+    "mode": "study",
+    "primary": "html",
+    "editors": [
+      "html"
+    ],
+    "preview": [
+      "html"
+    ]
+  },
+  "root": {
+    "id": "ep-goals",
+    "text": "English Patterns · 100 جملة",
+    "noteEditors": [
+      "html"
+    ],
+    "notes": {
+      "html": "<div dir=\"rtl\" lang=\"ar\"><p>ابدأ بموقف يهمك. اخفِ الجملة، وقلها من ترجمتها، ثم غيّر تفصيلًا في الموقف. قد تظهر الجملة في أكثر من فرع بالمعرّف نفسه في الملاحظات.</p></div>"
+    },
+    "layout": "map",
+    "children": [
+      {
+        "id": "goal-a",
+        "text": "تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · 100",
+        "noteEditors": [
+          "html"
+        ],
+        "notes": {
+          "html": "<div dir=\"rtl\" lang=\"ar\"><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة</p></div>"
+        },
+        "side": "right",
+        "color": "#256b65",
+        "children": [
+          {
+            "id": "a-screen",
+            "text": "١ · شارك الشاشة وتحقّق مما يراه المساعد · 11",
+            "noteEditors": [
+              "html"
+            ],
+            "notes": {
+              "html": "<div dir=\"rtl\" lang=\"ar\"><p>١ · شارك الشاشة وتحقّق مما يراه المساعد</p></div>"
+            },
+            "children": [
+              {
+                "id": "a-dialog-screen-view",
+                "text": "Can you see my screen right now?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل ترى شاشتي الآن؟</p><p dir=\"ltr\" lang=\"en\">Can you see my screen right now?</p><p>النمط · <bdi>Can you + base verb + ... ?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>تأكد من عمل مشاركة الشاشة.</p><p dir=\"auto\">Check whether screen sharing is working.</p><p dir=\"ltr\">How would you check whether I can see your phone screen?</p><p>كيف تتأكد أنني أرى شاشة هاتفك؟</p><p dir=\"ltr\">ID dialog-screen-view · 9037</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-screen-scope",
+                "text": "Which one can you see, the whole screen or just this window?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أيّهما تراه، الشاشة كلها أم هذه النافذة فقط؟</p><p dir=\"ltr\" lang=\"en\">Which one can you see, the whole screen or just this window?</p><p>النمط · <bdi>Which one + auxiliary / verb...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>تحقّق من حدود الجزء الظاهر من الشاشة.</p><p dir=\"auto\">Check how much of the screen is visible.</p><p dir=\"ltr\">How would you check which of two windows I can see?</p><p>كيف تتأكد أيّ النافذتين أرى؟</p><p dir=\"ltr\">ID dialog-screen-scope · 9070</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-screen-still",
+                "text": "Do you see the page moving when I scroll?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل ترى الصفحة تتحرك حين أمرّرها؟</p><p dir=\"ltr\" lang=\"en\">Do you see the page moving when I scroll?</p><p>النمط · <bdi>Do you + base verb...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>تأكد من أن العرض يتحدّث لحظيًا.</p><p dir=\"auto\">Check whether the view is live.</p><p dir=\"ltr\">How can you check whether I see your latest changes?</p><p>كيف تتحقق أنني أرى آخر التغييرات؟</p><p dir=\"ltr\">ID dialog-screen-still · 9064</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-screen-crop",
+                "text": "Is it okay if I share just the error message?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنني مشاركة رسالة الخطأ وحدها؟</p><p dir=\"ltr\" lang=\"en\">Is it okay if I share just the error message?</p><p>النمط · <bdi>Is it okay if + subject + verb ... ?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اعرض مشاركة الجزء المهم فقط.</p><p dir=\"auto\">Offer to share only the relevant detail.</p><p dir=\"ltr\">How would you offer to share just one part of a page?</p><p>كيف تقترح مشاركة جزء واحد من صفحة؟</p><p dir=\"ltr\">ID dialog-screen-crop · 9039</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-screen-focus",
+                "text": "Please focus on the button below the picture.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>ركّز من فضلك على الزر أسفل الصورة.</p><p dir=\"ltr\" lang=\"en\">Please focus on the button below the picture.</p><p>النمط · <bdi>Please + base verb / base verb ..., please / Could you + base verb ..., please?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>وجّه الانتباه إلى زر تحت صورة.</p><p dir=\"auto\">Direct attention to a button under a picture.</p><p dir=\"ltr\">How would you direct attention to a menu on the right?</p><p>كيف تلفت النظر إلى قائمة على اليمين؟</p><p dir=\"ltr\">ID dialog-screen-focus · 9050</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-screen-locate",
+                "text": "Where is the setting I need to change?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أين الإعداد الذي عليّ تغييره؟</p><p dir=\"ltr\" lang=\"en\">Where is the setting I need to change?</p><p>النمط · <bdi>Where is + singular person / thing?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اسأل عن مكان الإعداد المناسب.</p><p dir=\"auto\">Ask where to find the right setting.</p><p dir=\"ltr\">How would you ask where to find the volume control?</p><p>كيف تسأل عن مكان التحكّم في الصوت؟</p><p dir=\"ltr\">ID dialog-screen-locate · 9054</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-screen-lost",
+                "text": "I can't see that option on my phone.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>لا أرى ذلك الخيار على هاتفي.</p><p dir=\"ltr\" lang=\"en\">I can't see that option on my phone.</p><p>النمط · <bdi>I can't + base verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>أوضح أن الخيار غير موجود على الهاتف.</p><p dir=\"auto\">Explain that an option is missing on mobile.</p><p dir=\"ltr\">What would you say if a tab were missing on your tablet?</p><p>ماذا تقول إن غاب تبويب على جهازك اللوحي؟</p><p dir=\"ltr\">ID dialog-screen-lost · 9036</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-screen-next",
+                "text": "What should I click next?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>على ماذا أنقر بعد ذلك؟</p><p dir=\"ltr\" lang=\"en\">What should I click next?</p><p>النمط · <bdi>خارج الأنماط</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اسأل عن النقرة التالية.</p><p dir=\"auto\">Ask for the next click.</p><p dir=\"ltr\">How would you ask for the next step on a phone?</p><p>كيف تسأل عن الخطوة التالية على الهاتف؟</p><p dir=\"ltr\">ID dialog-screen-next · —</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-access",
+                "text": "Can you see the image I sent?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل ترى الصورة التي أرسلتها؟</p><p dir=\"ltr\" lang=\"en\">Can you see the image I sent?</p><p>النمط · <bdi>Can you + base verb + ... ?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>تأكد أن شريكك يرى الصورة.</p><p dir=\"auto\">Check whether your partner can see the image.</p><p dir=\"ltr\">How would you check that I can see your screenshot?</p><p>كيف تتأكد أنني أرى لقطة الشاشة؟</p><p dir=\"ltr\">ID goal-access · 9037</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-fallback",
+                "text": "Can I describe the scene to you instead?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنني أن أصف لك المشهد بدلًا من ذلك؟</p><p dir=\"ltr\" lang=\"en\">Can I describe the scene to you instead?</p><p>النمط · <bdi>Can I + verb?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>تعذّر فتح الصورة، فاقترح وصفها شفهيًا.</p><p dir=\"auto\">The image failed to load. Offer a spoken description.</p><p dir=\"ltr\">What would you offer to do if I could not open your photo?</p><p>ماذا تعرض إذا لم أستطع فتح صورتك؟</p><p dir=\"ltr\">ID goal-fallback · 4</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-map058",
+                "text": "Is there a sample that shows the expected output?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يوجد مثال يوضح المخرجات المتوقعة؟</p><p dir=\"ltr\" lang=\"en\">Is there a sample that shows the expected output?</p><p>النمط · <bdi>Is there + singular / uncountable noun...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اطلب نموذجًا للنتيجة قبل كتابة الكود.</p><p dir=\"auto\">Ask to see a sample result before writing code.</p><p dir=\"ltr\">How would you ask to see an example of a finished report?</p><p>كيف تطلب مثالًا لتقرير مكتمل؟</p><p dir=\"ltr\">ID goal-map058 · 9066</p></div>"
+                }
+              }
+            ]
+          },
+          {
+            "id": "a-scene",
+            "text": "٢ · حوّل الصورة إلى حوار · 25",
+            "noteEditors": [
+              "html"
+            ],
+            "notes": {
+              "html": "<div dir=\"rtl\" lang=\"ar\"><p>٢ · حوّل الصورة إلى حوار</p></div>"
+            },
+            "children": [
+              {
+                "id": "a-dialog-scene-visible",
+                "text": "Can you describe only what is visible?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنك وصف ما يظهر فقط؟</p><p dir=\"ltr\" lang=\"en\">Can you describe only what is visible?</p><p>النمط · <bdi>Can you + base verb + ... ?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>اطلب ملاحظات دون تخمين.</p><p dir=\"auto\">Ask for observations without guesses.</p><p dir=\"ltr\">How would you ask for facts about another photo?</p><p>كيف تطلب حقائق عن صورة أخرى؟</p><p dir=\"ltr\">ID dialog-scene-visible · 9037</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-scene-evidence",
+                "text": "Are there any signs that the bus is about to leave?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل هناك ما يدل على أن الحافلة على وشك المغادرة؟</p><p dir=\"ltr\" lang=\"en\">Are there any signs that the bus is about to leave?</p><p>النمط · <bdi>Are there + plural noun...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>ابحث عن دليل على قرب المغادرة.</p><p dir=\"auto\">Look for evidence of a departure.</p><p dir=\"ltr\">How would you ask for clues that a shop is about to close?</p><p>كيف تسأل عن دلالات قرب إغلاق متجر؟</p><p dir=\"ltr\">ID dialog-scene-evidence · 9067</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-scene-detail",
+                "text": "Why is the man pointing at the clock?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>لماذا يشير الرجل إلى الساعة؟</p><p dir=\"ltr\" lang=\"en\">Why is the man pointing at the clock?</p><p>النمط · <bdi>Why is + singular subject + adjective?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>اسأل عن إيماءة في المشهد.</p><p dir=\"auto\">Ask about a gesture in the scene.</p><p dir=\"ltr\">How would you ask why someone is waving?</p><p>كيف تسأل عن سبب تلويح شخص بيده؟</p><p dir=\"ltr\">ID dialog-scene-detail · 9057</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-scene-guessing",
+                "text": "Is that a guess or a fact?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل هذا تخمين أم حقيقة؟</p><p dir=\"ltr\" lang=\"en\">Is that a guess or a fact?</p><p>النمط · <bdi>خارج الأنماط</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>استوضح مدى صحة ادّعاء.</p><p dir=\"auto\">Challenge an uncertain claim.</p><p dir=\"ltr\">How could you check whether a number is an estimate?</p><p>كيف تتأكد إن كان رقم ما تقديريًا؟</p><p dir=\"ltr\">ID dialog-scene-guessing · —</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-scene-person",
+                "text": "The person who is holding the ticket looks worried.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>الشخص الذي يحمل التذكرة يبدو قلقًا.</p><p dir=\"ltr\" lang=\"en\">The person who is holding the ticket looks worried.</p><p>النمط · <bdi>the person who + verb phrase</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>صف شخصًا بالشيء الذي يحمله.</p><p dir=\"auto\">Describe one person by what they are holding.</p><p dir=\"ltr\">How would you identify the person carrying a bag?</p><p>كيف تحدّد الشخص الذي يحمل حقيبة؟</p><p dir=\"ltr\">ID dialog-scene-person · 9164</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-scene-driver",
+                "text": "Let's act out a conversation between the driver and a passenger.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>لنمثّل حوارًا بين السائق وراكب.</p><p dir=\"ltr\" lang=\"en\">Let's act out a conversation between the driver and a passenger.</p><p>النمط · <bdi>Let's + verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>ابدأ تمثيل الأدوار في موقف الحافلات.</p><p dir=\"auto\">Start a role play at a bus stop.</p><p dir=\"ltr\">How would you start a conversation between a seller and a customer?</p><p>كيف تبدأ حوارًا بين بائع وزبون؟</p><p dir=\"ltr\">ID dialog-scene-driver · 6</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-scene-part",
+                "text": "I'll be the passenger. You be the driver.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>سأكون الراكب وأنت السائق.</p><p dir=\"ltr\" lang=\"en\">I'll be the passenger. You be the driver.</p><p>النمط · <bdi>I'll + base verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · الإنجليزية مع المعلّم</p><p>وزّع الدورين بينكما.</p><p dir=\"auto\">Assign the two speaking roles.</p><p dir=\"ltr\">How would you divide the roles at a ticket office?</p><p>كيف توزّع الأدوار عند شباك التذاكر؟</p><p dir=\"ltr\">ID dialog-scene-part · 9089</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-scene-turn",
+                "text": "Your turn.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>دورك الآن.</p><p dir=\"ltr\" lang=\"en\">Your turn.</p><p>النمط · <bdi>خارج الأنماط</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · الإنجليزية مع المعلّم</p><p>ادعُ شريكك إلى الكلام.</p><p dir=\"auto\">Invite your partner to speak.</p><p dir=\"ltr\">How would you hand the conversation back to me?</p><p>كيف تعيد إليّ دور الكلام؟</p><p dir=\"ltr\">ID dialog-scene-turn · —</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-simple",
+                "text": "Can you describe the picture in simple English?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنك وصف الصورة بإنجليزية بسيطة؟</p><p dir=\"ltr\" lang=\"en\">Can you describe the picture in simple English?</p><p>النمط · <bdi>Can you + base verb + ... ?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>اطلب وصفًا يفهمه مبتدئ.</p><p dir=\"auto\">Ask for a description a beginner can understand.</p><p dir=\"ltr\">How would you ask for an easy description of a chart?</p><p>كيف تطلب وصفًا مبسّطًا لرسم بياني؟</p><p dir=\"ltr\">ID goal-simple · 9037</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-first",
+                "text": "What do you notice first?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>ما أول ما تلاحظه؟</p><p dir=\"ltr\" lang=\"en\">What do you notice first?</p><p>النمط · <bdi>What do you + base verb...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>استكشف ما لفت نظر شريكك.</p><p dir=\"auto\">Find out which detail caught your partner's eye.</p><p dir=\"ltr\">How would you ask which detail stands out in a map?</p><p>كيف تسأل عن أبرز تفصيل في خريطة؟</p><p dir=\"ltr\">ID goal-first · 9059</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-shop",
+                "text": "I think the shop is closed.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أظن أن المتجر مغلق.</p><p dir=\"ltr\" lang=\"en\">I think the shop is closed.</p><p>النمط · <bdi>I think + clause</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>الأنوار مطفأة. اذكر استنتاجك عن المتجر.</p><p dir=\"auto\">The lights are off. Say what you think about the shop.</p><p dir=\"ltr\">The lights are off in a restaurant. What might you say?</p><p>انطفأت أنوار المطعم، فماذا قد تقول؟</p><p dir=\"ltr\">ID goal-shop · 9117</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-clue",
+                "text": "There's a sign on the door.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>توجد لافتة على الباب.</p><p dir=\"ltr\" lang=\"en\">There's a sign on the door.</p><p>النمط · <bdi>There is + singular or uncountable noun</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>أشر إلى دليل على الباب.</p><p dir=\"auto\">Point out a clue on the door.</p><p dir=\"ltr\">What would you say if you noticed a note on a window?</p><p>ماذا تقول إذا لاحظت ورقة على النافذة؟</p><p dir=\"ltr\">ID goal-clue · 117</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-proof",
+                "text": "What makes you think so?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>ما الذي جعلك تظن ذلك؟</p><p dir=\"ltr\" lang=\"en\">What makes you think so?</p><p>النمط · <bdi>خارج الأنماط</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اطلب تبرير تخمين.</p><p dir=\"auto\">Ask for the reason behind a guess.</p><p dir=\"ltr\">Someone says the bus is late. How would you ask for their reasoning?</p><p>قال أحدهم إن الحافلة متأخرة، فكيف تسأل عن سبب استنتاجه؟</p><p dir=\"ltr\">ID goal-proof · —</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-read",
+                "text": "What do you think the sign says?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>ماذا تظن أن اللافتة تقول؟</p><p dir=\"ltr\" lang=\"en\">What do you think the sign says?</p><p>النمط · <bdi>What do you + base verb...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>اطلب تفسير لافتة غير واضحة.</p><p dir=\"auto\">Ask your partner to interpret a blurry sign.</p><p dir=\"ltr\">How would you ask someone to interpret a faded label?</p><p>كيف تطلب تفسير ملصق باهت؟</p><p dir=\"ltr\">ID goal-read · 9059</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-compare",
+                "text": "Which one looks more likely, a shop or a café?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أيهما أرجح، متجر أم مقهى؟</p><p dir=\"ltr\" lang=\"en\">Which one looks more likely, a shop or a café?</p><p>النمط · <bdi>Which one + auxiliary / verb...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>اطلب المفاضلة بين تفسيرين.</p><p dir=\"auto\">Ask your partner to choose between two interpretations.</p><p dir=\"ltr\">How would you ask which of two explanations fits a photo better?</p><p>كيف تسأل عن التفسير الأقرب للصورة؟</p><p dir=\"ltr\">ID goal-compare · 9070</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-repair",
+                "text": "What I mean is the door on the left.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أقصد الباب الذي على اليسار.</p><p dir=\"ltr\" lang=\"en\">What I mean is the door on the left.</p><p>النمط · <bdi>What I mean is + clause</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>اختار شريكك الباب الخطأ. صحّح له.</p><p dir=\"auto\">Your partner chose the wrong door. Correct them.</p><p dir=\"ltr\">I picked the wrong bag. How would you point me to the other one?</p><p>اخترت الحقيبة الخطأ، فكيف تدلّني على الأخرى؟</p><p dir=\"ltr\">ID goal-repair · 9158</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-count",
+                "text": "How many people are waiting outside?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>كم شخصًا ينتظر في الخارج؟</p><p dir=\"ltr\" lang=\"en\">How many people are waiting outside?</p><p>النمط · <bdi>How many + countable plural noun...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>اسأل عن عدد المنتظرين في الصف.</p><p dir=\"auto\">Ask for a count of the people in line.</p><p dir=\"ltr\">How would you ask about the number of children in a park?</p><p>كيف تسأل عن عدد الأطفال في حديقة؟</p><p dir=\"ltr\">ID goal-count · 9068</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-hidden",
+                "text": "Is there a clue in the background?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل هناك دليل في الخلفية؟</p><p dir=\"ltr\" lang=\"en\">Is there a clue in the background?</p><p>النمط · <bdi>Is there + singular / uncountable noun...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>اسأل عن تفصيل غير بارز في المشهد.</p><p dir=\"auto\">Ask about a less obvious part of the scene.</p><p dir=\"ltr\">How would you ask about possible evidence near the door?</p><p>كيف تسأل عن دليل محتمل قرب الباب؟</p><p dir=\"ltr\">ID goal-hidden · 9066</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-hint",
+                "text": "Could you please give me a hint without telling me the answer?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل تتكرم بإعطائي تلميحًا دون إخباري بالإجابة؟</p><p dir=\"ltr\" lang=\"en\">Could you please give me a hint without telling me the answer?</p><p>النمط · <bdi>Could you please + base verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · الإنجليزية مع المعلّم</p><p>اطلب مساعدة دون كشف الحل.</p><p dir=\"auto\">Ask for help while keeping the puzzle open.</p><p dir=\"ltr\">What would you ask for if you wanted to solve a puzzle yourself?</p><p>ماذا تطلب لتتمكن من حل لغز بنفسك؟</p><p dir=\"ltr\">ID goal-hint · 9126</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-follow",
+                "text": "Can you ask me one follow-up question about the picture?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنك أن تسألني سؤال متابعة واحدًا عن الصورة؟</p><p dir=\"ltr\" lang=\"en\">Can you ask me one follow-up question about the picture?</p><p>النمط · <bdi>Can you + base verb + ... ?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>ادعُ شريكك لسؤال آخر عن وصفك.</p><p dir=\"auto\">Invite one more question about your description.</p><p dir=\"ltr\">How would you invite another question about your story?</p><p>كيف تطلب سؤالًا آخر عن قصتك؟</p><p dir=\"ltr\">ID goal-follow · 9037</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-guess",
+                "text": "Can I try again without looking at the picture?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنني المحاولة مجددًا دون النظر إلى الصورة؟</p><p dir=\"ltr\" lang=\"en\">Can I try again without looking at the picture?</p><p>النمط · <bdi>Can I + verb?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>اطلب وصف المشهد من الذاكرة.</p><p dir=\"auto\">Ask to describe the scene from memory.</p><p dir=\"ltr\">How would you ask to repeat the task from memory?</p><p>كيف تطلب إعادة المهمة اعتمادًا على ذاكرتك؟</p><p dir=\"ltr\">ID goal-guess · 4</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-role",
+                "text": "How about we switch roles for the next dialogue?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>ما رأيك أن نتبادل الأدوار في الحوار التالي؟</p><p dir=\"ltr\" lang=\"en\">How about we switch roles for the next dialogue?</p><p>النمط · <bdi>How about + noun or verb ending in ing</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · العمل والمقابلات والبريد · الإنجليزية مع المعلّم</p><p>اقترح تبادل الأدوار في الجولة التالية.</p><p dir=\"auto\">Suggest swapping roles for another round.</p><p dir=\"ltr\">How would you suggest trading places in a restaurant scene?</p><p>كيف تقترح تبديل الأدوار في مشهد مطعم؟</p><p dir=\"ltr\">ID goal-role · 9132</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-customer",
+                "text": "I'd like to play the customer.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أود أن أمثّل دور الزبون.</p><p dir=\"ltr\" lang=\"en\">I'd like to play the customer.</p><p>النمط · <bdi>I'd like to + verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>اختر دورك في محادثة متجر.</p><p dir=\"auto\">Choose your part in a shop conversation.</p><p dir=\"ltr\">How would you choose the role of a guest at a hotel?</p><p>كيف تختار دور نزيل في فندق؟</p><p dir=\"ltr\">ID goal-customer · 3</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-change",
+                "text": "What do you think happens next?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>ماذا تتوقع أن يحدث بعد ذلك؟</p><p dir=\"ltr\" lang=\"en\">What do you think happens next?</p><p>النمط · <bdi>What do you + base verb...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>اطلب توقّع المشهد التالي.</p><p dir=\"auto\">Invite a prediction about the next scene.</p><p dir=\"ltr\">How would you invite a prediction about the end of a story?</p><p>كيف تدعو شريكك لتوقّع نهاية قصة؟</p><p dir=\"ltr\">ID goal-change · 9059</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-story",
+                "text": "Can you turn this scene into a four-line dialogue?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنك تحويل هذا المشهد إلى حوار من أربع جمل؟</p><p dir=\"ltr\" lang=\"en\">Can you turn this scene into a four-line dialogue?</p><p>النمط · <bdi>Can you + base verb + ... ?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي</p><p>اطلب حوارًا قصيرًا مستوحى من المشهد.</p><p dir=\"auto\">Ask for a short script based on the scene.</p><p dir=\"ltr\">How would you request a short conversation based on a map?</p><p>كيف تطلب محادثة قصيرة مبنية على خريطة؟</p><p dir=\"ltr\">ID goal-story · 9037</p></div>"
+                }
+              }
+            ]
+          },
+          {
+            "id": "a-pattern",
+            "text": "٣ · اسأل عن النمط وغيّر الأمثلة · 16",
+            "noteEditors": [
+              "html"
+            ],
+            "notes": {
+              "html": "<div dir=\"rtl\" lang=\"ar\"><p>٣ · اسأل عن النمط وغيّر الأمثلة</p></div>"
+            },
+            "children": [
+              {
+                "id": "a-dialog-pattern-pick",
+                "text": "Which pattern fits what I'm trying to say?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أي نمط يناسب ما أحاول قوله؟</p><p dir=\"ltr\" lang=\"en\">Which pattern fits what I'm trying to say?</p><p>النمط · <bdi>خارج الأنماط</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · الإنجليزية مع المعلّم</p><p>اطلب تركيبًا يلائم فكرتك.</p><p dir=\"auto\">Ask for a structure that fits your idea.</p><p dir=\"ltr\">How would you ask for a pattern for a polite refusal?</p><p>كيف تطلب نمطًا للرفض بأدب؟</p><p dir=\"ltr\">ID dialog-pattern-pick · —</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-pattern-form",
+                "text": "How do you turn this statement into a question?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>كيف تحوّل هذه العبارة إلى سؤال؟</p><p dir=\"ltr\" lang=\"en\">How do you turn this statement into a question?</p><p>النمط · <bdi>How do you + base verb...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · الإنجليزية مع المعلّم</p><p>اسأل عن تكوين سؤال.</p><p dir=\"auto\">Ask how to form a question.</p><p dir=\"ltr\">How would you ask how to make a sentence negative?</p><p>كيف تسأل عن نفي الجملة؟</p><p dir=\"ltr\">ID dialog-pattern-form · 9063</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-pattern-swap",
+                "text": "Can you keep the pattern and change the situation?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنك إبقاء النمط وتغيير الموقف؟</p><p dir=\"ltr\" lang=\"en\">Can you keep the pattern and change the situation?</p><p>النمط · <bdi>Can you + base verb + ... ?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · الإنجليزية مع المعلّم</p><p>اطلب استخدام التركيب نفسه في سياق جديد.</p><p dir=\"auto\">Ask for a new context with the same structure.</p><p dir=\"ltr\">How would you request the same structure in a work setting?</p><p>كيف تطلب التركيب نفسه في موقف عمل؟</p><p dir=\"ltr\">ID dialog-pattern-swap · 9037</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-pattern-slot",
+                "text": "What is the part I can replace?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>ما الجزء الذي يمكنني استبداله؟</p><p dir=\"ltr\" lang=\"en\">What is the part I can replace?</p><p>النمط · <bdi>What is + singular noun / this / that?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · الإنجليزية مع المعلّم</p><p>حدّد الجزء المتغيّر من النمط.</p><p dir=\"auto\">Find the variable part of a pattern.</p><p dir=\"ltr\">How would you ask which words must stay the same?</p><p>كيف تسأل عن الكلمات التي يجب أن تبقى ثابتة؟</p><p dir=\"ltr\">ID dialog-pattern-slot · 9053</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-pattern-levels",
+                "text": "Could you please give me an easier version first?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل تتكرم بإعطائي صيغة أسهل أولًا؟</p><p dir=\"ltr\" lang=\"en\">Could you please give me an easier version first?</p><p>النمط · <bdi>Could you please + base verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · الإنجليزية مع المعلّم</p><p>اطلب البدء بمستوى أبسط.</p><p dir=\"auto\">Ask to start at a lower level.</p><p dir=\"ltr\">How would you request a harder example next?</p><p>كيف تطلب مثالًا أصعب بعد ذلك؟</p><p dir=\"ltr\">ID dialog-pattern-levels · 9126</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-pattern-translate",
+                "text": "I'd like to answer without looking at the translation.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أودّ الإجابة دون النظر إلى الترجمة.</p><p dir=\"ltr\" lang=\"en\">I'd like to answer without looking at the translation.</p><p>النمط · <bdi>I'd like to + verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · الإنجليزية مع المعلّم</p><p>اختر التدريب دون ترجمة.</p><p dir=\"auto\">Choose to work without translation.</p><p dir=\"ltr\">How would you ask to try without subtitles?</p><p>كيف تطلب المحاولة دون نص مصاحب للفيديو؟</p><p dir=\"ltr\">ID dialog-pattern-translate · 3</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-pattern-natural",
+                "text": "Could you clarify whether this is a mistake or just a style choice?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل توضح إن كان هذا خطأ أم مجرد اختيار أسلوبي؟</p><p dir=\"ltr\" lang=\"en\">Could you clarify whether this is a mistake or just a style choice?</p><p>النمط · <bdi>Could you clarify + noun or what you mean</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · الإنجليزية مع المعلّم</p><p>تحقق من ضرورة التصحيح.</p><p dir=\"auto\">Check whether a correction is necessary.</p><p dir=\"ltr\">How would you check whether two versions are both acceptable?</p><p>كيف تتأكد أن الصيغتين مقبولتان؟</p><p dir=\"ltr\">ID dialog-pattern-natural · 9138</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-pattern-formal",
+                "text": "Let me know if my sentence is correct but sounds too formal.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أخبرني إذا كانت جملتي صحيحة لكنها تبدو رسمية أكثر من اللازم.</p><p dir=\"ltr\" lang=\"en\">Let me know if my sentence is correct but sounds too formal.</p><p>النمط · <bdi>Let me know if + clause</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · الإنجليزية مع المعلّم · العمل والمقابلات والبريد</p><p>اطلب ملاحظات على النبرة والصحة اللغوية.</p><p dir=\"auto\">Ask for feedback on tone as well as grammar.</p><p dir=\"ltr\">How would you ask whether your reply is too casual?</p><p>كيف تسأل إن كان ردك عفويًا أكثر من اللازم؟</p><p dir=\"ltr\">ID dialog-pattern-formal · 9139</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-pattern-tomorrow",
+                "text": "How about we end with one question to revisit tomorrow?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>ما رأيك أن نختم بسؤال نعود إليه غدًا؟</p><p dir=\"ltr\" lang=\"en\">How about we end with one question to revisit tomorrow?</p><p>النمط · <bdi>How about + noun or verb ending in ing</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · الإنجليزية مع المعلّم</p><p>خطّط لمراجعة قصيرة غدًا.</p><p dir=\"auto\">Plan a short review for tomorrow.</p><p dir=\"ltr\">How would you suggest a review at the start of the next lesson?</p><p>كيف تقترح مراجعة في بداية الدرس القادم؟</p><p dir=\"ltr\">ID dialog-pattern-tomorrow · 9132</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-own",
+                "text": "Can I answer in my own words?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنني الإجابة بأسلوبي؟</p><p dir=\"ltr\" lang=\"en\">Can I answer in my own words?</p><p>النمط · <bdi>Can I + verb?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · تعلّم التقنية وبحث الذكاء الاصطناعي · الإنجليزية مع المعلّم</p><p>استأذن في إعادة الصياغة.</p><p dir=\"auto\">Ask permission to paraphrase the answer.</p><p dir=\"ltr\">How would you ask permission to explain a rule your way?</p><p>كيف تطلب الإذن بشرح قاعدة بطريقتك؟</p><p dir=\"ltr\">ID goal-own · 4</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-practice",
+                "text": "I'd like to practice asking clearer questions.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أود التدرّب على طرح أسئلة أوضح.</p><p dir=\"ltr\" lang=\"en\">I'd like to practice asking clearer questions.</p><p>النمط · <bdi>I'd like to + verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · الإنجليزية مع المعلّم</p><p>أخبر المعلّم بالمهارة التي تريد تطويرها.</p><p dir=\"auto\">Tell your tutor which speaking skill to work on.</p><p dir=\"ltr\">How would you tell a tutor you want to improve your pronunciation?</p><p>كيف تخبر معلّمك برغبتك في تحسين النطق؟</p><p dir=\"ltr\">ID goal-practice · 3</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-map016",
+                "text": "What do you suggest I practice next?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>ما الذي تقترح أن أتدرب عليه بعد ذلك؟</p><p dir=\"ltr\" lang=\"en\">What do you suggest I practice next?</p><p>النمط · <bdi>What do you + base verb...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · الإنجليزية مع المعلّم</p><p>اطلب من المعلّم اختيار التمرين التالي.</p><p dir=\"auto\">Ask your teacher to choose the next exercise.</p><p dir=\"ltr\">How would you ask your teacher to recommend another exercise?</p><p>كيف تطلب ترشيح تمرين آخر؟</p><p dir=\"ltr\">ID goal-map016 · 9059</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-map017",
+                "text": "What do you think of this short introduction?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>ما رأيك في هذه المقدمة القصيرة؟</p><p dir=\"ltr\" lang=\"en\">What do you think of this short introduction?</p><p>النمط · <bdi>What do you + base verb...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · العمل والمقابلات والبريد · الإنجليزية مع المعلّم</p><p>قبل مقابلة، اطلب رأيًا في تقديم نفسك.</p><p dir=\"auto\">Before an interview, ask for feedback on your introduction.</p><p dir=\"ltr\">How would you ask for an opinion on the opening of a presentation?</p><p>كيف تطلب رأيًا في افتتاحية عرض؟</p><p dir=\"ltr\">ID goal-map017 · 9059</p></div>"
+                }
+              },
+              {
+                "id": "a-ref-0585",
+                "text": "Can you explain this to me?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنك شرح هذا لي؟</p><p dir=\"ltr\" lang=\"en\">Can you explain this to me?</p><p>النمط · <bdi>Can you + base verb + ... ?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · تعلّم التقنية وبحث الذكاء الاصطناعي · الإنجليزية مع المعلّم</p><p dir=\"ltr\">ID ref-0585 · 9037 · ref-0585</p></div>"
+                }
+              },
+              {
+                "id": "a-ref-0686",
+                "text": "Can you give me an example?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنك أن تعطيني مثالًا؟</p><p dir=\"ltr\" lang=\"en\">Can you give me an example?</p><p>النمط · <bdi>Can you + base verb + ... ?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي · الإنجليزية مع المعلّم</p><p dir=\"ltr\">ID ref-0686 · 9037 · ref-0686</p></div>"
+                }
+              },
+              {
+                "id": "a-pattern-9138-10",
+                "text": "Could you clarify the meaning of this word?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنك توضيح معنى هذه الكلمة؟</p><p dir=\"ltr\" lang=\"en\">Could you clarify the meaning of this word?</p><p>النمط · <bdi>Could you clarify + noun or what you mean</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · الإنجليزية مع المعلّم</p><p dir=\"auto\">هل يمكنك توضيح معنى هذه الكلمة؟</p><p dir=\"ltr\">ID pattern-9138-10 · 9138</p></div>"
+                }
+              }
+            ]
+          },
+          {
+            "id": "a-talk",
+            "text": "٤ · تكلّم بثقة واطلب تصحيحًا · 17",
+            "noteEditors": [
+              "html"
+            ],
+            "notes": {
+              "html": "<div dir=\"rtl\" lang=\"ar\"><p>٤ · تكلّم بثقة واطلب تصحيحًا</p></div>"
+            },
+            "children": [
+              {
+                "id": "a-dialog-talk-aim",
+                "text": "I want to ask better questions in English.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أريد أن أطرح أسئلة أفضل بالإنجليزية.</p><p dir=\"ltr\" lang=\"en\">I want to ask better questions in English.</p><p>النمط · <bdi>I want to + verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · الإنجليزية مع المعلّم</p><p>حدّد هدفك من المحادثة.</p><p dir=\"auto\">State your goal for speaking practice.</p><p dir=\"ltr\">How would you state a goal for your pronunciation?</p><p>كيف تحدّد هدفًا لتحسين النطق؟</p><p dir=\"ltr\">ID dialog-talk-aim · 1</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-talk-speak",
+                "text": "I need to speak more, even if I make mistakes.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أحتاج إلى التحدث أكثر حتى لو أخطأت.</p><p dir=\"ltr\" lang=\"en\">I need to speak more, even if I make mistakes.</p><p>النمط · <bdi>I need to + verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · الإنجليزية مع المعلّم</p><p>اشرح سبب رغبتك في وقت أطول للكلام.</p><p dir=\"auto\">Explain why you want more speaking time.</p><p dir=\"ltr\">What would you say if you felt nervous about making mistakes?</p><p>ماذا تقول إذا خشيت الوقوع في الخطأ؟</p><p dir=\"ltr\">ID dialog-talk-speak · 13</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-talk-listen",
+                "text": "Would you mind saving the explanation until after my second try?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل تمانع تأجيل الشرح إلى ما بعد محاولتي الثانية؟</p><p dir=\"ltr\" lang=\"en\">Would you mind saving the explanation until after my second try?</p><p>النمط · <bdi>Would you mind + verb ending in ing</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · الإنجليزية مع المعلّم</p><p>اطلب أن تحاول مرتين قبل سماع الشرح.</p><p dir=\"auto\">Ask to try twice before hearing an explanation.</p><p dir=\"ltr\">How would you ask for one more attempt before feedback?</p><p>كيف تطلب محاولة أخرى قبل الملاحظات؟</p><p dir=\"ltr\">ID dialog-talk-listen · 9127</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-talk-word",
+                "text": "Can I ask about a word I didn't understand?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنني السؤال عن كلمة لم أفهمها؟</p><p dir=\"ltr\" lang=\"en\">Can I ask about a word I didn't understand?</p><p>النمط · <bdi>Can I + verb?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · الإنجليزية مع المعلّم</p><p>قاطع بأدب للسؤال عن كلمة.</p><p dir=\"auto\">Interrupt politely to ask about a word.</p><p dir=\"ltr\">How would you ask permission to interrupt about a phrase?</p><p>كيف تستأذن للمقاطعة والسؤال عن عبارة؟</p><p dir=\"ltr\">ID dialog-talk-word · 4</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-talk-stuck",
+                "text": "Is it okay if I mix Arabic and English when I get stuck?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنني المزج بين العربية والإنجليزية عندما أتعثر؟</p><p dir=\"ltr\" lang=\"en\">Is it okay if I mix Arabic and English when I get stuck?</p><p>النمط · <bdi>Is it okay if + subject + verb ... ?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · الإنجليزية مع المعلّم</p><p>استأذن بالتبديل بين لغتين قليلًا.</p><p dir=\"auto\">Ask to switch languages briefly.</p><p dir=\"ltr\">How would you ask permission to explain one idea in Arabic?</p><p>كيف تطلب شرح فكرة واحدة بالعربية؟</p><p dir=\"ltr\">ID dialog-talk-stuck · 9039</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-talk-stress",
+                "text": "Would you mind pointing out the words I stressed incorrectly?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل تمانع تحديد الكلمات التي أخطأت في نبرها؟</p><p dir=\"ltr\" lang=\"en\">Would you mind pointing out the words I stressed incorrectly?</p><p>النمط · <bdi>Would you mind + verb ending in ing</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · الإنجليزية مع المعلّم</p><p>اطلب تقييم النبر عند النطق.</p><p dir=\"auto\">Ask for pronunciation feedback on stress.</p><p dir=\"ltr\">How would you request feedback on the rhythm of your answer?</p><p>كيف تطلب ملاحظات على إيقاع إجابتك؟</p><p dir=\"ltr\">ID dialog-talk-stress · 9127</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-talk-meaning",
+                "text": "What I mean is that I want feedback after I finish speaking.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أقصد أنني أريد الملاحظات بعد أن أنتهي من الكلام.</p><p dir=\"ltr\" lang=\"en\">What I mean is that I want feedback after I finish speaking.</p><p>النمط · <bdi>What I mean is + clause</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · الإنجليزية مع المعلّم</p><p>صحّح سوء فهم بشأن التوقيت.</p><p dir=\"auto\">Correct a misunderstanding about timing.</p><p dir=\"ltr\">How would you clarify when you want a hint?</p><p>كيف توضّح متى تريد تلميحًا؟</p><p dir=\"ltr\">ID dialog-talk-meaning · 9158</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-talk-ready",
+                "text": "One more try, please.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>محاولة أخرى من فضلك.</p><p dir=\"ltr\" lang=\"en\">One more try, please.</p><p>النمط · <bdi>خارج الأنماط</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · الإنجليزية مع المعلّم</p><p>اطلب فرصة أخرى باختصار.</p><p dir=\"auto\">Ask briefly for another chance.</p><p dir=\"ltr\">How would you ask for one last attempt?</p><p>كيف تطلب محاولة أخيرة؟</p><p dir=\"ltr\">ID dialog-talk-ready · —</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-talk-progress",
+                "text": "What matters is that I can ask the question without reading it.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>المهم أن أستطيع طرح السؤال دون قراءته.</p><p dir=\"ltr\" lang=\"en\">What matters is that I can ask the question without reading it.</p><p>النمط · <bdi>What matters is + noun or clause</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · الإنجليزية مع المعلّم</p><p>حدّد معيارًا لنجاحك في الكلام العفوي.</p><p dir=\"auto\">Define success in spontaneous speaking.</p><p dir=\"ltr\">How would you describe success without using a script?</p><p>كيف تصف النجاح دون استخدام نص مكتوب؟</p><p dir=\"ltr\">ID dialog-talk-progress · 9159</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-short",
+                "text": "Is it okay if I keep my answer short?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل من المقبول أن أختصر إجابتي؟</p><p dir=\"ltr\" lang=\"en\">Is it okay if I keep my answer short?</p><p>النمط · <bdi>Is it okay if + subject + verb ... ?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · الإنجليزية مع المعلّم</p><p>استوضح إن كانت الإجابة المختصرة تكفي.</p><p dir=\"auto\">Ask whether a brief answer is fine.</p><p dir=\"ltr\">What could you ask if you only had time for one sentence?</p><p>ماذا تسأل إذا كان الوقت يسمح بجملة واحدة؟</p><p dir=\"ltr\">ID goal-short · 9039</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-pause",
+                "text": "Would you mind giving me time to answer?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل تمانع أن تمنحني وقتًا للإجابة؟</p><p dir=\"ltr\" lang=\"en\">Would you mind giving me time to answer?</p><p>النمط · <bdi>Would you mind + verb ending in ing</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · الإنجليزية مع المعلّم</p><p>اطلب وقتًا للتفكير بأدب.</p><p dir=\"auto\">Ask politely for thinking time.</p><p dir=\"ltr\">How would you ask for a moment to think during an interview?</p><p>كيف تطلب لحظة تفكير في مقابلة؟</p><p dir=\"ltr\">ID goal-pause · 9127</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-repeat",
+                "text": "Would you mind repeating just the last part?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل تمانع إعادة الجزء الأخير فقط؟</p><p dir=\"ltr\" lang=\"en\">Would you mind repeating just the last part?</p><p>النمط · <bdi>Would you mind + verb ending in ing</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · الإنجليزية مع المعلّم</p><p>فاتتك نهاية الوصف فاطلب تكرارها وحدها.</p><p dir=\"auto\">You missed the end of the description. Ask to hear just that part.</p><p dir=\"ltr\">You missed the final instruction. What would you ask?</p><p>ماذا تطلب إذا فاتتك التعليمة الأخيرة؟</p><p dir=\"ltr\">ID goal-repeat · 9127</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-map006",
+                "text": "Could you please correct only my biggest mistake?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل تتكرم بتصحيح أهم خطأ عندي فقط؟</p><p dir=\"ltr\" lang=\"en\">Could you please correct only my biggest mistake?</p><p>النمط · <bdi>Could you please + base verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · الإنجليزية مع المعلّم</p><p>اطلب ملاحظة على خطأ مهم واحد.</p><p dir=\"auto\">Ask for feedback on one important mistake.</p><p dir=\"ltr\">How would you ask a tutor to focus on one pronunciation error?</p><p>كيف تطلب التركيز على خطأ واحد في النطق؟</p><p dir=\"ltr\">ID goal-map006 · 9126</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-map038",
+                "text": "Would you mind asking me one question at a time?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل تمانع أن تسألني سؤالًا واحدًا في كل مرة؟</p><p dir=\"ltr\" lang=\"en\">Would you mind asking me one question at a time?</p><p>النمط · <bdi>Would you mind + verb ending in ing</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · الإنجليزية مع المعلّم</p><p>الأسئلة كثيرة دفعة واحدة، فاطلب إيقاعًا أبطأ.</p><p dir=\"auto\">Your tutor asks too many questions at once. Set a slower pace.</p><p dir=\"ltr\">How would you slow down a fast interview?</p><p>كيف تبطئ وتيرة مقابلة سريعة؟</p><p dir=\"ltr\">ID goal-map038 · 9127</p></div>"
+                }
+              },
+              {
+                "id": "a-pattern-9037-03",
+                "text": "Can you speak more slowly?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنك التحدث ببطء أكثر؟</p><p dir=\"ltr\" lang=\"en\">Can you speak more slowly?</p><p>النمط · <bdi>Can you + base verb + ... ?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · الإنجليزية مع المعلّم</p><p dir=\"auto\">هل يمكنك التحدث ببطء أكثر؟</p><p dir=\"ltr\">ID pattern-9037-03 · 9037</p></div>"
+                }
+              },
+              {
+                "id": "a-pattern-9126-04",
+                "text": "Could you please repeat the last sentence?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنك إعادة الجملة الأخيرة من فضلك؟</p><p dir=\"ltr\" lang=\"en\">Could you please repeat the last sentence?</p><p>النمط · <bdi>Could you please + base verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · العمل والمقابلات والبريد · الإنجليزية مع المعلّم</p><p dir=\"auto\">هل يمكنك إعادة الجملة الأخيرة من فضلك؟</p><p dir=\"ltr\">ID pattern-9126-04 · 9126</p></div>"
+                }
+              },
+              {
+                "id": "a-pattern-9127-04",
+                "text": "Would you mind checking this sentence?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل تمانع مراجعة هذه الجملة؟</p><p dir=\"ltr\" lang=\"en\">Would you mind checking this sentence?</p><p>النمط · <bdi>Would you mind + verb ending in ing</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · حوار الصور مع الذكاء الاصطناعي · الإنجليزية مع المعلّم</p><p dir=\"auto\">هل تمانع مراجعة هذه الجملة؟</p><p dir=\"ltr\">ID pattern-9127-04 · 9127</p></div>"
+                }
+              }
+            ]
+          },
+          {
+            "id": "a-code",
+            "text": "٥ · افهم الكود وشخّص المشكلة · 15",
+            "noteEditors": [
+              "html"
+            ],
+            "notes": {
+              "html": "<div dir=\"rtl\" lang=\"ar\"><p>٥ · افهم الكود وشخّص المشكلة</p></div>"
+            },
+            "children": [
+              {
+                "id": "a-dialog-code-walk",
+                "text": "Can you walk me through this function one step at a time?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنك شرح هذه الدالة لي خطوة خطوة؟</p><p dir=\"ltr\" lang=\"en\">Can you walk me through this function one step at a time?</p><p>النمط · <bdi>Can you + base verb + ... ?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اطلب شرحًا متدرجًا لدالّة.</p><p dir=\"auto\">Ask for a guided explanation of a function.</p><p dir=\"ltr\">How would you ask for a walkthrough of a whole file?</p><p>كيف تطلب شرح ملف بأكمله؟</p><p dir=\"ltr\">ID dialog-code-walk · 9037</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-code-input",
+                "text": "Where do you get the input for this function?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>من أين تحصل على مدخلات هذه الدالة؟</p><p dir=\"ltr\" lang=\"en\">Where do you get the input for this function?</p><p>النمط · <bdi>Where do you + base verb...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>تتبّع مصدر المدخلات.</p><p dir=\"auto\">Trace the source of the input.</p><p dir=\"ltr\">How would you ask where the data comes from?</p><p>كيف تسأل عن مصدر البيانات؟</p><p dir=\"ltr\">ID dialog-code-input · 9060</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-code-local",
+                "text": "I was testing the filter when the page went blank.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>كنت أختبر الفلتر عندما أصبحت الصفحة فارغة.</p><p dir=\"ltr\" lang=\"en\">I was testing the filter when the page went blank.</p><p>النمط · <bdi>I was + verb-ing</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>صف ما كنت تفعله عند تعطّل الصفحة.</p><p dir=\"auto\">Describe what you were doing when the page failed.</p><p dir=\"ltr\">How would you explain what you were doing when the sound stopped?</p><p>كيف تشرح ما كنت تفعله لحظة توقف الصوت؟</p><p dir=\"ltr\">ID dialog-code-local · 9086</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-code-trigger",
+                "text": "While I was switching voices, the same sentence played twice.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>بينما كنت أبدّل الصوت، اشتغلت الجملة نفسها مرتين.</p><p dir=\"ltr\" lang=\"en\">While I was switching voices, the same sentence played twice.</p><p>النمط · <bdi>While I was + verb-ing, + past simple</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>بلّغ عن مشكلة في التشغيل عند تغيير الصوت.</p><p dir=\"auto\">Report a playback issue during a voice change.</p><p dir=\"ltr\">How would you report a problem while changing lessons?</p><p>كيف تصف مشكلة ظهرت أثناء تبديل الدروس؟</p><p dir=\"ltr\">ID dialog-code-trigger · 9087</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-code-expectation",
+                "text": "I expect to see only the sentences I selected.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أتوقع أن أرى الجمل التي اخترتها فقط.</p><p dir=\"ltr\" lang=\"en\">I expect to see only the sentences I selected.</p><p>النمط · <bdi>I expect to + base verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اشرح النتيجة المنتظرة من الفلتر.</p><p dir=\"auto\">Describe the intended filter behavior.</p><p dir=\"ltr\">How would you explain what you expect after saving?</p><p>كيف تشرح ما تتوقع حدوثه بعد الحفظ؟</p><p dir=\"ltr\">ID dialog-code-expectation · 9099</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-code-diff",
+                "text": "Why do you think it works on a laptop but fails on a phone?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>لماذا تظن أنه يعمل على الحاسوب المحمول ويفشل على الهاتف؟</p><p dir=\"ltr\" lang=\"en\">Why do you think it works on a laptop but fails on a phone?</p><p>النمط · <bdi>Why do you + base verb...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اطلب تفسير الاختلاف بين جهازين.</p><p dir=\"auto\">Ask for an explanation of a device difference.</p><p dir=\"ltr\">How would you ask why two browsers give different results?</p><p>كيف تسأل عن اختلاف النتائج بين متصفّحين؟</p><p dir=\"ltr\">ID dialog-code-diff · 9062</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-code-minimal",
+                "text": "Please show me the smallest change that would fix this.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أرني من فضلك أصغر تعديل يحل المشكلة.</p><p dir=\"ltr\" lang=\"en\">Please show me the smallest change that would fix this.</p><p>النمط · <bdi>Please + base verb / base verb ..., please / Could you + base verb ..., please?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اطلب إصلاحًا بأقل تغيير.</p><p dir=\"auto\">Request a minimal fix.</p><p dir=\"ltr\">How would you request a fix limited to one file?</p><p>كيف تطلب قصر التعديل على ملف واحد؟</p><p dir=\"ltr\">ID dialog-code-minimal · 9050</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-code-wait",
+                "text": "Hold off on making changes for now.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>تمهّل في إجراء التغييرات حاليًا.</p><p dir=\"ltr\" lang=\"en\">Hold off on making changes for now.</p><p>النمط · <bdi>خارج الأنماط</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي · العمل والمقابلات والبريد</p><p>أوقف التنفيذ مؤقتًا أثناء المراجعة.</p><p dir=\"auto\">Pause implementation during a review.</p><p dir=\"ltr\">How would you pause the work until you approve the plan?</p><p>كيف توقف العمل لحين إقرار الخطة؟</p><p dir=\"ltr\">ID dialog-code-wait · —</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-source",
+                "text": "Can you link to the original study?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنك وضع رابط للدراسة الأصلية؟</p><p dir=\"ltr\" lang=\"en\">Can you link to the original study?</p><p>النمط · <bdi>Can you + base verb + ... ?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اطلب المصدر البحثي الأصلي.</p><p dir=\"auto\">Ask for the primary research source.</p><p dir=\"ltr\">How would you request a link to an official report?</p><p>كيف تطلب رابط تقرير رسمي؟</p><p dir=\"ltr\">ID goal-source · 9037</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-baseline",
+                "text": "What do you use as a baseline?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>ماذا تستخدم معيارًا للمقارنة؟</p><p dir=\"ltr\" lang=\"en\">What do you use as a baseline?</p><p>النمط · <bdi>What do you + base verb...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اسأل عن مرجع المقارنة للنموذج الجديد.</p><p dir=\"auto\">Ask how a new model is compared with earlier results.</p><p dir=\"ltr\">How would you ask what the new version is compared with?</p><p>كيف تسأل عمّا تقارن به النسخة الجديدة؟</p><p dir=\"ltr\">ID goal-baseline · 9059</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-steps",
+                "text": "Could you please show me how to reproduce the result?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل تتكرم بأن تريني كيف أعيد الحصول على النتيجة؟</p><p dir=\"ltr\" lang=\"en\">Could you please show me how to reproduce the result?</p><p>النمط · <bdi>Could you please + base verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اطلب خطوات تكرار تجربة.</p><p dir=\"auto\">Ask for steps to repeat an experiment.</p><p dir=\"ltr\">How would you request a demonstration of an experiment?</p><p>كيف تطلب عرضًا عمليًا لتجربة؟</p><p dir=\"ltr\">ID goal-steps · 9126</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-code",
+                "text": "Would you mind explaining this line of code?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل تمانع شرح هذا السطر البرمجي؟</p><p dir=\"ltr\" lang=\"en\">Would you mind explaining this line of code?</p><p>النمط · <bdi>Would you mind + verb ending in ing</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اسأل مرشدًا عن سطر برمجي محيّر.</p><p dir=\"auto\">Ask a mentor about a confusing line.</p><p dir=\"ltr\">How would you ask a teammate to explain a confusing formula?</p><p>كيف تطلب من زميل شرح معادلة مربكة؟</p><p dir=\"ltr\">ID goal-code · 9127</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-assume",
+                "text": "Could you clarify which parts are assumptions?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنك توضيح أي الأجزاء مجرد افتراضات؟</p><p dir=\"ltr\" lang=\"en\">Could you clarify which parts are assumptions?</p><p>النمط · <bdi>Could you clarify + noun or what you mean</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>ميّز الافتراضات عن النتائج.</p><p dir=\"auto\">Separate assumptions from findings.</p><p dir=\"ltr\">How would you ask which claims still need evidence?</p><p>كيف تسأل عن الادعاءات التي ما زالت تحتاج أدلة؟</p><p dir=\"ltr\">ID goal-assume · 9138</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-counter",
+                "text": "Can you give me a case where this method fails?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنك إعطائي حالة تفشل فيها هذه الطريقة؟</p><p dir=\"ltr\" lang=\"en\">Can you give me a case where this method fails?</p><p>النمط · <bdi>Can you + base verb + ... ?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>استكشف حدود طريقة معينة.</p><p dir=\"auto\">Explore the limits of a method.</p><p dir=\"ltr\">How would you ask for an exception to a rule?</p><p>كيف تطلب استثناءً لقاعدة؟</p><p dir=\"ltr\">ID goal-counter · 9037</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-measure",
+                "text": "I'd like to compare the two models on the same task.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أود مقارنة النموذجين في المهمة نفسها.</p><p dir=\"ltr\" lang=\"en\">I'd like to compare the two models on the same task.</p><p>النمط · <bdi>I'd like to + verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اقترح مقارنة منصفة بين نموذجين.</p><p dir=\"auto\">Propose a fair comparison of two models.</p><p dir=\"ltr\">How would you propose comparing two tools with identical inputs?</p><p>كيف تقترح مقارنة أداتين بالمدخلات نفسها؟</p><p dir=\"ltr\">ID goal-measure · 3</p></div>"
+                }
+              }
+            ]
+          },
+          {
+            "id": "a-check",
+            "text": "٦ · تحقّق من التنفيذ قبل التوسّع · 16",
+            "noteEditors": [
+              "html"
+            ],
+            "notes": {
+              "html": "<div dir=\"rtl\" lang=\"ar\"><p>٦ · تحقّق من التنفيذ قبل التوسّع</p></div>"
+            },
+            "children": [
+              {
+                "id": "a-dialog-check-goal",
+                "text": "Could you clarify what you mean by ready?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل يمكنك توضيح ما تقصده بكلمة جاهز؟</p><p dir=\"ltr\" lang=\"en\">Could you clarify what you mean by ready?</p><p>النمط · <bdi>Could you clarify + noun or what you mean</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي · العمل والمقابلات والبريد</p><p>حدّد ما تعنيه الجاهزية.</p><p dir=\"auto\">Define what counts as ready.</p><p dir=\"ltr\">How would you ask what counts as complete?</p><p>كيف تسأل عن معيار اكتمال المهمة؟</p><p dir=\"ltr\">ID dialog-check-goal · 9138</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-check-where",
+                "text": "Did you check the live site or only the repository?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل تحققت من الموقع الفعلي أم من المستودع فقط؟</p><p dir=\"ltr\" lang=\"en\">Did you check the live site or only the repository?</p><p>النمط · <bdi>Did you + base verb?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>تحقق من مكان اختبار التغيير.</p><p dir=\"auto\">Check where a change was verified.</p><p dir=\"ltr\">How would you check whether a test ran locally or online?</p><p>كيف تتأكد إن كان الاختبار محليًا أم عبر الإنترنت؟</p><p dir=\"ltr\">ID dialog-check-where · 9076</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-check-voices",
+                "text": "Did you test both voices on a phone?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل اختبرت الصوتين على هاتف؟</p><p dir=\"ltr\" lang=\"en\">Did you test both voices on a phone?</p><p>النمط · <bdi>Did you + base verb?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>تحقق من اختبار الصوت على الهاتف.</p><p dir=\"auto\">Confirm mobile audio testing.</p><p dir=\"ltr\">How would you check whether both voices work offline?</p><p>كيف تتحقق من عمل الصوتين دون اتصال؟</p><p dir=\"ltr\">ID dialog-check-voices · 9076</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-check-left",
+                "text": "What's still missing?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>ما الذي لا يزال ناقصًا؟</p><p dir=\"ltr\" lang=\"en\">What's still missing?</p><p>النمط · <bdi>خارج الأنماط</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي · العمل والمقابلات والبريد</p><p>اطلب قائمة مختصرة بالنواقص.</p><p dir=\"auto\">Ask for a short list of gaps.</p><p dir=\"ltr\">How would you ask what remains before launch?</p><p>كيف تسأل عمّا تبقى قبل الإطلاق؟</p><p dir=\"ltr\">ID dialog-check-left · —</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-check-reuse",
+                "text": "Which one can we reuse without editing?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أيّها يمكننا إعادة استخدامه دون تعديل؟</p><p dir=\"ltr\" lang=\"en\">Which one can we reuse without editing?</p><p>النمط · <bdi>Which one + auxiliary / verb...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي · العمل والمقابلات والبريد</p><p>ابحث عن محتوى يصلح كما هو.</p><p dir=\"auto\">Look for material that is already suitable.</p><p dir=\"ltr\">How would you ask which recording can be reused?</p><p>كيف تسأل عن التسجيل القابل لإعادة الاستخدام؟</p><p dir=\"ltr\">ID dialog-check-reuse · 9070</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-check-private",
+                "text": "I prefer a private draft to a public link.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أفضل مسودة خاصة على رابط عام.</p><p dir=\"ltr\" lang=\"en\">I prefer a private draft to a public link.</p><p>النمط · <bdi>I prefer + noun or verb ending in ing + to + alternative</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي · العمل والمقابلات والبريد</p><p>اختر وسيلة خاصة لمراجعة العمل.</p><p dir=\"auto\">Choose a private way to review the work.</p><p dir=\"ltr\">How would you express a preference for a local preview?</p><p>كيف تعبّر عن تفضيل المعاينة المحلية؟</p><p dir=\"ltr\">ID dialog-check-private · 9120</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-check-cost",
+                "text": "I want to know what we can test without spending more credits.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أريد معرفة ما يمكن اختباره دون استهلاك رصيد إضافي.</p><p dir=\"ltr\" lang=\"en\">I want to know what we can test without spending more credits.</p><p>النمط · <bdi>I want to + verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اسأل عن تكلفة اختبار إضافي.</p><p dir=\"auto\">Ask about the cost of another test.</p><p dir=\"ltr\">How would you ask what can be tried for free?</p><p>كيف تسأل عمّا يمكن تجربته مجانًا؟</p><p dir=\"ltr\">ID dialog-check-cost · 1</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-check-approval",
+                "text": "I won't publish anything until we check the results.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>لن أنشر شيئًا حتى نتحقق من النتائج.</p><p dir=\"ltr\" lang=\"en\">I won't publish anything until we check the results.</p><p>النمط · <bdi>I won't + base verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي · العمل والمقابلات والبريد</p><p>اشترط التحقق قبل الإطلاق.</p><p dir=\"auto\">Make verification a condition of release.</p><p dir=\"ltr\">How would you promise to wait for approval?</p><p>كيف تَعِد بانتظار الموافقة؟</p><p dir=\"ltr\">ID dialog-check-approval · 9090</p></div>"
+                }
+              },
+              {
+                "id": "a-dialog-check-expand",
+                "text": "What matters is that we confirm the result before expanding the test.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>المهم أن نتأكد من النتيجة قبل توسيع الاختبار.</p><p dir=\"ltr\" lang=\"en\">What matters is that we confirm the result before expanding the test.</p><p>النمط · <bdi>What matters is + noun or clause</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي · العمل والمقابلات والبريد</p><p>اشرح سبب البدء بتجربة محدودة.</p><p dir=\"auto\">Explain why a small trial comes first.</p><p dir=\"ltr\">How would you explain your priority before a larger rollout?</p><p>كيف تشرح أولويتك قبل التوسّع؟</p><p dir=\"ltr\">ID dialog-check-expand · 9159</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-test",
+                "text": "Did you test the model on new data?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل اختبرت النموذج على بيانات جديدة؟</p><p dir=\"ltr\" lang=\"en\">Did you test the model on new data?</p><p>النمط · <bdi>Did you + base verb?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>تأكد أن الاختبار شمل بيانات لم يرها النموذج.</p><p dir=\"auto\">Check whether the test used unseen data.</p><p dir=\"ltr\">How would you check whether an app was tested with real examples?</p><p>كيف تتحقق من اختبار تطبيق بأمثلة حقيقية؟</p><p dir=\"ltr\">ID goal-test · 9076</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-budget",
+                "text": "How much does the cheapest plan cost per month?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>كم تبلغ التكلفة الشهرية لأرخص خطة؟</p><p dir=\"ltr\" lang=\"en\">How much does the cheapest plan cost per month?</p><p>النمط · <bdi>How much + uncountable noun...? / How much + be ...? / How much + do/does ... cost?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اسأل عن أقل سعر شهري.</p><p dir=\"auto\">Ask about the lowest monthly price.</p><p dir=\"ltr\">How would you ask about the yearly price of a subscription?</p><p>كيف تسأل عن سعر الاشتراك السنوي؟</p><p dir=\"ltr\">ID goal-budget · 9069</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-safe",
+                "text": "Is there a way to test this without changing the live site?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل هناك طريقة لاختبار ذلك دون تغيير الموقع الفعلي؟</p><p dir=\"ltr\" lang=\"en\">Is there a way to test this without changing the live site?</p><p>النمط · <bdi>Is there + singular / uncountable noun...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اطلب تجربة التعديل بعيدًا عن الموقع الفعلي.</p><p dir=\"auto\">Ask how to try a change away from the live site.</p><p dir=\"ltr\">How would you ask to try a change without affecting other users?</p><p>كيف تسأل عن تجربة لا تؤثر في بقية المستخدمين؟</p><p dir=\"ltr\">ID goal-safe · 9066</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-verify",
+                "text": "I need to verify the source before I cite it.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أحتاج إلى التحقق من المصدر قبل الاستشهاد به.</p><p dir=\"ltr\" lang=\"en\">I need to verify the source before I cite it.</p><p>النمط · <bdi>I need to + verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اشرح لماذا تتحقق من مرجع.</p><p dir=\"auto\">Explain why you are checking a citation.</p><p dir=\"ltr\">What should you say before sharing an unverified number?</p><p>ماذا تقول قبل مشاركة رقم غير مؤكّد؟</p><p dir=\"ltr\">ID goal-verify · 13</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-map010",
+                "text": "Could you please put the key points in a short list?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>هل تتكرم بوضع النقاط الرئيسية في قائمة قصيرة؟</p><p dir=\"ltr\" lang=\"en\">Could you please put the key points in a short list?</p><p>النمط · <bdi>Could you please + base verb</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · العمل والمقابلات والبريد · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اطلب قائمة مختصرة بعد شرح طويل.</p><p dir=\"auto\">Ask for a brief list after a long explanation.</p><p dir=\"ltr\">How would you request a brief summary of a meeting?</p><p>كيف تطلب خلاصة موجزة لاجتماع؟</p><p dir=\"ltr\">ID goal-map010 · 9126</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-map070",
+                "text": "How many test cases should we run before launch?",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>كم حالة اختبار ينبغي أن ننفذ قبل الإطلاق؟</p><p dir=\"ltr\" lang=\"en\">How many test cases should we run before launch?</p><p>النمط · <bdi>How many + countable plural noun...?</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · العمل والمقابلات والبريد · تعلّم التقنية وبحث الذكاء الاصطناعي</p><p>اتفق مع الفريق على نطاق الاختبار.</p><p dir=\"auto\">Agree on the scope of testing with your team.</p><p dir=\"ltr\">How would you ask how many examples to check before publishing?</p><p>كيف تسأل عن عدد الأمثلة الواجب فحصها قبل النشر؟</p><p dir=\"ltr\">ID goal-map070 · 9068</p></div>"
+                }
+              },
+              {
+                "id": "a-goal-map095",
+                "text": "Let me know if you need my approval before continuing.",
+                "noteEditors": [
+                  "html"
+                ],
+                "notes": {
+                  "html": "<div dir=\"rtl\" lang=\"ar\"><p>أخبرني إذا احتجت إلى موافقتي قبل المتابعة.</p><p dir=\"ltr\" lang=\"en\">Let me know if you need my approval before continuing.</p><p>النمط · <bdi>Let me know if + clause</bdi></p><p>تدرّب معي يا مساعدي | الشاشة والصور والبرمجة · العمل والمقابلات والبريد</p><p>اطلب من زميل الرجوع إليك للموافقة عند الحاجة.</p><p dir=\"auto\">Email — invite a colleague to request approval if needed.</p><p dir=\"ltr\">How would you ask someone to check with you before the next step?</p><p>كيف تطلب الرجوع إليك قبل الخطوة التالية؟</p><p dir=\"ltr\">ID goal-map095 · 9139</p></div>"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "relations": []
+}

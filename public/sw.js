@@ -1,5 +1,5 @@
 /* The build identifier changes on each shipped application/content revision. */
-const BUILD = 'd1da725b3e1cc0e1';
+const BUILD = '8a76730da67fe08c';
 if(typeof globalThis==='undefined')self.globalThis=self;
 importScripts('./offline-core.js');
 const SHELL='ep-shell-'+BUILD,MEDIA='ep-media-v2',BASE=new URL('./',self.location.href),inflight=new Map();

@@ -73,6 +73,12 @@ module.exports=[
  "advanced-experience.js",
  "grammar-study-ui.js",
  "creative-practice.js",
+ "goal-arabic.js",
+ "goal-tasks.js",
+ "goal-questions.js",
+ "learn-anything.js",
+ "goal-library.js",
+ "goal-panel.js",
  "share-experience.js",
  "search-experience.js",
  "offline.js"

@@ -39,6 +39,9 @@
 .ep-site-search { white-space: nowrap; }
 .ep-site-search .site-search-icon { margin-inline-end: .3em; }
 
+/* Hide the backing control only after Select2 has mounted. */
+select.select2-hidden-accessible { display: none !important; }
+select[hidden] + .select2-container { display: none !important; }
 .select2-container { min-width: 0; max-width: 100%; vertical-align: middle; }
 label:has(> select) { min-width: 0; max-width: 100%; }
 label > select { max-width: 100%; }
@@ -74,3 +77,11 @@ label > .select2-container { width: 100%; }
  .ep-site-search .site-search-icon { margin: 0; }
  .ep-site-search { min-width: 2.4rem; }
 }
+
+#goal-player { margin: 1rem 0; padding: 1rem; border-radius: 1rem; background: #edf6ef; color: #173c36; }
+#goal-player [hidden] { display: none !important; }
+#goal-now { text-align: center; overflow-wrap: anywhere; }
+#goal-progress { width: 100%; height: .45rem; margin: 1rem 0 .6rem; accent-color: #20725e; }
+#goal-spoken-line { font-size: clamp(1.35rem, 4vw, 2.1rem); line-height: 1.65; font-weight: 700; margin-block: .65rem; }
+#goal-next { display: block; padding-top: .7rem; margin-top: .85rem; border-top: 1px solid #c8ded2; }
+.goal-spoken { color: #142c24; background: #ffda70; border-radius: .22em; box-shadow: 0 0 0 .08em #ffda70; }

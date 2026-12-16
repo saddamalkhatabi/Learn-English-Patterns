@@ -206,6 +206,11 @@ const EPSearch=(()=>{
   const name=select.getAttribute('aria-label')||[...(select.labels?.[0]?.childNodes||[])]
    .filter(node=>node.nodeType===Node.TEXT_NODE).map(node=>node.textContent.trim()).join(' ').trim();
   if(name)selection.attr('aria-label',name);
+  // Wrapping labels can forward a second click to the native picker on mobile.
+  control.on('click.epSearch',event=>{
+   event.preventDefault();
+   if(!select.disabled)selection.trigger('focus');
+  });
   control.on('select2:open.epSearch',()=>{
    const input=select.closest('dialog')?.querySelector('.select2-container--open .select2-search__field')||
     document.querySelector('.select2-container--open .select2-search__field');
@@ -222,10 +227,10 @@ const EPSearch=(()=>{
    if(control.data('select2'))control.select2('destroy');
    mounted.delete(select);
   }
-  for(const select of document.querySelectorAll('select:not([multiple]):not([size]):not([data-native-select])')){
+  for(const select of document.querySelectorAll('select:not([multiple]):not([size]),select:not([multiple])[size="1"]')){
    const control=jquery(select);
    if(!mounted.has(select)){
-    if(select.options.length<4||!select.getClientRects().length)continue;
+    if(!select.getClientRects().length)continue;
     mountSelect(select);
    }
    const current=select.selectedOptions[0];

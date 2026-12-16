@@ -63,6 +63,9 @@ for(const [id,spoken] of Object.entries(require('./training-cues.cjs'))){
  if(id.startsWith('explanation-intro-'))sets.library.add(audio.path);
  if(id.startsWith('purpose-category-'))sets.library.add(audio.path);
 }
+for(const group of Object.values(require('../public/goal-audio.json'))){
+ for(const role of Object.values(group))for(const clip of Object.values(role))sets.course.add(clip.path);
+}
 for(const cue of lessonPurposeCues)sets.course.add(cue.path);
 for(const prompt of Object.values(courseSentencePurposes)){
  if(prompt.path)sets.course.add(prompt.path);

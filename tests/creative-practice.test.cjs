@@ -81,3 +81,15 @@ test('optional creative questions play once before the response timer in both di
   assert.equal(timers.size,0);
  }
 });
+
+test('goal practice can mute the purpose and repeat the answer with Adam then Bella',async()=>{
+ const row={id:'one',en:'One.',fresh:true,goalVoice:'male',goalBoth:true,goalSpeakPurpose:false,
+  practicePurpose:{en:'Ask.'},goalRecall:{en:'What next?',recordings:{male:{path:'question'}}},
+  recordings:{male:{path:'adam'},female:{path:'bella'}}};
+ const {run,advance,played,timers}=trainer([row]);
+ await run("creativeSettings.mode='say';creativeSettings.wait='4';creativeSettings.recall='on';creativePlaying=true;creativeTimedRound(creativeGeneration,true)");
+ assert.deepEqual(played,['question']);
+ assert.equal([...timers.values()][0].delay,4000);
+ await advance();
+ assert.deepEqual(played,['question','adam','bella']);
+});
