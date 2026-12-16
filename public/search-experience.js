@@ -90,7 +90,7 @@ const EPSearch=(()=>{
   if(!options.length)return;
   field=input;
   menu=document.createElement('div');
-  if(!local)mapResults(menu,[...ranked.values()],({item})=>[item.value,item.ar].filter(Boolean).join(' · '));menu.id='ep-search-suggestions';
+  if(!local)mapResults(menu,[...ranked.values()],({item})=>({en:item.value,ar:item.ar}));menu.id='ep-search-suggestions';
   menu.className='ep-search-suggestions';
   menu.setAttribute('role','listbox');
   menu.setAttribute('aria-label',T('اقتراحات البحث','Search suggestions'));

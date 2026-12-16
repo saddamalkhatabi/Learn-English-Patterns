@@ -431,7 +431,7 @@ const renderSongLibrary=(()=>{
 
  function paintSelection(){
   const heading=root.querySelector('#song-title');
-  heading.textContent=selected.title;
+  heading.textContent=selected.title;heading.epSong=()=>({song:selected,lyrics:lyrics[selected.id],timing:timings[selected.id]});
   root.querySelector('.song-topic').textContent=T(selected.topicAr,selected.topicEn);
   root.querySelector('.song-level').textContent=[selected.number,learningLevelLabel(selected.level)].filter(Boolean).join(' · ');
   paintTranscriptButton();
@@ -490,7 +490,7 @@ const renderSongLibrary=(()=>{
 
  function paintFilter(){
   visibleTracks=matchingTracks();
-  mapResults(root.querySelector('.song-tracks'),visibleTracks);const visibleIds=new Set(visibleTracks.map(song=>song.id));
+  mapResults(root.querySelector('.song-tracks'),visibleTracks,song=>({song,lyrics:lyrics[song.id],timing:timings[song.id]}));const visibleIds=new Set(visibleTracks.map(song=>song.id));
   for(const button of root.querySelectorAll('[data-song-collection]')){
    button.setAttribute('aria-pressed',String(button.dataset.songCollection===filters.collection));
   }
@@ -918,7 +918,7 @@ const renderSongLibrary=(()=>{
        </div>
        <div class="song-transport">
         <audio controls preload="none" dir="ltr" aria-labelledby="song-title"></audio>
-        <div class="song-transport-actions">
+        <div class="song-transport-actions">${mapAction('song')}
          ${EPPractice.actions(null,{attributes:'data-song-creative',scope:T('جمل الأغنية المفتوحة','Sentences from the open song')})}
          <button type="button" class="secondary" data-song-list aria-controls="song-list"></button>
          <button type="button" class="secondary" data-share="service" data-share-id="songs" data-share-action="song">${T('شارك الأغنية','Share song')}</button>

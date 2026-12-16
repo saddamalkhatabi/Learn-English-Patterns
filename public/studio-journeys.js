@@ -61,7 +61,7 @@ function paintStudioJourneys(){
   T('جارٍ تحميل مشاهد المحادثات…','Loading conversation scenes…');
  $('#studio-journey-prev').disabled=studioJourneyPage===0;
  $('#studio-journey-next').disabled=studioJourneyPage+1>=pages;
- mapResults(host,matches);host.innerHTML=matches.slice(studioJourneyPage*size,(studioJourneyPage+1)*size).map(({dialogue,stages,level})=>
+ mapResults(host,matches);host.epMapPage=()=>matches.slice(studioJourneyPage*size,(studioJourneyPage+1)*size);host.innerHTML=matches.slice(studioJourneyPage*size,(studioJourneyPage+1)*size).map(({dialogue,stages,level})=>
   sceneGalleryCard(dialogue.id,studioJourneyPhoto(stages[0].scene,1),T(dialogue.ar,dialogue.en),
    learningLevelLabel(level)+' · '+T(`${stages.length} لقطات`,`${stages.length} photos`),'selectStudioJourney')
  ).join('');

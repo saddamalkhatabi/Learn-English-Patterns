@@ -362,7 +362,7 @@ function paintPurposeTree(){
  const controls=Boolean(PILOT||REFERENCE_CORPUS);
  host.innerHTML=`<div class="purpose-branches">${EPPurposes.groups.map(group=>`<section class="panel purpose-branch">
   <h2>${title(group.id)}</h2><ul>${group.items.map(([id])=>`<li>${title(id)}${sentenceCounts.get(id)||patternCounts.get(id)?`<button type="button" class="purpose-listen" aria-label="${T('اسمع','Hear')} ${H(purposeLabel(id))}" onclick="hearPurpose('${id}')">▷</button>`:''}</li>`).join('')}</ul></section>`).join('')}</div>
-  <div class="buttonrow purpose-actions">
+  <div class="buttonrow purpose-actions">${mapAction('purpose',selectedPurpose,T('خريطة الجمل','Sentence map'))}
    ${selectedPurpose?`<b role="status">${T('الغرض المحدد','Selected purpose')} · ${H(purposeLabel(selectedPurpose))}</b>`:''}
    <button type="button" class="secondary" onclick="selectPurpose('')" ${selectedPurpose?'':'hidden'}>${T('إلغاء تحديد الغرض','Clear purpose selection')}</button>
    <button type="button" class="secondary" onclick="explorePurposeSentences()" ${REFERENCE_CORPUS&&(!selectedPurpose||sentenceCounts.has(selectedPurpose))?'':'disabled'}>${T('الجمل المرجعية','Reference sentences')} · ${selectedPurpose?sentenceCounts.get(selectedPurpose)||0:REFERENCE_CORPUS?.sentences.length||0}</button>

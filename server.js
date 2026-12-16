@@ -19,11 +19,36 @@ async function jpegVersion(file,stat){
  jpegPending.set(key,job);
  return job;
 }
+// Only approved display rectangles from the course index, never URL-supplied paths or dimensions.
+const sceneTiles=new Map(),sceneCache=new Map();
+async function mapScene(id,res,head){
+ if(!sceneTiles.size){
+  for(const name of ['pilot','expansion-media','source-corpus','supplement']){
+   for(const {id,image} of JSON.parse(fs.readFileSync(path.join(ROOT,name+'.json'))).sentences){
+    if(!image?.crop||!['visually_reviewed','assistant-reviewed','imported-unreviewed'].includes(image.status))continue;
+    if(!/^assets\/scenes\/[a-zA-Z0-9._/-]+\.webp$/.test(image.atlas)||image.atlas.includes('..'))continue;
+    sceneTiles.set(id,{atlas:image.atlas,crop:image.crop});
+   }
+  }
+ }
+ const tile=sceneTiles.get(id);
+ if(!tile){res.writeHead(404).end();return}
+ if(!sceneCache.has(id)){
+  const {x:left,y:top,width,height}=tile.crop;
+  if(sceneCache.size>=64)sceneCache.delete(sceneCache.keys().next().value);
+  sceneCache.set(id,require('sharp')(path.join(ROOT,tile.atlas),{limitInputPixels:24000000})
+   .extract({left,top,width,height}).resize({width:720,withoutEnlargement:true}).webp({quality:84}).toBuffer()
+   .catch(error=>{sceneCache.delete(id);throw error}));
+ }
+ const body=await sceneCache.get(id);
+ res.writeHead(200,{'Content-Type':'image/webp','Content-Length':body.length,'Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'});
+ res.end(head?undefined:body);
+}
 function createServer({ideaLibrary,publicOrigin=process.env.EP_PUBLIC_URL,db}={}){
  const maps=require('./mind-maps.cjs').maps(db);
  const index=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
  const endpoints=new Map([['/api/health',JSON.stringify({
-  status:'ok',mindMaps:db?1:0,contentStore:db?'knex':'static',ideaBackend:ideaLibrary?'sqlite':'static',ideaScenes:ideaLibrary?.scenes.length??null
+  status:'ok',mindMaps:db?1:0,studyNotes:1,contentStore:db?'knex':'static',ideaBackend:ideaLibrary?'sqlite':'static',ideaScenes:ideaLibrary?.scenes.length??null
  })]]);
  if(ideaLibrary)endpoints.set('/api/idea-scenes',JSON.stringify(ideaLibrary));
  return http.createServer((req,res)=>{
@@ -33,6 +58,8 @@ function createServer({ideaLibrary,publicOrigin=process.env.EP_PUBLIC_URL,db}={}
  }
  if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'}).end();return}
  if(pathname.includes('\\')||pathname.includes('\0')){res.writeHead(400).end();return}
+ const scene=/^\/api\/map-scene\/([a-zA-Z0-9_-]+)\.webp$/.exec(pathname);
+ if(scene){mapScene(scene[1],res,req.method==='HEAD').catch(()=>res.writeHead(500).end());return}
  if(endpoints.has(pathname)){
   const body=endpoints.get(pathname);
   res.writeHead(200,{'Content-Type':TYPES['.json'],'Content-Length':Buffer.byteLength(body),'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});

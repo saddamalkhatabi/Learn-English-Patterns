@@ -189,7 +189,7 @@ const goalPanel=(()=>{
    ${rows.length?`<div class="buttonrow">
     <button class="primary" onclick="goalPanel.train(this)">تدرّب على النتائج</button>
     ${rows.length>5?'<button class="secondary" onclick="goalPanel.train(this,true)">جولة سريعة · 5 جمل</button>':''}
-    <button class="secondary" onclick="goalPanel.download()">تنزيل خريطة النتائج</button>
+    ${mapAction('goals')}<button class="secondary" onclick="goalPanel.download()">تنزيل خريطة النتائج</button>
 
    </div><small>في التدريب يظهر تنبيه عند استخدام صوت الجهاز بدل التسجيل.</small>`:''}
 
@@ -319,7 +319,7 @@ const goalPanel=(()=>{
    <label>نوع الجملة <select class="search" onchange="filterLessonTypes(this)">
     <option value="">كل الأنواع</option>${present.map(t=>`<option value="${t}">${types[t]}</option>`).join('')}
    </select></label>
-   <button class="secondary" onclick="goalPanel.practiceLesson(this,${pid})">تدرّب على الاختيار</button>
+   ${mapAction('lesson-goals',pid)}<button class="secondary" onclick="goalPanel.practiceLesson(this,${pid})">تدرّب على الاختيار</button>
    ${list.map(row=>`<p data-lesson-type="${row.type}"><small>${[...row.goals].map(g=>topics[g]).join(' / ')}</small><br><bdi lang="en">${H(row.en)}</bdi>${EP.ar(row.ar)}</p>`).join('')}
   </details>`;
  }
@@ -338,5 +338,5 @@ const goalPanel=(()=>{
   document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
  }
- return {panel,trainingClip,start,download,change,toggle,play,stop,train,copy,lesson,practiceLesson};
+ return {panel,trainingClip,start,download,mapRows:()=>rows.slice(),lessonRows,change,toggle,play,stop,train,copy,lesson,practiceLesson};
 })();

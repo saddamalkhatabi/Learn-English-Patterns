@@ -167,7 +167,7 @@ function dialoguePanel(dialogue, jump, targetId){
  const life=dialogueLifecycles[dialogue.id];
  const priority=dialoguePriority;
  const turns=targetId?dialogue.lines.flatMap((line,i)=>line.patterns.includes(targetId)?[i]:[]):[];
- return `<section class="dialogue-panel" data-target-pattern="${targetId||''}" data-lifecycle="${Boolean(life)}" data-priority="${priority}"><div class="dialogue-panel-title"><h2>${H(dialogueTitle(dialogue))}</h2>${dialoguePriorityControl(dialogue)}</div>
+ return `<section class="dialogue-panel" data-ep-dialogue="${H(dialogue.id)}" data-target-pattern="${targetId||''}" data-lifecycle="${Boolean(life)}" data-priority="${priority}"><div class="dialogue-panel-title"><h2>${H(dialogueTitle(dialogue))}</h2>${mapAction('dialogue',dialogue.id)}${dialoguePriorityControl(dialogue)}</div>
   <p class="lesson-hint">${patternDialogueTierLabel(dialogue.tier||3)} ${dialogue.learningLevel?' · '+learningLevelLabel(dialogue.learningLevel):''}</p>
   ${dialogue.audio&&(dialogue.bookId||dialogue.audio.auditory_review==='pending')?`<p class="lesson-hint">${T('تسجيل مركّب آليًا · بانتظار المراجعة السمعية','Assembled audio · listening review pending')}</p>`:''}
   ${dialogue.bookId&&page!=='advanced'?`<p><a href="${courseBooksRoot}/${H(dialogue.lessonId)}/talk">${T('افتح درس الكتاب','Open the book lesson')} · <bdi>${H(dialogue.lessonId)}</bdi></a></p>`:''}
@@ -637,7 +637,7 @@ function paintDialogueCatalog(){
  $('#dialogue-play-all').disabled=!PILOT?.dialogues.some(dialogue=>dialogue.audio);
  $('#dialogue-play-filtered').disabled=!entries.some(entry=>entry.dialogue?.audio);
  $('#dialogue-play-graded').disabled=!entries.some(entry=>entry.dialogue?.audio);
- mapResults(host,entries);if(!entries.length){
+ mapResults(host,entries);host.epMapPage=()=>entries.slice(offset,offset+dialoguesPerPage);if(!entries.length){
   host.innerHTML=`<p class="panel">${PILOT?T('لا توجد نتائج لهذه الفلاتر. جرّب مسحها أو تغيير البحث.','No matches. Reset the filters or try a different search.'):T('جارٍ تحميل المحادثات…','Loading conversations…')}</p>`;
   return;
  }
@@ -653,7 +653,7 @@ function paintDialogueCatalog(){
   <div><small>${H(meta)}</small>
    <h3>${EP.prefs.language==='en'?englishTextMarkup(entry.en,entry):H(entry.ar)+' '+englishUsageButton(EPEnglish.analyze(entry.en,entry))}</h3>
    ${entry.taskEn&&T(entry.taskAr,entry.taskEn)!==T(entry.ar,entry.en)?`<p>${H(T(entry.taskAr,englishDisplay(entry.taskEn)))}</p>`:''}
-   ${dialoguePurposeMarkup(entry.sharedPurpose)}<div class="buttonrow dialogue-catalog-actions">${action}
+   ${dialoguePurposeMarkup(entry.sharedPurpose)}<div class="buttonrow dialogue-catalog-actions">${action}${dialogue?mapAction('dialogue',dialogue.id):''}
     ${dialogue?dialoguePracticeButton(dialogue.id):''}</div></div></article>`;
  }).join('');
 }

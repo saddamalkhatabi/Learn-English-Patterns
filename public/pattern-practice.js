@@ -75,7 +75,7 @@ async function startPatternPractice(id,{next,example,photos=[],goal,audience,pre
  studioPattern=id;
  studioNextLesson=next;
  host.innerHTML=`<section class="coaching-workspace pattern-practice" aria-labelledby="pattern-practice-title">
-  <header class="pattern-practice-intro"><h1 id="pattern-practice-title" lang="en" dir="ltr">${H(pattern.form)}</h1>
+  <header class="pattern-practice-intro">${mapAction('pattern',id)}<h1 id="pattern-practice-title" lang="en" dir="ltr">${H(pattern.form)}</h1>
    <p>${T('طبّق النمط في مواقف جديدة. اعصف بالأفكار مع زملائك، أو شارك الشاشة مع مساعد ذكي لتتدرّب على طرح الأسئلة وبناء الحوارات بنفسك.',
     'Apply the pattern in new situations. Brainstorm with classmates, or share your screen with an AI assistant to practise asking questions and building dialogues on your own.')}</p></header>
   <nav class="coaching-choices" aria-label="${T('طرق تطبيق النمط','Ways to practise the pattern')}" data-no-instant-lookup>
@@ -106,7 +106,7 @@ async function startPatternPractice(id,{next,example,photos=[],goal,audience,pre
    detail.querySelector('[data-practice-dialogue-count]').textContent=T(`${dialogues.length} محادثة`,`${dialogues.length} conversations`);
    pages[0].disabled=offset===0;
    pages[1].disabled=(offset+1)*size>=dialogues.length;
-   mapResults(results,dialogues);results.innerHTML=dialogues.slice(offset*size,(offset+1)*size).map(({dialogue,turn})=>
+   mapResults(results,dialogues);results.epMapPage=()=>dialogues.slice(offset*size,(offset+1)*size);results.innerHTML=dialogues.slice(offset*size,(offset+1)*size).map(({dialogue,turn})=>
     `<button type="button" class="secondary" data-practice-dialogue="${H(dialogue.id)}" data-practice-turn="${turn}">
      <span class="coaching-thumbnail">${dialogueVisual(dialogue,turn)}</span><b>${H(T(dialogue.ar,dialogue.en))}</b>
      <small lang="en" dir="ltr">${H(englishDisplay(dialogue.lines[turn].en,dialogue.lines[turn]))}</small></button>`).join('');

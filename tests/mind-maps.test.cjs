@@ -28,6 +28,39 @@ test('immutable snapshot and the Mind Maps WebDAV reader',async t=>{
  const res=await fetch(map,{headers});
  assert.equal(res.headers.get('access-control-allow-origin'),headers.Origin);
  assert.deepEqual((await res.json()).root.children[0].children.map(n=>n.text),['Hello','مرحبا']);
+ const batch=await post({parts:[{root:{text:'Hello',details:['أهلاً'],scene:'want-01'}},{root:{text:'Welcome'}}]});
+ assert.equal(batch.status,201);
+ const {links}=await batch.json();
+ assert.equal(links.length,2);
+ const first=await (await fetch(origin+links[0].path+'?bodyonly=1',{headers})).json();
+ assert.match(first.root.notes.html,/أهلاً/);
+ const image=await fetch(origin+'/api/map-scene/want-01.webp');
+ assert.equal(image.status,200);
+ const {width,height}=await require('sharp')(Buffer.from(await image.arrayBuffer())).metadata();
+ const crop=require('../public/pilot.json').sentences.find(row=>row.id==='want-01').image.crop;
+ assert.deepEqual([width,height],[crop.width,crop.height]);
+ assert.equal((await fetch(origin+'/api/map-scene/unknown.webp')).status,404);
+ assert.equal((await post({parts:[{root:{text:'ok'}},{root:{text:''}}]})).status,400);
+ assert.equal((await db('mind_maps')).length,3);
  await db('mind_maps').update({expires:0});
  assert.equal((await fetch(map)).status,410);
+});
+
+test('safe HTML notes, first-party media and exact audio fragments',()=>{
+ const {root}=buildMap({root:{text:'Hello',details:['<script>','صباح الخير'],image:'https://example.com/track.jpg',
+  audio:[{path:'assets/audio/test.mp3',label:'<Play>',start_ms:1200,end_ms:3250},{path:'assets/../evil.mp3'}]}});
+ assert.equal(root.text,'Hello');
+ assert.match(root.notes.html,/&lt;script&gt;/);
+ assert.match(root.notes.html,/test.mp3#t=1.2,3.25/);
+ assert.doesNotMatch(root.notes.html,/example.com|evil|<script>|<Play>/);
+});
+test('multipart study maps retain every sentence in order and split oversized branches',()=>{
+ const {parts,build}=require('../public/study-map.js');
+ const lessons=Array.from({length:180},(_,i)=>({text:'Lesson '+i,children:Array.from({length:12},(_,j)=>({text:i+'-'+j}))}));
+ const all=parts({text:'Course',children:lessons});
+ assert.equal(all.length,14);
+ assert.deepEqual(all.flatMap(p=>p.children),lessons);
+ const leaves=node=>node.children?node.children.flatMap(leaves):[node.text];
+ const large={text:'Topic',children:[{text:'Sentences',children:lessons.flatMap(l=>l.children)}]};
+ assert.deepEqual(parts(large).flatMap(p=>leaves(build(p).root)),leaves(large));
 });

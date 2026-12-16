@@ -180,7 +180,7 @@ function paintAdvancedResults(){
  advancedPage=Math.min(Math.max(advancedPage,0),max-1);
  $('#advanced-count').textContent=T(`${rows.length} نتيجة`,`${rows.length} results`);
  $('#advanced-opened-count').textContent=advancedReadCount(advancedVisibleKeys);
- mapResults(host,rows);host.innerHTML=rows.length?rows.slice(advancedPage*size,(advancedPage+1)*size).map(row=>
+ mapResults(host,rows);host.epMapPage=()=>rows.slice(advancedPage*size,(advancedPage+1)*size);host.innerHTML=rows.length?rows.slice(advancedPage*size,(advancedPage+1)*size).map(row=>
   reference?advancedReferenceCard(section,row):advancedCard(section,row)).join(''):
   `<p class="empty">${T('لا توجد نتائج لهذا البحث.','No results for this search.')}</p>`;
  const paging=$('#advanced-pages');

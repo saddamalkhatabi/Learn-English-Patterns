@@ -163,7 +163,7 @@ function mountPatternSceneBoard(pattern,catalog,dialogues,board,host){
    `${filtered.length} scenes · Page ${offset+1} of ${total}`):T('لا توجد صور مطابقة. جرّب خيارات بحث أخرى.','No matching photos. Try different filters.');
   pages[0].disabled=offset===0;
   pages[1].disabled=offset+1>=total;
-  mapResults(results,filtered);results.innerHTML=filtered.slice(offset*size,(offset+1)*size).map(scene=>{
+  mapResults(results,filtered);results.epMapPage=()=>filtered.slice(offset*size,(offset+1)*size);results.innerHTML=filtered.slice(offset*size,(offset+1)*size).map(scene=>{
    const saved=favorites.has(scene.id);
    return `<article class="pattern-picker-card">
     <div class="coaching-thumbnail">${scene.image()}</div>

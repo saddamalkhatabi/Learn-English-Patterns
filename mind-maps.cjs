@@ -2,7 +2,8 @@ const {randomBytes}=require('node:crypto');
 const {gzipSync,gunzipSync}=require('node:zlib');
 const lifetime=30*86400000;
 const allowed=new Set(['https://mind-maps.yem1.com','http://mind-maps.yem1.com']);
-function buildMap({title,groups}){
+function buildMap({title,groups,root:tree}){
+ if(tree)return require('./public/study-map.js').build(tree);
  let count=0;
  function node(text){
   if(typeof text!=='string'||!text.trim()||text.length>12000||++count>30000)throw Error('Invalid node');
@@ -24,7 +25,7 @@ function buildMap({title,groups}){
  return {schemaVersion:1,theme:'paper',purpose:'study',root,relations:[]};
 }
 function maps(db){
- let writes=0,windowStart=0,busy=false;
+ let writes=0,windowStart=0;
  return async function handle(req,res,url){
   if(!db){res.writeHead(503).end();return}
   const origin=req.headers.origin;
@@ -39,28 +40,30 @@ function maps(db){
    if(Date.now()-windowStart>60000){writes=0;windowStart=Date.now()}
    if(++writes>60)return send(429);
    const chunks=[];
-   let size=0,body;
+   let size=0,bodies,batch;
    try{
     for await(const chunk of req){
      if((size+=chunk.length)>6*1024*1024)return send(413);
      chunks.push(chunk);
     }
-    body=gzipSync(JSON.stringify(buildMap(JSON.parse(Buffer.concat(chunks)))),{level:2});
+    const data=JSON.parse(Buffer.concat(chunks));
+    batch=Array.isArray(data.parts);
+    const entries=batch?data.parts:[data];
+    if(!entries.length||entries.length>30)return send(400);
+    bodies=entries.map(entry=>gzipSync(JSON.stringify(buildMap(entry)),{level:2}));
    }catch{return send(400)}
-   if(busy)return send(503);
-   busy=true;
-   try{
-    const key=randomBytes(20).toString('hex');
-    const saved=await db.transaction(async trx=>{
-     await trx('mind_maps').where('expires','<=',Date.now()).del();
-     const {used}=await trx('mind_maps').sum({used:'bytes'}).first();
-     if(Number(used)+body.length>256*1024*1024)return false;
-     await trx('mind_maps').insert({id:key,expires:Date.now()+lifetime,bytes:body.length,payload:body});
-     return true;
-    });
-    if(!saved)return send(507);
-    return send(201,JSON.stringify({path:'/api/mind-maps/'+key+'.mind-api30'}));
-   }finally{busy=false}
+   const expires=Date.now()+lifetime;
+   const records=bodies.map(payload=>({id:randomBytes(20).toString('hex'),expires,bytes:payload.length,payload}));
+   const saved=await db.transaction(async trx=>{
+    await trx('mind_maps').where('expires','<=',Date.now()).del();
+    const {used}=await trx('mind_maps').sum({used:'bytes'}).first();
+    if(Number(used)+records.reduce((n,r)=>n+r.bytes,0)>256*1024*1024)return false;
+    await trx('mind_maps').insert(records);
+    return true;
+   });
+   if(!saved)return send(507);
+   const links=records.map(({id})=>({path:'/api/mind-maps/'+id+'.mind-api30',expires}));
+   return send(201,JSON.stringify(batch?{links}:links[0]));
   }
   res.setHeader('Vary','Origin');
   if(allowed.has(origin)){

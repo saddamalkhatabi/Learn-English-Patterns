@@ -32,6 +32,7 @@ nav=function(){
   const count=key==='progress'?due().length:0;
   return `<a href="#${key}" title="${name}" aria-label="${name}"${current}><span class="ico" aria-hidden="true">${icon}</span><span class="nav-link-label">${name}</span>${count?`<span class="badge" aria-hidden="true">${count}</span>`:''}</a>`;
  }).join('')}`).join('');
+ links.insertAdjacentHTML('beforeend',mapAction('library','',T('مكتبة خرائطي','My mind maps')));
  if(focused)[...links.querySelectorAll('a')].find(link=>link.getAttribute('href')===focused)?.focus({preventScroll:true});
  mobileNavButton.setAttribute('aria-label',T('قائمة التبويبات','Navigation menu'));
  $('#crumb').innerHTML=`${T('مساحتك للتعلّم','Your learning space')} <span>/</span> ${T(...label)}`;

@@ -8,7 +8,6 @@ import json
 import os
 import re
 from pathlib import Path, PurePosixPath
-import shlex
 import ssl
 import time
 import subprocess
@@ -155,43 +154,6 @@ def optional(client, path):
         raise
 
 
-def inspect_passenger(client):
-    local_path = PurePosixPath(client.pwd())
-    for config_path in (".htaccess", "public/.htaccess"):
-        config = optional(client, config_path)
-        if not config:
-            continue
-        print(f"Hosting configuration found at {config_path}.")
-        settings = {}
-        for line in config.decode("utf-8", errors="replace").splitlines():
-            if line.strip().startswith("Passenger"):
-                parts = shlex.split(line, comments=True)
-                if len(parts) == 2:
-                    settings.setdefault(parts[0], set()).add(parts[1])
-        print("Passenger directives present: " + ", ".join(sorted(settings)))
-        roots = settings.get("PassengerAppRoot", set())
-        if len(roots) != 1:
-            continue
-        root = PurePosixPath(next(iter(roots)))
-        if not root.is_absolute() or not local_path.name or root.name != local_path.name:
-            continue
-        if not {"node", "nodejs"} & settings.get("PassengerAppType", set()):
-            continue
-        if settings.get("PassengerRestartDir", {"tmp"}) != {"tmp"}:
-            continue
-        if settings.get("PassengerBaseURI", {"/"}) != {"/"}:
-            continue
-        if settings.get("PassengerStartupFile") == {"server.js"}:
-            return True
-        if settings.get("PassengerStartupFile", {"app.js"}) == {"app.js"}:
-            entry = optional(client, "app.js") or b""
-            if re.search(rb'''['"]\./server(?:\.js)?['"]''', entry):
-                return True
-    print("Existing application restart marker present: "
-          + str(optional(client, "tmp/restart.txt") is not None))
-    return False
-
-
 def bundled_sources():
     # Omit only standalone browser scripts. Keep CommonJS modules, worker and vendor files.
     names = json.loads(subprocess.check_output(['node', '-p', "JSON.stringify(require('./scripts/browser-sources.cjs'))"]))
@@ -205,20 +167,8 @@ def finish_runtime(client, site, inventory, server_changes):
     if remote_digest(client, 'public/app-client.js') != local_digest('public/app-client.js'):
         raise ValueError('Bundle differs. Keeping standalone files.')
     health = json.loads(public_file(site, 'api/health'))
-    if server_changes or health.get('contentStore') != 'knex':
-        # Managed hosts can hide the virtual host config. Only target the verified
-        # application's own tmp directory, never the account or a parent directory.
-        if not inspect_passenger(client):
-            if site != 'https://learn-english.yem1.com/' or any(
-                remote_digest(client, name) != local_digest(name)
-                for name in ('package.json', 'server.js', 'mind-maps.cjs', VERSION)
-            ):
-                raise ValueError('Unverified application root.')
-            print('Confirmed English Patterns application by runtime hashes.', flush=True)
-        print('Requesting application-scoped Passenger restart.', flush=True)
-        ensure_directories(client, {'tmp'})
-        direct_upload(client, 'tmp/restart.txt', io.BytesIO(optional(client, 'tmp/restart.txt') or b''))
-        time.sleep(4)
+    if server_changes or health.get('studyNotes') != 1:
+        print('Managed Node.js: restart ENGLISPATTERNS in the hosting panel and verify studyNotes=1.', flush=True)
     removed = 0
     for path in sorted(bundled_sources()):
         if path in inventory and remote_digest(client, path) == local_digest(path):
@@ -356,7 +306,7 @@ def deploy(client, site, mode, reconnect=None):
     files = runtime_files()
     if (mode == 'publish' and current_build == target_build and local_media == remote_media
             and json.loads(public_file(site, 'api/health')).get('contentStore') != 'knex'):
-        # Recover a completed transfer interrupted before Passenger activation.
+        # Recover a completed transfer interrupted before Node.js activation.
         required = [p for p in files if not p.startswith('public/')] + [
             MANIFEST, VERSION, 'public/app-client.js', 'public/sw.js',
             'public/vocabulary-index.json', 'public/english-definitions.json']
@@ -366,17 +316,16 @@ def deploy(client, site, mode, reconnect=None):
             finish_runtime(client, site, inventory, True)
             print(f'Activated verified version {target_build}.', flush=True)
             return
-    inventory, shortened = remote_inventory(client, files + [PENDING_MEDIA])
-    pending = set(json.loads(retrieve(client, PENDING_MEDIA))) if PENDING_MEDIA in inventory else set()
-    account_for_shortened_inventory(client, files, inventory, shortened, local_media, remote_media, pending)
-    # When upgrading a verified parent release, recheck changed paths and missing files.
+    # A verified parent with identical media only needs the release delta.
     parent = subprocess.run(['git', 'show', 'HEAD^:' + VERSION], capture_output=True)
+    pending = set(json.loads(optional(client, PENDING_MEDIA) or b'[]'))
     if parent.returncode == 0 and json.loads(parent.stdout)['version'] == current_build and not pending and local_media == remote_media:
         changed = set(subprocess.check_output(['git', 'diff', '--name-only', 'HEAD^', '--', *RUNTIME], text=True).splitlines())
-        files_to_check = [p for p in files if p in changed or p not in inventory
-                          or inventory[p] not in (-1, Path(p).stat().st_size) or not p.startswith('public/')]
+        files_to_check = [p for p in files if p in changed]
     else:
         files_to_check = files
+    inventory, shortened = remote_inventory(client, files_to_check)
+    account_for_shortened_inventory(client, files_to_check, inventory, shortened, local_media, remote_media, pending)
     updates = planned_updates(client, files_to_check, inventory, local_media, remote_media, pending)
     songs = 'public/assets/audio/songs/'
     total_bytes = sum(Path(path).stat().st_size for path in updates)
