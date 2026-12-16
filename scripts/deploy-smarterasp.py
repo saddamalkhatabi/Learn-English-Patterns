@@ -148,7 +148,7 @@ def prove_document_root(client, site):
 
 def optional(client, path):
     try:
-        return deploy.retrieve(client, path)
+        return retrieve(client, path)
     except ftplib.error_perm as error:
         if str(error).startswith("550 "):
             return None
@@ -204,7 +204,9 @@ def bundled_sources():
 def finish_runtime(client, site, inventory, server_changes):
     if remote_digest(client, 'public/app-client.js') != local_digest('public/app-client.js'):
         raise ValueError('Bundle differs. Keeping standalone files.')
-    if server_changes and inspect_passenger(client):
+    health = json.loads(public_file(site, 'api/health'))
+    if (server_changes or health.get('contentStore') != 'knex') and inspect_passenger(client):
+        print('Requesting application-scoped Passenger restart.', flush=True)
         ensure_directories(client, {'tmp'})
         direct_upload(client, 'tmp/restart.txt', io.BytesIO(optional(client, 'tmp/restart.txt') or b''))
         time.sleep(4)
@@ -340,6 +342,18 @@ def deploy(client, site, mode, reconnect=None):
     local_media = media_index(local_manifest)
     remote_media = media_index(json.loads(retrieve(client, MANIFEST)))
     files = runtime_files()
+    if (mode == 'publish' and current_build == target_build and local_media == remote_media
+            and json.loads(public_file(site, 'api/health')).get('contentStore') != 'knex'):
+        # Recover a completed transfer interrupted before Passenger activation.
+        required = [p for p in files if not p.startswith('public/')] + [
+            MANIFEST, VERSION, 'public/app-client.js', 'public/sw.js',
+            'public/vocabulary-index.json', 'public/english-definitions.json']
+        inventory, _ = remote_inventory(client, required + [PENDING_MEDIA,
+            'public/assets/audio/dialogue-book-b22-06-4b8eb8eaac52.mp3', 'public/assets/scenes/new_images_pattern_1_a.zip'])
+        if PENDING_MEDIA not in inventory and all(p in inventory and remote_digest(client, p) == local_digest(p) for p in required):
+            finish_runtime(client, site, inventory, True)
+            print(f'Activated verified version {target_build}.', flush=True)
+            return
     inventory, shortened = remote_inventory(client, files + [PENDING_MEDIA])
     pending = set(json.loads(retrieve(client, PENDING_MEDIA))) if PENDING_MEDIA in inventory else set()
     account_for_shortened_inventory(client, files, inventory, shortened, local_media, remote_media, pending)
