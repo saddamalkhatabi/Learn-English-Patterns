@@ -118,7 +118,7 @@ function coachPlan(source){
  return {version:1,
   patternIds:[...new Set((Array.isArray(source.patternIds)?source.patternIds:[]).slice(0,180)
    .filter(id=>Number.isInteger(id)&&id>0&&id<100000))],
-  routeId:key(source.routeId),stage:list(source.stage,[0,1,2,3,4,5,6],0),learningLevel:level(source.learningLevel),purposeId:key(source.purposeId),
+  routeId:key(source.routeId),stage:list(source.stage,[0,1,2,3,4,5,6],0),learningLevel:level(source.learningLevel),purposeId:[...new Set(String(source.purposeId||'').split(',').slice(0,100).map(key).filter(Boolean))].join(','),
   sample:list(source.sample,[0,3,6,-1,-2,-3],0),mode:list(source.mode,['listen','interactive'],'listen'),
   voiceMode:list(source.voiceMode,['male','female','alternate'],'alternate'),
   autoNextPattern:flag(source.autoNextPattern,true),

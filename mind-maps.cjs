@@ -22,7 +22,7 @@ function buildMap({title,groups,root:tree}){
   }
   if(branch.children.length>10)branch.collapsed=true;
  }
- return {schemaVersion:1,theme:'paper',purpose:'study',root,relations:[]};
+ return {schemaVersion:1,theme:'circuit',purpose:'study',root,relations:[]};
 }
 function maps(db){
  let writes=0,windowStart=0;

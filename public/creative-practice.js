@@ -126,7 +126,7 @@ function creativePage(){
  ${creativeSelect('source','مصدر الصور','Photo source',[['','كل المصادر','All sources'],['course','الجملة الرئيسية لكل نمط','Main pattern examples'],['reference','مكتبة الألف جملة','Sentence library']])}
  <label>${T('المستوى','Level')}<select data-native-select data-creative-setting="level">${learningLevelOptions(creativeSettings.level)}</select></label>
  <label>${T('غرض التعبير','Communicative purpose')}<select data-native-select data-creative-setting="purpose">${purposeOptions(creativeSettings.purpose)}</select></label>
- </div>${creativePlaybackBar()}<div id="creative-stage" aria-busy="true"><p role="status">${T('جارٍ تحميل الصور…','Loading photos…')}</p></div>
+ </div>${creativePlaybackBar()}<div id="creative-stage" aria-busy="true"><p role="status">${epToolLoading()}</p></div>
  <p><a class="secondary" href="#dialogues">${T('مارس تبادل الأدوار في المحادثات','Practise taking roles in conversations')} ↗</a></p></div>`;
 }
 function creativePoolRows(){

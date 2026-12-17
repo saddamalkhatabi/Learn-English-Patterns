@@ -367,7 +367,7 @@ function paintPurposeTree(){
    <button type="button" class="secondary" onclick="selectPurpose('')" ${selectedPurpose?'':'hidden'}>${T('إلغاء تحديد الغرض','Clear purpose selection')}</button>
    <button type="button" class="secondary" onclick="explorePurposeSentences()" ${REFERENCE_CORPUS&&(!selectedPurpose||sentenceCounts.has(selectedPurpose))?'':'disabled'}>${T('الجمل المرجعية','Reference sentences')} · ${selectedPurpose?sentenceCounts.get(selectedPurpose)||0:REFERENCE_CORPUS?.sentences.length||0}</button>
    <button type="button" class="primary" onclick="trainPurpose()" ${PILOT&&(!selectedPurpose||patternCounts.has(selectedPurpose))?'':'disabled'}>${T('تدرّب على الأنماط','Practise patterns')} · ${selectedPurpose?patternCounts.get(selectedPurpose)||0:PILOT?.patterns.length||0}</button>
-  </div><section class="panel purpose-practice" id="purpose-practice">${controls?'':T('جارٍ تحميل الأمثلة…','Loading examples…')}</section>`;
+  </div><section class="panel purpose-practice" id="purpose-practice">${controls?'':epToolLoading()}</section>`;
  paintPurposePractice();
  filterPurposeTree();
 }

@@ -368,7 +368,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const overview=advancedSection()==='hub' && ['#advanced',courseBooksRoot].includes(location.hash);
   if(overview || bookRoute?.id || bookRoute?.invalid){
    $('#app').innerHTML=(overview?coursePathHero():courseBookNav(true))+'<div id="course-books-host" class="stack" tabindex="-1"><p role="status">'+
-    T('جارٍ تحميل الكتب…','Loading books…')+'</p></div>'+(overview?`<div id="course-grammar-overview">${advancedHubHTML()}</div>`:'');
+    epToolLoading()+'</p></div>'+(overview?`<div id="course-grammar-overview">${advancedHubHTML()}</div>`:'');
    paintCourseBooks($('#course-books-host'),bookRoute || {});
    EP.decorate();
    return;

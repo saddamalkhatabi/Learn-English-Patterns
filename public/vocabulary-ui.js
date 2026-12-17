@@ -126,7 +126,7 @@ function paintVocabulary(){
   pattern:vocabularyPattern,level:vocabularyLevel,regional:vocabularyRegional};
  if(!document.body.dataset.linkedLearning)EPFilters.save('vocabulary',filters);
  EPFilters.show($('.vocabulary-filters'),filters,clearVocabularyFilters);
- if(!vocabularyData){$('#vocabulary-count').textContent=T('جارٍ تحميل الأطلس…','Loading the atlas…');return}
+ if(!vocabularyData){host.innerHTML=epToolLoading();return}
  const query=normalizeSceneQuery(EPVocabulary.normalize(vocabularyQuery)),size=36;
  const entries=vocabularyAllEntries.filter(entry=>matchesVocabularyEntry(entry)&&
   (!query||vocabularySearch.get(entry.id).includes(query))

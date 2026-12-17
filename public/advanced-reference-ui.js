@@ -150,7 +150,7 @@ function paintAdvancedReference(){
    <button class="secondary" type="button" onclick="retryAdvancedReference()">${T('حاول مرة أخرى','Try again')}</button></div>`;
   return;
  }
- host.innerHTML=`<p role="status">${T('جارٍ تحميل القوائم…','Loading the reference lists…')}</p>`;
+ host.innerHTML=`<p role="status">${epToolLoading()}</p>`;
  loadAdvancedReference();
 }
 function advancedReferenceRows(section){

@@ -90,8 +90,29 @@ function vocabularyLine(row,term){
  const marked=referenceStudyAudio.termIndexes(display,term);
  return display.map((part,index)=>marked.includes(index)?`<mark class="purpose-vocabulary-mark">${H(part)}</mark>`:H(part)).join(' ');
 }
+function routePurposeChoices(value='',simulation=false){
+ const keys=value.split(',').filter(Boolean);
+ const option=id=>`<label><input type="checkbox" value="${H(id)}" ${keys.includes(id)?'checked':''}> ${H(purposeBilingual(id))}</label>`;
+ return `<details class="ep-purpose-picker" onchange="updateRoutePurposes(this)">
+ <summary>${T('أغراض التعبير','Communicative purposes')} · <span>${keys.length||T('الكل','All')}</span></summary>
+ <input type="hidden" ${simulation?'data-setting':'id'}="route-purpose" value="${H(value)}">
+ <small>${T('اختر غرضًا أو أكثر. يشمل المسار أيًّا منها دون تكرار.','Choose one or more. Matches any selection without duplicates.')}</small>
+ <button type="button" class="textlink" onclick="resetRoutePurposes(this.closest('details'))">${T('مسح الاختيار','Clear selection')}</button>
+ <div>${EPPurposes.groups.map(group=>'<fieldset><legend>'+option(group.id)+'</legend>'+group.items.map(([id])=>option(id)).join('')+'</fieldset>').join('')}</div></details>`;
+}
+function updateRoutePurposes(picker){
+ const ids=[...picker.querySelectorAll('input:checked')].map(el=>el.value);
+ picker.querySelector('input[type=hidden]').value=ids.join(',');
+ picker.querySelector('summary span').textContent=ids.length||T('الكل','All');
+}
+function resetRoutePurposes(picker){
+ const el=picker||$('#route-purpose').closest('details');
+ el.querySelectorAll('input:checked').forEach(box=>box.checked=false);
+ updateRoutePurposes(el);
+ if(picker)el.dispatchEvent(new Event('change',{bubbles:true}));
+}
 function teacherPurposeSettings(){
- return `<label class="field">${T('تصفية الأنماط بحسب غرض التعبير','Filter patterns by communicative purpose')}<select id="route-purpose">${purposeOptions(route.session.filters?.purposeId)}</select></label>
+ return `${routePurposeChoices(route.session.filters?.purposeId)}
   <label class="setting-toggle"><input id="route-show-sentence-purposes" type="checkbox" aria-describedby="route-sentence-purpose-help" ${route.session.showSentencePurposes?'checked':''}>${T('عرض ونطق غرض كل جملة','Show and play every sentence purpose')}<small id="route-sentence-purpose-help">${T('يُعرض الغرض ويُسمع قبل كل جملة تختارها للمسار.','See and hear the purpose before each selected sentence.')}</small></label>
   <label class="setting-toggle"><input id="route-show-recall-questions" type="checkbox" ${route.session.showRecallQuestions?'checked':''}>${T('سؤال التثبيت بعد كل جملة','Recall question after every sentence')}<small>${T('استمع إلى السؤال، أجب بصوتك، ثم اسمع الجملة مجددًا.','Hear the question, answer aloud, then hear the sentence again.')}</small></label>
   <label class="setting-toggle"><input id="route-expand-vocabulary" type="checkbox" ${route.session.expandVocabulary?'checked':''}>${T('وسّع مفردات النمط بعد الأمثلة','Expand pattern vocabulary after the examples')}</label>`;
@@ -145,6 +166,7 @@ function openTeacherSimulation(){
  dialog.setAttribute('aria-labelledby','teacher-simulation-title');
  const fields=Object.entries(teacherSettingHelp).filter(([id])=>form.querySelector('#'+id)).map(([id])=>{
   const original=form.querySelector('#'+id),field=original.cloneNode(true);
+  if(id==='route-purpose')return routePurposeChoices(original.value,true);
   const label=[...original.closest('label').childNodes].filter(node=>node.nodeType===3).map(node=>node.textContent.trim()).join(' ').trim();
   field.removeAttribute('id');
   field.removeAttribute('onchange');

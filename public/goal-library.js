@@ -3,7 +3,9 @@ const goalLibrary=(()=>{
  const arabic=typeof module==='object'?require('./goal-arabic.js'):goalArabic;
  const tasks=typeof module==='object'?require('./goal-tasks.js'):speakingTasks;
  const learnLines=typeof module==='object'?require('./learn-anything.js'):learnAnythingLines;
- const topics={a:'تدرّب معي يا مساعدي | الشاشة والصور والبرمجة',l:'Learn Anything Through AI — تعلّم أي شيء بالحوار مع الذكاء الاصطناعي',p:'حوار الصور مع الذكاء الاصطناعي',w:'العمل والمقابلات والبريد',t:'تعلّم التقنية وبحث الذكاء الاصطناعي',e:'الإنجليزية مع المعلّم',v:'السفر والمواصلات',b:'التسوّق والمطاعم',d:'يومي وعاداتي'};
+ // Curated from recorded examples, in six groups of ten. IDs stay stable when catalog order changes.
+ const essentials=new Set(["ask-name-01","pattern-9063-02","pattern-9064-02","can-01","pattern-9037-03","ref-0585","ref-0686","goal-own","dialog-talk-ready","want-01","can-09","can-07","pattern-9127-03","pattern-9139-01","pattern-9137-03","pattern-9136-02","ref-0310","ref-0661","ref-0691","ref-0873","know-01","know-03","pattern-9069-06","need-09","like-noun-04","pattern-9054-03","pattern-9056-03","ref-0486","can-10","pattern-9125-01","pattern-9129-05","like-02","can-03","like-noun-07","ref-0731","like-04","can-05","know-07","like-noun-02","pattern-9051-02","pattern-9017-01","pattern-9021-02","pattern-9022-02","pattern-9028-01","feel-01","got-01","dislike-01","pattern-9071-01","pattern-9081-01","ref-0631","goal-reply","need-03","pattern-9139-02","there-is-12","pattern-9103-05","pattern-9091-01","pattern-9124-02","pattern-9052-01","pattern-9090-01","learn-ai-09"]);
+ const topics={s:'٦٠ عبارة أساسية للحياة اليومية',d:'الروتين والعلاقات الشخصية',v:'السفر والمواصلات والاتجاهات',b:'الشراء والمطاعم والدفع',w:'المقابلات والاجتماعات والبريد',e:'التحدث مع معلّم الإنجليزية',t:'التقنية والبرمجة وفحص الأدلة',a:'جلسات تطبيقية مع المساعد على الشاشة',p:'وصف الصور وبناء حوار حولها',l:'تعلّم مفهوم جديد خطوة بخطوة مع المساعد'};
  const steps=Object.fromEntries(Object.entries(tasks).map(([id,[title]])=>[id,title]));
  const related={
   screen:'access fallback map058',
@@ -403,6 +405,7 @@ uncertain|t|a|0|The evidence is still inconclusive.|الأدلة لا تزال �
    }
    const ref=referenceId||library.get(normalize(row.sourceEn||row.en));
    const task=row.task||taskById.get(row.id);
+   if(essentials.has(row.id))goals+='s';
    rows.push({...row,task,goals:task&&!goals.includes('a')?'a'+goals:goals,type,pid,ref});
   }
   for(const [task,[,lines]] of Object.entries(tasks)){
@@ -439,7 +442,7 @@ uncertain|t|a|0|The evidence is still inconclusive.|الأدلة لا تزال �
   return rows;
  }
  function matches(row,{topic,type,source,pattern,task}){
-  return (!task||row.task===task)&&(!topic||row.goals.includes(topic))&&(!type||row.type===type)&&(!pattern||row.pid===+pattern)&&
+  return (!task||row.task===task)&&(!topic||topic.split(',').some(g=>row.goals.includes(g)))&&(!type||row.type===type)&&(!pattern||row.pid===+pattern)&&
    (!source||({pattern:!!row.pid,reference:!!row.ref,both:!!row.pid&&!!row.ref,free:row.pid===0,outside:row.pid===0&&!row.ref})[source]);
  }
  function mindMap(rows,patterns,topic=''){
@@ -452,7 +455,7 @@ uncertain|t|a|0|The evidence is still inconclusive.|الأدلة لا تزال �
   root.children=[];
   const colors=['#256b65','#365a97','#82568e','#9b552e','#736423','#136787'];
   Object.keys(topics).forEach((g,index)=>{
-   if(topic&&topic!==g)return;
+   if(topic&&!topic.split(',').includes(g))return;
    const group=rows.filter(r=>r.goals.includes(g));
    if(!group.length)return;
    const branch=node('goal-'+g,topics[g]+' · '+group.length,'<p>'+topics[g]+'</p>');
@@ -475,8 +478,9 @@ uncertain|t|a|0|The evidence is still inconclusive.|الأدلة لا تزال �
    }
    root.children.push(branch);
   });
-  return {schemaVersion:1,theme:'paper',purpose:'study',noteProfile:{mode:'study',primary:'html',editors:['html'],preview:['html']},root,relations:[]};
+  return {schemaVersion:1,theme:'circuit',purpose:'study',noteProfile:{mode:'study',primary:'html',editors:['html'],preview:['html']},root,relations:[]};
  }
- return {collect,matches,types,topics,steps,sources,mindMap};
+ const order=[...essentials];
+ return {collect,matches,types,topics,steps,sources,mindMap,essentialOrder:row=>order.indexOf(row.id)};
 })();
 if(typeof module==='object')module.exports=goalLibrary;

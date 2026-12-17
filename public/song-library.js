@@ -562,7 +562,7 @@ const renderSongLibrary=(()=>{
    message.innerHTML=loadFailed?
     `<p role="status">${T('تعذّر تحميل قائمة الأغاني.','Could not load the song list.')}</p>
      <button class="secondary" type="button" data-song-retry>${T('أعد المحاولة','Retry')}</button>`:
-    `<p role="status">${T('جارٍ تحميل الأغاني…','Loading songs…')}</p>`;
+    `<p role="status">${epToolLoading()}</p>`;
    return;
   }
   root.querySelector('#song-list-title').textContent=T('قائمة الأغاني','Songs');

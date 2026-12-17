@@ -199,7 +199,7 @@ function paintSharedPlanBanner(){
 }
 function useSharedCoachPlan(plan){
  const patternIds=plan.patternIds.filter(id=>PILOT?.pattern_order.includes(id));
- const purposeId=EPPurposes.get(plan.purposeId)?plan.purposeId:'';
+ const purposeId=(plan.purposeId||'').split(',').filter(key=>EPPurposes.get(key)).join(',');
  const routeId=CURRICULUM?.routes.find(item=>item.id===plan.routeId)?.id||'';
  const options={...plan,patternIds,purposeId,routeId};
  if(!route?.queue(options).length)return null;

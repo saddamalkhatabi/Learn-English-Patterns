@@ -1,7 +1,7 @@
 const goalPanel=(()=>{
  const {topics,types,sources,collect,matches}=goalLibrary;
  const key='ep-sentence-goals-v1';
- const prefs={topic:'a',task:'',source:'',type:'',pattern:'',voice:'alternate',purpose:'off',recall:'off',wait:'4'};
+ const prefs={topic:'s',task:'',source:'',type:'',pattern:'',voice:'alternate',purpose:'off',recall:'off',wait:'4'};
  try{const saved=JSON.parse(localStorage.getItem(key));for(const k of Object.keys(prefs))if(typeof saved?.[k]==='string')prefs[k]=saved[k]}catch{}
  const voices={alternate:'بالتناوب بين الجمل · ذكر ثم أنثى',both:'الجملة نفسها · ذكر ثم أنثى',male:'آدم · ذكر',female:'بيلا · أنثى'};
  const waits={4:'٤ ثوانٍ',7:'٧ ثوانٍ',12:'١٢ ثانية'};
@@ -86,7 +86,7 @@ const goalPanel=(()=>{
   return `<label>${title}<select class="search" style="width:100%;min-width:0" data-goal="${field}" onchange="goalPanel.change(this)">${Object.entries(items).map(([id,label])=>`<option value="${H(id)}" ${prefs[field]===id?'selected':''}>${H(label)}</option>`).join('')}</select></label>`;
  }
  function panel(){
-  return `<details class="panel" id="goal-panel" ontoggle="goalPanel.toggle(this)"><summary style="cursor:pointer"><strong>جمل حسب الغرض</strong> · تدرّب معي يا مساعدي · الشاشة والصور والبرمجة</summary><div id="goal-body"></div></details>`;
+  return `<details class="panel" id="goal-panel" ontoggle="goalPanel.toggle(this)"><summary style="cursor:pointer"><strong>${T('مسارات تدريب تحت التجربة','Experimental practice routes')}</strong> · ${T('جمل حسب الغرض','Sentences by purpose')}</summary><p>جرّب جملًا مخصّصة لمواقف محددة لقياس فائدة التدريب الموجّه. التصنيفات تجريبية وقد تناسب الجملة أكثر من موقف.</p><div id="goal-body"></div></details>`;
  }
  function stop(){
   token++;sound?.stop();sound=null;
@@ -99,15 +99,18 @@ const goalPanel=(()=>{
  async function toggle(el){
   stop();
   if(!el.open){el.querySelector('#goal-body').textContent='';return}
-  $('#goal-body').textContent='جارٍ تجهيز الجمل…';
+  $('#goal-body').innerHTML=epToolLoading();
   await Promise.allSettled([referenceDataReady,trainingAudioReady,audioReady,timingReady]);
   if(el.isConnected&&el.open)paint();
  }
  function change(el){
-  if(el.dataset.goal==='topic')prefs.task='';
-  prefs[el.dataset.goal]=el.type==='checkbox'?(el.checked?'on':'off'):el.value;
+  if(el.dataset.goal==='topic'){
+   prefs.task='';
+   prefs.topic=el.value?[...document.querySelectorAll('#goal-body [data-goal=topic]:checked')].map(box=>box.value).join(','):'';
+  }else prefs[el.dataset.goal]=el.type==='checkbox'?(el.checked?'on':'off'):el.value;
   if(['topic','task','source','type'].includes(el.dataset.goal))prefs.pattern='';
   save();paint();
+  if(el.dataset.goal==='topic'){[...document.querySelectorAll('#goal-body [data-goal=topic]')].find(box=>box.value===el.value)?.focus({preventScroll:true});return}
   $(`[data-goal="${el.dataset.goal}"]`)?.focus();
  }
  function tracks(row,voice){
@@ -139,6 +142,7 @@ const goalPanel=(()=>{
   stop();
   if(prefs.topic!=='a')prefs.task='';
   const all=catalog();
+  if(prefs.topic==='s')all.sort((a,b)=>goalLibrary.essentialOrder(a)-goalLibrary.essentialOrder(b));
   if(prefs.topic==='a'){
    const order=Object.keys(goalLibrary.steps);
    all.sort((a,b)=>order.indexOf(a.task)-order.indexOf(b.task));
@@ -165,10 +169,16 @@ const goalPanel=(()=>{
      <small id="goal-next"></small>
     </div>
    </section>
-   <div class="buttonrow"><button class="secondary" onclick="goalPanel.start()">ابدأ من مشاركة الشاشة</button>
+   <fieldset class="ep-goal-picker"><legend>اختر مسارًا أو أكثر</legend>
+    <button class="textlink" type="button" data-goal="topic" value="" onclick="goalPanel.change(this)">كل المسارات</button>
+    <small>تُجمع النتائج دون تكرار. ألغِ كل الاختيارات لعرض الجميع.</small>
+    <div>${Object.entries(topics).map(([key,label])=>`<label><input type="checkbox" data-goal="topic" value="${key}" ${prefs.topic.split(',').includes(key)?'checked':''} onchange="goalPanel.change(this)">${H(label)}</label>`).join('')}</div>
+   </fieldset>
+   ${prefs.topic==='s'?'<p>٦٠ عبارة مختارة للبداية في التعارف وطلب المساعدة والتنقّل والشراء والروتين والعمل. جرّب عشر عبارات كل يوم وغيّر تفصيلًا في كل جملة.</p>':''}
+   <div class="buttonrow" ${prefs.topic==='a'?'':'hidden'}><button class="secondary" onclick="goalPanel.start()">ابدأ من مشاركة الشاشة</button>
     <small>٦ مواقف مع مساعدك · لا يرسل التطبيق صورًا أو محتوى شاشتك.</small></div>
    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-block:16px">
-   ${select('topic','أريد أن أتدرّب على',topics)}${prefs.topic==='a'?select('task','الموقف',goalLibrary.steps,'المواقف الستة'):''}${select('type','نوع الجملة',types)}${select('source','المصدر',sources)}
+   ${prefs.topic==='a'?select('task','الموقف',goalLibrary.steps,'المواقف الستة'):''}${select('type','نوع الجملة',types)}${select('source','المصدر',sources)}
    ${select('pattern','النمط',patterns)}</div>
    <p class="lesson-hint">يشمل كل مصدر الجمل المشتركة. مطابقة النمط لا تعني نشر الجملة في درسه. لبعض الأغراض السابقة صوت واحد.</p>
    ${REFERENCE_CORPUS?'':'<p role="alert">لم تُحمّل مكتبة الألف. نتائج العضوية غير مكتملة.</p>'}

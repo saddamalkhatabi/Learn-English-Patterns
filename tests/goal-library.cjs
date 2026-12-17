@@ -133,3 +133,11 @@ test('Learn Anything Through AI preserves the approved order and distinguishes g
   assert.ok(units[r.grammarUnit]&&r.structure&&r.practicePurpose.ar&&r.goalRecall.en);
  });
 });
+
+test('essential phrases and combined goals use a unique union',()=>{
+ const pick=topic=>rows.filter(r=>goals.matches(r,{topic}));
+ assert.equal(pick('s').length,60);
+ assert.equal(pick('s,v').length,new Set([...pick('s'),...pick('v')]).size);
+ assert.equal(goals.mindMap(pick('s,v'),patterns,'s,v').theme,'circuit');
+ assert.equal(goals.mindMap(pick('s,v'),patterns,'s,v').root.children.length,2);
+});

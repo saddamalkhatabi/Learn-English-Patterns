@@ -54,7 +54,7 @@
    }
    return node;
   }
-  return {schemaVersion:1,theme:'paper',purpose:'study',noteProfile:{mode:'study',primary:'html',editors:['html'],preview:['html']},root:convert(root,0,0),relations:[]};
+  return {schemaVersion:1,theme:'circuit',purpose:'study',noteProfile:{mode:'study',primary:'html',editors:['html'],preview:['html']},root:convert(root,0,0),relations:[]};
  }
  // Keep each lesson or conversation together unless it alone exceeds the budget.
  function parts(root,budget=180){

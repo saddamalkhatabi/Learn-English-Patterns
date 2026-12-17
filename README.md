@@ -26,3 +26,7 @@
 ## النشر
 
 من GitHub Actions شغّل Deploy to SmarterASP على main بوضع publish للموقع https://learn-english.yem1.com/ . بعد اكتمال نقل الملفات أعد تشغيل تطبيق ENGLISPATTERNS وحده من Websites ثم NodeJs ثم Restart في لوحة الاستضافة. الاستضافة الحالية تدير العملية بنفسها ولا يكفي ملف Passenger. قد تنتهي مهلة فحص بدء التشغيل أثناء الفهرسة. تحقق من ظهور contentStore بقيمة knex وmindMaps وstudyNotes بقيمة 1 في `/api/health` ومن مطابقة `/app-version.json` واختبر رابطًا فعليًا. احتفظ بمجلد data خارج الاستبدال. لإعادة بناء سياق قديم راجع تاريخ Git عند b6ff977c.
+
+## مسارات التدريب
+- المسار الرئيسي يجمع أي غرض مختار دون تكرار. تُحفظ المعرّفات مفصولة بفواصل في purposeId وخطط المشاركة. المسارات التجريبية في نهاية التدريب تستخدم topic بالطريقة نفسها. لتحديث الستين عبارة راجع essentials في public/goal-library.js، وتحقق من الترجمة والصوتين واستقرار المعرّفات.
+- الشكل الافتراضي للخرائط الجديدة circuit. تعرض epToolLoading حالة تجهيز الموارد. استخدم GitHub Actions لإنتاج التسجيلات الجديدة عبر مسارات produce-audio وproduce-course-purposes وproduce-dialogues حسب نوع المحتوى.

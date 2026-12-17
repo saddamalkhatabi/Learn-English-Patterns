@@ -58,7 +58,7 @@ const trainingAudioReady=pilotReady.then(()=>epFetchJSON('training-audio.json',3
 }).catch(()=>PILOT?.trainingAudio||{});
 function coachLoadingPanel(){
  const title=T('الاستماع والتدريب','Listen & practise');
- if(!courseLoadFailed)return head(title,T('جارٍ تحميل المسار…','Loading your route…'));
+ if(!courseLoadFailed)return head(title,epToolLoading());
  return `${head(title,'')}<div class="notice" role="alert"><p>${T('تعذّر تحميل مسار التدريب. تحقق من الاتصال وأعد المحاولة.','Your practice route could not load. Check your connection and try again.')}</p><button class="primary" type="button" onclick="location.reload()">${T('إعادة المحاولة','Try again')}</button></div>`;
 }
 function coachMediaNotice(){

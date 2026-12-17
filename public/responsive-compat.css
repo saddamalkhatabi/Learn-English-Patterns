@@ -224,3 +224,18 @@ dialog>.ep-map-trigger{position:sticky;bottom:4px;z-index:3;background:white;col
 .ep-map-dialog summary{cursor:pointer;font-weight:700}
 .ep-map-dialog select{min-width:0;max-width:100%;text-overflow:ellipsis}
 .ep-map-dialog .ep-map-saved{margin-bottom:.65rem}
+
+.ep-tools-loading{display:grid;justify-items:center;gap:1rem;text-align:center;margin:clamp(1rem,5vh,4rem) auto;padding:clamp(1.3rem,4vw,3rem);width:min(100%,42rem);background:#edf8f4;color:#204c46;border:1px solid #bedfd5;border-radius:1.4rem;font-size:1rem;line-height:1.85}
+.ep-tools-loading strong{font-size:clamp(1.2rem,3vw,1.65rem);color:#095c53}
+.ep-tools-loading progress{width:min(100%,16rem);accent-color:#13685e}
+#goal-panel{margin-block:2rem}
+#goal-panel>summary,.ep-purpose-picker summary{cursor:pointer;line-height:1.7;padding:.6rem}
+.ep-purpose-picker,.ep-goal-picker{min-width:0;border:1px solid #bfd8d2;border-radius:1rem;padding:.8rem}
+.ep-purpose-picker[open],.ep-goal-picker{grid-column:1/-1}
+.ep-purpose-picker>div,.ep-goal-picker>div{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));margin-block:.6rem}
+.ep-purpose-picker>div{max-height:21rem;overflow:auto}
+.ep-purpose-picker fieldset{min-width:0;border:1px solid #cedfd9;border-radius:.7rem}
+:is(.ep-purpose-picker,.ep-goal-picker) label{display:flex;align-items:center;gap:.55rem;cursor:pointer;line-height:1.6;padding:.45rem;border-radius:.6rem}
+:is(.ep-purpose-picker,.ep-goal-picker) label:has(:checked){background:#dff3eb;color:#104c42}
+:is(.ep-purpose-picker,.ep-goal-picker) input[type=checkbox]{width:1.1rem;height:1.1rem;flex:none;accent-color:#13685e}
+#goal-body [hidden]{display:none!important}

@@ -325,7 +325,7 @@ function renderReferencePage(){
  paintReferenceSongButton(section.querySelector('button'));
  const player=$('#reference-song-player');
  if(!player.hidden)renderSongLibrary(player);
- $('#reference-browser').innerHTML=REFERENCE_CORPUS?referencePageHTML():`<p role="status">${T('جارٍ تحميل الجمل…','Loading sentences…')}</p>`;
+ $('#reference-browser').innerHTML=REFERENCE_CORPUS?referencePageHTML():`<p role="status">${epToolLoading()}</p>`;
 }
 referencePageHTML=function(){
  const patternMode=epReference.section==='patterns';
@@ -374,7 +374,7 @@ renderReferenceRows=function(){
  const all=patternMode?referencePatterns():referenceRows(),size=[12,24,48,100].includes(epReference.size)?epReference.size:24,pages=Math.ceil(all.length/size);
  referencePage=Math.max(0,Math.min(referencePage,Math.max(0,pages-1)));
  const loading=patternMode&&(!COURSE_CATALOG||!PILOT);
- $("#reference-count").textContent=loading?T('جارٍ تحميل الأنماط…','Loading patterns…'):patternMode
+ $("#reference-count").textContent=loading?T('جارٍ تجهيز الأنماط…','Preparing patterns…'):patternMode
   ?T(`${all.length} نمطًا تطابق اختياراتك`,`${all.length} patterns match your filters`)
   :T(`${all.length} جملة تطابق اختياراتك`,`${all.length} sentences match your filters`);
  paintReferenceStrategy(all,patternMode);
@@ -382,7 +382,7 @@ renderReferenceRows=function(){
  $("#reference-prev").disabled=referencePage===0;$("#reference-next").disabled=referencePage+1>=pages;
  mapResults(box,all);box.epMapPage=()=>all.slice(referencePage*size,(referencePage+1)*size);const visible=all.slice(referencePage*size,(referencePage+1)*size);
  box.dataset.view=epReference.view;
- box.innerHTML=loading?'':visible.map(patternMode?referencePatternCard:referenceCard).join('')||`<div class="empty">${T('لا توجد نتائج. غيّر البحث أو امسح الفلاتر.','No results. Change your search or reset the filters.')}</div>`;
+ box.innerHTML=loading?epToolLoading():visible.map(patternMode?referencePatternCard:referenceCard).join('')||`<div class="empty">${T('لا توجد نتائج. غيّر البحث أو امسح الفلاتر.','No results. Change your search or reset the filters.')}</div>`;
  EP.decorate();if(!patternMode)window.EPOffline?.rememberSentences(visible);
 };
 function referenceCard(s){

@@ -107,7 +107,7 @@ class NasaqRoutePlayer{
  }
  queue({patternIds=this.data.pattern_order,stage=0,cefr='',learningLevel='',sample=0,purposeId=''}={}){
   return [...new Set(patternIds)].filter(id=>this.data.pattern_order.includes(id)&&
-   (!purposeId||this.matchesPurpose(purposeId,id))&&
+   (!purposeId||purposeId.split(',').some(key=>this.matchesPurpose(key,id)))&&
    (!learningLevel||this.data.learningLevels?.[id]===learningLevel)).flatMap(pid=>{
    const rows=this.data.sentences.filter(s=>s.pattern_id===pid&&(!stage||s.difficulty.stage===+stage)&&
     (!cefr||s.difficulty.cefr===cefr)&&(!learningLevel||!this.data.sentenceLearningLevels?.[s.id]||this.data.sentenceLearningLevels[s.id]===learningLevel));
