@@ -9,7 +9,7 @@ function loadVocabulary(){
   if(!response.ok)throw Error('vocabulary');
   return response.json();
  }).then(data=>{
-  return fetch('reading-words.json').then(r=>r.json()).then(words=>{
+  return fetch('assets/reading/reading-words.json').then(r=>r.json()).then(words=>{
    const terms=new Map(data.entries.map(e=>[e.en.toLowerCase(),e]));
    for(const [story,en,ar,example] of words){
     let entry=terms.get(en);

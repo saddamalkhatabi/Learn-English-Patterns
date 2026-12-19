@@ -47,7 +47,7 @@ async function renderReading(){
  const host=$('#ep-reader');
  let books;
  try{
-  const response=await fetch('reading.json');
+  const response=await fetch('assets/reading/reading.json');
   if(!response.ok)throw Error();
   books=await response.json();
  }catch{

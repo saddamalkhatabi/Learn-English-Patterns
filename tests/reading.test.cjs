@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const books=require('../public/reading.json');
-const words=require('../public/reading-words.json');
+const books=require('../public/assets/reading/reading.json');
+const words=require('../public/assets/reading/reading-words.json');
 const lab=require('../public/pattern-lab');
 test('all six sets contain readable narrative, separate questions and vocabulary',()=>{
  assert.equal(books.length,30);
