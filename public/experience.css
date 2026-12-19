@@ -265,3 +265,9 @@ dialog .select2-search--dropdown input{width:100%;min-width:0;color:#173832;back
 #ep-reader .reading-review :is(td,th,details,summary){font-size:clamp(1.05rem,1.25vw,1.18rem);line-height:1.7}
 #ep-reader .reading-term{font-size:clamp(1.18rem,1.6vw,1.36rem);font-weight:700;color:#095f55;user-select:text;cursor:text}
 #ep-reader .reading-review td button{font-size:1rem}
+
+.lesson-build-direct{margin:.3rem 0 .9rem}
+.ep-lab tbody tr[data-conversation] td{background:hsl(var(--turn-hue) 60% 94%);border-color:hsl(var(--turn-hue) 36% 80%)}
+.ep-lab tbody tr[data-conversation] td:first-child{border-inline-start:5px solid hsl(var(--turn-hue) 55% 36%)}
+.ep-lab tbody tr[data-conversation] td button{background:transparent;color:#173538}
+.ep-lab tbody tr[data-conversation] td button:is(:hover,:focus-visible){background:white;outline:2px solid hsl(var(--turn-hue) 55% 36%)}

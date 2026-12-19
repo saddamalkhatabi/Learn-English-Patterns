@@ -50,7 +50,7 @@ function epStudyTree(view,scope,id,screen){
   const sample=rows.length?rows:(p.examples||[]).map(pair=>Array.isArray(pair)?{en:pair[0],ar:pair[1]}:pair);
   const children=sample.map(sentence);
   return {...root(form(p),children,details(p.title,p.ar,p.topic,learningLevels.patterns[pid]||p.level,meta.explanation_en,meta.explanation_ar,
-   spec?.explanation_en,spec?.explanation_ar,spec?.domains,spec?.purposes,p.explanation_en,p.explanation_ar,p.comparison?.en,p.comparison?.ar,purpose(EPPurposes.forPattern(+pid)),meta.keywords,p.keywords)),kind:'pattern',lesson:String(pid),correction:EPLab.correction(pid),table:EPLab.table(pid,sample),scene:photo(rows[0])};
+   spec?.explanation_en,spec?.explanation_ar,spec?.domains,spec?.purposes,p.explanation_en,p.explanation_ar,p.comparison?.en,p.comparison?.ar,purpose(EPPurposes.forPattern(+pid)),meta.keywords,p.keywords)),kind:'pattern',lesson:String(pid),correction:EPLab.correction(pid),...EPLab.mapTables(pid,sample),scene:photo(rows[0])};
  }
  function grouped(title,rows){
   const byPattern=new Map();
@@ -104,6 +104,21 @@ function epStudyTree(view,scope,id,screen){
    row.noteEn,row.noteAr,row.description,row.descriptionAr,row.sentenceAr,row.taskAr,row.taskEn,row.title).filter(x=>x!==title),
    image:row.path,audio:voices(row.audio),children};
  }
+ if(!scope&&view.id==='app'&&page==='reading'&&view.querySelector('#ep-reader')?.readingBook){
+  const book=view.querySelector('#ep-reader').readingBook;
+  const passages=[];
+  book.lines.forEach(([text,pairs,ar,recall],i)=>{
+   if(i%5===0)passages.push({text:T('مقطع','Passage')+' '+(passages.length+1),children:[]});
+   const questions=pairs.length?pairs:[[recall[0],text,recall[1],ar]];
+   passages.at(-1).children.push({text,details:[ar],kind:'sentence',
+    children:questions.map(([q,a,qa,aa])=>({text:q,kind:'questions',details:[qa,a,aa]}))});
+  });
+  passages.push({kind:'vocabulary',text:'Vocabulary',children:Object.entries(book.glossary).map(([text,ar])=>({text,details:[ar,book.definitions[text]]}))});
+  return {...root(book.english,passages,[book.title]),kind:'reading'};
+ }
+ if(!scope&&view.id==='app'&&page==='creative'&&typeof creativeRows!=='undefined'){
+  return {...grouped('Creative practice',creativeRows),kind:'creative'};
+ }
  if(scope==='asking')return EPLab.dialogues();
  if(scope==='pattern'||!scope&&view.id==='lesson'&&!screen)return pattern(id||current?.id);
  if(scope==='reference')return sentences.has(id)?sentence(sentences.get(id)):null;
@@ -125,7 +140,7 @@ function epStudyTree(view,scope,id,screen){
  }
  function makeRoute(id){
   const routeData=CURRICULUM?.routes.find(row=>row.id===id);
-  return root(routeData?.title_en||String(id).replaceAll('-',' '),(routeData?.pattern_ids||[]).map(pid=>pattern(pid)).filter(Boolean),details(routeData?.title,routeData?.description));
+  return {...root(routeData?.title_en||String(id).replaceAll('-',' '),(routeData?.pattern_ids||[]).map(pid=>pattern(pid)).filter(Boolean),details(routeData?.title,routeData?.description)),kind:'route'};
  }
  if(scope==='route')return makeRoute(id);
  if(view.id==='app'){
@@ -316,33 +331,39 @@ async function openMindMap(trigger){
  saved.onclick=loadLibrary;
  if(scope==='library')return loadLibrary();
  const snapshots=new Map();
+ const counts=document.createElement('p');
+ counts.className='ep-map-counts';counts.setAttribute('aria-live','polite');
+ find('.ep-ai-info').before(counts);
  const selection=()=>part.value===''?pieces:[pieces[Number(part.value)]];
  part.onchange=()=>{
   const rows=[];
+  let patterns=0,sentences=0,csvRows=0;
   function walk(node,n){
+   if(node.kind==='pattern'&&node.lesson)patterns++;
+   if(node.kind==='sentence')sentences++;
+   if(node.csv)csvRows+=node.csv.length;
    rows.push('  '.repeat(n)+node.text);
    if(scope==='custom-lab')for(const row of node.table||[])rows.push(row.join(' · '));
    for(const line of node.details||[])rows.push('  '.repeat(n+1)+line);
    (node.children||[]).forEach(child=>walk(child,n+1));
   }
   selection().forEach(node=>walk(node,0));
+  const tree=selection()[0];
+  counts.textContent=[patterns&&T('أنماط','Patterns')+' '+patterns,sentences&&T('عُقد الجمل','Sentence nodes')+' '+sentences,csvRows&&T('صفوف CSV','CSV rows')+' '+csvRows].filter(Boolean).join(' · ');
+  counts.hidden=!counts.textContent;
+   find('.ep-ai-info').textContent=tree?T('في مساعد الخريطة اختر غرضًا مثل ','In the map assistant choose a goal · ')+EPStudyMap.nodePurposes(tree).map(p=>p.label).join(' · '):'';
   find('pre').textContent=rows.join('\n');
   find('summary').textContent=T('معاينة النص','Preview text')+' · '+pieces[0].text.split(' · ')[0];
   create.textContent=selection().length>1?T('إنشاء الروابط','Create links')+' ('+pieces.length+')':T('إنشاء الرابط','Create link');
  };
  const size=document.createElement('label');
- size.innerHTML='<input type="checkbox"> '+T('تضمين جميع عبارات الجداول (يزيد حجم الخريطة)','Include full phrase tables (larger map)');
+ size.innerHTML='<input type="checkbox" checked> '+T('إرفاق جدول العبارات الكامل في ملاحظات CSV. تبقى كل عُقد الجمل ومعاينة ثلاث جمل عند إلغاء الخيار.','Include full CSV tables in notes. All sentence nodes and a three-row preview remain when unchecked.');
  panel.prepend(size);
- size.firstChild.onchange=()=>range.onchange();
- function compact(node){
-  if(node.kind==='pattern'&&node.table?.length>3){
-   size.hidden=false;
-   const children=node.children?.slice(0,3)||[];
-   const table=children.map(child=>node.table.find(r=>r.slice(1,4).filter(Boolean).join(' ')===child.text)).filter(Boolean);
-   return size.firstChild.checked?node:{...node,children,table:table.length===children.length&&table.length?table:node.table.slice(0,3)};
-  }
-  return node.children?{...node,children:node.children.map(compact)}:node;
- }
+ size.firstChild.onchange=()=>{
+  const selected=part.value;
+  range.onchange();
+  if(selected&&pieces[Number(selected)]){part.value=selected;part.onchange()}
+ };
  range.onchange=()=>{
   try{
    if(scope==='custom-lab'){
@@ -352,13 +373,15 @@ async function openMindMap(trigger){
    if(!snapshots.has(range.value))snapshots.set(range.value,epStudyTree(view,scope,id,range.value==='screen'));
    const tree=snapshots.get(range.value);
    if(tree&&!tree.kind)tree.kind=scope||page;
-   find('.ep-ai-info').textContent=tree?T('في مساعد الخريطة اختر غرضًا مثل ','In the map assistant choose a goal · ')+EPStudyMap.nodePurposes(tree).map(p=>p.label).join(' · '):'';
+
    const empty=!tree||(!tree.children?.length&&!tree.details?.length&&!tree.audio?.length);
+   counts.hidden=size.hidden=find('.ep-ai-info').hidden=empty;
    panel.hidden=false;part.hidden=create.hidden=find('details').hidden=empty;
    status.textContent=empty?T('لا توجد نتائج','No results'):'';
    if(empty)return;
-   size.hidden=true;
-   pieces=EPStudyMap.parts(scope==='custom-lab'?tree:compact(tree));
+   const hasTables=EPStudyMap.hasCsv(tree);
+   size.hidden=!hasTables;
+   pieces=EPStudyMap.parts(hasTables&&!size.firstChild.checked?EPStudyMap.withoutCsv(tree):tree);
    part.hidden=pieces.length===1;
    part.replaceChildren(new Option(T('كل الأجزاء','All parts'),''),...pieces.map((p,i)=>new Option(p.text+' — '+(p.children?.[0]?.text||''),String(i))));
    part.onchange();

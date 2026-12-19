@@ -116,3 +116,45 @@ test('backups preserve learning storage and roll back writes on failed map trans
  assert.equal(backup.parse(JSON.stringify({schema:1,project:data.project,values:{}})).maps.length,0);
  assert.throws(()=>backup.parse(JSON.stringify({...data,values:{unrelated:'fail'}})));
 });
+
+test('course map keeps every lesson node, previews three core rows and separates the full CSV',()=>{
+ const all=['pilot','expansion-media'].flatMap(name=>require('../public/'+name+'.json').sentences);
+ const children=catalog.map(p=>{
+  const id=p.planned_pattern_id||p.id;
+  const rows=all.filter(r=>r.pattern_id===id);
+  return {text:p.form,kind:'pattern',lesson:String(id),children:rows.map(r=>({text:r.en,kind:'sentence'})),...lab.mapTables(id,rows)};
+ });
+ const tree={text:'Library',kind:'library',children};
+ assert.ok(maps.hasCsv(tree));
+ const light=maps.withoutCsv(tree);
+ assert.equal(maps.hasCsv(light),false);
+ assert.deepEqual(maps.parts(light).map(p=>p.children.length),maps.parts(tree).map(p=>p.children.length));
+ let count=0;
+ for(const piece of maps.parts(tree)){
+  const map=maps.build(piece);
+  assert.deepEqual(map.noteProfile.editors,['html','csv']);
+  for(const [index,node] of map.root.children.entries()){
+   const input=piece.children[index];
+   assert.equal(node.children.length,12);
+   assert.equal(node.notes.csv.length,93);
+   assert.deepEqual(node.notes.csv[0],lab.headings);
+   assert.equal(node.notes.html.match(/<td /g).length,15);
+   assert.deepEqual(input.table.map(row=>row.slice(1,4).filter(Boolean).join(' ')),input.children.slice(0,3).map(r=>r.text.trim().replace(/\s+/g,' ')));
+   assert.ok(node.notes.aiPurposes.some(goal=>goal.label.includes('CSV')));
+   count+=node.children.length;
+  }
+ }
+ assert.equal(count,2160);
+ const small=maps.build(light.children[0]).root;
+ assert.equal(small.children.length,12);
+ assert.equal(small.notes.csv,undefined);
+ assert.deepEqual(small.noteEditors,['html']);
+ assert.ok(!small.notes.aiPurposes.some(goal=>goal.label.includes('CSV')));
+});
+test('CSV is editable literal text and rejects malformed input',()=>{
+ const csv=[['=1+2','@name','-2','+4','معنى']];
+ const node=maps.build({text:'Example',csv}).root;
+ assert.deepEqual(node.notes.csv[1],["'=1+2","'@name","'-2","'+4",'معنى']);
+ assert.throws(()=>maps.build({text:'Example',csv:[[{}]]}));
+ assert.throws(()=>maps.build({text:'Example',csv:Array(101).fill(csv[0])}));
+});

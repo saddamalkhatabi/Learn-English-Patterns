@@ -71,8 +71,16 @@ const EPLab=(()=>{
   return all.filter(d=>d.after===+id&&d.id.startsWith('pattern-'+id+'-conversation-')).flatMap((d,i)=>
    d.lines.map((line,j)=>['حوار '+(i+1)+' · '+(j%2?'B':'A'),...split(line.en,id),line.ar]));
  }
+ function lessonRows(id,rows){
+  return rows.map(s=>[s.context&&s.context!==s.ar?s.context:'تطبيق · Practice',...split(s.en,id),s.ar||'']);
+ }
+ function mapTables(id,rows){
+  const preview=lessonRows(id,rows.slice(0,3));
+  const all=table(id,rows);
+  return all.length>preview.length?{table:preview,csv:all}:{table:preview};
+ }
  function table(id,rows,includeGeneral=false){
-  const lesson=rows.map(s=>[s.context&&s.context!==s.ar?s.context:'تطبيق · Practice',...split(s.en,id),s.ar||'']);
+  const lesson=lessonRows(id,rows);
   if(!content.ai[id]&&!includeGeneral)return lesson;
   const ai=content.ai[id];
   const specific=ai?[['حوار المساعد · AI',...ai,topics.ai(id)]]:[];
@@ -350,6 +358,11 @@ const EPLab=(()=>{
    el('build').onclick=()=>openChunks(shown.map(r=>({parts:r.slice(1,4),en:joined(r),ar:r[4]})),{trigger:el('build')});
    for(const row of shown){
     const tr=body.insertRow();
+    const dialogue=/^حوار (\d+) · [AB]$/.exec(row[0]);
+    if(dialogue&&!mine.includes(row)){
+     tr.dataset.conversation=dialogue[1];
+     tr.style.setProperty('--turn-hue',String((166+(Number(dialogue[1])-1)*137)%360));
+    }
     row.forEach((value,i)=>{
      const cell=tr.insertCell();cell.dir=i>0&&i<4?'ltr':'auto';
      if(i===4){cell.textContent=value;cell.dir='rtl';return}
@@ -391,6 +404,6 @@ const EPLab=(()=>{
  function dialogues(){
   return {text:'English Through AI',kind:'dialogue',children:content.tracks.map(t=>({text:t.english,details:[t.title,...t.error],children:t.turns.map(v=>({text:v.speaker+' · '+v.en,details:[v.ar]}))}))};
  }
- return {split,table,mistake,correction,importRows,prompt,headings,card,show,workshop,populate,speak,dialogues};
+ return {split,table,mapTables,mistake,correction,importRows,prompt,headings,card,show,workshop,populate,speak,dialogues};
 })();
 if(typeof module==='object'&&module.exports)module.exports=EPLab;

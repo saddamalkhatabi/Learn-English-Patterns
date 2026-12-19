@@ -59,7 +59,8 @@ async function renderReading(){
  function draw(){
   const {title,lines,vocab,glossary}=books[readingIndex],used=new Set();
   const groups=T(['تحديات شخصية','مهارات وعادات','أحلام وقرارات','مواقف غير متوقعة','العمل والحياة','التجربة والتغيير'],['Challenges','Skills and habits','Dreams and decisions','Unexpected events','Work and life','Change']);
-  const {english,definitions}=books[readingIndex];
+  host.readingBook=books[readingIndex];
+  const {english,definitions}=host.readingBook;
   const backButton='<button class="secondary read-back">'+T('السابق','Previous')+'</button>',nextButton='<button class="primary read-next">'+T('التالي','Next')+'</button>';
   host.innerHTML='<div class="read-nav read-controller" role="group" aria-label="'+T('التنقل بين القصص','Story navigation')+'"><strong>'+T('التنقل بين القصص','Story navigation')+'</strong>'+backButton+
    '<select aria-label="'+T('اختر قصة','Choose a story')+'">'+groups.map((group,g)=>'<optgroup label="'+group+'">'+books.slice(g*5,g*5+5).map((b,j)=>'<option value="'+(g*5+j)+'">'+(g*5+j+1)+' · '+H(T(b.title,b.english))+'</option>').join('')+'</optgroup>').join('')+'</select>'+nextButton+'</div>'+

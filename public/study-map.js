@@ -8,6 +8,8 @@
   return origin+path;
  }
  const goals={
+  reading:['أسئلة من القصة','ابدأ بسؤال عن حدث صريح ثم اسأل عن سببه ونتيجته. انتظر كل إجابة واطلب مني الإشارة إلى الجملة التي تدعمها.'],
+  library:['ربط الأنماط','اختر نمطين من فرعين مختلفين يحققان غرضًا متقاربًا، وبيّن الفرق في مثالين ثم اختبرني في موقف جديد.'],
   creative:['تطوير الفكرة','اسألني عن موقف عملي ثم حوّل فكرتي إلى ثلاث جمل متدرجة من أمثلة الخريطة.'],
   questions:['متابعة الجواب','اقترح سؤالًا مفتوحًا ثم تابع الإجابة بسؤال عن الدليل وآخر عن التطبيق.'],
   pattern:['بدائل النمط','حدّد الجزء الثابت وأعط خمسة بدائل للجزء المتغير في جدول مع الترجمة. حافظ على الزمن وحروف الجر.'],
@@ -24,7 +26,25 @@
   advanced:['دقة التعبير','قارن بدائل التعبير من حيث الدلالة والسجل اللغوي والقيود النحوية.'],
   study:['من السؤال إلى المعرفة','ابدأ بما يمكن ملاحظته، ثم اسأل كيف ولماذا وما الدليل وما القرار الممكن. اختم ببطاقة استرجاع.']
  };
- const types={questionsWorkshop:'questions',search:'study',comparisons:'comparisons',patterns:'pattern',library:'pattern',curriculum:'pattern',path:'pattern',references:'sentence',dialogues:'dialogue',songs:'song',routes:'route',goals:'purposes','lesson-goals':'purposes',purpose:'purposes','scene-studio':'catalog'};
+ const types={questionsWorkshop:'questions',search:'study',comparisons:'comparisons',patterns:'pattern',curriculum:'library',path:'library',references:'sentence',dialogues:'dialogue',songs:'song',routes:'route',goals:'purposes','lesson-goals':'purposes',purpose:'purposes','scene-studio':'catalog'};
+ const tasks={
+  pattern:['من الجملة إلى الحوار','اختر جملة أساسية من العقد ثم اصنع سؤالًا وردًا بنفس التركيب. اترك مقطعًا ناقصًا لي وأعطني تلميحًا عند الحاجة.'],
+  library:['مسار من ثلاث خطوات','استخرج من الفروع ثلاثة تراكيب تتدرج من الطلب إلى التعليل إلى المتابعة. استخدمها في حوار واحد ثم اطلب مني إعادة صياغته.'],
+  reading:['أعد سرد القصة','رتّب الأحداث في ثلاثة مشاهد من النص. أعطني خمس كلمات مفتاحية ثم انتظر محاولتي في سرد الأحداث وصحّحها دون اختراع تفاصيل.'],
+  questions:['من الإجابة إلى السؤال','أخف السؤال وأعطني الإجابة. اطلب مني صياغة سؤال مناسب ثم قارن سؤالي بالأصل من حيث الأداة والزمن وترتيب الكلمات.'],
+  dialogue:['متابعة طبيعية','توقف قبل رد الطرف الثاني واطلب مني اختيار رد. اشرح كيف يرتبط الرد بالسؤال ثم غيّر درجة الرسمية.'],
+  vocabulary:['شبكة الكلمات','اجمع الكلمات بحسب علاقتها بالمعنى. اربط كل مجموعة بموقف يومي وقدّم مثالًا يوضح الفرق بين كلمتين متقاربتين.'],
+  route:['مراجعة متباعدة','اختر تمرينًا قصيرًا من كل فرع لليوم وغدًا وبعد أسبوع. أعد الأنماط التي أخطأت فيها في سياق مختلف.'],
+  coach:['ترديد واسترجاع','اختر جملة قصيرة من المسار، وحدد موضع النبر ثم اطلب إعادة بنائها من تلميح عربي قبل الانتقال للجملة التالية.'],
+  creative:['تحدي المقاطع','استعمل المقاطع الموجودة في الاختيار الحالي. أعطني بداية، ثم انتظر تكملتي واقبل البدائل الصحيحة حتى لو اختلفت عن المثال.'],
+  sentence:['الربط بين الجمل','اختر مثالين من السياق المتاح. اربطهما بأداة مناسبة ثم بيّن كيف يتغير المعنى إذا غيّرنا الأداة.'],
+  song:['من الإيقاع إلى الكلام','خذ تركيبًا قصيرًا من السطر واستعمله في جملة محادثة جديدة مع الحفاظ على النبر الطبيعي.'],
+  purposes:['من النية إلى العبارة','اعرض موقفًا دون إظهار الجملة واختبرني في تحقيق الغرض بصيغتين مختلفتين.'],
+  catalog:['من المشهد إلى سؤال','كوّن من تفاصيل المشهد الموصوفة سؤالًا وردًا، واطلب مني تغيير تفصيل واحد.'],
+  comparisons:['اختيار معلّل','اعرض سياقين متشابهين يختلفان في الزمن أو درجة الرسمية واطلب مني اختيار الصيغة المناسبة مع السبب.'],
+  review:['تتبّع الخطأ','بعد كل محاولة صنّف الخطأ إلى معنى أو تركيب أو اختيار كلمة ثم أعد اختباري في مثال آخر.'],
+  advanced:['تحرير الأسلوب','أعد صياغة المثال بلغة بسيطة ثم رسمية وفسّر تغير الدلالة وما بقي ثابتًا.']
+ };
  function purposes(kind){
   const goal=goals[Object.hasOwn(types,kind)?types[kind]:kind];
   return [Array.isArray(goal)?goal:goals.study,
@@ -36,21 +56,34 @@
  }
  function nodePurposes(data){
   const list=purposes(data.kind);
+  const type=Object.hasOwn(types,data.kind)?types[data.kind]:data.kind;
+  const task=tasks[type];
+  if(Array.isArray(task))list.splice(1,0,{label:task[0],prompt:task[1]});
+  if(data.csv?.length)list.splice(2,0,{label:'تدريب من جدول CSV',prompt:'اختر من جدول العبارات صفين يشتركان في البداية. أخفِ الوسط أو النهاية وانتظر إجابتي. إن لم يكن الجدول متاحًا فاطلب لصق الصفين أولًا. صحح التوافق والمعنى ثم بدّل الفعل واطلب مني مثالًا جديدًا.'});
+  if(data.correction)list.push({label:'اكتشف الخطأ قبل التصحيح',prompt:'اعرض المثال الخاطئ من ملاحظات النمط وحده وانتظر تصحيحي. قارن محاولتي بالصيغة السليمة واشرح القاعدة ثم اختبرني بمثال مختلف.'});
   if(data.kind==='pattern'&&/^(?:\d+(?::[a-z0-9-]+)?|ref-\d+)$/.test(data.lesson)){
    list.unshift({label:'توليد عبارات حسب اهتمامي واستيرادها',prompt:'اسألني عن مجال اهتمامي وانتظر إجابتي. أنشئ ست عبارات متنوعة تناسب النمط والجدول وتدرّب معي على تغيير الفعل أو الاسم. اعرض ترجمة كل عبارة ثم كتلة JSON مستقلة بهذه البنية مع استبدال الصف التوضيحي بالصفوف الستة. كل مقطع إنجليزي غير فارغ، وكل خلية بحد أقصى 200 حرف. '+JSON.stringify({lesson:String(data.lesson),rows:[['المجال','English opening','middle','ending.','المعنى']]})});
   }
   return list;
  }
- function grid(data){
-  if(!Array.isArray(data.table)||data.table.length>100)throw Error('Invalid table');
+ function hasCsv(node){
+  return Boolean(node.csv?.length||node.children?.some(hasCsv));
+ }
+ function withoutCsv({csv,children,...rest}){
+  return children?{...rest,children:children.map(withoutCsv)}:rest;
+ }
+ function checkedRows(table){
+  if(!Array.isArray(table)||table.length>100)throw Error('Invalid table');
   const headings=(typeof module==='object'&&module.exports?require('./pattern-lab.js'):EPLab).headings;
-  const rows=data.table.map(row=>{
+  for(const row of table){
    if(!Array.isArray(row)||row.length!==headings.length)throw Error('Invalid row');
-   return '<tr>'+row.map(value=>{
-    if(typeof value!=='string'||value.length>1000)throw Error('Invalid cell');
-    return '<td dir="auto">'+escape(value)+'</td>';
-   }).join('')+'</tr>';
-  });
+   if(row.some(value=>typeof value!=='string'||value.length>1000))throw Error('Invalid cell');
+  }
+  return [headings,...table];
+ }
+ function grid(data){
+  const [headings,...table]=checkedRows(data.table);
+  const rows=table.map(row=>'<tr>'+row.map(value=>'<td dir="auto">'+escape(value)+'</td>').join('')+'</tr>');
   return '<h3 dir="auto">توسيع الجملة · '+escape(data.text)+'</h3><table border="1"><thead><tr>'+headings.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
  }
 
@@ -86,13 +119,20 @@
   return lines.join('');
  }
  function build(root){
-  let count=0;
+  let count=0,withCsv=false;
   function convert(data,depth,index){
    if(!data||depth>6||++count>1000||typeof data.text!=='string'||!data.text.trim()||data.text.length>2500)throw Error('Invalid study node');
    const node={id:'ep'+count,text:escape(data.text)};
    const html=note(data);
    if(html){node.notes={html};node.noteEditors=['html']}
-   if(!depth||(data.kind&&data.kind!==root.kind&&data.kind!=='sentence')){
+   if(data.csv!==undefined){
+    const rows=checkedRows(data.csv);
+    // Text cells must stay literal when opened in a spreadsheet editor.
+    const csv=rows.map(row=>row.map(v=>/^\s*[=+@-]/.test(v)?"'"+v:v));
+    node.notes={html:(html||'')+'<p dir="auto">جدول العبارات الكامل · CSV · '+(csv.length-1)+'</p>',csv};
+    node.noteEditors=['html','csv'];withCsv=true;
+   }
+   if(!depth||data.kind==='pattern'||(data.kind&&data.kind!==root.kind&&data.kind!=='sentence')){
     node.notes=node.notes||{};
     node.notes.aiPurposes=nodePurposes(data);
    }
@@ -111,7 +151,8 @@
    }
    return node;
   }
-  return {schemaVersion:1,theme:'circuit',purpose:'study',noteProfile:{mode:'study',primary:'html',editors:['html'],preview:['html']},root:convert(root,0,0),relations:[]};
+  const converted=convert(root,0,0);
+  return {schemaVersion:1,theme:'circuit',purpose:'study',noteProfile:{mode:'study',primary:'html',editors:withCsv?['html','csv']:['html'],preview:['html']},root:converted,relations:[]};
  }
  // Keep each lesson or conversation together unless it alone exceeds the budget.
  function parts(root,budget=180){
@@ -128,6 +169,6 @@
   }
   return groups.map((children,i)=>({...root,text:root.text+' · '+(i+1)+' / '+groups.length,children}));
  }
- const api={build,parts,purposes,nodePurposes};
+ const api={build,parts,purposes,nodePurposes,hasCsv,withoutCsv};
  if(typeof module==='object'&&module.exports)module.exports=api;else scope.EPStudyMap=api;
 })(globalThis);

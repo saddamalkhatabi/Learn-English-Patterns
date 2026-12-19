@@ -34,6 +34,15 @@ test('immutable snapshot and the Mind Maps WebDAV reader',async t=>{
  assert.equal(links.length,2);
  const first=await (await fetch(origin+links[0].path+'?bodyonly=1',{headers})).json();
  assert.match(first.root.notes.html,/أهلاً/);
+ const examples=require('../public/pilot.json').sentences.filter(row=>row.pattern_id===1);
+ const tables=require('../public/pattern-lab').mapTables(1,examples);
+ const lesson=await post({root:{kind:'pattern',lesson:'1',text:'I want to',...tables,children:examples.map(row=>({text:row.en}))}});
+ assert.equal(lesson.status,201);
+ const snapshot=await (await fetch(origin+(await lesson.json()).path+'?bodyonly=1',{headers})).json();
+ assert.equal(snapshot.root.children.length,12);
+ assert.equal(snapshot.root.notes.csv.length,93);
+ assert.equal(snapshot.root.notes.html.match(/<td /g).length,15);
+ assert.deepEqual(snapshot.root.noteEditors,['html','csv']);
  const image=await fetch(origin+'/api/map-scene/want-01.webp');
  assert.equal(image.status,200);
  const {width,height}=await require('sharp')(Buffer.from(await image.arrayBuffer())).metadata();
@@ -41,7 +50,7 @@ test('immutable snapshot and the Mind Maps WebDAV reader',async t=>{
  assert.deepEqual([width,height],[crop.width,crop.height]);
  assert.equal((await fetch(origin+'/api/map-scene/unknown.webp')).status,404);
  assert.equal((await post({parts:[{root:{text:'ok'}},{root:{text:''}}]})).status,400);
- assert.equal((await db('mind_maps')).length,3);
+ assert.equal((await db('mind_maps')).length,4);
  await db('mind_maps').update({expires:0});
  assert.equal((await fetch(map)).status,410);
 });

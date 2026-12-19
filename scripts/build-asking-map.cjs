@@ -20,11 +20,12 @@ for(const p of catalog){
  if(!groups.has(group))groups.set(group,{id:'group-'+group,text:p.function||'أنماط إضافية',collapsed:true,children:[]});
  const examples=course.filter(s=>s.pattern_id===id);
  if(!examples.length)throw Error('No examples for '+id);
- const node=api.build({kind:'pattern',lesson:String(id),correction:lab.correction(id),text:p.form,table:lab.table(0,examples.slice(0,3)),details:[p.explanation_ar,p.comparison_ar].filter(Boolean)}).root;
+ const node=api.build({kind:'pattern',lesson:String(id),correction:lab.correction(id),text:p.form,...lab.mapTables(id,examples),details:[p.explanation_ar,p.comparison_ar].filter(Boolean)}).root;
  delete node.layout;
  node.id='lab'+id;
  groups.get(group).children.push(node);
 }
+map.noteProfile={mode:'study',primary:'html',editors:['html','csv'],preview:['html']};
 map.root.children.push(practice,{id:'models',side:'left',text:'180 patterns · مختبر الأنماط',collapsed:true,
  notes:{aiPurposes:api.purposes('pattern')},children:[...groups.values()]});
 fs.writeFileSync(path.join(__dirname,'../public/english-through-ai.mind-api30'),JSON.stringify(map));
