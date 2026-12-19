@@ -80,6 +80,7 @@ for(const [id,question] of Object.entries(referenceRecall)){
 }
 for(const scene of require('../public/idea-scenes.json').scenes)sets.course.add(scene.path);
 for(const scene of require('../public/curriculum-photo-scenes.json').scenes)sets.course.add(scene.thumbnail.path);
+for(let i=1;i<=30;i++)sets.course.add('assets/reading/'+i+'.webp');
 for(const image of fs.readdirSync(path.join(root,'assets/home')).filter(name=>name.endsWith('.webp'))){
  sets.course.add('assets/home/'+image);
 }

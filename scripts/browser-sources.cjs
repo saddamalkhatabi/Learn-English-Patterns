@@ -1,6 +1,11 @@
 /* Classic scripts share an ordered global scope. */
 module.exports=[
  "english-gloss.js",
+ "asking-content.js",
+ "english-writing.js",
+ "lab-fields.js",
+ "pattern-lab.js",
+ "learner-backup.js",
  "study-map.js",
  "mind-maps.js",
  "learning-levels.js",
@@ -75,6 +80,7 @@ module.exports=[
  "advanced-reference-ui.js",
  "advanced-experience.js",
  "grammar-study-ui.js",
+ "reading.js",
  "creative-practice.js",
  "goal-arabic.js",
  "goal-tasks.js",

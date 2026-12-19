@@ -177,7 +177,7 @@ function normalize(kind,descriptor={}){
   return {kind,target,action,item,view};
  }
  if(kind==='pattern'&&/^\d{1,5}$/.test(String(target))&&+target>0){
-  const stage=/^[1-7]$/.test(String(descriptor.stage))?Number(descriptor.stage):0;
+  const stage=String(descriptor.stage)==='8'?1:/^[1-7]$/.test(String(descriptor.stage))?Number(descriptor.stage):0;
   return stage?{kind,target:Number(target),stage}:{kind,target:Number(target)};
  }
  if(kind==='advanced-item'&&Object.hasOwn(advancedTabs,descriptor.section)&&descriptor.section!=='review'&&key(target))

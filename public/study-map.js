@@ -7,6 +7,53 @@
    audio!==/\.(mp3|m4a|ogg|wav)$/i.test(path))return '';
   return origin+path;
  }
+ const goals={
+  creative:['تطوير الفكرة','اسألني عن موقف عملي ثم حوّل فكرتي إلى ثلاث جمل متدرجة من أمثلة الخريطة.'],
+  questions:['متابعة الجواب','اقترح سؤالًا مفتوحًا ثم تابع الإجابة بسؤال عن الدليل وآخر عن التطبيق.'],
+  pattern:['بدائل النمط','حدّد الجزء الثابت وأعط خمسة بدائل للجزء المتغير في جدول مع الترجمة. حافظ على الزمن وحروف الجر.'],
+  sentence:['تفكيك الجملة','قسّم الجملة إلى وحدات معنى. غيّر وحدة واحدة في كل مرة وفسّر أثر التغيير.'],
+  dialogue:['تبادل الأدوار','مثّل الطرف الآخر في هذا الحوار. انتظر ردي بعد كل سؤال ثم صحح عبارتي واقترح ردًا طبيعيًا.'],
+  song:['التدرب على الإيقاع','حدّد النبر ومجموعات التنفس في السطر المحدد ثم درّبني على قول جملة يومية بالإيقاع نفسه.'],
+  vocabulary:['تثبيت المفردات','اقترح لكل كلمة متلازمتين شائعتين وسؤال استرجاع مع الحل في النهاية.'],
+  coach:['الإملاء السمعي','أنشئ تمرين إملاء متدرجًا من جمل المسار واحذف كلمة محورية من كل جملة ثم ضع مفتاح الحل.'],
+  purposes:['تغيير الموقف','استخرج غرض الكلام ثم حققه بصياغة رسمية وأخرى ودية. اشرح الفرق بالعربية.'],
+  route:['خطة تطبيق','رتب أنماط المسار من الأسهل إلى الأصعب واربط كل نمط بمهمة محادثة واختبار قصير.'],
+  review:['اختبار استرجاع','اعرض تلميحًا عربيًا واحدًا وانتظر الجملة الإنجليزية قبل كشف الحل. أعد اختبار أخطائي.'],
+  comparisons:['تمييز التراكيب','قارن التركيبين في السياق نفسه ثم اختبرني باختيار التركيب الأنسب مع التعليل.'],
+  catalog:['وصف المشهد','اسألني عن تفاصيل المشهد المتاحة. ميّز ما يمكن ملاحظته عما أستنتجه ولا تفترض تفاصيل لا تراها.'],
+  advanced:['دقة التعبير','قارن بدائل التعبير من حيث الدلالة والسجل اللغوي والقيود النحوية.'],
+  study:['من السؤال إلى المعرفة','ابدأ بما يمكن ملاحظته، ثم اسأل كيف ولماذا وما الدليل وما القرار الممكن. اختم ببطاقة استرجاع.']
+ };
+ const types={questionsWorkshop:'questions',search:'study',comparisons:'comparisons',patterns:'pattern',library:'pattern',curriculum:'pattern',path:'pattern',references:'sentence',dialogues:'dialogue',songs:'song',routes:'route',goals:'purposes','lesson-goals':'purposes',purpose:'purposes','scene-studio':'catalog'};
+ function purposes(kind){
+  const goal=goals[Object.hasOwn(types,kind)?types[kind]:kind];
+  return [Array.isArray(goal)?goal:goals.study,
+   ['تخصّصي وهدفي','اسألني أولًا عن مجالي ومستواي وهدف المحادثة وانتظر جوابي. طبّق محتوى الفرع على خمس جمل طبيعية في مجالي وترجمها ثم ابدأ حوارًا معي.'],
+   ['الأخطاء الشائعة','بيّن خطأين محتملين في هذا التركيب، وصحح كل خطأ مع السبب بالعربية. ميّز الخطأ من اختلاف الأسلوب.'],
+   ['محادثة لتعلّم اللغة','اختر جملة من الحوار. درّبني على رد قصير، ثم غيّر الفعل أو الصفة، وترجم الجمل كاملة. اسألني سؤالًا واحدًا في كل مرة وانتظر الرد.'],
+   ['حوار مع المساعد','حوّل محتوى الفرع إلى طلب إنجليزي يحدد الهدف والسياق والقيود. أضف سؤال متابعة للتحقق من الدليل ثم اطلب مني تحسين الطلب.']
+  ].map(([label,prompt])=>({label,prompt}));
+ }
+ function nodePurposes(data){
+  const list=purposes(data.kind);
+  if(data.kind==='pattern'&&/^(?:\d+(?::[a-z0-9-]+)?|ref-\d+)$/.test(data.lesson)){
+   list.unshift({label:'توليد عبارات حسب اهتمامي واستيرادها',prompt:'اسألني عن مجال اهتمامي وانتظر إجابتي. أنشئ ست عبارات متنوعة تناسب النمط والجدول وتدرّب معي على تغيير الفعل أو الاسم. اعرض ترجمة كل عبارة ثم كتلة JSON مستقلة بهذه البنية مع استبدال الصف التوضيحي بالصفوف الستة. كل مقطع إنجليزي غير فارغ، وكل خلية بحد أقصى 200 حرف. '+JSON.stringify({lesson:String(data.lesson),rows:[['المجال','English opening','middle','ending.','المعنى']]})});
+  }
+  return list;
+ }
+ function grid(data){
+  if(!Array.isArray(data.table)||data.table.length>100)throw Error('Invalid table');
+  const headings=(typeof module==='object'&&module.exports?require('./pattern-lab.js'):EPLab).headings;
+  const rows=data.table.map(row=>{
+   if(!Array.isArray(row)||row.length!==headings.length)throw Error('Invalid row');
+   return '<tr>'+row.map(value=>{
+    if(typeof value!=='string'||value.length>1000)throw Error('Invalid cell');
+    return '<td dir="auto">'+escape(value)+'</td>';
+   }).join('')+'</tr>';
+  });
+  return '<h3 dir="auto">توسيع الجملة · '+escape(data.text)+'</h3><table border="1"><thead><tr>'+headings.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+ }
+
  function note(data){
   const details=data.details||[];
   if(!Array.isArray(details)||details.length>100)throw Error('Invalid details');
@@ -30,6 +77,12 @@
      '<audio controls preload="none" src="'+url+span+'"></audio>');
    }
   }
+  if(data.table)lines.push(grid(data));
+  if(data.correction?.length){
+   if(!Array.isArray(data.correction)||data.correction.length!==5||!data.correction.every(v=>typeof v==='string'&&v.length<2000))throw Error('Invalid correction');
+   const [label,wrong,target,right,why]=data.correction.map(escape);
+   lines.push('<h3>'+label+'</h3><p dir="ltr"><del>'+wrong+'</del></p><p>'+target+'</p><p dir="ltr"><strong>'+right+'</strong></p><p dir="auto">'+why+'</p>');
+  }
   return lines.join('');
  }
  function build(root){
@@ -39,6 +92,10 @@
    const node={id:'ep'+count,text:escape(data.text)};
    const html=note(data);
    if(html){node.notes={html};node.noteEditors=['html']}
+   if(!depth||(data.kind&&data.kind!==root.kind&&data.kind!=='sentence')){
+    node.notes=node.notes||{};
+    node.notes.aiPurposes=nodePurposes(data);
+   }
    if(!depth)node.layout='map';
    if(depth===1){node.side=index%2?'left':'right';node.color=['#13685e','#365a97','#87477d','#99552c'][index%4]}
    if(data.children?.length){
@@ -71,6 +128,6 @@
   }
   return groups.map((children,i)=>({...root,text:root.text+' · '+(i+1)+' / '+groups.length,children}));
  }
- const api={build,parts};
+ const api={build,parts,purposes,nodePurposes};
  if(typeof module==='object'&&module.exports)module.exports=api;else scope.EPStudyMap=api;
 })(globalThis);

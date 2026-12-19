@@ -281,7 +281,7 @@ function referencePurposeFilter(){
 function epReferenceSelect(type,key,ar,en){return `<label>${T(ar,en)}<select aria-label="${T(ar,en)}" onchange="epReferenceSet('${key}',this.value)"><option value="">${T('الكل','All')}</option>${referenceTaxonomy(type).map(x=>`<option value="${x.id}" ${epReference[key]===x.id?'selected':''}>${H(epFacet(type,x))}</option>`).join('')}</select></label>`}
 function referenceLibraryTabs(){
  const patternMode=epReference.section==='patterns';
- return `<div class="reference-library-options">
+ return `${EPLab.workshop()}<div class="reference-library-options">
   <nav class="buttonrow" aria-label="${T('أقسام مكتبة الألف جملة','Sentence library sections')}">
    <button class="secondary" type="button" data-reference-section="sentences" aria-pressed="${!patternMode}" onclick="setReferenceSection(this)">${T('الجمل المرجعية','Reference sentences')}</button>
    <button class="secondary" type="button" data-reference-section="patterns" aria-pressed="${patternMode}" onclick="setReferenceSection(this)">${T('الأنماط الـ180','180 patterns')}</button>
@@ -401,7 +401,7 @@ function referenceCard(s){
    <button class="secondary" type="button" onclick="playReferencePurposes('${H(s.id)}')">${T('الغرض ثم الجملة','Purpose then sentence')}</button>
    ${mapAction('reference',s.id)}<button class="secondary" type="button" data-share="service" data-share-id="references" data-share-action="sentence" data-share-item="${H(s.id)}">${T('شارك الجملة','Share sentence')}</button>
    <button class="textlink" onclick="practiceReference('${s.id}')">${T('تدرّب','Practise')} ←</button>
-  </div></article>`;
+  </div>${EPLab.card(0,s.id)}</article>`;
 }
 function playReferenceCard(id,voice){
  if(referenceStrategy(false)==='direct'&&epReference.directExamples&&referenceDirectExamplesStatus(false)==='ready'){

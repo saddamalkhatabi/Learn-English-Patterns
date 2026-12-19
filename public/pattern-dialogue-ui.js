@@ -178,13 +178,13 @@ function openPatternDialogueRecall(id, trigger=document.activeElement, patternId
   const attempt=normalize(query('answer').value);
   if(!attempt){query('feedback').textContent=T('اكتب محاولتك أولًا، أو أظهر النموذج.','Write an attempt first, or reveal the model.');return}
   reveal();
-  query('feedback').textContent=attempt===normalize(target.en)?T('تطابق النص مع النموذج. جرّب تغيير الموقف.','Your text matches the model. Try changing the situation.'):
+  query('feedback').textContent=EPWriting.equivalent(attempt,target.en)?T('تطابق النص مع النموذج. جرّب تغيير الموقف.','Your text matches the model. Try changing the situation.'):
    T('قارن المعنى وترتيب الكلمات بالنموذج. قد تكون صياغتك سليمة أيضًا.','Compare the meaning and word order with the model. Your version may also work.');
  };
  query('reveal').onclick=reveal;
  query('log').onclick=()=>{
   const attempt=normalize(query('transfer').value);
-  if(!attempt||attempt===normalize(target.en)){
+  if(!attempt||EPWriting.equivalent(attempt,target.en)){
    query('feedback').textContent=T('اكتب جملة جديدة تختلف عن النموذج.','Write a new line that differs from the model.');
    query('feedback').scrollIntoView({block:'nearest'});return;
   }

@@ -9,6 +9,20 @@ function loadVocabulary(){
   if(!response.ok)throw Error('vocabulary');
   return response.json();
  }).then(data=>{
+  return fetch('reading-words.json').then(r=>r.json()).then(words=>{
+   const terms=new Map(data.entries.map(e=>[e.en.toLowerCase(),e]));
+   for(const [story,en,ar,example] of words){
+    let entry=terms.get(en);
+    if(!entry){
+     entry={id:'reading-'+en.replaceAll(' ','-'),en,ar,lemma:en,pos:'X',sourceIds:[],sceneIds:[],patternIds:[]};
+     terms.set(en,entry);data.entries.push(entry);
+    }
+    entry.sourceIds.push(data.sources.length);
+    data.sources.push({type:'reading',id:'reading-'+story,story,en,example,ar,patternIds:[],sceneIds:[]});
+   }
+   return data;
+  }).catch(()=>data);
+ }).then(data=>{
   vocabularyData=data;
   vocabularyAllEntries=[...(data.regional||[]),...data.entries];
   vocabularyById=new Map(vocabularyAllEntries.map(entry=>[entry.id,entry]));
@@ -18,6 +32,7 @@ function loadVocabulary(){
    const translations=new Set([entry.ar]);
    for(const index of entry.sourceIds){
     const source=data.sources[index];
+    if(source.type==='reading')translations.add(source.ar);
     if(source.type==='idea-word'&&EPVocabulary.normalize(source.en)===EPVocabulary.normalize(entry.en)&&
      (!source.pos||source.pos===entry.pos))translations.add(source.ar);
    }
@@ -172,7 +187,7 @@ function openVocabularyTerm(id,preferredScene=vocabularyPreferredScene,scroll=tr
      <small>${learningLevelLabel(source.level||'')}</small> <button class="textlink" onclick="openVocabularyUse(${index})">${vocabularyUseLabel(source)} ↗</button></div>`;
    }).join('')}
    <details><summary>${T('كل مواضع الاستخدام','All uses')} · ${uses.length}</summary>${uses.map(({source,index})=>
-    `<button class="textlink vocabulary-source-link" onclick="openVocabularyUse(${index})">${H(source.uk&&EP.prefs.englishUsage==='uk'?source.uk:englishDisplay(source.en,source))}${source.type==='idea-word'?` <span class="ar-content" lang="ar" dir="rtl">${H(source.ar)}</span>`:''}</button>`
+    `<button class="textlink vocabulary-source-link" onclick="openVocabularyUse(${index})">${H(source.uk&&EP.prefs.englishUsage==='uk'?source.uk:englishDisplay(source.example||source.en,source))}${source.type==='idea-word'?` <span class="ar-content" lang="ar" dir="rtl">${H(source.ar)}</span>`:''}</button>`
    ).join('')}</details></article>`;
  offerEnglishGloss(host.querySelector('[data-english-gloss]'),entry,entry.en);
  bindVocabularySave(host.querySelector('[data-atlas-save]'),[EPVocabularyReview.record({
@@ -219,6 +234,7 @@ function vocabularyMarked(text,term){
  }).join('');
 }
 function vocabularyUseLabel(source){
+ if(source.type==='reading')return T('افتح قصة الدرس','Open story');
  if(source.type==='editorial')return T('استمع إلى المثال','Hear example');
  if(source.type==='reference-example'||source.type==='sentence'&&source.id.startsWith('ref-'))
   return T('افتح بناء الجملة وأمثلتها','Open sentence structure and examples');
@@ -229,6 +245,7 @@ function vocabularyUseLabel(source){
 }
 function openVocabularyUse(index){
  const source=vocabularyData?.sources[index];if(!source)return;
+ if(source.type==='reading'){readingIndex=source.story;return navigate('reading')}
  if(source.type==='editorial'){
   if(!window.speechSynthesis)return toast(T('الصوت غير متاح','Speech unavailable'));
   const speech=new SpeechSynthesisUtterance(source.en);speech.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(speech);return;

@@ -27,7 +27,8 @@ function buildMap({title,groups,root:tree}){
 function maps(db){
  let writes=0,windowStart=0;
  return async function handle(req,res,url){
-  if(!db){res.writeHead(503).end();return}
+  const companion=url.pathname==='/api/mind-maps/english-through-ai.mind-api30';
+  if(!db&&!companion){res.writeHead(503).end();return}
   const origin=req.headers.origin;
   const send=(code,body)=>{res.writeHead(code);res.end(req.method==='HEAD'?undefined:body)};
   res.setHeader('Cache-Control','private, no-store');
@@ -74,6 +75,7 @@ function maps(db){
   res.setHeader('Allow','GET, HEAD, OPTIONS');
   if(req.method==='OPTIONS')return send(204);
   if(!['GET','HEAD'].includes(req.method))return send(405);
+  if(companion)return send(200,await require("node:fs/promises").readFile(require.resolve("./public/english-through-ai.mind-api30")));
   const key=/^\/api\/mind-maps\/([a-f0-9]{40})\.mind-api30$/.exec(url.pathname)?.[1];
   if(!key)return send(404);
   const record=await db('mind_maps').where({id:key}).first();

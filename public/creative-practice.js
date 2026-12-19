@@ -5,10 +5,12 @@ const creativeModes=[
  ['say','اسمع الغرض وقل الجملة','Hear the purpose and say the line'],
  ['explain','اسمع الجملة وعبّر عن غرضها','Hear the line and explain its purpose'],
  ['match','اختر جملة الصورة','Choose the sentence for the photo'],
+ ['chunks','ركّب من المقاطع','Build with phrases'],
  ['words','أعد بناء الجملة','Rebuild the sentence']
 ];
 const creativeModeDetails={
  match:['اختر الجملة التي تصف المشهد.','Choose the sentence that describes the scene.'],
+ chunks:['اختر بداية ثم أكملها من المقاطع المتاحة.','Choose an opening and complete it.'],
  words:['رتّب الكلمات لتكوين الجملة.','Put the words in order to build the sentence.'],
  say:['استمع إلى الغرض وحاول قول الجملة قبل كشفها.','Hear the purpose and try saying the sentence before revealing it.'],
  explain:['استمع إلى الجملة وعبّر عن غرضها بكلماتك.','Hear the sentence and explain its purpose in your own words.']
@@ -22,7 +24,7 @@ function openCreativePracticeMenu(trigger,choose,{extra=[],onCancel}={}){
  dialog.className='learning-practice-dialog creative-practice-menu';
  dialog.setAttribute('aria-labelledby','creative-menu-title');
  const scope=trigger?.dataset.creativeScope;
- const modes=['match','words','say','explain'].map(key=>[key,creativeModesByKey.get(key),creativeModeDetails[key]]);
+ const modes=['match','words','chunks','say','explain'].map(key=>[key,creativeModesByKey.get(key),creativeModeDetails[key]]);
  dialog.innerHTML=`<div class="learning-practice-header">
   <div><h2 id="creative-menu-title">${T('الممارسات الإبداعية','Creative practice')}</h2>${scope?`<p>${H(scope)}</p>`:''}</div>
   <form method="dialog"><button class="secondary" autofocus>${T('رجوع','Back')}</button></form></div>
@@ -51,6 +53,7 @@ function openCreativePracticeMenu(trigger,choose,{extra=[],onCancel}={}){
 }
 
 function openCreativeActivity(kind,rows,options={}){
+ if(kind==='chunks')return openChunks(rows,options);
  if(kind==='pictures'){
   const target=EPPractice.distinctRows(rows,'pictures')[0];
   const alternatives=options.alternatives||[];
@@ -132,8 +135,9 @@ function creativePage(){
 function creativePoolRows(){
  const first=new Map();
  for(const row of PILOT?.sentences||[])if(row.pattern_id&&!first.has(row.pattern_id))first.set(row.pattern_id,row);
- const rows=[...first.values(),...(REFERENCE_CORPUS?.sentences||[])];
- return rows.filter(row=>EPPractice.pictureKey(row)).map(row=>({...row,practiceLevel:sentenceLearningLevel(row),
+ const chunks=creativeSettings.mode==='chunks';
+ const rows=[...(chunks?PILOT.sentences:first.values()),...(REFERENCE_CORPUS?.sentences||[])];
+ return rows.filter(row=>chunks||EPPractice.pictureKey(row)).map(row=>({...row,practiceLevel:sentenceLearningLevel(row),
   practicePatterns:row.pattern_ids||[row.pattern_id],practiceTopics:row.domains||[],
   creativeSource:row.pattern_id?'course':'reference',creativePurpose:sentencePurpose(row)}));
 }
@@ -195,13 +199,14 @@ function paintCreativeStage(message=''){
  host.setAttribute('aria-busy','false');
  const row=creativeRows[creativeIndex],mode=creativeSettings.mode;
  const playback=host.previousElementSibling;
- playback.hidden=!row||mode==='match'||mode==='words';
+ playback.hidden=mode==='chunks'||!row||mode==='match'||mode==='words';
  if(!playback.hidden){
   playback.querySelector('[data-creative-action="auto"]').hidden=creativePlaying;
   const wait=playback.querySelector('[data-creative-setting="wait"]');
   if(wait.value!==creativeSettings.wait)wait.value=creativeSettings.wait;
  }
  if(!row){host.innerHTML=`<p class="panel" role="status">${T('لا توجد صور لهذه الفلاتر. غيّر المستوى أو الغرض.','No photos match. Change the level or purpose.')}</p>`;return}
+ if(mode==='chunks'){host.innerHTML='<section class="panel">'+creativeRows.length+' · '+T(...creativeModeDetails.chunks)+creativeButton('exercise',T('ابدأ التركيب','Build a sentence'),true)+'</section>';return}
  if(mode==='match'||mode==='words'){
   host.innerHTML=`<section class="panel"><p>${creativeRows.length} · ${T('صورة ضمن الفلاتر','photos in this selection')}</p>
   ${creativeButton('exercise',mode==='match'?T('ابدأ مطابقة الصور','Start photo matching'):T('ابدأ ترتيب الكلمات','Start word building'),true)}</section>`;return;
@@ -309,6 +314,7 @@ function creativeAction(action,button){
  }
  stopCreativePlayback();
  if(action==='exercise'){
+  if(creativeSettings.mode==='chunks')return openChunks(creativeRows,{trigger:button,onStart:stopSpeech});
   const kind=creativeSettings.mode==='match'?'pictures':'words';
   EPPractice.open(kind,creativeRows,{trigger:button,alternatives:creativePool,gallery:kind==='pictures'?{}:undefined,
    onStart:stopSpeech,exitLabel:T('عودة إلى الممارسات','Back to creative practice')});return;
@@ -341,6 +347,7 @@ function bindCreativeStage(host){
   creativeSettings[key]=event.target.value;
   if(key==='mask'||key==='wait'||key==='recall'){stopCreativePlayback();creativeHints=0;creativeRevealed=false;paintCreativeStage()}
   else if(creativePool){
+   if(key==='mode')creativePool=creativePoolRows();
    creativeFilter();
    if(key==='mode')focusCreativePlayback(host);
   }

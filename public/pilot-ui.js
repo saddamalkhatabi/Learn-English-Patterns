@@ -78,11 +78,14 @@ function coachPrevious(){
  route.jumpTo(route.session.ids[inConversation&&previous?.pattern_id!==route.pattern?.id?at:n]);route.play();
 }
 function coachNext(){if(route.session.phase==='comparison'){route.running=true;route.continueAfterComparison()}else if(route.session.phase==='interlude'){route.running=true;route.finishInterlude()}else if(route.session.phase==='exercise')completeTransfer();else{route.running=true;route.advance()}}
-function isNewPilotIdea(t){const norm=x=>x.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();return !PILOT.sentences.some(s=>norm(s.en)===norm(t))}
+function isNewPilotIdea(t){
+ const value=EPWriting.expand(t);
+ return !PILOT.sentences.some(s=>EPWriting.expand(s.en)===value);
+}
 function completeTransfer(){
  const input=$('#coach-transfer'), text=input?.value.trim();
  let message='';
- if(!text||text.split(/\s+/).length<4)message='اكتب فكرة جديدة بالإنجليزية من أربع كلمات على الأقل حتى تتابع.';
+ if(!text||EPWriting.expand(text).split(/\s+/).length<4)message='اكتب فكرة جديدة بالإنجليزية من أربع كلمات على الأقل حتى تتابع.';
  else if(!isNewPilotIdea(text))message='هذه جملة من أمثلة المنهج. غيّر الفعل أو الموقف واكتب فكرة من عندك.';
  if(message){
   const feedback=$('#coach-transfer-feedback');

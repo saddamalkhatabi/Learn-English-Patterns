@@ -42,9 +42,34 @@
   return order;
  }
 
+ // A tile is identified by its original index, even when labels repeat.
+ function toggleTile(order,index){
+  const used=order.indexOf(index);
+  if(used!==-1){
+   order[used]=null;
+   while(order.length&&order.at(-1)===null)order.pop();
+  }else{
+   const gap=order.indexOf(null);
+   if(gap<0)order.push(index);else order[gap]=index;
+  }
+ }
+ function swapTile(order,i){
+  if(i>=0&&i+1<order.length)[order[i],order[i+1]]=[order[i+1],order[i]];
+ }
+ function wordHint(){
+  return '<small class="ep-word-hint">'+T('اضغط الكلمة مرة أخرى لإعادتها. الاختيار التالي يملأ أول فراغ. استخدم ↔ لتبديل كلمتين متجاورتين.','Tap a word again to return it. The next pick fills the first gap. Use ↔ to swap neighbours.')+'</small>';
+ }
+ function answerTiles(words,order,fixed,solved=false){
+  return order.map((number,i)=>{
+   const swap=!solved&&i>0&&number!==null&&order[i-1]!==null?
+    '<button type="button" class="ep-swap" data-swap="'+(i-1)+'" aria-label="'+T('تبديل الكلمتين','Swap words')+' '+i+' / '+(i+1)+'">↔</button>':'';
+   if(number===null)return '<span class="ep-empty-word">___</span>';
+   return swap+'<button type="button" class="'+(fixed.has(number)?'practice-pattern-tile':'')+'" data-order-remove="'+i+'" '+(solved?'disabled':'')+'>'+H(words[number])+'</button>';
+  }).join('');
+ }
  function wordOrderMatches(words,order){
   return order.length===words.length&&new Set(order).size===words.length&&
-   order.every((index,position)=>words[index]===words[position]);
+   order.every((index,position)=>Number.isInteger(index)&&index>=0&&index<words.length&&words[index]===words[position]);
  }
 
  function wordBank(words){
@@ -256,10 +281,9 @@
     const picture=pictureKey(row());
     const chapters=isPicture?`<div class="learning-picture-choices" lang="en" dir="ltr">${choices.map((choice,i)=>
      `<button type="button" class="secondary ${solved&&choice===row()?'correct':wrong===i?'incorrect':''}" data-practice-tone="${i}" data-picture-choice="${i}" ${solved||wrong===i?'disabled':''}>${pictureOption(choice)}</button>`).join('')}</div>`:
-     `<div class="answerbank" lang="en" dir="ltr" aria-label="${T('ترتيبك الحالي','Your current order')}">${picked.map((number,i)=>
-      `<button type="button" ${fixed.has(number)?'class="practice-pattern-tile"':''} data-order-remove="${i}" ${solved?'disabled':''}>${H(wordList[number])}</button>`).join('')}</div>
-      <div class="wordbank" lang="en" dir="ltr">${wordOrder.map(number=>
-       `<button type="button" ${fixed.has(number)?'class="practice-pattern-tile"':''} data-order-word="${number}" ${picked.includes(number)||solved?'disabled':''}>${H(wordList[number])}</button>`).join('')}</div>`;
+     `<div data-no-instant-lookup class="answerbank" lang="en" dir="ltr" aria-label="${T('ترتيبك الحالي','Your current order')}">${answerTiles(wordList,picked,fixed,solved)}</div>${solved?"":wordHint()}
+      <div data-no-instant-lookup class="wordbank" lang="en" dir="ltr">${wordOrder.map(number=>
+       `<button type="button" ${fixed.has(number)?'class="practice-pattern-tile"':''} data-order-word="${number}" aria-pressed="${picked.includes(number)}" ${solved?'disabled':''}>${H(wordList[number])}</button>`).join('')}</div>`;
     const hint=gallery&&!row().practicePurpose&&T(row().practiceHintAr||row().practiceHint||'',row().practiceHint||row().practiceHintAr||'');
     const options=`<div class="learning-practice-options">
      <label><input type="checkbox" data-practice-auto ${advanceAutomatically?'checked':''}> ${T('الانتقال التلقائي بعد الإجابة الصحيحة','Advance automatically after a correct answer')}</label>
@@ -279,7 +303,7 @@
        <p class="learning-practice-feedback${solved?' correct':''}" role="status">${solved?
         (isPicture?T('صحيح، هذه الجملة تناسب الصورة.','Correct. This sentence matches the picture.'):
          T('رتّبت الجملة ترتيبًا صحيحًا.','You put the sentence in the right order.')):
-        (wrong>=0||!isPicture&&picked.length===wordList.length?
+        (wrong>=0||!isPicture&&!picked.includes(null)&&picked.length===wordList.length?
          T('جرّب مرة أخرى.','Try again.'):'')}</p>
        <div class="learning-practice-actions">
         ${!isPicture&&!solved&&picked.length?`<button type="button" class="secondary" data-practice-action="reset">${T('أعد الترتيب','Clear order')}</button>`:''}
@@ -312,15 +336,18 @@
    if(button.hasAttribute('data-picture-choice')){
     const choice=Number(button.dataset.pictureChoice);
     if(state.choices[choice]===row())onResult();else state.wrong=choice;
-   }else if(button.hasAttribute('data-order-word')){
-    state.picked.push(Number(button.dataset.orderWord));
+   }else if(!isPicture&&!state.solved){
+    if(button.hasAttribute('data-order-word'))toggleTile(state.picked,Number(button.dataset.orderWord));
+    else if(button.hasAttribute('data-order-remove'))toggleTile(state.picked,state.picked[Number(button.dataset.orderRemove)]);
+    else if(button.hasAttribute('data-swap'))swapTile(state.picked,Number(button.dataset.swap));
+    else if(action==='reset')state.picked=[];
+    else return;
     if(wordOrderMatches(state.wordList,state.picked))onResult();
-   }else if(button.hasAttribute('data-order-remove'))state.picked.splice(Number(button.dataset.orderRemove),1);
-   else if(action==='reset')state.picked=[];
+   }
    else return;
    const hintOpen=host.querySelector('.learning-practice-hint')?.open;
    paint(state.solved?'[data-practice-action="next"]:not(:disabled), [data-practice-action="exit"], [data-practice-action="more"]':
-    button.hasAttribute('data-order-word')?'.wordbank button:not(:disabled)':isPicture?'[data-picture-choice]:not(:disabled)':'button:not(:disabled)');
+    button.hasAttribute('data-order-word')?'.wordbank button[aria-pressed=false]':isPicture?'[data-picture-choice]:not(:disabled)':'button:not(:disabled)');
    if(hintOpen)host.querySelector('.learning-practice-hint').open=true;
    scheduleAdvance();
   };
@@ -368,7 +395,7 @@
   return true;
  }
 
- const api={pictureKey,rowPicture,distinctRows,wordOrderMatches,wordBank,pictureChoices,pictureFeatures,galleryChoices,patternIndexes,nextRows,actions,open,autoAdvance};
+ const api={toggleTile,swapTile,wordHint,answerTiles,pictureKey,rowPicture,distinctRows,wordOrderMatches,wordBank,pictureChoices,pictureFeatures,galleryChoices,patternIndexes,nextRows,actions,open,autoAdvance};
  if(typeof module==='object')module.exports=api;
  else root.EPPractice=api;
 })(globalThis);

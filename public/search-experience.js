@@ -170,7 +170,7 @@ const EPSearch=(()=>{
  document.addEventListener('scroll',reposition,true);
  window.addEventListener('hashchange',closeSuggestions);
 
- const mounted=new Set(),selections=new WeakMap();
+ const parents=new WeakMap(),mounted=new Set(),selections=new WeakMap();
  const jquery=window.jQuery;
  const loader=jquery?.fn.select2?.amd;
  let NativeSelect;
@@ -202,6 +202,46 @@ const EPSearch=(()=>{
    language:{noResults:()=>T('لا توجد نتائج','No results')}
   });
   mounted.add(select);
+  const modal=select.closest('dialog');
+  parents.set(select,modal);
+  if(modal){
+   // Keep the dropdown in the modal's top layer, in viewport coordinates.
+   const widget=control.data('select2'),adapter=widget.dropdown;
+   const place=()=>{
+    if(!widget.isOpen())return;
+    const anchor=widget.$container[0].getBoundingClientRect();
+    const box=adapter.$dropdownContainer[0],menu=adapter.$dropdown[0];
+    const viewport=window.visualViewport;
+    const top=viewport?.offsetTop||0,left=viewport?.offsetLeft||0;
+    const bottom=top+(viewport?.height||innerHeight);
+    const width=Math.min(Math.max(230,anchor.width),(viewport?.width||innerWidth)-16);
+    const above=anchor.top-top,below=bottom-anchor.bottom;
+    const up=below<260&&above>below;
+    const results=menu.querySelector('.select2-results__options');
+    const search=menu.querySelector('.select2-search--dropdown');
+    if(results)results.style.maxHeight=Math.min(245,Math.max(60,(up?above:below)-(search?.offsetHeight||0)-20))+'px';
+    Object.assign(box.style,{position:'fixed',zIndex:10000,width:width+'px',
+     left:Math.max(left+8,Math.min(anchor.left,left+(viewport?.width||innerWidth)-width-8))+'px',
+     top:(up?anchor.top-3:anchor.bottom+3)+'px',transform:up?'translateY(-100%)':'none'});
+    menu.style.width='100%';
+   };
+   adapter._positionDropdown=place;
+   adapter._resizeDropdown=place;
+   const cleanup=()=>{
+    modal.removeEventListener('scroll',place,true);
+    window.visualViewport?.removeEventListener('resize',place);
+    modal.removeEventListener('close',close);
+   };
+   const close=()=>{if(widget.isOpen())widget.close();cleanup()};
+   control.on('select2:open.epSearch',()=>{
+    modal.addEventListener('scroll',place,true);
+    modal.addEventListener('close',close);
+    window.visualViewport?.addEventListener('resize',place);
+    requestAnimationFrame(place);
+   });
+   control.on('select2:close.epSearch',cleanup);
+   widget.epCleanup=cleanup;
+  }
   const selection=control.next().find('[role=combobox]');
   const name=select.getAttribute('aria-label')||[...(select.labels?.[0]?.childNodes||[])]
    .filter(node=>node.nodeType===Node.TEXT_NODE).map(node=>node.textContent.trim()).join(' ').trim();
@@ -222,12 +262,14 @@ const EPSearch=(()=>{
   bindSuggestions();
   if(!NativeSelect)return;
   for(const select of mounted){
-   if(select.isConnected)continue;
+   if(select.isConnected&&parents.get(select)===select.closest('dialog'))continue;
    const control=jquery(select).off('.epSearch');
+   control.data('select2')?.epCleanup?.();
    if(control.data('select2'))control.select2('destroy');
    mounted.delete(select);
   }
   for(const select of document.querySelectorAll('select:not([multiple]):not([size]),select:not([multiple])[size="1"]')){
+   if(select.closest('dialog')&&!mounted.has(select)&&select.options.length<4)continue;
    const control=jquery(select);
    if(!mounted.has(select)){
     if(!select.getClientRects().length)continue;

@@ -146,7 +146,7 @@ function referencePatternCard(pattern){
    <button class="secondary" type="button" onclick="openReferenceGuided([${id}],{strategy:'purpose'})">▷ ${T('الغرض ثم الجملة','Purpose then sentence')}</button>
    <button class="secondary" type="button" onclick="openReferenceGuided([${id}])">▷ ${T('شرح مع أمثلة إضافية','Explanation with additional examples')}</button>
    <button class="secondary" type="button" onclick="openReferenceGuided([${id}],{strategy:'basic'})">▷ ${T('استمع إلى جمل النمط','Listen to pattern sentences')}</button>
-  </div></article>`;
+  </div>${EPLab.card(id)}</article>`;
 }
 pilotReady.then(()=>{
  if(page!=='references')return;
@@ -335,7 +335,7 @@ function openReferenceGuided(ids,{voice,strategy='study',checkpoint,includeExamp
    <bdi data-guide-voice-now></bdi>
    <span data-guide-position></span>
   </div><div data-guide-practice></div><p class="reference-guided-status" data-guide-status role="status"></p>
-  <section class="reference-guided-content" data-guide-content></section>`;
+  <section class="reference-guided-content" data-guide-content></section><div data-guide-lab></div>`;
  const trigger=document.activeElement;
  const preferredVoice=voice==='male'||voice==='female'?voice:referenceStudyAudio.voiceModes.includes(checkpoint?.voiceMode)?checkpoint.voiceMode:referenceGuidedVoiceMode;
  const voiceMode=direct&&preferredVoice==='stage'?'pattern':preferredVoice;
@@ -630,6 +630,13 @@ async function runReferenceGuided(session){
    continue;
   }
   const nextStage=session.stages.indexOf(stage)+1;
+  if(nextStage===session.stages.length){
+   const id=session.ids[session.index];
+   const html=typeof id==='number'?EPLab.card(id,'',true):EPLab.card(0,id,true);
+   const panel=session.dialog.querySelector('[data-guide-lab]');
+   panel.innerHTML=html;
+   panel.scrollTop=0;
+  }
   if(nextStage<session.stages.length){
    session.stage=session.stages[nextStage];
   }else if(session.index+1<session.ids.length){

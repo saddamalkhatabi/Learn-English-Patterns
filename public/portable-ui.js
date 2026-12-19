@@ -7,6 +7,27 @@ function patternsSentenceScene(s){if(!s?.image||!['assistant-reviewed','visually
 function addPatternsImageControls(){if(page==='references'&&!document.querySelector('#reference-view-options')){const parent=document.querySelector('.reference-results-head');if(parent)parent.insertAdjacentHTML('beforebegin',`<div id="reference-view-options" class="patterns-view-options">${patternsImageControls()}</div>`)}if(page==='coach'&&!document.querySelector('#coach-image-options')){const parent=document.querySelector('.coach-options');if(parent)parent.insertAdjacentHTML('afterbegin',`<span id="coach-image-options">${patternsImageControls()}</span>`)}applyPatternsImageMode()}
 const renderBeforePortable=render;render=function(){renderBeforePortable();addPatternsImageControls()};
 archivePage=function(){return `${head('مخرجاتك محفوظة. واستكمالها واضح.','التطبيق ووسائطه وبيانات المزامنة محفوظة في مشروع مستقل.','LEARN ENGLISH PATTERNS')}<div class="panel"><h2>English Patterns</h2><p>واجهة Node.js مستقلة. يعمل مصنع الأصوات على خوادم GitHub من فرع media-tools، ويعيد استخدام التسجيل المطابق للنص والصوت قبل توليد الناقص.</p><div class="buttonrow"><a class="primary" href="https://github.com/saddamalkhatabi/Learn-English-Patterns" target="_blank" rel="noopener">مستودع المشروع ↗</a><a class="secondary" href="https://github.com/saddamalkhatabi/Learn-English-Patterns/blob/main/HANDOFF.md" target="_blank" rel="noopener">مرجع الاستكمال ↗</a><a class="secondary" href="source-corpus.json" download>الجمل والترجمات والتوقيتات ↓</a><a class="secondary" href="source-corpus-audit.json" download>فحص المكتبة ↓</a></div><p>صدّر تقدمك قبل تغيير عنوان الخادم أو الانتقال إلى جهاز آخر. يبقى سجل التعلّم داخل متصفحك حتى تنقله بنفسك.</p><div class="buttonrow"><button class="secondary" onclick="exportPatternsProgress()">حفظ نسخة من تقدمي ↓</button><label class="secondary">استعادة التقدم <input type="file" accept="application/json" onchange="importPatternsProgress(this.files[0])"></label></div></div>`};
-function exportPatternsProgress(){const values={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('nasaq-')||k.startsWith('patterns-'))values[k]=localStorage.getItem(k)}const a=document.createElement('a');const u=URL.createObjectURL(new Blob([JSON.stringify({schema:1,project:'Learn-English-Patterns',values},null,2)],{type:'application/json'}));a.href=u;a.download='english-patterns-progress.json';a.click();URL.revokeObjectURL(u)}
-async function importPatternsProgress(file){if(!file)return;try{const d=JSON.parse(await file.text());if(d.project!=='Learn-English-Patterns'||d.schema!==1||!d.values||Array.isArray(d.values))throw Error('format');for(const [k,v]of Object.entries(d.values)){if((k.startsWith('nasaq-')||k.startsWith('patterns-'))&&typeof v==='string')localStorage.setItem(k,v)}location.reload()}catch{toast('ملف التقدم غير صالح.')}}
+async function exportPatternsProgress(){
+ try{
+  const data=await EPLearnerBackup.snapshot();
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  a.download='english-patterns-backup-'+data.created.slice(0,10)+'.json';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ }catch{toast(T('تعذّر إنشاء نسخة كاملة. تحقق من إتاحة تخزين المتصفح.','Full backup failed. Check browser storage.'))}
+}
+async function importPatternsProgress(file){
+ if(!file)return;
+ let data;
+ try{data=EPLearnerBackup.parse(await file.text())}
+ catch{toast(T('ملف النسخة غير صالح. لم تتغيّر بياناتك.','Invalid backup. No changes made.'));return}
+ const count=Object.keys(data.values).length+Object.keys(data.session).length;
+ if(!confirm(T('استعد ملفاتك الموثوقة فقط. سيُستبدل ما له المفتاح نفسه وتبقى السجلات الأخرى. سيُعاد تحميل الصفحة. عدد السجلات ','Only restore your own trusted backups. Matching records will be replaced, other records kept. The page will reload. Records ')+count+T('، الخرائط ',' · Maps ')+data.maps.length))return;
+ try{
+  await EPLearnerBackup.restore(data);
+  // Avoid an old player checkpoint overwriting the restored one during navigation.
+  window.addEventListener('pagehide',event=>event.stopImmediatePropagation(),{capture:true,once:true});
+  location.reload();
+ }catch{toast(T('لم تكتمل الاستعادة. تحقق من المساحة المتاحة.','Restore failed. Check available storage.'))}
+}
 applyPatternsImageMode();

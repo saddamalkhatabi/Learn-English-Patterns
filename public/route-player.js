@@ -141,6 +141,7 @@ class NasaqRoutePlayer{
   showRecallQuestions=this.session?.showRecallQuestions??false,expandVocabulary=this.session?.expandVocabulary??false}={}){
   this.pause();const ids=this.queue({patternIds,stage,cefr,learningLevel,sample,purposeId});
   if(this.requireConversation&&!dialoguesPerPattern)dialoguesPerPattern=1;
+  this.lastPractisedPattern=null;
   this.session={schema:2,ids,cursor:0,phase:'sentence',offset:0,voice:voiceMode==='female'?'female':'male',voiceMode,mode,rate:+rate,completed:[],autoNextPattern,includeDialogues:dialoguesPerPattern!==0,dialoguesPerPattern,readingSeconds,
    dialogueOrder,dialogueTier,dialogueHistory:this.session?.dialogueHistory||[],
    ruleIntro:this.ruleIntroMode(ruleIntro,speakPurpose),showSentencePurposes,showRecallQuestions,expandVocabulary,fullCourse:!sample&&!stage&&!cefr&&!learningLevel&&!routeId&&!purposeId&&new Set(patternIds).size===this.data.pattern_order.length,curriculumRevision:this.data.revision,
@@ -295,6 +296,7 @@ class NasaqRoutePlayer{
  advance(){
   const next=this.data.sentences.find(s=>s.id===this.session.ids[this.session.cursor+1]);
   if(next?.pattern_id!==this.sentence?.pattern_id){
+   this.lastPractisedPattern=this.sentence?.pattern_id;
    this.audio.pause();this.session.offset=0;
    if(this.narrateVocabulary&&this.session.expandVocabulary){this.startCue('vocabulary');return}
    if(this.narrate||this.session.ruleIntro==='none'){this.continueAfterComparison();return}
