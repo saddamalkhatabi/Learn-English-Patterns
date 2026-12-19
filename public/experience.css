@@ -261,3 +261,7 @@ dialog .select2-search--dropdown input{width:100%;min-width:0;color:#173832;back
  #ep-reader .read-controller :is(select,.select2-container){grid-row:2;grid-column:1/-1}
  #ep-reader .read-controller button{grid-row:3;min-width:0}
 }
+
+#ep-reader .reading-review :is(td,th,details,summary){font-size:clamp(1.05rem,1.25vw,1.18rem);line-height:1.7}
+#ep-reader .reading-term{font-size:clamp(1.18rem,1.6vw,1.36rem);font-weight:700;color:#095f55;user-select:text;cursor:text}
+#ep-reader .reading-review td button{font-size:1rem}

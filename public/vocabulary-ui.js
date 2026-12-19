@@ -14,7 +14,7 @@ function loadVocabulary(){
    for(const [story,en,ar,example] of words){
     let entry=terms.get(en);
     if(!entry){
-     entry={id:'reading-'+en.replaceAll(' ','-'),en,ar,lemma:en,pos:'X',sourceIds:[],sceneIds:[],patternIds:[]};
+     entry={id:'reading-'+en.replaceAll(' ','-'),en,ar,lemma:en,audio:{},pos:'X',sourceIds:[],sceneIds:[],patternIds:[]};
      terms.set(en,entry);data.entries.push(entry);
     }
     entry.sourceIds.push(data.sources.length);

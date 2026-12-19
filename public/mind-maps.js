@@ -378,13 +378,3 @@ function mapTrigger(){
  const label=T('خريطة ذهنية','Mind map');
  return `<button type="button" class="secondary ep-map-trigger" title="${label}" aria-label="${label}" onclick="openMindMap(this)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 12h6V5h6M12 12v7h6"/><circle cx="4" cy="12" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="20" cy="19" r="2"/></svg><span>${label}</span></button>`;
 }
-if(typeof window!=='undefined'&&window.MutationObserver){
- new MutationObserver(records=>{
-  for(const record of records){
-   const host=record.target;
-   if(host.matches?.('dialog[open]:not(.ep-map-dialog):not(#lesson)')&&!host.querySelector(':scope > .ep-map-trigger')){
-    host.insertAdjacentHTML('beforeend',mapTrigger());
-   }
-  }
- }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open'],childList:true});
-}

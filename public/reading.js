@@ -138,7 +138,7 @@ async function renderReading(){
   const body=review.querySelector('tbody');
   for(const [word,ar] of Object.entries(glossary).sort(([a],[b])=>Number(used.has(b))-Number(used.has(a)))){
    const row=body.insertRow();
-   row.insertCell().innerHTML='<button class="textlink" dir="ltr" lang="en">'+H(word)+'</button>';
+   row.insertCell().innerHTML='<span class="reading-term" dir="ltr" lang="en">'+H(word)+'</span>';
    row.insertCell().textContent=ar;
    const meaning=row.insertCell(),definition=definitions[word];
    meaning.dir='ltr';meaning.lang='en';
@@ -154,11 +154,7 @@ async function renderReading(){
      mark.focus();mark.scrollIntoView({block:"center"});
     };
    }else cell.textContent=T('درس المفردات','Vocabulary lesson');
-   row.querySelector('button').onclick=async()=>{
-    const data=await loadVocabulary();
-    const entry=data?.entries.find(e=>e.en.toLowerCase()===word);
-    if(entry&&host.isConnected)openLinkedLearning('atlas',entry.id,{});
-   };
+
   }
   article.after(review);
   controls.querySelector('button').onclick=()=>{review.focus();review.scrollIntoView({block:'start'})};
